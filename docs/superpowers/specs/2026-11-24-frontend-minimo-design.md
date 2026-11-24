@@ -56,14 +56,14 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 | Entrar | erro único para e-mail ou senha errados |
 | Criar conta | texto de `GET /v1/consentimento`; sem o texto ou sem o aceite, não envia. Depois do cadastro, entra sozinha |
 | Oráculo | a conversa é criada no primeiro envio, para não deixar conversas vazias |
-| Minha conta | sair; apagar todas; apagar conta (digitar APAGAR) |
+| Minha conta | "Como usamos seus dados" (texto de `GET /v1/consentimento`, que cita os provedores); sair; apagar todas; apagar conta (digitar APAGAR) |
 
 - **Rotas:** `/entrar`, `/criar-conta`, `/oraculo`, `/oraculo/:id`, `/conta` e as abas em construção. Sem login, vão para `/entrar`.
 - **Enquanto a Artemis responde:** aviso "Pode levar até um minuto", envio bloqueado naquela conversa. O cliente espera 75 s. Se a rede cair ou o prazo passar, relê a conversa antes de oferecer nova tentativa, para não duplicar a pergunta.
 - **Estados:** carregando, vazia, sem resposta (pergunta gravada sem resposta), indisponível, ocupada, erro de rede. 401 volta ao login com "Sua sessão terminou", limpa tudo da memória e preserva só o texto digitado, e só se a mesma conta entrar de novo.
 - **Trocar de conversa ou de conta:** resposta que chega atrasada nunca aparece na conversa errada.
 - **Resposta:** texto puro, com quebras de linha; fontes e limites vêm no texto e são mostrados como vieram. Só links `https` viram clicáveis, com `rel="noopener noreferrer"`.
-- **Limite:** 1.000 caracteres, com contador. Aviso para não enviar dados que identifiquem a usuária.
+- **Limite:** 1.000 caracteres, com contador. Aviso abaixo do campo: "Cuide da sua privacidade: não compartilhe nome completo, CPF, endereço ou outros dados que identifiquem você.", com o link "Como usamos seus dados".
 
 ## Mudanças no backend (issue própria)
 
