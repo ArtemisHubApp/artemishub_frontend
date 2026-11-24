@@ -52,11 +52,12 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 | Tela | Comportamento |
 |---|---|
 | Entrar | erro único para e-mail ou senha errados |
-| Criar conta | texto de `GET /v1/consentimento`; sem o texto ou sem o aceite, não envia. Depois do cadastro, entra sozinha |
+| Criar conta | caixa "Li e concordo com o Aviso de Privacidade", com link discreto, e uma linha de resumo: "Suas perguntas são processadas por serviços de IA de terceiros, que podem usá-las para melhorar os produtos deles." Sem o aceite, não envia. Depois do cadastro, entra sozinha |
+| Aviso de Privacidade | pública; texto de `GET /v1/consentimento`. Abrir e voltar não perde o que foi digitado no cadastro |
 | Oráculo | a conversa é criada no primeiro envio, para não deixar conversas vazias |
 | Minha conta | sair; apagar todas; apagar conta (digitar APAGAR) |
 
-- **Rotas:** `/entrar`, `/criar-conta`, `/oraculo`, `/oraculo/:id`, `/conta` e as abas em construção. Sem login, vão para `/entrar`.
+- **Rotas:** `/entrar`, `/criar-conta`, `/privacidade`, `/oraculo`, `/oraculo/:id`, `/conta` e as abas em construção. Sem login, vão para `/entrar`.
 - **Enquanto a Artemis responde:** aviso "Pode levar até um minuto", envio bloqueado naquela conversa. O cliente espera 75 s. Se a rede cair ou o prazo passar, relê a conversa antes de oferecer nova tentativa, para não duplicar a pergunta.
 - **Estados:** carregando, vazia, sem resposta (pergunta gravada sem resposta), indisponível, ocupada, erro de rede. 401 volta ao login com "Sua sessão terminou", limpa tudo da memória e preserva só o texto digitado, e só se a mesma conta entrar de novo.
 - **Trocar de conversa ou de conta:** resposta que chega atrasada nunca aparece na conversa errada.
