@@ -31,7 +31,8 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 - Nenhum número, pessoa, vaga ou empresa inventados na tela, exceto o placeholder aprovado.
 - WCAG 2.2 AA; 320 px sem rolagem lateral; `prefers-reduced-motion` respeitado.
 - Logs e console sem e-mail, senha, token ou mensagem. Dados de teste só `@example.com`.
-- Textos fixos aprovados:
+- Textos fixos (podem mudar por pedido da Amanda):
+  - Entrar: título "Mire mais alto na sua carreira" e "Entre para conversar com a Artemis."
   - Oráculo: "Descubra quanto o mercado paga, conheça seus direitos e chegue mais preparada à sua próxima conversa."
   - Placeholder: "Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?" Rótulo: "Mensagem para a Artemis".
   - Aviso: "Cuide da sua privacidade: não compartilhe nome completo, CPF, endereço ou outros dados que identifiquem você."
