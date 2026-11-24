@@ -39,13 +39,13 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 - React 19, Vite, TypeScript e Tailwind 4, como o protótipo. Português do Brasil.
 - Quem fala é **Artemis**; "Oráculo de Carreira" é a aba.
 - Menu do protótipo, com as outras abas visíveis e "em breve".
+- Paleta oficial, a do protótipo (`#610345`, `#7a171c`, `#f6f1e8`, `#d98291`, `#f1ced4`, `#8f5f22`, `#111111`); logo do site. Contraste conferido na implementação.
 - "Suas conversas" no lugar das porcentagens; modos e microfone escondidos.
 - Texto do Oráculo (pode mudar): "Descubra quanto o mercado paga, conheça seus direitos e chegue mais preparada à sua próxima conversa."
 
 ## Propostas, a confirmar
 
-- **Login só na memória:** o token não vai para `localStorage` nem cookie; recarregar a página pede login de novo. Reduz o que um script malicioso consegue roubar.
-- **Cores do site** (`#f5f2e9`, `#53063a`, `#a60c0b`) em vez das do Figma, para combinar com o logo. Contraste conferido na implementação.
+- **Sessão em cookie** `HttpOnly`, `Secure`, `SameSite=Strict`, de 60 minutos: sobrevive à recarga e o JavaScript não lê o token. Frontend e API no mesmo endereço, com HTTPS no deploy. O login continua devolvendo o token para os testes e para outros clientes; o navegador ignora esse corpo. Sair apaga o cookie, mas não invalida um token já copiado.
 - **Sem CORS por enquanto:** em desenvolvimento, o Vite repassa `/v1` ao backend, e o navegador vê um endereço só. CORS entra se o deploy (backend#6) usar endereços diferentes.
 
 ## Telas e comportamento
@@ -71,6 +71,8 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 | Apagar todas | `DELETE /v1/conversas` → 204; só as da usuária, inclusive com pergunta em andamento |
 | Paginação | `GET /v1/conversas?limite=50&cursor=...` → `{"itens": [...], "proximo": "..." ou null}`; limite de 1 a 100 |
 | 409 com motivo | `{"detail": "...", "codigo": "ocupada"}` (pergunta não gravada) ou `"expirada"` (pergunta gravada, resposta descartada) |
+| Sessão em cookie (se aprovada) | o login grava o cookie; `POST /v1/auth/sair` apaga; com cookie, POST e DELETE exigem `Origin` do próprio site; `Authorization` continua valendo e tem prioridade |
+| Quem sou eu (se aprovada) | `GET /v1/conta` diz se a sessão vale, para a tela abrir já logada |
 | OpenAPI | modelos de resposta de auth e consentimento, e os erros 401, 404, 409 e 503 |
 | Agentes simulados | servidor local só para desenvolvimento, no contrato v1, com respostas marcadas como simuladas |
 
@@ -85,7 +87,7 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 
 ## Entregas
 
-1. Backend: as cinco mudanças.
+1. Backend: as mudanças da tabela.
 2. Frontend: scaffold, CI, visual, entrar e criar conta.
 3. Frontend: Oráculo e conta.
 4. Jornada completa com Playwright, documentação e página do site.
