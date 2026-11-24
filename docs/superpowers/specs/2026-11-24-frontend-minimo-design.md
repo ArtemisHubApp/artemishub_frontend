@@ -39,7 +39,7 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 - React 19, Vite, TypeScript e Tailwind 4, como o protótipo. Português do Brasil.
 - Quem fala é **Artemis**; "Oráculo de Carreira" é a aba.
 - Menu do protótipo, com as outras abas visíveis e "em breve".
-- Paleta oficial, a do protótipo (`#610345`, `#7a171c`, `#f6f1e8`, `#d98291`, `#f1ced4`, `#8f5f22`, `#111111`); logo do site. Contraste conferido na implementação.
+- Paleta do site no GitHub Pages (`#53063a`, `#25031a`, `#a60c0b`, `#f5f2e9`, `#ece6d6`, `#e9cfd9`, `#ff6b5e`, `#2a1020`), decisão da Amanda em 24/11; logo do site. Contraste conferido na implementação.
 - "Suas conversas" no lugar das porcentagens; modos e microfone escondidos.
 - Texto do Oráculo (pode mudar): "Descubra quanto o mercado paga, conheça seus direitos e chegue mais preparada à sua próxima conversa."
 - Placeholder do campo (pode mudar): "Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?". O rótulo do campo é fixo, "Mensagem para a Artemis", porque o placeholder some ao digitar.

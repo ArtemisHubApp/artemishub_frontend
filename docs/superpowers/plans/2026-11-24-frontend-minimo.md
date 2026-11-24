@@ -26,7 +26,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 - Sessão: cookie `artemis_sessao`, `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`, 60 minutos. O token nunca vai para `localStorage`, `sessionStorage`, URL ou console.
 - Com cookie, POST e DELETE exigem `Origin` igual a `ARTEMIS_ORIGEM`; senão, 403. `Authorization` presente tem prioridade e dispensa `Origin`.
 - Quem fala é "Artemis"; "Oráculo de Carreira" é a aba. Outras abas: "em breve".
-- Paleta: `#610345 #7a171c #f6f1e8 #d98291 #f1ced4 #8f5f22 #111111`. Logo do site, com cada imagem abaixo de 60 KB. Fontes DM Sans e DM Serif Display servidas pelo app.
+- Paleta do site (GitHub Pages): ameixa `#53063a`, ameixa escura `#25031a`, vermelho `#a60c0b`, creme `#f5f2e9` e `#ece6d6`, rosado `#e9cfd9`, coral `#ff6b5e` (só detalhe, nunca texto pequeno), tinta `#2a1020`; tons neutros derivados entram como tokens. Logo do site, com cada imagem abaixo de 60 KB. Fontes DM Sans e DM Serif Display servidas pelo app.
 - Texto da usuária e dos agentes nunca vira HTML. Só links `https`, com `rel="noopener noreferrer"`.
 - Clean architecture (`codigo-limpo.md` do orquestrador); dependências só apontam para dentro, e o lint reprova o contrário:
   - `src/dominio`: tipos e regras puras (estado de uma pergunta, limites, texto com links). Sem React, sem `fetch`, sem tipo gerado.
@@ -41,7 +41,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 - Nenhum número, pessoa, vaga ou empresa inventados na tela, exceto o placeholder aprovado.
 - WCAG 2.2 AA; `prefers-reduced-motion` respeitado.
 - Responsivo, do celular para cima: 320, 375, 768, 1024 e 1440 px, em pé e deitado, sem rolagem lateral nem texto cortado, e com zoom de 200%.
-  - Até 1023 px: barra no topo com o logo e navegação inferior flutuante como no protótipo (cartão branco arredondado; ícone sobre o nome; aba ativa com fundo vinho e texto claro): Início, Oráculo, Rede, Academia, Mercado. Ela não cobre o campo de pergunta nem o fim da página. Nomes com 12 px ou mais (o protótipo usa 9) e contraste de 4,5:1; as abas em construção são anunciadas como "em breve". A partir de 1024 px: menu lateral.
+  - Até 1023 px: barra no topo com o logo e navegação inferior flutuante como no protótipo (cartão branco arredondado; ícone sobre o nome; aba ativa com fundo vermelho `#a60c0b` e texto claro): Início, Oráculo, Rede, Academia, Mercado. Ela não cobre o campo de pergunta nem o fim da página. Nomes com 12 px ou mais (o protótipo usa 9) e contraste de 4,5:1; as abas em construção são anunciadas como "em breve". A partir de 1024 px: menu lateral.
   - Oráculo no celular: conversa em tela cheia; "Suas conversas" abre num painel; o campo fica visível com o teclado aberto (`dvh` e `safe-area`).
   - Alvos de toque de 44 px ou mais; campos com fonte de 16 px ou mais, para o iPhone não dar zoom.
 - Logs e console sem e-mail, senha, token ou mensagem. Dados de teste só `@example.com`.
