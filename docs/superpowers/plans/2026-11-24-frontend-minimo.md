@@ -1,0 +1,181 @@
+# Frontend mínimo Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** a usuária cria conta, entra, conversa com a Artemis no Oráculo de Carreira, reabre conversas e apaga o que quiser, pelo navegador.
+
+**Architecture:** SPA React que fala só com `/v1` do mesmo endereço (proxy do Vite no desenvolvimento). Sessão em cookie `HttpOnly`. Telas usam `src/api` e `src/sessao`, nunca `fetch` direto. Os agentes são simulados por um servidor local no contrato v1.
+
+**Tech Stack:** React 19, Vite, TypeScript estrito, Tailwind 4, React Router, openapi-typescript, Vitest, Testing Library, axe, Playwright; no backend, o que já existe.
+
+**Spec:** `docs/superpowers/specs/2026-11-24-frontend-minimo-design.md` (aprovado em 24/11).
+
+## Entrega em PRs
+
+| PR | Repo | Tasks | Issue |
+|---|---|---|---|
+| 1 | backend | 1 e 2 | backend#23 |
+| 2 | frontend | 3 e 4 | sub-issue da frontend#2 |
+| 3 | frontend | 5 e 6 | sub-issue da frontend#2 |
+| 4 | frontend e docs | 7 | sub-issue da frontend#2 e issue no docs |
+
+Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o produto no ar. Nenhuma chamada a LLM. O spec e o plano vão no PR 2. Merge só com ok da Amanda.
+
+## Global Constraints
+
+- Sessão: cookie `artemis_sessao`, `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`, 60 minutos. O token nunca vai para `localStorage`, `sessionStorage`, URL ou console.
+- Com cookie, POST e DELETE exigem `Origin` igual a `ARTEMIS_ORIGEM`; senão, 403. `Authorization` presente tem prioridade e dispensa `Origin`.
+- Quem fala é "Artemis"; "Oráculo de Carreira" é a aba. Outras abas: "em breve".
+- Paleta: `#610345 #7a171c #f6f1e8 #d98291 #f1ced4 #8f5f22 #111111`. Logo do site, com cada imagem abaixo de 60 KB. Fontes DM Sans e DM Serif Display servidas pelo app.
+- Texto da usuária e dos agentes nunca vira HTML. Só links `https`, com `rel="noopener noreferrer"`.
+- Nenhum número, pessoa, vaga ou empresa inventados na tela, exceto o placeholder aprovado.
+- WCAG 2.2 AA; 320 px sem rolagem lateral; `prefers-reduced-motion` respeitado.
+- Logs e console sem e-mail, senha, token ou mensagem. Dados de teste só `@example.com`.
+- Textos fixos aprovados:
+  - Oráculo: "Descubra quanto o mercado paga, conheça seus direitos e chegue mais preparada à sua próxima conversa."
+  - Placeholder: "Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?" Rótulo: "Mensagem para a Artemis".
+  - Aviso: "Cuide da sua privacidade: não compartilhe nome completo, CPF, endereço ou outros dados que identifiquem você."
+  - Espera: "Artemis está consultando as fontes. Pode levar até um minuto."
+  - Ocupada: "A Artemis ainda está respondendo sua pergunta anterior. Espere um pouco e envie de novo."
+
+## Review Focus
+
+1. **Duplo clique ou Enter repetido em Enviar:** um pedido só (Task 5).
+2. **Rede cai depois de enviar:** a tela relê a conversa e não duplica a pergunta (Task 5).
+3. **Trocar de conversa ou de conta durante a espera:** a resposta não aparece no lugar errado (Tasks 4 e 5).
+4. **Outro site tenta apagar a conta com o cookie dela:** 403, nada apagado (Task 1).
+5. **Sessão vence no meio de um texto:** o texto volta só para a mesma conta (Task 5).
+
+---
+
+### Task 1 (backend): sessão em cookie
+
+**Files:** Modify: `artemis_backend/config.py`, `adapters/rotas_auth.py`, `adapters/rotas_conta.py`, `main.py`, `.env.example`, `README.md`. Create: `adapters/sessao.py`. Test: `tests/test_sessao.py`.
+
+**Interfaces:**
+- Produces: `Config.origem: str` (`ARTEMIS_ORIGEM`, obrigatória) e `Config.cookie_seguro: bool` (`ARTEMIS_COOKIE_SEGURO`, padrão `true`; `false` só se a origem for `http://localhost:*` ou `http://127.0.0.1:*`, senão não sobe); `POST /v1/auth/sair` → 204; `GET /v1/conta` → `{"id", "email"}`; `usuaria_atual` aceita cabeçalho ou cookie.
+
+- [ ] **Step 1: testes que falham**
+
+| Teste | Resultado |
+|---|---|
+| `test_login_grava_cookie_com_os_atributos` | os cinco atributos e `Max-Age=3600`; corpo igual ao de hoje |
+| `test_cookie_abre_as_rotas` | 200 em `GET /v1/conta` e `/v1/conversas` |
+| `test_post_e_delete_com_cookie_exigem_origin` (sem, `null`, outro site, subdomínio, outra porta) | 403 nas cinco; nada muda |
+| `test_login_e_cadastro_com_origin_de_outro_site` | 403 e sem cookie; sem `Origin`, continuam funcionando |
+| `test_authorization_tem_prioridade_e_dispensa_origin` | vale o cabeçalho; inválido dá 401 mesmo com cookie bom |
+| `test_sair_e_excluir_conta_apagam_o_cookie` | 204 e `Max-Age=0`; sair sem sessão também é 204 |
+| `test_cookie_vencido_ou_adulterado` | 401 |
+| `test_respostas_v1_nao_ficam_em_cache` | `Cache-Control: no-store` |
+| `test_cookie_inseguro_so_em_localhost` | `ValueError` fora dele |
+
+- [ ] **Step 2: rodar** `uv run pytest -q tests/test_sessao.py` → FAIL.
+- [ ] **Step 3: implementar.** A checagem de `Origin` é uma dependência única usada por `usuaria_atual`; a de login e cadastro só compara quando o cabeçalho existe.
+- [ ] **Step 4: rodar** `uv run pytest -q && uv run ruff check . && uv run ruff format --check .` → passa.
+- [ ] **Step 5: commit** `feat: sessão em cookie com proteção contra outros sites`.
+
+### Task 2 (backend): API para o frontend
+
+**Files:** Modify: `adapters/rotas_conversas.py`, `adapters/repositorio_conversas.py`, `application/portas.py`, `application/conversas.py`, `application/perguntar.py`, `domain/conversa.py`, `adapters/rotas_auth.py`, `README.md`. Create: `ferramentas/{agentes_simulados,exportar_openapi}.py`, `contratos/openapi.json`. Test: `tests/test_api_do_frontend.py`, `tests/test_agentes_simulados.py`.
+
+**Interfaces:**
+- Produces: `DELETE /v1/conversas` → 204; `GET /v1/conversas?limite=50&cursor=` → `{"itens", "proximo"}`; 409 `{"detail", "codigo": "ocupada"|"expirada"}`; `RespostaExpirada` (domínio); `python -m ferramentas.agentes_simulados --porta 8001` (só 127.0.0.1, exige o token de serviço); `contratos/openapi.json`.
+
+- [ ] **Step 1: testes que falham**
+
+| Teste | Resultado |
+|---|---|
+| `test_apagar_todas_so_as_da_usuaria` | 204; as da outra intactas; repetir dá 204 |
+| `test_apagar_todas_durante_uma_pergunta` | a pergunta recebe 404 e nada é recriado |
+| `test_paginas_sem_repetir_nem_pular` (120 conversas, datas empatadas) | 50, 50, 20 e `proximo: null` |
+| `test_limite_e_cursor_invalidos` (0, 101, cursor adulterado) | 422 sem eco |
+| `test_cursor_de_outra_usuaria_nao_vaza` | só conversas da dona do token |
+| `test_409_ocupada_e_expirada` | os dois códigos; em "expirada" a pergunta está no histórico |
+| `test_openapi_salvo_esta_atualizado` | igual ao gerado; 401, 404, 409, 422 e 503 documentados |
+| `test_simulador_segue_o_contrato` | valida no schema v1; texto começa com "[SIMULADO]"; sem token, 401 |
+| `test_simulador_modos` (`#lento`, `#erro`, `#bloqueada`, `#escopo` na pergunta) | 5 s; 500; flags certas |
+
+- [ ] **Step 2: rodar** → FAIL. **Step 3: implementar.** Cursor: base64url de `atualizada_em`, `criada_em` e `id`, na ordem da lista; a consulta sempre filtra `usuaria_id`. O simulador usa só a biblioteca padrão.
+- [ ] **Step 4: rodar** a suíte → passa. **Step 5: commit** `feat: lista paginada, apagar todas, 409 com motivo e agentes simulados`.
+
+### Task 3 (frontend): scaffold, CI e visual
+
+**Files:** Create: `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig.json`, `vite.config.ts`, `eslint.config.js`, `index.html`, `.gitignore`, `.github/workflows/ci.yml`, `AGENTS.md`, `contratos/openapi.json`, `src/{main.tsx,App.tsx,estilo.css}`, `src/api/tipos.gen.ts`, `src/componentes/{Marca,Botao,Cartao,Aviso,Menu,Estrutura,Icone}.tsx`, `src/telas/EmBreve.tsx`, `public/marca/*`. Modify: `README.md`. Test: `src/componentes/*.test.tsx`, `src/contraste.test.ts`.
+
+**Interfaces:**
+- Consumes: `contratos/openapi.json` da Task 2.
+- Produces: `<Estrutura>` (menu, cabeçalho e conteúdo), os componentes acima, `npm run dev|lint|tipos|tipos:conferir|test|build`; proxy de `/v1` para `ARTEMIS_API_URL` (padrão `http://127.0.0.1:8000`), só no Vite.
+
+- [ ] **Step 1: testes que falham:** `menu mostra as cinco abas e marca quatro como em breve`; `aba em breve leva ao aviso e ao botão do Oráculo`; `todos os pares de texto e fundo da paleta passam de 4,5:1`; `axe sem violação na Estrutura`; `menu funciona por teclado e fecha com Esc no celular`.
+- [ ] **Step 2: rodar** `npm test -- --run` → FAIL. **Step 3: implementar** com os textos e a estrutura do canvas aprovado. Logo: PNG do `artemishub_docs` reduzido. CI: título do PR, gitleaks, sem skills locais, `npm ci`, lint, tipos, `tipos:conferir`, testes e build.
+- [ ] **Step 4: rodar** `npm run lint && npm run tipos:conferir && npm test -- --run && npm run build` → passa. **Step 5: commit** `feat: scaffold do frontend com visual e CI`.
+
+### Task 4 (frontend): conta e sessão
+
+**Files:** Create: `src/api/cliente.ts`, `src/api/erros.ts`, `src/sessao/Sessao.tsx`, `src/telas/{Entrar,CriarConta}.tsx`. Test: ao lado de cada um.
+
+**Interfaces:**
+- Produces: `api.<rota>()` tipado, com `AbortSignal` e `ErroApi(status, codigo?, rede)`; `useSessao(): { usuaria: {id, email} | null, carregando, entrar, criarConta, sair, expirou }`; rotas protegidas.
+
+- [ ] **Step 1: testes que falham**
+
+| Teste | Resultado |
+|---|---|
+| `abre logada quando GET /v1/conta responde 200` | vai ao Oráculo, sem piscar o login |
+| `sem sessão vai para /entrar e volta à rota pedida` | só rotas internas; `//outro.site` é ignorado |
+| `login errado mostra erro único e foca no aviso` | texto "E-mail ou senha incorretos." |
+| `criar conta exige o texto e o aceite` | sem um deles, não envia |
+| `criar conta entra sozinha`; `e-mail repetido`; `senha de 7 caracteres` | mensagens claras, sem apagar o e-mail |
+| `duplo envio faz um pedido` | um |
+| `sair apaga tudo da memória e ignora respostas atrasadas` | nada da conta anterior na tela seguinte |
+| `falha de rede não desloga` | mostra tentar de novo |
+| `token do corpo do login não é guardado` | ausente dos storages e do estado |
+
+- [ ] **Step 2: rodar** → FAIL. **Step 3: implementar.** **Step 4: rodar** tudo → passa. **Step 5: commit** `feat: entrar, criar conta e sessão`.
+
+### Task 5 (frontend): Oráculo de Carreira
+
+**Files:** Create: `src/telas/Oraculo.tsx`, `src/oraculo/{useConversas,useConversa}.ts`, `src/componentes/{Mensagem,CampoDePergunta,ListaDeConversas}.tsx`. Test: ao lado.
+
+**Interfaces:**
+- Consumes: `api`, `useSessao`. Produces: rotas `/oraculo` e `/oraculo/:id`.
+
+- [ ] **Step 1: testes que falham**
+
+| Teste | Resultado |
+|---|---|
+| `primeiro envio cria a conversa e depois pergunta` | um POST de cada; se a pergunta falhar, o texto fica no campo |
+| `Enter envia, Shift+Enter quebra linha, duplo envio é um só` | um pedido; composição de acento (IME) não envia |
+| `mostra pensando e bloqueia só a conversa em espera` | outras conversas abrem |
+| `trocar de conversa durante a espera` | resposta só na conversa de origem |
+| `409 ocupada` e `409 expirada` | texto fica no campo; relê a conversa |
+| `rede cai depois de enviar` e `prazo de 75 s` | relê; se a pergunta está gravada, não oferece reenviar |
+| `pergunta sem resposta no histórico` | aviso "sem resposta" |
+| `sessão vence com texto digitado` | texto volta só para o mesmo id |
+| `texto com HTML, script, markdown e javascript:` | aparece literal; só `https` vira link |
+| `1.000 caracteres e contador` | 1.001 não envia |
+| `carregar mais conversas` | sem repetir |
+| `apagar conversa pede confirmação e foca no lugar certo` | 404 conta como apagada |
+| `nova mensagem é anunciada e axe passa` | `aria-live` |
+
+- [ ] **Step 2: rodar** → FAIL. **Step 3: implementar.** **Step 4: rodar** tudo → passa. **Step 5: commit** `feat: Oráculo de Carreira com histórico`.
+
+### Task 6 (frontend): minha conta
+
+**Files:** Create: `src/telas/Conta.tsx`, `src/componentes/Confirmacao.tsx`. Test: ao lado.
+
+- [ ] **Step 1: testes que falham:** `sair`; `apagar todas pede confirmação e limpa a lista`; `apagar conta só com APAGAR digitado, avisa sobre Langfuse e Gemini e volta ao login`; `erro não finge sucesso`; `foco volta ao botão ao cancelar`; `axe passa`.
+- [ ] **Step 2: rodar** → FAIL. **Step 3: implementar** com os textos do canvas. **Step 4: rodar** tudo → passa. **Step 5: commit** `feat: minha conta`.
+
+### Task 7: jornada completa e documentação
+
+**Files:** Create: `e2e/jornada.spec.ts`, `playwright.config.ts`. Modify: `.github/workflows/ci.yml`, `README.md`, `AGENTS.md`. Outro repo: `artemishub_docs/docs/arquitetura/{index,backend}.md` e uma página do frontend, com issue própria.
+
+- [ ] **Step 1: teste que falha:** duas usuárias, em contextos separados: criar conta, recarregar logada, perguntar, reabrir, apagar conversa, apagar todas, apagar conta. A segunda não vê nada da primeira. Agentes com `#erro` e `#lento`. Em 320 px e 1280 px, Chromium, Firefox e WebKit.
+- [ ] **Step 2: rodar** → FAIL. **Step 3: CI** com Postgres, backend fixado por commit e agentes simulados; sem segredos reais.
+- [ ] **Step 4: rodar** `npx playwright test` → passa; `mkdocs build --strict` → passa.
+- [ ] **Step 5: commit** `test: jornada completa no navegador`.
+
+## Fora deste plano
+
+Agentes reais (agents#36), deploy (backend#6), limite de tentativas (backend#17) e texto final do consentimento (ADR de LGPD).

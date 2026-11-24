@@ -1,7 +1,7 @@
 # Design: frontend mínimo com a aba Oráculo de Carreira
 
 **Issue:** artemishub_frontend#2. Relacionadas: artemishub_frontend#3 (acessibilidade), artemishub_backend#13, artemishub_agents#36 (API dos agentes), artemishub_docs#3 (ADR-001).
-**Data:** 24/11/2026. **Estado:** telas aprovadas pela Amanda em 24/11; este documento espera aprovação.
+**Data:** 24/11/2026. **Estado:** aprovado pela Amanda em 24/11, com as telas.
 **Telas:** [Artemis: telas mínimas](https://claude.ai/artifact/WziZHCMtrVnno3iBK41LoU) (link privado) e o [protótipo no Figma](https://www.figma.com/make/cXm6XGdpDm8D6xx61a91Hh/).
 
 ## Por que
@@ -44,8 +44,6 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 - Texto do Oráculo (pode mudar): "Descubra quanto o mercado paga, conheça seus direitos e chegue mais preparada à sua próxima conversa."
 - Placeholder do campo (pode mudar): "Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?". O rótulo do campo é fixo, "Mensagem para a Artemis", porque o placeholder some ao digitar.
 
-## Propostas, a confirmar
-
 - **Sessão em cookie** `HttpOnly`, `Secure`, `SameSite=Strict`, de 60 minutos: sobrevive à recarga e o JavaScript não lê o token. Frontend e API no mesmo endereço, com HTTPS no deploy. O login continua devolvendo o token para os testes e para outros clientes; o navegador ignora esse corpo. Sair apaga o cookie, mas não invalida um token já copiado.
 - **Sem CORS por enquanto:** em desenvolvimento, o Vite repassa `/v1` ao backend, e o navegador vê um endereço só. CORS entra se o deploy (backend#6) usar endereços diferentes.
 
@@ -72,8 +70,8 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 | Apagar todas | `DELETE /v1/conversas` → 204; só as da usuária, inclusive com pergunta em andamento |
 | Paginação | `GET /v1/conversas?limite=50&cursor=...` → `{"itens": [...], "proximo": "..." ou null}`; limite de 1 a 100 |
 | 409 com motivo | `{"detail": "...", "codigo": "ocupada"}` (pergunta não gravada) ou `"expirada"` (pergunta gravada, resposta descartada) |
-| Sessão em cookie (se aprovada) | o login grava o cookie; `POST /v1/auth/sair` apaga; com cookie, POST e DELETE exigem `Origin` do próprio site; `Authorization` continua valendo e tem prioridade |
-| Quem sou eu (se aprovada) | `GET /v1/conta` diz se a sessão vale, para a tela abrir já logada |
+| Sessão em cookie | o login grava o cookie; `POST /v1/auth/sair` apaga; com cookie, POST e DELETE exigem `Origin` do próprio site; `Authorization` continua valendo e tem prioridade |
+| Quem sou eu | `GET /v1/conta` diz se a sessão vale, para a tela abrir já logada |
 | OpenAPI | modelos de resposta de auth e consentimento, e os erros 401, 404, 409 e 503 |
 | Agentes simulados | servidor local só para desenvolvimento, no contrato v1, com respostas marcadas como simuladas |
 
