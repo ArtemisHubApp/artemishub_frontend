@@ -31,7 +31,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 - Nenhum número, pessoa, vaga ou empresa inventados na tela, exceto o placeholder aprovado.
 - WCAG 2.2 AA; `prefers-reduced-motion` respeitado.
 - Responsivo, do celular para cima: 320, 375, 768, 1024 e 1440 px, em pé e deitado, sem rolagem lateral nem texto cortado, e com zoom de 200%.
-  - Até 1023 px: barra no topo com o logo e navegação inferior de cinco abas, como no protótipo. A partir de 1024 px: menu lateral.
+  - Até 1023 px: barra no topo com o logo e navegação inferior flutuante como no protótipo (cartão branco arredondado; ícone sobre o nome; aba ativa com fundo vinho e texto claro): Início, Oráculo, Rede, Academia, Mercado. Ela não cobre o campo de pergunta nem o fim da página. Nomes com 12 px ou mais (o protótipo usa 9) e contraste de 4,5:1; as abas em construção são anunciadas como "em breve". A partir de 1024 px: menu lateral.
   - Oráculo no celular: conversa em tela cheia; "Suas conversas" abre num painel; o campo fica visível com o teclado aberto (`dvh` e `safe-area`).
   - Alvos de toque de 44 px ou mais; campos com fonte de 16 px ou mais, para o iPhone não dar zoom.
 - Logs e console sem e-mail, senha, token ou mensagem. Dados de teste só `@example.com`.
