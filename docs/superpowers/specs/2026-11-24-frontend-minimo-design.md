@@ -52,7 +52,7 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 | Tela | Comportamento |
 |---|---|
 | Entrar | erro único para e-mail ou senha errados |
-| Criar conta | caixa "Li e concordo com o Aviso de Privacidade", com link discreto, e uma linha de resumo: "Suas perguntas são processadas por serviços de IA de terceiros, que podem usá-las para melhorar os produtos deles." Sem o aceite, não envia. Depois do cadastro, entra sozinha |
+| Criar conta | caixa "Li e concordo com o Aviso de Privacidade", numa linha só, com link discreto. Sem o aceite, não envia. Depois do cadastro, entra sozinha |
 | Aviso de Privacidade | pública; texto de `GET /v1/consentimento`. Abrir e voltar não perde o que foi digitado no cadastro |
 | Oráculo | a conversa é criada no primeiro envio, para não deixar conversas vazias |
 | Minha conta | sair; apagar todas; apagar conta (digitar APAGAR) |

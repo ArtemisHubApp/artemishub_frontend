@@ -139,7 +139,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 | `abre logada quando GET /v1/conta responde 200` | vai ao Oráculo, sem piscar o login |
 | `sem sessão vai para /entrar e volta à rota pedida` | só rotas internas; `//outro.site` é ignorado |
 | `login errado mostra erro único e foca no aviso` | texto "E-mail ou senha incorretos." |
-| `criar conta exige o aceite, que começa desmarcado` | sem ele, não envia; o resumo e o link estão na tela |
+| `criar conta exige o aceite, que começa desmarcado` | sem ele, não envia; uma linha só, com o link |
 | `aviso de privacidade é público e mostra o texto da API` | falha de rede oferece tentar de novo |
 | `abrir o aviso e voltar mantém o cadastro` | e-mail preservado; a senha só na memória |
 | `criar conta entra sozinha`; `e-mail repetido`; `senha de 7 caracteres` | mensagens claras, sem apagar o e-mail |
