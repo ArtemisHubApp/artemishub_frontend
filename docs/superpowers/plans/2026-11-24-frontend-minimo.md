@@ -4,7 +4,7 @@
 
 **Goal:** a usuária cria conta, entra, conversa com a Artemis no Oráculo de Carreira, reabre conversas e apaga o que quiser, pelo navegador.
 
-**Architecture:** SPA React que fala só com `/v1` do mesmo endereço (proxy do Vite no desenvolvimento). Sessão em cookie `HttpOnly`. Telas usam `src/api` e `src/sessao`, nunca `fetch` direto. Os agentes são simulados por um servidor local no contrato v1.
+**Architecture:** SPA React que fala só com `/v1` do mesmo endereço (proxy do Vite no desenvolvimento). Sessão em cookie `HttpOnly`. Camadas `ui` → `aplicacao` → `dominio`, com `adaptadores` ligados por portas; telas nunca chamam `fetch`. Os agentes são simulados por um servidor local no contrato v1.
 
 **Tech Stack:** React 19, Vite, TypeScript estrito, Tailwind 4, React Router, openapi-typescript, Vitest, Testing Library, axe, Playwright; no backend, o que já existe.
 
@@ -28,6 +28,15 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 - Quem fala é "Artemis"; "Oráculo de Carreira" é a aba. Outras abas: "em breve".
 - Paleta: `#610345 #7a171c #f6f1e8 #d98291 #f1ced4 #8f5f22 #111111`. Logo do site, com cada imagem abaixo de 60 KB. Fontes DM Sans e DM Serif Display servidas pelo app.
 - Texto da usuária e dos agentes nunca vira HTML. Só links `https`, com `rel="noopener noreferrer"`.
+- Clean architecture (`codigo-limpo.md` do orquestrador); dependências só apontam para dentro, e o lint reprova o contrário:
+  - `src/dominio`: tipos e regras puras (estado de uma pergunta, limites, texto com links). Sem React, sem `fetch`, sem tipo gerado.
+  - `src/aplicacao`: casos de uso, hooks e portas (`PortaConversas`, `PortaSessao`). Importa só o domínio e o React.
+  - `src/adaptadores`: cliente HTTP e tipos do OpenAPI; implementam as portas e convertem para o domínio.
+  - `src/ui`: `componentes` e `telas`. Importa aplicação e domínio, nunca adaptadores.
+  - `src/main.tsx` é o único lugar que liga tudo.
+- Componentizado: peça usada em duas telas ou mais vira componente; telas só montam componentes e chamam hooks. Componente visual recebe tudo por props. Variante em vez de cópia. Arquivo acima de umas 150 linhas é dividido.
+- Cores, fontes, espaços e raios só como tokens em `src/ui/estilo.css`; o lint recusa cor hexadecimal em componentes e telas.
+- Nomes em português que dizem a intenção, um assunto por arquivo, teste ao lado do arquivo, sem código morto, sem `any`, sem comentário que repete o código. Nenhum arquivo gerado, de depuração ou sem uso no repo.
 - Nenhum número, pessoa, vaga ou empresa inventados na tela, exceto o placeholder aprovado.
 - WCAG 2.2 AA; `prefers-reduced-motion` respeitado.
 - Responsivo, do celular para cima: 320, 375, 768, 1024 e 1440 px, em pé e deitado, sem rolagem lateral nem texto cortado, e com zoom de 200%.
@@ -105,19 +114,19 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 
 ### Task 3 (frontend): scaffold, CI e visual
 
-**Files:** Create: `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig.json`, `vite.config.ts`, `eslint.config.js`, `index.html`, `.gitignore`, `.github/workflows/ci.yml`, `AGENTS.md`, `contratos/openapi.json`, `src/{main.tsx,App.tsx,estilo.css}`, `src/api/tipos.gen.ts`, `src/componentes/{Marca,Botao,Cartao,Aviso,Menu,Estrutura,Icone}.tsx`, `src/telas/EmBreve.tsx`, `public/marca/*`. Modify: `README.md`. Test: `src/componentes/*.test.tsx`, `src/contraste.test.ts`.
+**Files:** Create: `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig.json`, `vite.config.ts`, `eslint.config.js`, `index.html`, `.gitignore`, `.github/workflows/ci.yml`, `AGENTS.md`, `contratos/openapi.json`, `src/main.tsx`, `src/ui/{App.tsx,estilo.css}`, `src/adaptadores/api/tipos.gen.ts`, `src/ui/componentes/{Marca,Botao,Campo,Cartao,Aviso,MenuLateral,NavegacaoInferior,Estrutura,TituloDeSecao,Icone}.tsx`, `src/ui/telas/EmBreve.tsx`, `public/marca/*`. Modify: `README.md`. Test: `src/ui/componentes/*.test.tsx`, `src/ui/contraste.test.ts`.
 
 **Interfaces:**
 - Consumes: `contratos/openapi.json` da Task 2.
 - Produces: `<Estrutura>` (menu, cabeçalho e conteúdo), os componentes acima, `npm run dev|lint|tipos|tipos:conferir|test|build`; proxy de `/v1` para `ARTEMIS_API_URL` (padrão `http://127.0.0.1:8000`), só no Vite.
 
-- [ ] **Step 1: testes que falham:** `menu mostra as cinco abas e marca quatro como em breve`; `aba em breve leva ao aviso e ao botão do Oráculo`; `todos os pares de texto e fundo da paleta passam de 4,5:1`; `axe sem violação na Estrutura`; `navegação inferior até 1023 px e menu lateral a partir de 1024 px, nunca os dois`; `menu funciona por teclado`.
+- [ ] **Step 1: testes que falham:** `menu mostra as cinco abas e marca quatro como em breve`; `aba em breve leva ao aviso e ao botão do Oráculo`; `todos os pares de texto e fundo da paleta passam de 4,5:1`; `axe sem violação na Estrutura`; `navegação inferior até 1023 px e menu lateral a partir de 1024 px, nunca os dois`; `menu funciona por teclado`; `lint reprova import para fora da camada e cor hexadecimal` (com arquivos de exemplo).
 - [ ] **Step 2: rodar** `npm test -- --run` → FAIL. **Step 3: implementar** com os textos e a estrutura do canvas aprovado. Logo: PNG do `artemishub_docs` reduzido. CI: título do PR, gitleaks, sem skills locais, `npm ci`, lint, tipos, `tipos:conferir`, testes e build.
 - [ ] **Step 4: rodar** `npm run lint && npm run tipos:conferir && npm test -- --run && npm run build` → passa. **Step 5: commit** `feat: scaffold do frontend com visual e CI`.
 
 ### Task 4 (frontend): conta e sessão
 
-**Files:** Create: `src/api/cliente.ts`, `src/api/erros.ts`, `src/sessao/Sessao.tsx`, `src/telas/{Entrar,CriarConta}.tsx`. Test: ao lado de cada um.
+**Files:** Create: `src/adaptadores/api/cliente.ts`, `src/aplicacao/erros.ts`, `src/aplicacao/sessao/Sessao.tsx`, `src/ui/telas/{Entrar,CriarConta}.tsx`. Test: ao lado de cada um.
 
 **Interfaces:**
 - Produces: `api.<rota>()` tipado, com `AbortSignal` e `ErroApi(status, codigo?, rede)`; `useSessao(): { usuaria: {id, email} | null, carregando, entrar, criarConta, sair, expirou }`; rotas protegidas.
@@ -140,10 +149,10 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 
 ### Task 5 (frontend): Oráculo de Carreira
 
-**Files:** Create: `src/telas/Oraculo.tsx`, `src/oraculo/{useConversas,useConversa}.ts`, `src/componentes/{Mensagem,CampoDePergunta,ListaDeConversas}.tsx`. Test: ao lado.
+**Files:** Create: `src/ui/telas/Oraculo.tsx`, `src/aplicacao/oraculo/{useConversas,useConversa}.ts`, `src/ui/componentes/{Mensagem,CampoDePergunta,ListaDeConversas}.tsx`. Test: ao lado.
 
 **Interfaces:**
-- Consumes: `api`, `useSessao`. Produces: rotas `/oraculo` e `/oraculo/:id`.
+- Consumes: `PortaConversas`, `useSessao`. Produces: rotas `/oraculo` e `/oraculo/:id`.
 
 - [ ] **Step 1: testes que falham**
 
@@ -168,7 +177,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 
 ### Task 6 (frontend): minha conta
 
-**Files:** Create: `src/telas/Conta.tsx`, `src/componentes/Confirmacao.tsx`. Test: ao lado.
+**Files:** Create: `src/ui/telas/Conta.tsx`, `src/ui/componentes/Confirmacao.tsx`. Test: ao lado.
 
 - [ ] **Step 1: testes que falham:** `sair`; `apagar todas pede confirmação e limpa a lista`; `apagar conta só com APAGAR digitado, avisa sobre Langfuse e Gemini e volta ao login`; `erro não finge sucesso`; `foco volta ao botão ao cancelar`; `axe passa`.
 - [ ] **Step 2: rodar** → FAIL. **Step 3: implementar** com os textos do canvas. **Step 4: rodar** tudo → passa. **Step 5: commit** `feat: minha conta`.

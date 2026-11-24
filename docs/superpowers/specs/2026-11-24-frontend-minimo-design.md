@@ -77,7 +77,7 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 
 ## Estrutura e qualidade
 
-- `src/api` (cliente e tipos), `src/sessao`, `src/telas`, `src/componentes`. Telas não chamam `fetch` direto.
+- Clean architecture e componentização: `src/dominio` (regras), `src/aplicacao` (casos de uso, hooks e portas), `src/adaptadores` (HTTP) e `src/ui` (componentes e telas). Dependências só apontam para dentro, conferidas no lint. Telas não chamam `fetch`.
 - Tipos gerados do OpenAPI do backend e versionados; o CI falha se estiverem desatualizados em relação ao arquivo OpenAPI salvo.
 - Testes: Vitest e Testing Library (comportamento), axe (acessibilidade) e Playwright na jornada completa, com backend e agentes simulados.
 - WCAG 2.2 AA: teclado, foco visível, rótulos, avisos para leitor de tela, contraste. Responsivo de 320 a 1440 px: navegação inferior no celular e no tablet, menu lateral no computador, e a conversa em tela cheia no celular.
