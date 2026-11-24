@@ -42,7 +42,7 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 - Paleta oficial, a do protótipo (`#610345`, `#7a171c`, `#f6f1e8`, `#d98291`, `#f1ced4`, `#8f5f22`, `#111111`); logo do site. Contraste conferido na implementação.
 - "Suas conversas" no lugar das porcentagens; modos e microfone escondidos.
 - Texto do Oráculo (pode mudar): "Descubra quanto o mercado paga, conheça seus direitos e chegue mais preparada à sua próxima conversa."
-- Placeholder do campo (pode mudar): "Ex.: sou analista de dados no DF, meu salário está justo?". O rótulo do campo é fixo, "Mensagem para a Artemis", porque o placeholder some ao digitar.
+- Placeholder do campo (pode mudar): "Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?". O rótulo do campo é fixo, "Mensagem para a Artemis", porque o placeholder some ao digitar.
 
 ## Propostas, a confirmar
 
