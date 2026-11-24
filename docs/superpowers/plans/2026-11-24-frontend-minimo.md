@@ -36,6 +36,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
   - `src/main.tsx` é o único lugar que liga tudo.
 - Componentizado: peça usada em duas telas ou mais vira componente; telas só montam componentes e chamam hooks. Componente visual recebe tudo por props. Variante em vez de cópia. Arquivo acima de umas 150 linhas é dividido.
 - Cores, fontes, espaços e raios só como tokens em `src/ui/estilo.css`; o lint recusa cor hexadecimal em componentes e telas.
+- Design system Artemis: tokens com nome pelo uso (`--cor-acao`, `--cor-texto`, `--espaco-3`, `--raio-cartao`), componentes com variantes e estados (normal, foco, desabilitado, carregando, erro), e um catálogo em `/catalogo`, só no desenvolvimento, que mostra tudo. Telas só usam o que está nele; peça nova entra primeiro no catálogo. Sem Storybook por enquanto.
 - Nomes em português que dizem a intenção, um assunto por arquivo, teste ao lado do arquivo, sem código morto, sem `any`, sem comentário que repete o código. Nenhum arquivo gerado, de depuração ou sem uso no repo.
 - Nenhum número, pessoa, vaga ou empresa inventados na tela, exceto o placeholder aprovado.
 - WCAG 2.2 AA; `prefers-reduced-motion` respeitado.
@@ -112,15 +113,15 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 - [ ] **Step 2: rodar** → FAIL. **Step 3: implementar.** Cursor: base64url de `atualizada_em`, `criada_em` e `id`, na ordem da lista; a consulta sempre filtra `usuaria_id`. O simulador usa só a biblioteca padrão.
 - [ ] **Step 4: rodar** a suíte → passa. **Step 5: commit** `feat: lista paginada, apagar todas, 409 com motivo e agentes simulados`.
 
-### Task 3 (frontend): scaffold, CI e visual
+### Task 3 (frontend): scaffold, CI e design system
 
-**Files:** Create: `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig.json`, `vite.config.ts`, `eslint.config.js`, `index.html`, `.gitignore`, `.github/workflows/ci.yml`, `AGENTS.md`, `contratos/openapi.json`, `src/main.tsx`, `src/ui/{App.tsx,estilo.css}`, `src/adaptadores/api/tipos.gen.ts`, `src/ui/componentes/{Marca,Botao,Campo,Cartao,Aviso,MenuLateral,NavegacaoInferior,Estrutura,TituloDeSecao,Icone}.tsx`, `src/ui/telas/EmBreve.tsx`, `public/marca/*`. Modify: `README.md`. Test: `src/ui/componentes/*.test.tsx`, `src/ui/contraste.test.ts`.
+**Files:** Create: `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig.json`, `vite.config.ts`, `eslint.config.js`, `index.html`, `.gitignore`, `.github/workflows/ci.yml`, `AGENTS.md`, `contratos/openapi.json`, `src/main.tsx`, `src/ui/{App.tsx,estilo.css}`, `src/adaptadores/api/tipos.gen.ts`, `src/ui/componentes/{Marca,Botao,Campo,Cartao,Aviso,MenuLateral,NavegacaoInferior,Estrutura,TituloDeSecao,Icone}.tsx`, `src/ui/telas/EmBreve.tsx`, `src/ui/catalogo/Catalogo.tsx`, `docs/design-system.md`, `public/marca/*`. Modify: `README.md`. Test: `src/ui/componentes/*.test.tsx`, `src/ui/contraste.test.ts`.
 
 **Interfaces:**
 - Consumes: `contratos/openapi.json` da Task 2.
 - Produces: `<Estrutura>` (menu, cabeçalho e conteúdo), os componentes acima, `npm run dev|lint|tipos|tipos:conferir|test|build`; proxy de `/v1` para `ARTEMIS_API_URL` (padrão `http://127.0.0.1:8000`), só no Vite.
 
-- [ ] **Step 1: testes que falham:** `menu mostra as cinco abas e marca quatro como em breve`; `aba em breve leva ao aviso e ao botão do Oráculo`; `todos os pares de texto e fundo da paleta passam de 4,5:1`; `axe sem violação na Estrutura`; `navegação inferior até 1023 px e menu lateral a partir de 1024 px, nunca os dois`; `menu funciona por teclado`; `lint reprova import para fora da camada e cor hexadecimal` (com arquivos de exemplo).
+- [ ] **Step 1: testes que falham:** `menu mostra as cinco abas e marca quatro como em breve`; `aba em breve leva ao aviso e ao botão do Oráculo`; `todos os pares de texto e fundo da paleta passam de 4,5:1`; `axe sem violação na Estrutura`; `navegação inferior até 1023 px e menu lateral a partir de 1024 px, nunca os dois`; `menu funciona por teclado`; `o catálogo mostra todo componente de src/ui/componentes` (falha se faltar um); `o catálogo não entra no build de produção`; `lint reprova import para fora da camada e cor hexadecimal` (com arquivos de exemplo).
 - [ ] **Step 2: rodar** `npm test -- --run` → FAIL. **Step 3: implementar** com os textos e a estrutura do canvas aprovado. Logo: PNG do `artemishub_docs` reduzido. CI: título do PR, gitleaks, sem skills locais, `npm ci`, lint, tipos, `tipos:conferir`, testes e build.
 - [ ] **Step 4: rodar** `npm run lint && npm run tipos:conferir && npm test -- --run && npm run build` → passa. **Step 5: commit** `feat: scaffold do frontend com visual e CI`.
 
