@@ -80,7 +80,7 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 - `src/api` (cliente e tipos), `src/sessao`, `src/telas`, `src/componentes`. Telas não chamam `fetch` direto.
 - Tipos gerados do OpenAPI do backend e versionados; o CI falha se estiverem desatualizados em relação ao arquivo OpenAPI salvo.
 - Testes: Vitest e Testing Library (comportamento), axe (acessibilidade) e Playwright na jornada completa, com backend e agentes simulados.
-- WCAG 2.2 AA: teclado, foco visível, rótulos, avisos para leitor de tela, contraste, celular de 320 px sem rolagem lateral.
+- WCAG 2.2 AA: teclado, foco visível, rótulos, avisos para leitor de tela, contraste. Responsivo de 320 a 1440 px: navegação inferior no celular e no tablet, menu lateral no computador, e a conversa em tela cheia no celular.
 - CI com lint, tipos, testes e build. Fontes e logo servidos pelo próprio app, sem chamar o Google Fonts. Um logo menor que os SVGs do site (de 0,5 a 2,4 MB).
 - Nenhum segredo no frontend e nenhum dado pessoal em teste (`@example.com`). Nenhuma mensagem no console.
 

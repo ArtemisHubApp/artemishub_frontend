@@ -19,7 +19,7 @@
 | 3 | frontend | 5 e 6 | sub-issue da frontend#2 |
 | 4 | frontend e docs | 7 | sub-issue da frontend#2 e issue no docs |
 
-Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o produto no ar. Nenhuma chamada a LLM. O spec e o plano vão no PR 2. Merge só com ok da Amanda.
+Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o produto no ar. Nas tasks 3 a 7, o QA confere a tela em celular, tablet e computador. Nenhuma chamada a LLM. O spec e o plano vão no PR 2. Merge só com ok da Amanda.
 
 ## Global Constraints
 
@@ -29,7 +29,11 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 - Paleta: `#610345 #7a171c #f6f1e8 #d98291 #f1ced4 #8f5f22 #111111`. Logo do site, com cada imagem abaixo de 60 KB. Fontes DM Sans e DM Serif Display servidas pelo app.
 - Texto da usuária e dos agentes nunca vira HTML. Só links `https`, com `rel="noopener noreferrer"`.
 - Nenhum número, pessoa, vaga ou empresa inventados na tela, exceto o placeholder aprovado.
-- WCAG 2.2 AA; 320 px sem rolagem lateral; `prefers-reduced-motion` respeitado.
+- WCAG 2.2 AA; `prefers-reduced-motion` respeitado.
+- Responsivo, do celular para cima: 320, 375, 768, 1024 e 1440 px, em pé e deitado, sem rolagem lateral nem texto cortado, e com zoom de 200%.
+  - Até 1023 px: barra no topo com o logo e navegação inferior de cinco abas, como no protótipo. A partir de 1024 px: menu lateral.
+  - Oráculo no celular: conversa em tela cheia; "Suas conversas" abre num painel; o campo fica visível com o teclado aberto (`dvh` e `safe-area`).
+  - Alvos de toque de 44 px ou mais; campos com fonte de 16 px ou mais, para o iPhone não dar zoom.
 - Logs e console sem e-mail, senha, token ou mensagem. Dados de teste só `@example.com`.
 - Textos fixos (podem mudar por pedido da Amanda):
   - Entrar: título "Mire mais alto na sua carreira" e "Entre para conversar com a Artemis."
@@ -107,7 +111,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 - Consumes: `contratos/openapi.json` da Task 2.
 - Produces: `<Estrutura>` (menu, cabeçalho e conteúdo), os componentes acima, `npm run dev|lint|tipos|tipos:conferir|test|build`; proxy de `/v1` para `ARTEMIS_API_URL` (padrão `http://127.0.0.1:8000`), só no Vite.
 
-- [ ] **Step 1: testes que falham:** `menu mostra as cinco abas e marca quatro como em breve`; `aba em breve leva ao aviso e ao botão do Oráculo`; `todos os pares de texto e fundo da paleta passam de 4,5:1`; `axe sem violação na Estrutura`; `menu funciona por teclado e fecha com Esc no celular`.
+- [ ] **Step 1: testes que falham:** `menu mostra as cinco abas e marca quatro como em breve`; `aba em breve leva ao aviso e ao botão do Oráculo`; `todos os pares de texto e fundo da paleta passam de 4,5:1`; `axe sem violação na Estrutura`; `navegação inferior até 1023 px e menu lateral a partir de 1024 px, nunca os dois`; `menu funciona por teclado`.
 - [ ] **Step 2: rodar** `npm test -- --run` → FAIL. **Step 3: implementar** com os textos e a estrutura do canvas aprovado. Logo: PNG do `artemishub_docs` reduzido. CI: título do PR, gitleaks, sem skills locais, `npm ci`, lint, tipos, `tipos:conferir`, testes e build.
 - [ ] **Step 4: rodar** `npm run lint && npm run tipos:conferir && npm test -- --run && npm run build` → passa. **Step 5: commit** `feat: scaffold do frontend com visual e CI`.
 
@@ -156,6 +160,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 | `texto com HTML, script, markdown e javascript:` | aparece literal; só `https` vira link |
 | `1.000 caracteres e contador` | 1.001 não envia |
 | `carregar mais conversas` | sem repetir |
+| `painel de conversas no celular abre, fecha com Esc e ao escolher, e devolve o foco` | conversa escolhida aparece |
 | `apagar conversa pede confirmação e foca no lugar certo` | 404 conta como apagada |
 | `nova mensagem é anunciada e axe passa` | `aria-live` |
 
@@ -172,7 +177,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 
 **Files:** Create: `e2e/jornada.spec.ts`, `playwright.config.ts`. Modify: `.github/workflows/ci.yml`, `README.md`, `AGENTS.md`. Outro repo: `artemishub_docs/docs/arquitetura/{index,backend}.md` e uma página do frontend, com issue própria.
 
-- [ ] **Step 1: teste que falha:** duas usuárias, em contextos separados: criar conta, recarregar logada, perguntar, reabrir, apagar conversa, apagar todas, apagar conta. A segunda não vê nada da primeira. Agentes com `#erro` e `#lento`. Em 320 px e 1280 px, Chromium, Firefox e WebKit.
+- [ ] **Step 1: teste que falha:** duas usuárias, em contextos separados: criar conta, recarregar logada, perguntar, reabrir, apagar conversa, apagar todas, apagar conta. A segunda não vê nada da primeira. Agentes com `#erro` e `#lento`. Nos três motores (Chromium, Firefox e WebKit) e nas cinco larguras: sem rolagem lateral, campo e Enviar visíveis, alvos de 44 px. Com mensagens longas, palavra sem espaço e celular deitado. Imagens de cada tela nas cinco larguras, anexadas ao QA.
 - [ ] **Step 2: rodar** → FAIL. **Step 3: CI** com Postgres, backend fixado por commit e agentes simulados; sem segredos reais.
 - [ ] **Step 4: rodar** `npx playwright test` → passa; `mkdocs build --strict` → passa.
 - [ ] **Step 5: commit** `test: jornada completa no navegador`.
