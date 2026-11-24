@@ -1,0 +1,103 @@
+# Design: frontend mínimo com a aba Oráculo de Carreira
+
+**Issue:** artemishub_frontend#2. Relacionadas: artemishub_frontend#3 (acessibilidade), artemishub_backend#13, artemishub_agents#36 (API dos agentes), artemishub_docs#3 (ADR-001).
+**Data:** 24/11/2026. **Estado:** telas aprovadas pela Amanda em 24/11; este documento espera aprovação.
+**Telas:** [Artemis: telas mínimas](https://claude.ai/artifact/WziZHCMtrVnno3iBK41LoU) (link privado) e o [protótipo no Figma](https://www.figma.com/make/cXm6XGdpDm8D6xx61a91Hh/).
+
+## Por que
+
+O backend já guarda contas e conversas, mas ninguém consegue usá-lo sem uma tela. A primeira versão leva a usuária do cadastro até uma conversa com a Artemis, e a equipe melhora depois, por iterações.
+
+## Objetivos
+
+1. Criar conta (com consentimento), entrar e sair.
+2. Na aba **Oráculo de Carreira**, conversar com a Artemis e reabrir conversas antigas.
+3. Apagar uma conversa, todas ou a conta.
+4. Seguir o visual do protótipo, com o logo do site.
+5. Funcionar com agentes simulados e trocar pelos reais só por configuração.
+
+## Fora do escopo
+
+Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, streaming, recuperação de senha, deploy, busca e notificações.
+
+## Anti-objetivos
+
+- Mostrar número, vaga, perfil ou porcentagem inventados.
+- Prometer privacidade que não existe ("privado e seguro").
+- Mostrar dado de uma usuária para outra no mesmo navegador.
+- Interpretar como HTML o texto da usuária ou dos agentes.
+
+## Abordagens
+
+| Abordagem | Troca | Decisão |
+|---|---|---|
+| **A. Frontend real, com agentes simulados** | respostas de mentira até a agents#36; nada é descartado | **Escolhida pela Amanda** |
+| B. Streamlit direto nos agentes | respostas reais já; sem login nem histórico, código descartado | Descartada |
+
+## Decidido
+
+- React 19, Vite, TypeScript e Tailwind 4, como o protótipo. Português do Brasil.
+- Quem fala é **Artemis**; "Oráculo de Carreira" é a aba.
+- Menu do protótipo, com as outras abas visíveis e "em breve".
+- "Suas conversas" no lugar das porcentagens; modos e microfone escondidos.
+- Texto do Oráculo (pode mudar): "Descubra quanto o mercado paga, conheça seus direitos e chegue mais preparada à sua próxima conversa."
+
+## Propostas, a confirmar
+
+- **Login só na memória:** o token não vai para `localStorage` nem cookie; recarregar a página pede login de novo. Reduz o que um script malicioso consegue roubar.
+- **Cores do site** (`#f5f2e9`, `#53063a`, `#a60c0b`) em vez das do Figma, para combinar com o logo. Contraste conferido na implementação.
+- **Sem CORS por enquanto:** em desenvolvimento, o Vite repassa `/v1` ao backend, e o navegador vê um endereço só. CORS entra se o deploy (backend#6) usar endereços diferentes.
+
+## Telas e comportamento
+
+| Tela | Comportamento |
+|---|---|
+| Entrar | erro único para e-mail ou senha errados |
+| Criar conta | texto de `GET /v1/consentimento`; sem o texto ou sem o aceite, não envia. Depois do cadastro, entra sozinha |
+| Oráculo | a conversa é criada no primeiro envio, para não deixar conversas vazias |
+| Minha conta | sair; apagar todas; apagar conta (digitar APAGAR) |
+
+- **Rotas:** `/entrar`, `/criar-conta`, `/oraculo`, `/oraculo/:id`, `/conta` e as abas em construção. Sem login, vão para `/entrar`.
+- **Enquanto a Artemis responde:** aviso "Pode levar até um minuto", envio bloqueado naquela conversa. O cliente espera 75 s. Se a rede cair ou o prazo passar, relê a conversa antes de oferecer nova tentativa, para não duplicar a pergunta.
+- **Estados:** carregando, vazia, sem resposta (pergunta gravada sem resposta), indisponível, ocupada, erro de rede. 401 volta ao login com "Sua sessão terminou", limpa tudo da memória e preserva só o texto digitado, e só se a mesma conta entrar de novo.
+- **Trocar de conversa ou de conta:** resposta que chega atrasada nunca aparece na conversa errada.
+- **Resposta:** texto puro, com quebras de linha; fontes e limites vêm no texto e são mostrados como vieram. Só links `https` viram clicáveis, com `rel="noopener noreferrer"`.
+- **Limite:** 1.000 caracteres, com contador. Aviso para não enviar dados que identifiquem a usuária.
+
+## Mudanças no backend (issue própria)
+
+| Mudança | Contrato |
+|---|---|
+| Apagar todas | `DELETE /v1/conversas` → 204; só as da usuária, inclusive com pergunta em andamento |
+| Paginação | `GET /v1/conversas?limite=50&cursor=...` → `{"itens": [...], "proximo": "..." ou null}`; limite de 1 a 100 |
+| 409 com motivo | `{"detail": "...", "codigo": "ocupada"}` (pergunta não gravada) ou `"expirada"` (pergunta gravada, resposta descartada) |
+| OpenAPI | modelos de resposta de auth e consentimento, e os erros 401, 404, 409 e 503 |
+| Agentes simulados | servidor local só para desenvolvimento, no contrato v1, com respostas marcadas como simuladas |
+
+## Estrutura e qualidade
+
+- `src/api` (cliente e tipos), `src/sessao`, `src/telas`, `src/componentes`. Telas não chamam `fetch` direto.
+- Tipos gerados do OpenAPI do backend e versionados; o CI falha se estiverem desatualizados em relação ao arquivo OpenAPI salvo.
+- Testes: Vitest e Testing Library (comportamento), axe (acessibilidade) e Playwright na jornada completa, com backend e agentes simulados.
+- WCAG 2.2 AA: teclado, foco visível, rótulos, avisos para leitor de tela, contraste, celular de 320 px sem rolagem lateral.
+- CI com lint, tipos, testes e build. Fontes e logo servidos pelo próprio app, sem chamar o Google Fonts. Um logo menor que os SVGs do site (de 0,5 a 2,4 MB).
+- Nenhum segredo no frontend e nenhum dado pessoal em teste (`@example.com`). Nenhuma mensagem no console.
+
+## Entregas
+
+1. Backend: as cinco mudanças.
+2. Frontend: scaffold, CI, visual, entrar e criar conta.
+3. Frontend: Oráculo e conta.
+4. Jornada completa com Playwright, documentação e página do site.
+
+Cada entrega passa por implementação, revisão e QA, como no backend.
+
+## Fica para quem constrói
+
+Biblioteca de rotas, forma do cursor, organização interna dos componentes e textos de erro menores.
+
+## Em aberto
+
+- Contrato do `/v1/responder` (Eduarda, agents#36).
+- Texto final do consentimento (ADR de LGPD).
+- Expiração do token em 60 minutos sem renovação: uma conversa longa pede novo login.
