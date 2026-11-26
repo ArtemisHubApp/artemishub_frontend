@@ -7,17 +7,24 @@ As regras de SDD, Git, kanban e código limpo valem para todos os repos e moram 
 ## Camadas
 
 `src/ui` → `src/aplicacao` → `src/dominio`, com `src/adaptadores` implementando as portas da aplicação.
-`src/main.tsx` é o único lugar que liga tudo. O ESLint (`eslint.config.js`) reprova import que aponta para fora:
+`src/main.tsx` é o único lugar que liga tudo.
 
-- `dominio`: sem React, sem `fetch`, sem tipo gerado; não importa outras camadas.
-- `aplicacao`: só domínio e React (sem `react-router`, sem adaptadores, sem `ui`).
-- `adaptadores`: cliente HTTP e `api/tipos.gen.ts`; nunca `ui`.
-- `ui`: `componentes` (visuais, tudo por props), `telas` (montam componentes e chamam hooks) e `catalogo`; nunca adaptadores.
+O que o ESLint (`eslint.config.js`) reprova hoje, com um exemplo por regra em `testes/lint/exemplos`:
+
+| Pasta | Reprovado |
+|---|---|
+| `src/dominio` | import (estático ou `import()`) de `aplicacao`, `adaptadores`, `ui`, `react`, `react-dom`, `react-router` e subcaminhos (`react/jsx-runtime`); JSX; `fetch`, `window.fetch`, `globalThis.fetch`, `self.fetch` |
+| `src/aplicacao` | import de `adaptadores`, `ui`, `react-dom`, `react-router` e subcaminhos; `fetch` e as mesmas variantes |
+| `src/adaptadores` | import de `ui` |
+| `src/ui` | import de `adaptadores`; `fetch` e as variantes; cor literal (hexadecimal, `rgb()`, `hsl()`, `oklch()`, `oklab()`, `lab()`, `lch()`) em valor arbitrário de classe (`bg-[...]`), em propriedade de estilo (`color`, `background`, `border`, `fill`, `stroke`, `shadow`, `outline`) e nos atributos `fill`, `stroke` e `color` |
+
+Fora do ESLint: `src/ui/estilo.test.ts` reprova cor literal em qualquer `.css` de `src/ui` que não seja `estilo.css`.
+O lint não pega import por caminho montado em tempo de execução nem tipos que vazam por reexportação; isso fica para a revisão.
 
 ## Visual
 
-- Cores, fontes, raios e sombras só como tokens em `src/ui/estilo.css`; cor hexadecimal em `.tsx` de `src/ui` reprova no lint.
-- Peça nova entra primeiro no catálogo (`/catalogo`, só em desenvolvimento); um teste falha se faltar algum componente nele.
+- Cores, fontes, raios, sombras e espaços próprios só como tokens em `src/ui/estilo.css`.
+- Peça nova entra primeiro no catálogo (`/catalogo`, só em desenvolvimento); um teste falha se faltar algum componente ou token nele.
 - Detalhes em [docs/design-system.md](docs/design-system.md).
 
 ## Comandos
