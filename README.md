@@ -18,7 +18,7 @@ Este repositório contém a **interface web** do Artemis: a experiência pela qu
 
 ## 🎨 Princípios
 
-- **Acessibilidade:** seguir as diretrizes WCAG 2.1 AA.
+- **Acessibilidade:** seguir as diretrizes WCAG 2.2 AA.
 - **Transparência:** toda resposta gerada por IA deve mostrar as fontes utilizadas.
 - **Linguagem acolhedora:** textos claros, inclusivos e sem jargão desnecessário.
 - **Responsividade:** funcionar bem em celular e desktop.
@@ -29,11 +29,53 @@ O frontend consome exclusivamente a API do [artemishub_backend](https://github.c
 
 ## 🧰 Stack
 
-A definir pela equipe. As decisões serão registradas como ADR no [artemishub_docs](https://github.com/ArtemisHubApp/artemishub_docs).
+React 19, Vite, TypeScript estrito, Tailwind 4 e React Router. Testes com Vitest, Testing Library e axe-core. Os tipos da API são gerados do OpenAPI do backend com openapi-typescript. Fontes DM Sans e DM Serif Display servidas pelo próprio app.
 
 ## ▶️ Como executar
 
-As instruções de instalação e execução serão adicionadas junto com o primeiro scaffold da aplicação.
+Pré-requisito: Node 26 (a versão está em `.nvmrc`; com nvm, `nvm use`).
+
+```bash
+npm ci
+npm run dev
+```
+
+Abra `http://localhost:5173`. O catálogo do design system fica em `http://localhost:5173/catalogo`, só no desenvolvimento.
+
+### Com o backend e os agentes simulados
+
+O Vite repassa `/v1` para a API, então o navegador vê um endereço só (sem CORS). Suba o backend seguindo o README do [artemishub_backend](https://github.com/ArtemisHubApp/artemishub_backend): Postgres, migrações, os agentes simulados e a API (seção "Agentes simulados e OpenAPI, para o frontend"). No `.env` do backend, use `ARTEMIS_ORIGEM=http://localhost:5173` e, para testar no Safari, `ARTEMIS_COOKIE_SEGURO=false`.
+
+A API é procurada em `http://127.0.0.1:8000`. Para outro endereço:
+
+```bash
+ARTEMIS_API_URL=http://127.0.0.1:9000 npm run dev
+```
+
+### Comandos
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | servidor de desenvolvimento |
+| `npm run lint` | ESLint, inclusive as fronteiras entre camadas e a proibição de cor hexadecimal nas telas |
+| `npm test -- --run` | testes uma vez (sem `--run`, fica observando) |
+| `npm run build` | confere os tipos e gera o `dist/` |
+| `npm run tipos` | gera `src/adaptadores/api/tipos.gen.ts` de `contratos/openapi.json` |
+| `npm run tipos:conferir` | falha se os tipos gerados estiverem desatualizados |
+
+O `contratos/openapi.json` é cópia do arquivo de mesmo nome no backend, que é a fonte da verdade. Mudou lá? Copie, rode `npm run tipos` e commite os dois.
+
+### Organização
+
+| Pasta | Papel |
+|---|---|
+| `src/dominio` | tipos e regras puras, sem React |
+| `src/aplicacao` | casos de uso, hooks e portas |
+| `src/adaptadores` | cliente HTTP e tipos gerados do OpenAPI |
+| `src/ui` | `componentes`, `telas`, `catalogo` e os tokens em `estilo.css` |
+| `src/main.tsx` | único ponto que liga as camadas |
+
+As dependências só apontam para dentro (`ui` → `aplicacao` → `dominio`), e o lint reprova o contrário. Tokens, componentes e como criar um novo: [docs/design-system.md](docs/design-system.md).
 
 ## 📋 Contribuindo
 
