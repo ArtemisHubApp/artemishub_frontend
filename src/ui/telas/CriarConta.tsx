@@ -1,6 +1,8 @@
 import { useEffect, useRef, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
+import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { Aviso } from '../componentes/Aviso';
+import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { Botao } from '../componentes/Botao';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
 import { Campo } from '../componentes/Campo';
@@ -9,10 +11,12 @@ import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { useCadastro } from '../formularios/Cadastro';
 import { DICA_DA_SENHA, type CampoDoCadastro } from '../formularios/errosDoCadastro';
+import { ENVIO_EM_ANDAMENTO } from '../formularios/mensagens';
 import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_ENTRAR } from '../navegacao/caminhos';
 
 export function CriarConta() {
-  const { rascunho, erros, recusa, falha, criada, enviando, mudar, enviar } = useCadastro();
+  const { enviando } = useSessao();
+  const { rascunho, erros, recusa, falha, criada, mudar, enviar } = useCadastro();
   const formulario = useRef<HTMLFormElement>(null);
   const aviso = useRef<HTMLParagraphElement>(null);
 
@@ -40,6 +44,7 @@ export function CriarConta() {
   return (
     <Cartao>
       <TituloDeSecao titulo="Criar conta" />
+      <AvisoAnunciado texto={enviando ? ENVIO_EM_ANDAMENTO : undefined} />
       <form ref={formulario} noValidate onSubmit={aoEnviar} className="flex w-full flex-col gap-5">
         <Campo rotulo="Como você quer ser chamada?" dica="Só o primeiro nome ou um apelido." autoComplete="nickname" {...ligar('nome')} />
         <Campo rotulo="E-mail" type="email" autoComplete="email" {...ligar('email')} />

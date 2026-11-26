@@ -1,9 +1,9 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { definirLargura } from '../testes/largura';
 import { montar } from '../testes/montar';
-import { adiado, conta, responder, semSessao, servidorFalso, USUARIA } from '../testes/servidorFalso';
+import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA } from '../testes/servidorFalso';
 
 const TITULO_DO_INICIO = 'Qual é o seu próximo alvo hoje?';
 const h1 = (nome: string) => screen.getByRole('heading', { level: 1, name: nome });
@@ -60,6 +60,15 @@ describe('sessão e rotas', () => {
     expect(await acharH1('Oráculo de Carreira')).toBeTruthy();
   });
 
+  it('"Carregando…" não fica para sempre: passado o prazo, é falta de conexão', async () => {
+    vi.useFakeTimers();
+    servidorFalso({ 'GET /v1/conta': nuncaResponde });
+    montar('/oraculo');
+    await act(() => vi.advanceTimersByTimeAsync(15_000));
+    expect(h1('Sem conexão')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy();
+  });
+
   it('API fora atrás do proxy: o login diz o mesmo que a recarga', async () => {
     servidorFalso({ 'GET /v1/conta': semSessao, 'POST /v1/auth/login': responder(502) });
     montar('/entrar');
@@ -109,7 +118,7 @@ describe('sessão e rotas', () => {
     expect(screen.queryByText(USUARIA.nome, { exact: false })).toBeNull();
   });
 
-  it('entrada atrasada depois de sair não traz a conta de volta', async () => {
+  it('sair pedido durante uma entrada vale depois dela: a conta não volta', async () => {
     const atrasada = adiado();
     const servidor = servidorFalso({
       'GET /v1/conta': semSessao,
@@ -121,8 +130,15 @@ describe('sessão e rotas', () => {
     servidor.rotas['GET /v1/conta'] = () => atrasada.promessa;
     const usuaria = userEvent.setup();
     await usuaria.click(screen.getByRole('button', { name: 'Entrar' }));
-    await act(() => sessao().sair());
-    await act(async () => atrasada.resolver({ status: 200, corpo: USUARIA }));
+    let saida!: Promise<void>;
+    await act(async () => {
+      saida = sessao().sair();
+    });
+    expect(servidor.quantos('POST /v1/auth/sair')).toBe(0);
+    await act(async () => {
+      atrasada.resolver({ status: 200, corpo: USUARIA });
+      await saida;
+    });
     expect(h1('Mire mais alto na sua carreira')).toBeTruthy();
     expect(screen.queryByText(USUARIA.nome, { exact: false })).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();

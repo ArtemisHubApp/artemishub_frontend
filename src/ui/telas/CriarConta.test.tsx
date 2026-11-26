@@ -1,13 +1,14 @@
-import { act, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { montar } from '../../testes/montar';
-import { adiado, conta, responder, semSessao, servidorFalso, USUARIA } from '../../testes/servidorFalso';
+import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA } from '../../testes/servidorFalso';
 
 const ROTULO_DO_NOME = 'Como você quer ser chamada?';
 const ACEITE = 'Li e concordo com o Aviso de Privacidade';
 const SENHA = 'senha-segura';
+const EM_ANDAMENTO = 'Há um envio em andamento. Aguarde.';
 
 function servidorDeCadastro() {
   const servidor = servidorFalso({
@@ -265,6 +266,9 @@ describe('CriarConta', () => {
       await usuaria.click(link('Criar conta'));
       expect(erroDoCampo('E-mail')).toBe('Este e-mail já tem conta. Entre ou use outro.');
       expect(campo('E-mail').value).toBe(USUARIA.email);
+      expect(campo(ROTULO_DO_NOME).value).toBe(USUARIA.nome);
+      // A senha não fica guardada de uma recusa que ela não estava vendo.
+      expect(campo('Senha').value).toBe('');
 
       // Visto o motivo, sair do cadastro apaga tudo como antes.
       await usuaria.click(link('Entrar'));
@@ -280,6 +284,43 @@ describe('CriarConta', () => {
       await usuaria.click(link('Voltar'));
       expect(screen.getByRole('alert').textContent).toBe('A Artemis está fora do ar no momento. Tente de novo em instantes.');
       expect(campo('E-mail').value).toBe(USUARIA.email);
+      expect(campo('Senha').value).toBe(SENHA);
+      expect(botao().getAttribute('aria-busy')).toBeNull();
+    });
+
+    it('com o cadastro pendente, Entrar fica bloqueado e avisa; nenhum segundo POST que grave cookie', async () => {
+      const { servidor, usuaria } = await enviarEEsperar();
+      await usuaria.click(link('Entrar'));
+      expect(await screen.findByText(EM_ANDAMENTO)).toBeTruthy();
+      await usuaria.type(campo('E-mail'), 'b@example.com');
+      await usuaria.type(campo('Senha'), 'senha-segura{Enter}');
+      const entrar = screen.getByRole('button', { name: 'Entrar' });
+      expect(entrar.getAttribute('aria-busy')).toBe('true');
+      await usuaria.click(entrar);
+      expect(servidor.quantos('POST /v1/auth/login')).toBe(0);
+    });
+
+    it('se desfazer o login automático falha, a tela mostra a sessão que está aberta', async () => {
+      const login = adiado();
+      const { servidor, usuaria, concluir } = await enviarEEsperar();
+      servidor.rotas['POST /v1/auth/login'] = () => login.promessa;
+      servidor.rotas['POST /v1/auth/sair'] = () => 'sem-rede';
+      await concluir();
+      await usuaria.click(link('Entrar'));
+      servidor.rotas['GET /v1/conta'] = conta();
+      await act(async () => login.resolver({ status: 200, corpo: {} }));
+      expect(await screen.findByRole('heading', { level: 1, name: 'Qual é o seu próximo alvo hoje?' })).toBeTruthy();
+      expect(screen.queryByText('Conta criada. Entre para continuar.')).toBeNull();
+    });
+
+    it('o prazo do cadastro libera o envio', async () => {
+      servidorDeCadastro().rotas['POST /v1/auth/cadastro'] = nuncaResponde;
+      montar('/criar-conta');
+      await preencher();
+      vi.useFakeTimers();
+      fireEvent.click(botao());
+      await act(() => vi.advanceTimersByTimeAsync(15_000));
+      expect(screen.getByRole('alert').textContent).toMatch(/Confira sua conexão/);
       expect(botao().getAttribute('aria-busy')).toBeNull();
     });
   });

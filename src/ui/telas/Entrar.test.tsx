@@ -1,9 +1,9 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { montar } from '../../testes/montar';
-import { adiado, conta, responder, semSessao, servidorFalso, USUARIA } from '../../testes/servidorFalso';
+import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA } from '../../testes/servidorFalso';
 
 const SENHA = 'senha-segura';
 const TOKEN = 'token-que-nao-se-guarda';
@@ -120,5 +120,97 @@ describe('Entrar', () => {
     montar('/entrar', { voltarPara });
     await preencherEEntrar();
     expect(await inicio()).toBeTruthy();
+  });
+
+  describe('login que demora e ela muda de tela', () => {
+    const outra = { ...USUARIA, id: '22222222-2222-4222-8222-222222222222', nome: 'Marina' };
+    const link = (nome: string) => screen.getByRole('link', { name: nome });
+    const titulo = () => screen.getByRole('heading', { level: 1 }).textContent;
+    const botao = (nome: string) => screen.getByRole<HTMLButtonElement>('button', { name: nome });
+
+    async function enviarEEsperar() {
+      const resposta = adiado();
+      const servidor = servidorFalso({
+        'GET /v1/conta': semSessao,
+        'POST /v1/auth/login': () => resposta.promessa,
+        'POST /v1/auth/sair': responder(204),
+        'POST /v1/auth/cadastro': responder(201, {}),
+      });
+      montar('/entrar');
+      const usuaria = await preencherEEntrar();
+      const concluir = async (status = 200) => {
+        if (status === 200) servidor.rotas['GET /v1/conta'] = conta(outra);
+        await act(async () => resposta.resolver({ status, corpo: {} }));
+      };
+      return { servidor, usuaria, concluir };
+    }
+
+    it('ir a Criar conta e voltar não libera um segundo login nem um cadastro', async () => {
+      const { servidor, usuaria, concluir } = await enviarEEsperar();
+      await usuaria.click(link('Criar conta'));
+      expect(await screen.findByText('Há um envio em andamento. Aguarde.')).toBeTruthy();
+      await usuaria.type(screen.getByLabelText('Como você quer ser chamada?'), 'Bia');
+      await usuaria.type(screen.getByLabelText('E-mail'), 'b@example.com');
+      await usuaria.type(screen.getByLabelText('Senha'), SENHA);
+      await usuaria.click(screen.getByRole('checkbox'));
+      await usuaria.type(screen.getByLabelText('Senha'), '{Enter}');
+      expect(botao('Criar conta').getAttribute('aria-busy')).toBe('true');
+
+      await usuaria.click(link('Entrar'));
+      await usuaria.type(screen.getByLabelText('E-mail'), 'b@example.com');
+      await usuaria.type(screen.getByLabelText('Senha'), `${SENHA}{Enter}`);
+      expect(botao('Entrar').getAttribute('aria-busy')).toBe('true');
+      expect(servidor.quantos('POST /v1/auth/login')).toBe(1);
+      expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(0);
+
+      // Voltou a Entrar e está esperando: entra com a conta que o cookie tem.
+      await concluir();
+      expect(await inicio()).toBeTruthy();
+      expect(screen.getByText('Marina', { exact: false })).toBeTruthy();
+    });
+
+    it('quem ficou em Criar conta não é puxada, e a sessão é desfeita', async () => {
+      const { servidor, usuaria, concluir } = await enviarEEsperar();
+      await usuaria.click(link('Criar conta'));
+      await concluir();
+      expect(titulo()).toBe('Criar conta');
+      expect(servidor.quantos('POST /v1/auth/sair')).toBe(1);
+      expect(screen.queryByText('Há um envio em andamento. Aguarde.')).toBeNull();
+    });
+
+    it('recusa que chega depois de ela voltar aparece na tela', async () => {
+      const { usuaria, concluir } = await enviarEEsperar();
+      await usuaria.click(link('Criar conta'));
+      await usuaria.click(link('Entrar'));
+      await concluir(401);
+      expect(screen.getByRole('alert').textContent).toBe('E-mail ou senha incorretos.');
+      expect(botao('Entrar').getAttribute('aria-busy')).toBeNull();
+    });
+  });
+
+  describe('login sem resposta no prazo', () => {
+    async function estourarOPrazo(contaDepois: Parameters<typeof servidorFalso>[0][string]) {
+      const servidor = servidorFalso({ 'GET /v1/conta': semSessao, 'POST /v1/auth/login': nuncaResponde });
+      montar('/entrar');
+      const usuaria = userEvent.setup();
+      await usuaria.type(await screen.findByLabelText('E-mail'), USUARIA.email);
+      await usuaria.type(screen.getByLabelText('Senha'), SENHA);
+      servidor.rotas['GET /v1/conta'] = contaDepois;
+      vi.useFakeTimers();
+      fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+      await act(() => vi.advanceTimersByTimeAsync(15_000));
+      vi.useRealTimers();
+    }
+
+    it('confere a conta: se o cookie foi gravado, mostra a sessão aberta', async () => {
+      await estourarOPrazo(conta());
+      expect(await inicio()).toBeTruthy();
+    });
+
+    it('confere a conta: sem sessão, avisa da conexão e libera o envio', async () => {
+      await estourarOPrazo(semSessao);
+      expect((await screen.findByRole('alert')).textContent).toMatch(/Confira sua conexão/);
+      expect(screen.getByRole('button', { name: 'Entrar' }).getAttribute('aria-busy')).toBeNull();
+    });
   });
 });

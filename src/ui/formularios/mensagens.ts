@@ -11,3 +11,11 @@ export function mensagemDeFalha(erro: unknown): string {
   if (semResposta(erro)) return SEM_CONEXAO;
   return erro instanceof ErroApi && erro.status >= 500 ? FORA_DO_AR : ERRO_INESPERADO;
 }
+
+export const ENVIO_EM_ANDAMENTO = 'Há um envio em andamento. Aguarde.';
+
+/** Um erro só, sem dizer se foi o e-mail ou a senha. */
+export function mensagemDoLogin(erro: unknown): string {
+  const recusado = erro instanceof ErroApi && (erro.status === 401 || erro.status === 422);
+  return recusado ? 'E-mail ou senha incorretos.' : mensagemDeFalha(erro);
+}

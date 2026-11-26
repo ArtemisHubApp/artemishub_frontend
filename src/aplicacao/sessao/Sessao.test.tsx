@@ -3,8 +3,11 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { adiado, USUARIA } from '../../testes/servidorFalso';
 import type { Usuaria } from '../../dominio/usuaria';
+import { ErroApi } from '../erros';
 import type { PortaSessao } from './PortaSessao';
 import { SessaoProvider, useSessao } from './Sessao';
+
+const DADOS = { nome: 'Ju', email: 'a@example.com', senha: 'senha-segura', consentimento: true };
 
 function portaFalsa(trocas: Partial<PortaSessao> = {}) {
   let avisar = () => {};
@@ -41,21 +44,53 @@ describe('useSessao', () => {
     expect(result.current).toMatchObject({ carregando: false, usuaria: USUARIA, expirou: false });
   });
 
-  it('sair limpa a usuária e ignora a resposta de um entrar atrasado', async () => {
-    const atrasada = adiado<Usuaria | null>();
-    const obterUsuaria = vi.fn().mockResolvedValueOnce(null).mockReturnValueOnce(atrasada.promessa);
-    const { porta } = portaFalsa({ obterUsuaria });
+  it('uma operação que grava cookie por vez: o segundo login é ignorado enquanto o primeiro não volta', async () => {
+    const login = adiado<undefined>();
+    const entrar = vi.fn(() => login.promessa);
+    const { porta } = portaFalsa({ obterUsuaria: vi.fn().mockResolvedValueOnce(null).mockResolvedValue(USUARIA), entrar });
     const { result } = await montarSessao(porta);
-    let entrada!: Promise<void>;
     await act(async () => {
-      entrada = result.current.entrar('juliana@example.com', 'senha-segura');
+      void result.current.entrar('a@example.com', 'senha-segura', () => true);
+      void result.current.entrar('b@example.com', 'senha-segura', () => true);
     });
-    await act(() => result.current.sair());
+    await act(() => result.current.criarConta(DADOS, () => true));
+    expect(result.current.enviando).toBe(true);
+    expect(entrar).toHaveBeenCalledOnce();
+    expect(porta.cadastrar).not.toHaveBeenCalled();
+    await act(async () => login.resolver(undefined));
+    expect(result.current).toMatchObject({ enviando: false, usuaria: USUARIA });
+  });
+
+  it('sair espera o login pendente, para o cookie dele não chegar depois', async () => {
+    const login = adiado<undefined>();
+    const { porta } = portaFalsa({
+      obterUsuaria: vi.fn().mockResolvedValueOnce(null).mockResolvedValue(USUARIA),
+      entrar: () => login.promessa,
+    });
+    const { result } = await montarSessao(porta);
+    let saida!: Promise<void>;
     await act(async () => {
-      atrasada.resolver(USUARIA);
-      await entrada;
+      void result.current.entrar('a@example.com', 'senha-segura', () => true);
+      saida = result.current.sair();
     });
-    expect(result.current.usuaria).toBeNull();
+    expect(porta.sair).not.toHaveBeenCalled();
+    await act(async () => {
+      login.resolver(undefined);
+      await saida;
+    });
+    expect(porta.sair).toHaveBeenCalledOnce();
+    expect(result.current).toMatchObject({ usuaria: null, saiu: true });
+  });
+
+  it.each([
+    ['o login não respondeu e a conferência também não', vi.fn().mockRejectedValue(new ErroApi(0, undefined, true))],
+    ['o login foi aceito e a conferência falhou', vi.fn().mockResolvedValue(undefined)],
+  ])('sem saber se há sessão (%s), não mostra o login como se não houvesse', async (_, entrar) => {
+    const obterUsuaria = vi.fn().mockResolvedValueOnce(null).mockRejectedValue(new ErroApi(0, undefined, true));
+    const { porta } = portaFalsa({ obterUsuaria, entrar });
+    const { result } = await montarSessao(porta);
+    await act(() => result.current.entrar('a@example.com', 'senha-segura', () => true));
+    expect(result.current.falha).not.toBeNull();
   });
 
   it('sair que falha não desloga', async () => {

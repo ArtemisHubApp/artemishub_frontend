@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { Estrutura } from './componentes/Estrutura';
 import { EstruturaPublica } from './componentes/EstruturaPublica';
 import { CadastroProvider } from './formularios/Cadastro';
+import { LoginProvider } from './formularios/Login';
 import { ABAS, CAMINHO_DO_INICIO, CAMINHO_DO_ORACULO } from './navegacao/abas';
 import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA, CAMINHO_DE_ENTRAR } from './navegacao/caminhos';
 import { SoComSessao, SoSemSessao } from './navegacao/guardas';
@@ -51,37 +52,39 @@ export function App() {
   useTrocaDeTela(abaDe(pathname)?.nome ?? TITULOS_SEM_ABA[pathname] ?? '');
   return (
     <CadastroProvider>
-      <Routes>
-        {Catalogo && (
-          <Route
-            path="/catalogo/*"
-            element={
-              <Suspense>
-                <Catalogo />
-              </Suspense>
-            }
-          />
-        )}
-        <Route element={<TelasPublicas />}>
-          <Route path={CAMINHO_DA_PRIVACIDADE} element={<Privacidade />} />
-        </Route>
-        <Route element={<SoSemSessao />}>
+      <LoginProvider>
+        <Routes>
+          {Catalogo && (
+            <Route
+              path="/catalogo/*"
+              element={
+                <Suspense>
+                  <Catalogo />
+                </Suspense>
+              }
+            />
+          )}
           <Route element={<TelasPublicas />}>
-            <Route path={CAMINHO_DE_ENTRAR} element={<Entrar />} />
-            <Route path={CAMINHO_DE_CRIAR_CONTA} element={<CriarConta />} />
+            <Route path={CAMINHO_DA_PRIVACIDADE} element={<Privacidade />} />
           </Route>
-        </Route>
-        <Route element={<SoComSessao />}>
-          <Route element={<TelasComAbas />}>
-            <Route path={CAMINHO_DO_INICIO} element={<Inicio />} />
-            <Route path={CAMINHO_DO_ORACULO} element={<Oraculo />} />
-            {ABAS.filter((aba) => aba.emBreve).map((aba) => (
-              <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />
-            ))}
+          <Route element={<SoSemSessao />}>
+            <Route element={<TelasPublicas />}>
+              <Route path={CAMINHO_DE_ENTRAR} element={<Entrar />} />
+              <Route path={CAMINHO_DE_CRIAR_CONTA} element={<CriarConta />} />
+            </Route>
           </Route>
-        </Route>
-        <Route path="*" element={<Navigate to={CAMINHO_DO_INICIO} replace />} />
-      </Routes>
+          <Route element={<SoComSessao />}>
+            <Route element={<TelasComAbas />}>
+              <Route path={CAMINHO_DO_INICIO} element={<Inicio />} />
+              <Route path={CAMINHO_DO_ORACULO} element={<Oraculo />} />
+              {ABAS.filter((aba) => aba.emBreve).map((aba) => (
+                <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />
+              ))}
+            </Route>
+          </Route>
+          <Route path="*" element={<Navigate to={CAMINHO_DO_INICIO} replace />} />
+        </Routes>
+      </LoginProvider>
     </CadastroProvider>
   );
 }

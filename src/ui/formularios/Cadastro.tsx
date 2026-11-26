@@ -1,8 +1,9 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { ContaCriadaSemSessao } from '../../aplicacao/erros';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { useEnvioUnico } from '../../aplicacao/useEnvioUnico';
+import { useOndeEla } from '../navegacao/useOndeEla';
 import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA, CAMINHO_DE_ENTRAR } from '../navegacao/caminhos';
 import { conferirCadastro, errosDaApi, type CampoDoCadastro, type ErrosDoCadastro } from './errosDoCadastro';
 import { mensagemDeFalha } from './mensagens';
@@ -29,17 +30,13 @@ const SEM_RESULTADO: Resultado = { erros: {} };
  * nunca vai para o navegador guardar) e o resultado continuam valendo se ela for ao Aviso ou a Entrar.
  */
 function useEstadoDoCadastro() {
-  const { criarConta, usuaria } = useSessao();
+  const { criarConta, usuaria, enviando: sessaoOcupada } = useSessao();
+  const estaEm = useOndeEla();
   const { pathname } = useLocation();
   const { enviando, enviar: umDeCadaVez } = useEnvioUnico();
   const [rascunho, setRascunho] = useState(VAZIO);
   const [resultado, setResultado] = useState(SEM_RESULTADO);
   const [caminhoAnterior, setCaminhoAnterior] = useState(pathname);
-  /** Lido quando a API responde, para saber onde ela está nessa hora. */
-  const caminho = useRef(pathname);
-  useEffect(() => {
-    caminho.current = pathname;
-  }, [pathname]);
 
   const recusado = resultado.falha !== undefined || Object.values(resultado.erros).some(Boolean);
   const porVer = recusado && !resultado.vista;
@@ -54,6 +51,9 @@ function useEstadoDoCadastro() {
   if (usuaria && temOQueEsquecer) {
     setRascunho(VAZIO);
     setResultado(SEM_RESULTADO);
+  } else if (porVer && !noCadastro && rascunho.senha) {
+    // Recusa que ela não está vendo: nome e e-mail esperam por ela; a senha não.
+    setRascunho({ ...rascunho, senha: '' });
   } else if (porVer && pathname === CAMINHO_DE_CRIAR_CONTA) {
     setResultado({ ...resultado, vista: true });
   } else if (!noCadastro && !enviando && !porVer && !resultado.criada && temOQueEsquecer) {
@@ -72,7 +72,6 @@ function useEstadoDoCadastro() {
     rascunho,
     ...resultado,
     porVer,
-    enviando,
     mudar(mudanca: Partial<typeof VAZIO>) {
       setRascunho((atual) => ({ ...atual, ...mudanca }));
       const limpos = Object.fromEntries(Object.keys(mudanca).map((campo) => [campo, undefined]));
@@ -80,12 +79,12 @@ function useEstadoDoCadastro() {
     },
     enviar() {
       const { aceito, ...dados } = rascunho;
-      if (!aceito) return;
+      if (!aceito || sessaoOcupada) return;
       void umDeCadaVez(async () => {
         setResultado(SEM_RESULTADO);
         if (recusar(conferirCadastro(dados))) return;
         try {
-          await criarConta({ ...dados, consentimento: aceito }, () => TELAS_DO_CADASTRO.includes(caminho.current));
+          await criarConta({ ...dados, consentimento: aceito }, () => estaEm(TELAS_DO_CADASTRO));
         } catch (erro) {
           if (erro instanceof ContaCriadaSemSessao) {
             setRascunho(VAZIO);
