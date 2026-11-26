@@ -57,6 +57,7 @@ Outras abas (aparecem como "em breve"), voz, botões de modo, currículo, stream
 | Criar conta | caixa "Li e concordo com o Aviso de Privacidade", numa linha só, com link discreto. Sem o aceite, não envia. Depois do cadastro, entra sozinha |
 | Aviso de Privacidade | pública; texto de `GET /v1/consentimento`. Abrir e voltar não perde o que foi digitado no cadastro |
 | Oráculo | a conversa é criada no primeiro envio, para não deixar conversas vazias |
+| Início (aba "Meus Alvos") | saudação conforme a hora, com o nome ("Boa tarde, Juliana"), o título "Qual é o seu próximo alvo hoje?" e o botão "Conversar no Oráculo". É onde ela cai depois do login. O cartão "Alvo principal" e a data ficam fora até existirem alvos (decisão da Amanda em 26/11) |
 | Minha conta | nome (editável) e e-mail; sair; apagar todas; apagar conta (digitar APAGAR) |
 
 - **Rotas:** `/entrar`, `/criar-conta`, `/privacidade`, `/oraculo`, `/oraculo/:id`, `/conta` e as abas em construção. Sem login, vão para `/entrar`.

@@ -127,7 +127,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 
 ### Task 4 (frontend): conta e sessão
 
-**Files:** Create: `src/adaptadores/api/cliente.ts`, `src/aplicacao/erros.ts`, `src/aplicacao/sessao/Sessao.tsx`, `src/ui/telas/{Entrar,CriarConta,Privacidade}.tsx`. Test: ao lado de cada um.
+**Files:** Create: `src/adaptadores/api/cliente.ts`, `src/aplicacao/erros.ts`, `src/aplicacao/sessao/Sessao.tsx`, `src/ui/telas/{Entrar,CriarConta,Privacidade,Inicio}.tsx`. Test: ao lado de cada um.
 
 **Interfaces:**
 - Produces: `api.<rota>()` tipado, com `AbortSignal` e `ErroApi(status, codigo?, rede)`; `useSessao(): { usuaria: {id, nome, email} | null, carregando, entrar, criarConta, sair, expirou }`; rotas protegidas.
@@ -136,13 +136,14 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 
 | Teste | Resultado |
 |---|---|
-| `abre logada quando GET /v1/conta responde 200` | vai ao Oráculo, sem piscar o login |
+| `abre logada quando GET /v1/conta responde 200` | vai ao Início, sem piscar o login |
 | `sem sessão vai para /entrar e volta à rota pedida` | só rotas internas; `//outro.site` é ignorado |
 | `login errado mostra erro único e foca no aviso` | texto "E-mail ou senha incorretos." |
 | `criar conta exige o aceite, que começa desmarcado` | sem ele, não envia; uma linha só, com o link |
 | `aviso de privacidade é público e mostra o texto da API` | falha de rede oferece tentar de novo |
 | `abrir o aviso e voltar mantém o cadastro` | e-mail preservado; a senha só na memória |
 | `nome obrigatório: vazio, só espaços e 41 caracteres` | mensagem clara; rótulo "Como você quer ser chamada?" |
+| `Início saúda pelo nome conforme a hora` (5h às 11h59 "Bom dia", 12h às 17h59 "Boa tarde", senão "Boa noite") | título "Qual é o seu próximo alvo hoje?" e botão que leva ao Oráculo; sem cartão nem data; aba Início deixa de ser "em breve", e sobram três |
 | `criar conta entra sozinha`; `e-mail repetido`; `senha de 7 caracteres` | mensagens claras, sem apagar o e-mail |
 | `duplo envio faz um pedido` | um |
 | `sair apaga tudo da memória e ignora respostas atrasadas` | nada da conta anterior na tela seguinte |
