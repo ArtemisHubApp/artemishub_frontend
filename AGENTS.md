@@ -42,5 +42,7 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 
 ## Cuidados
 
+- Resposta 401 de rota protegida encerra a sessão sozinha (`criarApi` avisa o `SessaoProvider`). Rota nova protegida passa por
+  `naSessao`, que também descarta resposta de antes de entrar ou sair. Não leia o corpo do login: ele traz o token.
 - Dados de teste só com `@example.com`. Nada de token, e-mail ou mensagem no console.
 - Versões das dependências fixas no `package.json`, sem `^` nem `~`.

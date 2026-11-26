@@ -14,7 +14,7 @@ As cores padrão do Tailwind foram removidas, então só existem as do Artemis.
 | `fundo` | fundo da página (creme) | `#f5f2e9` |
 | `fundo-alternativo` | campo desabilitado, faixas (creme escuro) | `#ece6d6` |
 | `superficie` | cartões, menu, campos | `#ffffff` |
-| `superficie-suave` | cartão suave, aviso de informação | `#f2e2e8` |
+| `superficie-suave` | cartão suave, hover do botão de contorno | `#f2e2e8` |
 | `destaque` | realce rosado: hover do botão suave (depois, conversa escolhida e mensagem da usuária) | `#e9cfd9` |
 | `texto` | texto principal (tinta) | `#2a1020` |
 | `texto-suave` | texto secundário | `#5a4650` |
@@ -39,17 +39,25 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | Componente | Variantes e estados |
 |---|---|
 | `Botao` e `BotaoLink` | `primario`, `contorno`, `suave`; desabilitado e `carregando`. `BotaoLink` navega |
-| `Campo` | rótulo visível, `dica`, `erro` (ligado por `aria-describedby`), desabilitado; fonte de 16 px |
+| `Campo` | rótulo visível, `dica`, `erro` (ligado por `aria-describedby` e anunciado com `role="alert"`), desabilitado; fonte de 16 px |
+| `CaixaDeAceite` | aceite de um documento, com o link fora do rótulo, para abrir sem marcar |
+| `LinkDeTexto` | link em textos e formulários, alvo de 44 px |
+| `FalhaDeConexao` | `Aviso` de erro e botão "Tentar de novo" |
+| `EstruturaPublica` | moldura sem menu (entrar, criar conta, aviso, espera pela sessão): marca e `main` centrados |
 | `Cartao` | `superficie` e `suave`; é um bloco (`div`), sem região própria |
-| `Aviso` | `erro` (`role="alert"`) e `informacao` (`role="status"`) |
+| `Aviso` | `erro` (vermelho, `role="alert"`) e `informacao` (ameixa, `role="status"`). Só texto em negrito, sem caixa nem borda, para não parecer botão nem campo; `ref` leva o foco até ele (erro de formulário) |
 | `TituloDeSecao` | `nivel` 1 (padrão, recebe o foco ao trocar de tela), 2 ou 3; `sobretitulo` e `descricao` opcionais |
 | `Icone` | ícones de traço decorativos, pelo nome |
 | `Marca` | logo `grande` e `pequena`; texto alternativo "Artemis Hub" |
 | `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rotulo` só para o catálogo |
 | `NavegacaoInferior` | celular e tablet, nomes curtos, flutuante sobre a área segura; `rotulo` só para o catálogo |
-| `Estrutura` | link para pular ao conteúdo, cabeçalho, menu e `main`; nunca os dois menus; título da página "<tela> · Artemis" e foco no `h1` ao trocar de tela |
+| `Estrutura` | link para pular ao conteúdo, cabeçalho, menu e `main`; nunca os dois menus |
 
 Todos têm foco visível (contorno ameixa de 3 px afastado 2 px, com 3:1 ou mais sobre todo fundo da paleta, conferido em `contraste.test.ts`; a cor do contorno é fixa em todo elemento, para `transition-colors` não animá-la a partir da cor do texto), alvos de 44 px ou mais e respeitam `prefers-reduced-motion`. Os itens dos dois menus usam a mesma `classesDoItem` (`src/ui/navegacao`).
+
+O título da página ("<tela> · Artemis", sem repetir o nome quando a tela já o tem) e o foco no `h1` ao trocar de tela vêm de
+`useTrocaDeTela`, chamado uma vez no `App`. As molduras de página inteira do catálogo são rotas de desenvolvimento
+(`/catalogo/estrutura` e `/catalogo/estrutura-publica`), mostradas em iframe sem precisar de sessão.
 
 ## Como criar um componente
 

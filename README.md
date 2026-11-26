@@ -52,6 +52,8 @@ A API é procurada em `http://127.0.0.1:8000`. Para outro endereço:
 ARTEMIS_API_URL=http://127.0.0.1:9000 npm run dev
 ```
 
+A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda o token. Telas: `/entrar`, `/criar-conta`, `/privacidade` (pública), `/alvos` (Início, para onde vai depois do login), `/oraculo` e as abas em breve. Ainda não há botão de sair; ele vem com a tela Minha conta.
+
 ### Comandos
 
 | Comando | O que faz |
@@ -70,7 +72,7 @@ O `contratos/openapi.json` é cópia do arquivo de mesmo nome no backend, que é
 | Pasta | Papel |
 |---|---|
 | `src/dominio` | tipos e regras puras, sem React |
-| `src/aplicacao` | casos de uso, hooks e portas |
+| `src/aplicacao` | casos de uso, hooks e portas (`PortaSessao`, `useSessao`) |
 | `src/adaptadores` | cliente HTTP e tipos gerados do OpenAPI |
 | `src/ui` | `componentes`, `telas`, `catalogo` e os tokens em `estilo.css` |
 | `src/main.tsx` | único ponto que liga as camadas |
