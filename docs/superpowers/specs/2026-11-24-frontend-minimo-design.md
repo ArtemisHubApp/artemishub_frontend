@@ -58,7 +58,7 @@ Outras abas (aparecem como "em breve"), voz, botões de modo, currículo, stream
 | Aviso de Privacidade | pública; texto de `GET /v1/consentimento`. Abrir e voltar não perde o que foi digitado no cadastro |
 | Oráculo | a conversa é criada no primeiro envio, para não deixar conversas vazias |
 | Início (aba "Meus Alvos") | saudação conforme a hora, com o nome ("Boa tarde, Juliana"), o título "Qual é o seu próximo alvo hoje?" e o botão "Conversar no Oráculo". É onde ela cai depois do login. O cartão "Alvo principal" e a data ficam fora até existirem alvos (decisão da Amanda em 26/11) |
-| Minha conta | nome (editável) e e-mail; sair; apagar todas; apagar conta (digitar APAGAR) |
+| Minha conta | nome (editável) e e-mail; sair; apagar todas; apagar conta (digitar APAGAR). Antecipado para a entrega 2 (decisão da Amanda em 26/11): o avatar, nome e e-mail só para leitura e o Sair; o restante segue na entrega 3 |
 
 - **Rotas:** `/entrar`, `/criar-conta`, `/privacidade`, `/oraculo`, `/oraculo/:id`, `/conta` e as abas em construção. Sem login, vão para `/entrar`.
 - **Enquanto a Artemis responde:** aviso "Pode levar até um minuto", envio bloqueado naquela conversa. O cliente espera 75 s. Se a rede cair ou o prazo passar, relê a conversa antes de oferecer nova tentativa, para não duplicar a pergunta.
@@ -91,7 +91,7 @@ Outras abas (aparecem como "em breve"), voz, botões de modo, currículo, stream
 ## Entregas
 
 1. Backend: as mudanças da tabela.
-2. Frontend: scaffold, CI, visual, entrar e criar conta.
+2. Frontend: scaffold, CI, visual, entrar e criar conta, com o avatar e o Sair.
 3. Frontend: Oráculo e conta.
 4. Jornada completa com Playwright, documentação e página do site.
 

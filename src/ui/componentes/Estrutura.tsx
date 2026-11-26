@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Aba } from '../navegacao/abas';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
+import { AtalhoDaConta } from './AtalhoDaConta';
 import { Marca } from './Marca';
 import { MenuLateral } from './MenuLateral';
 import { NavegacaoInferior } from './NavegacaoInferior';
@@ -8,6 +9,8 @@ import { NavegacaoInferior } from './NavegacaoInferior';
 interface PropsDaEstrutura {
   abas: readonly Aba[];
   titulo: string;
+  /** Iniciais do avatar que leva a Minha conta. */
+  iniciais: string;
   children: ReactNode;
 }
 
@@ -16,14 +19,14 @@ const PULAR =
   'focus:bg-acao focus:px-5 focus:py-3 focus:font-bold focus:text-texto-sobre-acao';
 
 /** Moldura das telas logadas: menu lateral no computador ou navegação inferior, nunca os dois. */
-export function Estrutura({ abas, titulo, children }: PropsDaEstrutura) {
+export function Estrutura({ abas, titulo, iniciais, children }: PropsDaEstrutura) {
   const telaLarga = useTelaLarga();
   return (
     <div className="flex min-h-dvh">
       <a href="#conteudo" className={PULAR}>
         Pular para o conteúdo
       </a>
-      {telaLarga && <MenuLateral abas={abas} />}
+      {telaLarga && <MenuLateral abas={abas} rodape={<AtalhoDaConta iniciais={iniciais} formato="lateral" />} />}
       <div className="flex min-w-0 flex-1 flex-col">
         {telaLarga ? (
           <header className="flex min-h-16 items-center border-b border-borda px-seguro">
@@ -34,8 +37,9 @@ export function Estrutura({ abas, titulo, children }: PropsDaEstrutura) {
             </p>
           </header>
         ) : (
-          <header className="flex min-h-14 items-center border-b border-borda bg-superficie px-seguro pt-[env(safe-area-inset-top)]">
+          <header className="flex min-h-14 items-center justify-between gap-3 border-b border-borda bg-superficie px-seguro pt-[env(safe-area-inset-top)]">
             <Marca tamanho="pequena" />
+            <AtalhoDaConta iniciais={iniciais} formato="topo" />
           </header>
         )}
         <main

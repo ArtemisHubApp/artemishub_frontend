@@ -1,13 +1,16 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
+import { useSessao } from '../aplicacao/sessao/Sessao';
+import { iniciais } from '../dominio/iniciais';
 import { Estrutura } from './componentes/Estrutura';
 import { EstruturaPublica } from './componentes/EstruturaPublica';
 import { CadastroProvider } from './formularios/Cadastro';
 import { LoginProvider } from './formularios/Login';
 import { ABAS, CAMINHO_DO_INICIO, CAMINHO_DO_ORACULO } from './navegacao/abas';
-import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA, CAMINHO_DE_ENTRAR } from './navegacao/caminhos';
+import { CAMINHO_DA_CONTA, CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA, CAMINHO_DE_ENTRAR } from './navegacao/caminhos';
 import { SoComSessao, SoSemSessao } from './navegacao/guardas';
 import { useTrocaDeTela } from './navegacao/useTrocaDeTela';
+import { Conta } from './telas/Conta';
 import { CriarConta } from './telas/CriarConta';
 import { EmBreve } from './telas/EmBreve';
 import { Entrar } from './telas/Entrar';
@@ -24,16 +27,19 @@ const TITULOS_SEM_ABA: Record<string, string> = {
   [CAMINHO_DE_ENTRAR]: 'Entrar',
   [CAMINHO_DE_CRIAR_CONTA]: 'Criar conta',
   [CAMINHO_DA_PRIVACIDADE]: 'Aviso de Privacidade',
+  [CAMINHO_DA_CONTA]: 'Minha conta',
 };
 
-function abaDe(caminho: string) {
-  return ABAS.find((aba) => caminho === aba.caminho || caminho.startsWith(`${aba.caminho}/`));
+function tituloDe(caminho: string): string {
+  const aba = ABAS.find((item) => caminho === item.caminho || caminho.startsWith(`${item.caminho}/`));
+  return aba?.nome ?? TITULOS_SEM_ABA[caminho] ?? '';
 }
 
 function TelasComAbas() {
   const { pathname } = useLocation();
+  const { usuaria } = useSessao();
   return (
-    <Estrutura abas={ABAS} titulo={abaDe(pathname)?.nome ?? ''}>
+    <Estrutura abas={ABAS} titulo={tituloDe(pathname)} iniciais={iniciais(usuaria?.nome ?? '')}>
       <Outlet />
     </Estrutura>
   );
@@ -49,7 +55,7 @@ function TelasPublicas() {
 
 export function App() {
   const { pathname } = useLocation();
-  useTrocaDeTela(abaDe(pathname)?.nome ?? TITULOS_SEM_ABA[pathname] ?? '');
+  useTrocaDeTela(tituloDe(pathname));
   return (
     <CadastroProvider>
       <LoginProvider>
@@ -77,6 +83,7 @@ export function App() {
             <Route element={<TelasComAbas />}>
               <Route path={CAMINHO_DO_INICIO} element={<Inicio />} />
               <Route path={CAMINHO_DO_ORACULO} element={<Oraculo />} />
+            <Route path={CAMINHO_DA_CONTA} element={<Conta />} />
               {ABAS.filter((aba) => aba.emBreve).map((aba) => (
                 <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />
               ))}

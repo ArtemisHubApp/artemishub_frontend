@@ -11,7 +11,7 @@ function renderizar(caminho = '/oraculo') {
   return render(
     <MemoryRouter initialEntries={[caminho]}>
       <Routes>
-        <Route path="*" element={<Estrutura abas={ABAS} titulo="Oráculo de Carreira"><h1>Página</h1></Estrutura>} />
+        <Route path="*" element={<Estrutura abas={ABAS} iniciais="AC" titulo="Oráculo de Carreira"><h1>Página</h1></Estrutura>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -30,7 +30,7 @@ describe('Estrutura', () => {
     const { container, rerender } = renderizar();
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
     act(() => definirLargura(1440));
-    rerender(<MemoryRouter initialEntries={['/rede']}><Estrutura abas={ABAS} titulo="Rede Artemis"><h1>Rede</h1></Estrutura></MemoryRouter>);
+    rerender(<MemoryRouter initialEntries={['/rede']}><Estrutura abas={ABAS} iniciais="AC" titulo="Rede Artemis"><h1>Rede</h1></Estrutura></MemoryRouter>);
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
   });
 

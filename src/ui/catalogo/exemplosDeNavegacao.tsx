@@ -1,4 +1,5 @@
 import { ABAS } from '../navegacao/abas';
+import { AtalhoDaConta } from '../componentes/AtalhoDaConta';
 import { MenuLateral } from '../componentes/MenuLateral';
 import { NavegacaoInferior } from '../componentes/NavegacaoInferior';
 import type { ExemploDoCatalogo } from './tipos';
@@ -9,7 +10,19 @@ export const EXEMPLOS_DE_NAVEGACAO: ExemploDoCatalogo[] = [
     descricao: 'Menu do computador (1024 px ou mais), com os nomes completos e as abas em breve.',
     exemplo: (
       <div className="h-120 max-w-full overflow-auto">
-        <MenuLateral abas={ABAS} rotulo="Exemplo de menu lateral" />
+        <MenuLateral abas={ABAS} rotulo="Exemplo de menu lateral" rodape={<AtalhoDaConta iniciais="LS" formato="lateral" />} />
+      </div>
+    ),
+  },
+  {
+    nome: 'AtalhoDaConta',
+    descricao: 'Avatar com as iniciais que leva a Minha conta: lateral (com o texto) e topo (barra do celular).',
+    exemplo: (
+      <div className="flex flex-wrap items-center gap-5">
+        <div className="w-60">
+          <AtalhoDaConta iniciais="LS" formato="lateral" />
+        </div>
+        <AtalhoDaConta iniciais="LS" formato="topo" />
       </div>
     ),
   },

@@ -15,7 +15,7 @@
 | PR | Repo | Tasks | Issue |
 |---|---|---|---|
 | 1 | backend | 1 e 2 | backend#23 |
-| 2 | frontend | 3 e 4 | sub-issue da frontend#2 |
+| 2 | frontend | 3 e 4 (com o avatar e o Sair da 6) | sub-issue da frontend#2 |
 | 3 | frontend | 5 e 6 | sub-issue da frontend#2 |
 | 4 | frontend e docs | 7 | sub-issue da frontend#2 e issue no docs |
 
@@ -182,6 +182,8 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 - [ ] **Step 2: rodar** → FAIL. **Step 3: implementar.** **Step 4: rodar** tudo → passa. **Step 5: commit** `feat: Oráculo de Carreira com histórico`.
 
 ### Task 6 (frontend): minha conta
+
+**Antecipado para o PR 2, dentro da Task 4 (decisão da Amanda em 26/11):** `AtalhoDaConta` (avatar com as iniciais), rota `/conta` com nome e e-mail só para leitura e o botão Sair. Ficam aqui: trocar o nome, apagar todas e apagar a conta.
 
 **Files:** Create: `src/ui/telas/Conta.tsx`, `src/ui/componentes/Confirmacao.tsx`. Test: ao lado.
 

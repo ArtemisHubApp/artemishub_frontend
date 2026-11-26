@@ -11,8 +11,8 @@ interface Observado {
 }
 
 /**
- * Ainda não há botão de sair nas telas (vem com Minha conta); o teste chama a sessão por aqui. Também
- * guarda o que o roteador põe no histórico: com MemoryRouter, `window.history.state` não vê nada.
+ * Dá ao teste a sessão e o que o roteador põe no histórico: com MemoryRouter, `window.history.state`
+ * não vê nada.
  */
 function Sonda({ aoRender }: { aoRender: (observado: Observado) => void }) {
   aoRender({ sessao: useSessao(), estadoDaRota: useLocation().state });

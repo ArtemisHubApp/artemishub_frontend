@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import type { Aba } from '../navegacao/abas';
 import { classesDoItem } from '../navegacao/classesDoItem';
@@ -7,12 +8,14 @@ import { Marca } from './Marca';
 interface PropsDoMenuLateral {
   abas: readonly Aba[];
   rotulo?: string;
+  /** Vai para o fim do menu. */
+  rodape?: ReactNode;
 }
 
 const classesDoItemLateral = classesDoItem('lateral');
 
 /** Menu do computador (1024 px ou mais), com os nomes completos das abas. */
-export function MenuLateral({ abas, rotulo = 'Navegação principal' }: PropsDoMenuLateral) {
+export function MenuLateral({ abas, rotulo = 'Navegação principal', rodape }: PropsDoMenuLateral) {
   return (
     <nav
       aria-label={rotulo}
@@ -37,6 +40,7 @@ export function MenuLateral({ abas, rotulo = 'Navegação principal' }: PropsDoM
           </li>
         ))}
       </ul>
+      {rodape && <div className="mt-auto">{rodape}</div>}
     </nav>
   );
 }

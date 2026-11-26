@@ -14,7 +14,7 @@ export function RotasDoCatalogo() {
       <Route
         path="estrutura"
         element={
-          <Estrutura abas={ABAS} titulo="Rede Artemis">
+          <Estrutura abas={ABAS} titulo="Rede Artemis" iniciais="LS">
             <EmBreve nome="Rede Artemis" />
           </Estrutura>
         }

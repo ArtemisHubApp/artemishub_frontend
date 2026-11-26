@@ -11,6 +11,7 @@ export function useEstadoDaSessao(porta: PortaSessao) {
   /** A operação que grava o cookie, enquanto não volta. */
   const gravandoCookie = useRef<Promise<void> | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const saida = useRef<Promise<void> | null>(null);
 
   const conferir = useCallback(() => {
     const minha = ++ultima.current;
@@ -43,8 +44,8 @@ export function useEstadoDaSessao(porta: PortaSessao) {
     const abrir = abridorDeSessao(porta, setEstado);
 
     /*
-     * Login e cadastro gravam o cookie: um de cada vez, senão a resposta atrasada de um deixaria o
-     * cookie de uma conta com a tela de outra. O segundo pedido é ignorado.
+     * Login, cadastro e saída gravam o cookie: um de cada vez, senão a resposta atrasada de um deixaria
+     * o cookie de uma conta com a tela de outra. O segundo pedido é ignorado.
      */
     async function umaPorVez(operacao: () => Promise<void>): Promise<void> {
       if (gravandoCookie.current) return;
@@ -72,12 +73,20 @@ export function useEstadoDaSessao(porta: PortaSessao) {
           if (!entrou) throw new ContaCriadaSemSessao();
         }),
       /** Só limpa quando a API confirma: o cookie é dela, e fingir que saiu deixaria a conta aberta. */
-      async sair(): Promise<void> {
-        // Depois do login pendente, para o cookie dele não chegar depois da saída.
-        await gravandoCookie.current;
-        await porta.sair();
-        ultima.current += 1;
-        setEstado({ fase: 'anonima', motivo: 'saiu' });
+      sair(): Promise<void> {
+        // Quem pedir de novo recebe o mesmo resultado, com um pedido só.
+        saida.current ??= (async () => {
+          // Depois do login pendente, para o cookie dele não chegar depois da saída.
+          while (gravandoCookie.current) await gravandoCookie.current;
+          await umaPorVez(async () => {
+            await porta.sair();
+            ultima.current += 1;
+            setEstado({ fase: 'anonima', motivo: 'saiu' });
+          });
+        })().finally(() => {
+          saida.current = null;
+        });
+        return saida.current;
       },
       tentarDeNovo(): void {
         setEstado({ fase: 'carregando' });
@@ -94,7 +103,7 @@ export function useEstadoDaSessao(porta: PortaSessao) {
       falha: estado.fase === 'falha' ? { erro: estado.erro } : null,
       saiu: estado.fase === 'anonima' && estado.motivo === 'saiu',
       expirou: estado.fase === 'anonima' && estado.motivo === 'expirou',
-      /** Há um login ou cadastro sem resposta: os envios ficam bloqueados. */
+      /** Há um login, cadastro ou saída sem resposta: os envios ficam bloqueados. */
       enviando,
       ...acoes,
     }),

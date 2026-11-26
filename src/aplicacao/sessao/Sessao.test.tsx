@@ -93,6 +93,23 @@ describe('useSessao', () => {
     expect(result.current.falha).not.toBeNull();
   });
 
+  it('sair ocupa a mesma fila: um pedido só, e nenhum login enquanto não volta', async () => {
+    const saida = adiado<undefined>();
+    const sair = vi.fn(() => saida.promessa);
+    const { porta } = portaFalsa({ sair });
+    const { result } = await montarSessao(porta);
+    await act(async () => {
+      void result.current.sair();
+      void result.current.sair();
+    });
+    await act(() => result.current.entrar('a@example.com', 'senha-segura', () => true));
+    expect(sair).toHaveBeenCalledOnce();
+    expect(porta.entrar).not.toHaveBeenCalled();
+    expect(result.current.enviando).toBe(true);
+    await act(async () => saida.resolver(undefined));
+    expect(result.current).toMatchObject({ enviando: false, usuaria: null, saiu: true });
+  });
+
   it('sair que falha não desloga', async () => {
     const { porta } = portaFalsa({ sair: vi.fn().mockRejectedValue(new Error('sem rede')) });
     const { result } = await montarSessao(porta);

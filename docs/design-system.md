@@ -54,9 +54,10 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `TituloDeSecao` | `nivel` 1 (padrão, recebe o foco ao trocar de tela), 2 ou 3; `sobretitulo` e `descricao` opcionais |
 | `Icone` | ícones de traço decorativos, pelo nome (abas, `olho` e `olhoCortado`) |
 | `Marca` | logo `grande` e `pequena`; texto alternativo "Artemis Hub" |
-| `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rotulo` só para o catálogo |
+| `AtalhoDaConta` | avatar com as iniciais (`dominio/iniciais`) que leva a `/conta`, nome acessível "Minha conta", ativo lá; `lateral` (fim do menu, com o texto) e `topo` (à direita da barra, 44 px) |
+| `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rodape` vai para o fim; `rotulo` só para o catálogo |
 | `NavegacaoInferior` | celular e tablet, nomes curtos de 12 px, cada item com a largura do nome e ao menos 44 px, flutuante sobre a área segura; `rotulo` só para o catálogo |
-| `Estrutura` | link para pular ao conteúdo, cabeçalho, menu e `main`; nunca os dois menus |
+| `Estrutura` | link para pular ao conteúdo, cabeçalho, menu, atalho da conta (`iniciais`) e `main`; nunca os dois menus |
 
 Todos têm foco visível (contorno ameixa de 3 px afastado 2 px, com 3:1 ou mais sobre todo fundo da paleta, conferido em `contraste.test.ts`; a cor do contorno é fixa em todo elemento, para `transition-colors` não animá-la a partir da cor do texto), alvos de 44 px ou mais e respeitam `prefers-reduced-motion`. Os itens dos dois menus usam a mesma `classesDoItem` (`src/ui/navegacao`).
 
