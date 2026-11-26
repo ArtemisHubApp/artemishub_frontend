@@ -44,5 +44,11 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 
 - Resposta 401 de rota protegida encerra a sessão sozinha (`criarApi` avisa o `SessaoProvider`). Rota nova protegida passa por
   `naSessao`, que também descarta resposta de antes de entrar ou sair. Não leia o corpo do login: ele traz o token.
+- Só uma operação que grava o cookie por vez (login, ou cadastro com login automático): a sessão ignora a segunda e expõe
+  `enviando`, que bloqueia os envios. Sem isso, a tela pode mostrar uma conta com o cookie de outra. Operação nova que grave o
+  cookie passa por `umaPorVez`.
+- A tela mostra o que o cookie diz: sem resposta no login (ou se desfazer o login falhar), confere `GET /v1/conta`.
+- Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. Uma resposta lenta de propósito (a pergunta à
+  Artemis) precisa de um prazo próprio.
 - Dados de teste só com `@example.com`. Nada de token, e-mail ou mensagem no console.
 - Versões das dependências fixas no `package.json`, sem `^` nem `~`.

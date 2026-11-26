@@ -56,7 +56,7 @@ A API é procurada em `http://127.0.0.1:8000`. Para outro endereço:
 ARTEMIS_API_URL=http://127.0.0.1:9000 npm run dev
 ```
 
-A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda o token. Telas: `/entrar`, `/criar-conta`, `/privacidade` (pública), `/alvos` (Início, para onde vai depois do login), `/oraculo` e as abas em breve. Ainda não há botão de sair; ele vem com a tela Minha conta.
+A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda o token. Cada pedido espera até 15 s; enquanto um login ou cadastro não volta, os outros envios ficam bloqueados. Telas: `/entrar`, `/criar-conta`, `/privacidade` (pública), `/alvos` (Início, para onde vai depois do login), `/oraculo` e as abas em breve. Ainda não há botão de sair; ele vem com a tela Minha conta.
 
 ### Comandos
 
