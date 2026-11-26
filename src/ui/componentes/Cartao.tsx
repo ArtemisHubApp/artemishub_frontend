@@ -15,8 +15,8 @@ interface PropsDoCartao {
 /** Bloco de conteúdo do design system, nas variantes superficie e suave. */
 export function Cartao({ variante = 'superficie', children }: PropsDoCartao) {
   return (
-    <section className={`flex flex-col items-start gap-4 rounded-cartao p-6 sm:p-8 ${VARIANTES[variante]}`}>
+    <div className={`flex flex-col items-start gap-4 rounded-cartao p-6 sm:p-8 ${VARIANTES[variante]}`}>
       {children}
-    </section>
+    </div>
   );
 }

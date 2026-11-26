@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
           test: {
             name: 'tela',
             environment: 'jsdom',
-            css: { include: [/estilo\.css/] },
+            css: { include: [/src\/ui\/.*\.css/] },
             setupFiles: ['src/testes/preparar.ts'],
             include: ['src/**/*.test.{ts,tsx}'],
           },

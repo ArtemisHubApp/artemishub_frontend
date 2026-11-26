@@ -1,16 +1,15 @@
-import { ABAS } from '../abas';
+import { ABAS } from '../navegacao/abas';
 import { MenuLateral } from '../componentes/MenuLateral';
 import { NavegacaoInferior } from '../componentes/NavegacaoInferior';
 import type { ExemploDoCatalogo } from './tipos';
 
-/** `translate-z-0` prende a navegação fixa dentro da caixa de exemplo. */
 export const EXEMPLOS_DE_NAVEGACAO: ExemploDoCatalogo[] = [
   {
     nome: 'MenuLateral',
     descricao: 'Menu do computador (1024 px ou mais), com os nomes completos e as abas em breve.',
     exemplo: (
-      <div className="h-120 overflow-hidden">
-        <MenuLateral abas={ABAS} />
+      <div className="h-120 max-w-full overflow-auto">
+        <MenuLateral abas={ABAS} rotulo="Exemplo de menu lateral" />
       </div>
     ),
   },
@@ -18,18 +17,27 @@ export const EXEMPLOS_DE_NAVEGACAO: ExemploDoCatalogo[] = [
     nome: 'NavegacaoInferior',
     descricao: 'Navegação do celular e do tablet (até 1023 px), flutuante acima da área segura.',
     exemplo: (
+      // translate-z-0 prende a navegação fixa dentro da caixa do exemplo.
       <div className="relative h-28 max-w-sm translate-z-0 bg-fundo">
-        <NavegacaoInferior abas={ABAS} />
+        <NavegacaoInferior abas={ABAS} rotulo="Exemplo de navegação inferior" />
       </div>
     ),
   },
   {
     nome: 'Estrutura',
-    descricao: 'Moldura das telas: o próprio app em 375 px (navegação inferior) e em 1024 px (menu lateral).',
+    descricao:
+      'O próprio app numa moldura: até 375 px (navegação inferior) e em 1200 px reduzido a 20% ou 40% (menu lateral, só para ver).',
     exemplo: (
       <div className="flex flex-wrap gap-5">
-        <iframe src="/rede" title="Estrutura com 375 px" width={375} height={640} className="rounded-campo border border-borda" />
-        <iframe src="/rede" title="Estrutura com 1024 px" width={1024} height={640} className="max-w-full rounded-campo border border-borda" />
+        <iframe src="/rede" title="Estrutura no celular" className="h-160 w-full max-w-[375px] rounded-campo border border-borda" />
+        <div className="h-40 w-60 overflow-hidden rounded-campo border border-borda sm:h-80 sm:w-120">
+          <iframe
+            src="/rede"
+            title="Estrutura no computador, reduzida"
+            inert
+            className="h-[800px] w-[1200px] origin-top-left scale-20 sm:scale-40"
+          />
+        </div>
       </div>
     ),
   },

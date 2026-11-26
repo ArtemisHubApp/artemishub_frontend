@@ -43,6 +43,13 @@ describe('paleta', () => {
     expect(contraste(corDoToken(texto), corDoToken(fundo))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each(['fundo', 'fundo-alternativo', 'superficie', 'superficie-suave', 'destaque'])(
+    'o contorno de foco tem 3:1 sobre %s, o fundo em volta de todo elemento focável',
+    (fundo) => {
+      expect(contraste(corDoToken('foco'), corDoToken(fundo))).toBeGreaterThanOrEqual(3);
+    },
+  );
+
   it('a borda dos campos tem 3:1 sobre a superfície', () => {
     expect(contraste(corDoToken('borda-campo'), corDoToken('superficie'))).toBeGreaterThanOrEqual(3);
   });

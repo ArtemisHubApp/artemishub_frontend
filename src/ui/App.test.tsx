@@ -36,6 +36,22 @@ describe('App', () => {
     expect(screen.getByRole('banner').textContent).toContain('Academia');
   });
 
+  it('o título da página acompanha a aba', async () => {
+    const usuaria = userEvent.setup();
+    abrir('/oraculo');
+    expect(document.title).toBe('Oráculo de Carreira · Artemis');
+    await usuaria.click(screen.getByRole('link', { name: 'Rede, em breve' }));
+    expect(document.title).toBe('Rede Artemis · Artemis');
+  });
+
+  it('ao trocar de aba o foco vai para o título da tela; ao abrir, fica onde estava', async () => {
+    const usuaria = userEvent.setup();
+    abrir('/oraculo');
+    expect(document.activeElement).toBe(document.body);
+    await usuaria.click(screen.getByRole('link', { name: 'Academia, em breve' }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Academia Artemis' }));
+  });
+
   it('caminho desconhecido vai para o Oráculo', () => {
     abrir('/nao-existe');
     expect(screen.getByRole('heading', { level: 1, name: 'Oráculo de Carreira' })).toBeTruthy();

@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { ABAS } from '../abas';
+import { ABAS } from '../navegacao/abas';
 import { MenuLateral } from './MenuLateral';
 
 describe('MenuLateral', () => {
@@ -14,6 +14,11 @@ describe('MenuLateral', () => {
     }
     const oraculo = menu.getByRole('link', { name: 'Oráculo de Carreira' });
     expect(oraculo.getAttribute('aria-current')).toBe('page');
-    expect(screen.getByRole('img', { name: 'artemis.HUB' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Artemis Hub' })).toBeTruthy();
+  });
+
+  it('aceita outro rótulo, para não repetir o da navegação principal', () => {
+    render(<MemoryRouter><MenuLateral abas={ABAS} rotulo="Exemplo de menu lateral" /></MemoryRouter>);
+    expect(screen.getByRole('navigation', { name: 'Exemplo de menu lateral' })).toBeTruthy();
   });
 });

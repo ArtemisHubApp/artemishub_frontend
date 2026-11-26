@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import '@fontsource/dm-sans/latin-400.css';
-@import '@fontsource/dm-sans/latin-500.css';
 @import '@fontsource/dm-sans/latin-700.css';
 @import '@fontsource/dm-serif-display/latin-400.css';
 
@@ -9,10 +8,11 @@
 
 /*
  * Tokens do design system Artemis, com nome pelo uso. O prefixo (--color-, --font-, --radius-,
- * --shadow-) é o que o Tailwind 4 exige para gerar as classes: --color-acao vira bg-acao e text-acao.
+ * --shadow-, --spacing-) é o que o Tailwind 4 exige para gerar as classes: --color-acao vira bg-acao e
+ * text-acao. `static` publica todas as variáveis, usadas ou não, para o catálogo e para var() no CSS.
  * Paleta do site (GitHub Pages); os pares de texto e fundo são conferidos em contraste.test.ts.
  */
-@theme {
+@theme static {
   --color-*: initial;
 
   --color-fundo: #f5f2e9;
@@ -45,6 +45,9 @@
   --shadow-cartao: 0 12px 38px #53063a14;
   --shadow-flutuante: 0 8px 28px #53063a29;
 
+  /* Altura da navegação inferior (68 px), a distância dela à borda (12 px) e uma folga. */
+  --spacing-navegacao: 6rem;
+
   --breakpoint-lg: 64rem;
 }
 
@@ -56,9 +59,23 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Cor do foco fixa em todo elemento: com transition-colors, ela não parte da cor do texto. */
+  *,
+  ::before,
+  ::after {
+    outline-color: var(--color-foco);
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-foco);
     outline-offset: 2px;
+  }
+
+  /* Abaixo de 64rem, o foco e a rolagem não ficam escondidos atrás da navegação inferior. */
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: calc(var(--spacing-navegacao) + env(safe-area-inset-bottom));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -71,4 +88,20 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Margens laterais que respeitam o recorte da tela com o celular deitado. */
+@utility px-seguro {
+  padding-left: max(--spacing(4), env(safe-area-inset-left));
+  padding-right: max(--spacing(4), env(safe-area-inset-right));
+
+  @media (width >= 40rem) {
+    padding-left: max(--spacing(8), env(safe-area-inset-left));
+    padding-right: max(--spacing(8), env(safe-area-inset-right));
+  }
+}
+
+@utility inset-x-seguro {
+  left: max(--spacing(3), env(safe-area-inset-left));
+  right: max(--spacing(3), env(safe-area-inset-right));
 }

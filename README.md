@@ -58,7 +58,7 @@ ARTEMIS_API_URL=http://127.0.0.1:9000 npm run dev
 |---|---|
 | `npm run dev` | servidor de desenvolvimento |
 | `npm run lint` | ESLint, inclusive as fronteiras entre camadas e a proibição de cor hexadecimal nas telas |
-| `npm test -- --run` | testes uma vez (sem `--run`, fica observando) |
+| `npm test -- --run` | testes uma vez (sem `--run`, fica observando). Inclui um `vite build` de produção de verdade, numa pasta temporária, para conferir que o catálogo fica fora |
 | `npm run build` | confere os tipos e gera o `dist/` |
 | `npm run tipos` | gera `src/adaptadores/api/tipos.gen.ts` de `contratos/openapi.json` |
 | `npm run tipos:conferir` | falha se os tipos gerados estiverem desatualizados |

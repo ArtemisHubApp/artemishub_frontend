@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import estilo from './estilo.css?raw';
+
+const outrasFolhas = import.meta.glob<string>(['./**/*.css', '!./estilo.css'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const COR_LITERAL = /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch|oklab|lab|lch)\(/i;
+
+function bloco(seletor: string): string {
+  const inicio = estilo.indexOf(seletor);
+  if (inicio < 0) throw new Error(`regra ${seletor} não encontrada`);
+  return estilo.slice(inicio, estilo.indexOf('}', inicio));
+}
+
+describe('estilo.css', () => {
+  it('a cor do foco vale em todo elemento, para a transição de cor nunca partir da cor do texto', () => {
+    expect(bloco('*,')).toContain('outline-color: var(--color-foco)');
+    expect(bloco(':focus-visible')).toContain('outline-offset');
+  });
+
+  it('abaixo de 64rem a rolagem reserva a altura da navegação inferior e a área segura', () => {
+    expect(estilo).toMatch(/--spacing-navegacao:\s*[\d.]+rem;/);
+    expect(bloco('@media (width < 64rem)')).toMatch(
+      /scroll-padding-bottom:\s*calc\(var\(--spacing-navegacao\) \+ env\(safe-area-inset-bottom\)\)/,
+    );
+  });
+
+  it.each(['@utility px-seguro', '@utility inset-x-seguro'])('%s respeita a área segura dos lados', (utilitario) => {
+    const regra = estilo.slice(estilo.indexOf(utilitario), estilo.indexOf('\n}', estilo.indexOf(utilitario)));
+    expect(regra).toContain('env(safe-area-inset-left)');
+    expect(regra).toContain('env(safe-area-inset-right)');
+  });
+
+  it('carrega só os pesos de fonte usados', () => {
+    expect(estilo.match(/@import '@fontsource\/[^']+'/g)).toEqual([
+      "@import '@fontsource/dm-sans/latin-400.css'",
+      "@import '@fontsource/dm-sans/latin-700.css'",
+      "@import '@fontsource/dm-serif-display/latin-400.css'",
+    ]);
+  });
+
+  it('nenhuma outra folha de estilo em src/ui tem cor fora dos tokens', () => {
+    for (const [arquivo, conteudo] of Object.entries(outrasFolhas)) {
+      expect(conteudo, arquivo).not.toMatch(COR_LITERAL);
+    }
+  });
+});

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -31,5 +31,11 @@ describe('build de produção', () => {
     const conteudo = conteudoDoBuild();
     expect(conteudo).toContain('Pular para o conte');
     expect(conteudo).not.toContain('Design system Artemis');
+  });
+
+  it('o ícone da aba é o do site, pequeno', () => {
+    const html = readFileSync(join(saida, 'index.html'), 'utf8');
+    expect(html).toContain('<link rel="icon" type="image/png" href="/marca/favicon.png" />');
+    expect(statSync(join(saida, 'marca/favicon.png')).size).toBeLessThan(60_000);
   });
 });

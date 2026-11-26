@@ -22,7 +22,7 @@ export function Catalogo() {
             {nome}
           </h2>
           <p className="text-texto-suave">{descricao}</p>
-          <div className="rounded-cartao border border-dashed border-borda-campo bg-superficie p-6">{exemplo}</div>
+          <div className="rounded-cartao border border-dashed border-borda-campo bg-superficie p-4 sm:p-6">{exemplo}</div>
         </section>
       ))}
     </main>

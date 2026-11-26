@@ -1,7 +1,9 @@
 let larguraAtual = 0;
 const consultas = new Set<ConsultaSimulada>();
 
-/** `window.matchMedia` do jsdom não existe; esta simula só `min-width` em px, que é o que o app usa. */
+const PX_POR_REM = 16;
+
+/** `window.matchMedia` do jsdom não existe; esta simula só `min-width` em px ou rem, que é o que o app usa. */
 class ConsultaSimulada extends EventTarget implements MediaQueryList {
   onchange = null;
 
@@ -11,8 +13,10 @@ class ConsultaSimulada extends EventTarget implements MediaQueryList {
   }
 
   get matches(): boolean {
-    const minimo = /min-width:\s*(\d+)px/.exec(this.media);
-    return minimo !== null && larguraAtual >= Number(minimo[1]);
+    const minimo = /min-width:\s*([\d.]+)(px|rem)/.exec(this.media);
+    if (!minimo) throw new Error(`Consulta não simulada: ${this.media}`);
+    const emPx = Number(minimo[1]) * (minimo[2] === 'rem' ? PX_POR_REM : 1);
+    return larguraAtual >= emPx;
   }
 
   addListener(): void {

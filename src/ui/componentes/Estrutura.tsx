@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
-import type { Aba } from '../abas';
-import { useTelaLarga } from '../useTelaLarga';
+import { useRef, type ReactNode } from 'react';
+import type { Aba } from '../navegacao/abas';
+import { useTelaLarga } from '../navegacao/useTelaLarga';
+import { useTrocaDeTela } from '../navegacao/useTrocaDeTela';
 import { Marca } from './Marca';
 import { MenuLateral } from './MenuLateral';
 import { NavegacaoInferior } from './NavegacaoInferior';
@@ -18,6 +19,8 @@ const PULAR =
 /** Moldura das telas logadas: menu lateral no computador ou navegação inferior, nunca os dois. */
 export function Estrutura({ abas, titulo, children }: PropsDaEstrutura) {
   const telaLarga = useTelaLarga();
+  const conteudo = useRef<HTMLElement>(null);
+  useTrocaDeTela(titulo, conteudo);
   return (
     <div className="flex min-h-dvh">
       <a href="#conteudo" className={PULAR}>
@@ -26,7 +29,7 @@ export function Estrutura({ abas, titulo, children }: PropsDaEstrutura) {
       {telaLarga && <MenuLateral abas={abas} />}
       <div className="flex min-w-0 flex-1 flex-col">
         {telaLarga ? (
-          <header className="flex min-h-16 items-center border-b border-borda px-8">
+          <header className="flex min-h-16 items-center border-b border-borda px-seguro">
             <p className="flex items-center gap-2 text-sm text-texto-suave">
               <span>Artemis Hub</span>
               <span aria-hidden="true">›</span>
@@ -34,14 +37,15 @@ export function Estrutura({ abas, titulo, children }: PropsDaEstrutura) {
             </p>
           </header>
         ) : (
-          <header className="flex min-h-14 items-center border-b border-borda bg-superficie px-4 pt-[env(safe-area-inset-top)]">
+          <header className="flex min-h-14 items-center border-b border-borda bg-superficie px-seguro pt-[env(safe-area-inset-top)]">
             <Marca tamanho="pequena" />
           </header>
         )}
         <main
+          ref={conteudo}
           id="conteudo"
           tabIndex={-1}
-          className="w-full flex-1 px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] outline-none sm:px-8 lg:pt-9 lg:pb-12"
+          className="w-full flex-1 px-seguro pt-6 pb-[calc(var(--spacing-navegacao)+env(safe-area-inset-bottom))] outline-none lg:pt-9 lg:pb-12"
         >
           {children}
         </main>

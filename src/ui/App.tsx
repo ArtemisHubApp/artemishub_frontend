@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
-import { ABAS, CAMINHO_DO_ORACULO } from './abas';
+import { ABAS, CAMINHO_DO_ORACULO } from './navegacao/abas';
 import { Estrutura } from './componentes/Estrutura';
 import { EmBreve } from './telas/EmBreve';
 import { Oraculo } from './telas/Oraculo';

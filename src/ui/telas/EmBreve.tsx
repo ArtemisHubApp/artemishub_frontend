@@ -1,4 +1,4 @@
-import { CAMINHO_DO_ORACULO } from '../abas';
+import { CAMINHO_DO_ORACULO } from '../navegacao/abas';
 import { BotaoLink } from '../componentes/Botao';
 import { Cartao } from '../componentes/Cartao';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';

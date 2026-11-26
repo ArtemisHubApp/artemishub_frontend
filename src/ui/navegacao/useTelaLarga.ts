@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** A partir desta largura, menu lateral; abaixo, navegação inferior. Igual a --breakpoint-lg. */
-const TELA_LARGA = '(min-width: 1024px)';
+const TELA_LARGA = '(min-width: 64rem)';
 
 function assinar(avisar: () => void): () => void {
   const consulta = window.matchMedia(TELA_LARGA);

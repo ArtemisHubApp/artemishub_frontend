@@ -56,8 +56,8 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'TituloDeSecao',
-    descricao: 'Título da tela, com sobretítulo e descrição opcionais.',
-    exemplo: <TituloDeSecao sobretitulo="Sobretítulo" titulo="Título da tela" descricao="Descrição curta da tela." />,
+    descricao: 'Título com sobretítulo e descrição opcionais; nivel 1 (padrão) é o h1 da tela. Aqui, nivel 3.',
+    exemplo: <TituloDeSecao nivel={3} sobretitulo="Sobretítulo" titulo="Título" descricao="Descrição curta." />,
   },
   {
     nome: 'Icone',

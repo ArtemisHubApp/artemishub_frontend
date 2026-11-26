@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { ABAS } from '../abas';
+import { ABAS } from '../navegacao/abas';
 import { NavegacaoInferior } from './NavegacaoInferior';
 
 describe('NavegacaoInferior', () => {
@@ -13,5 +13,10 @@ describe('NavegacaoInferior', () => {
     }
     expect(screen.getByRole('link', { name: 'Oráculo' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Rede, em breve' }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('aceita outro rótulo, para não repetir o da navegação principal', () => {
+    render(<MemoryRouter><NavegacaoInferior abas={ABAS} rotulo="Exemplo de navegação inferior" /></MemoryRouter>);
+    expect(screen.getByRole('navigation', { name: 'Exemplo de navegação inferior' })).toBeTruthy();
   });
 });

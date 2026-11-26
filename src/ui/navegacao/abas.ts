@@ -1,4 +1,4 @@
-import type { NomeDoIcone } from './componentes/Icone';
+import type { NomeDoIcone } from '../componentes/Icone';
 
 export interface Aba {
   caminho: string;

@@ -15,7 +15,7 @@ As cores padrão do Tailwind foram removidas, então só existem as do Artemis.
 | `fundo-alternativo` | campo desabilitado, faixas (creme escuro) | `#ece6d6` |
 | `superficie` | cartões, menu, campos | `#ffffff` |
 | `superficie-suave` | cartão suave, aviso de informação | `#f2e2e8` |
-| `destaque` | item selecionado (rosado) | `#e9cfd9` |
+| `destaque` | realce rosado: hover do botão suave (depois, conversa escolhida e mensagem da usuária) | `#e9cfd9` |
 | `texto` | texto principal (tinta) | `#2a1020` |
 | `texto-suave` | texto secundário | `#5a4650` |
 | `marca` | nomes do menu, rótulos (ameixa) | `#53063a` |
@@ -23,12 +23,14 @@ As cores padrão do Tailwind foram removidas, então só existem as do Artemis.
 | `acao` | botão principal, aba ativa, títulos, erro (vermelho) | `#a60c0b` |
 | `texto-sobre-acao` | texto sobre `acao` ou `marca` | `#f5f2e9` |
 | `detalhe` | coral, só decoração, nunca texto | `#ff6b5e` |
-| `borda`, `borda-acao`, `borda-campo` | bordas | ameixa a 10%, vermelho a 35%, `#8a6a78` |
+| `borda`, `borda-acao`, `borda-campo` | bordas (a do campo tem 3:1 sobre a superfície) | ameixa a 10%, vermelho a 35%, `#8a6a78` |
 | `foco` | contorno de foco (`:focus-visible`) | `#53063a` |
 
-Fontes: `font-texto` (DM Sans 400, 500 e 700) e `font-titulo` (DM Serif Display), servidas pelo app.
+Fontes: `font-texto` (DM Sans 400 e 700) e `font-titulo` (DM Serif Display), servidas pelo app.
 Raios: `rounded-campo` (16 px), `rounded-cartao` (24 px) e `rounded-pilula`. Sombras: `shadow-cartao` e `shadow-flutuante`.
-Espaços: a escala padrão do Tailwind (múltiplos de 4 px). Quebra: `lg` = 1024 px, menu lateral daí para cima.
+Espaços: a escala padrão do Tailwind (múltiplos de 4 px) e `--spacing-navegacao` (6rem), o espaço que a navegação inferior ocupa; abaixo de 64rem ele vira `scroll-padding-bottom`, para o foco nunca ficar atrás dela. Quebra: `lg` = 64rem (1024 px), menu lateral daí para cima; `useTelaLarga` usa o mesmo valor.
+
+Utilitários: `px-seguro` (margem lateral de 16 px, 32 px a partir de `sm`, ou a área segura, se maior) e `inset-x-seguro` (a navegação inferior longe do recorte com o celular deitado).
 
 Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e fundo usados. Par novo entra lá.
 
@@ -38,16 +40,16 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 |---|---|
 | `Botao` e `BotaoLink` | `primario`, `contorno`, `suave`; desabilitado e `carregando`. `BotaoLink` navega |
 | `Campo` | rótulo visível, `dica`, `erro` (ligado por `aria-describedby`), desabilitado; fonte de 16 px |
-| `Cartao` | `superficie` e `suave` |
+| `Cartao` | `superficie` e `suave`; é um bloco (`div`), sem região própria |
 | `Aviso` | `erro` (`role="alert"`) e `informacao` (`role="status"`) |
-| `TituloDeSecao` | `h1` com `sobretitulo` e `descricao` opcionais |
+| `TituloDeSecao` | `nivel` 1 (padrão, recebe o foco ao trocar de tela), 2 ou 3; `sobretitulo` e `descricao` opcionais |
 | `Icone` | ícones de traço decorativos, pelo nome |
-| `Marca` | logo `grande` e `pequena` |
-| `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve" |
-| `NavegacaoInferior` | celular e tablet, nomes curtos, flutuante sobre a área segura |
-| `Estrutura` | link para pular ao conteúdo, cabeçalho, menu e `main`; nunca os dois menus |
+| `Marca` | logo `grande` e `pequena`; texto alternativo "Artemis Hub" |
+| `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rotulo` só para o catálogo |
+| `NavegacaoInferior` | celular e tablet, nomes curtos, flutuante sobre a área segura; `rotulo` só para o catálogo |
+| `Estrutura` | link para pular ao conteúdo, cabeçalho, menu e `main`; nunca os dois menus; título da página "<tela> · Artemis" e foco no `h1` ao trocar de tela |
 
-Todos têm foco visível, alvos de 44 px ou mais e respeitam `prefers-reduced-motion`.
+Todos têm foco visível (contorno ameixa de 3 px afastado 2 px, com 3:1 ou mais sobre todo fundo da paleta, conferido em `contraste.test.ts`; a cor do contorno é fixa em todo elemento, para `transition-colors` não animá-la a partir da cor do texto), alvos de 44 px ou mais e respeitam `prefers-reduced-motion`. Os itens dos dois menus usam a mesma `classesDoItem` (`src/ui/navegacao`).
 
 ## Como criar um componente
 
@@ -57,4 +59,4 @@ Todos têm foco visível, alvos de 44 px ou mais e respeitam `prefers-reduced-mo
    carregando, erro) quando couberem. Arquivo com mais de umas 150 linhas é dividido.
 4. Ponha um exemplo em `src/ui/catalogo/exemplosBasicos.tsx` ou `exemplosDeNavegacao.tsx`, com `nome` igual ao do
    arquivo. O teste do catálogo falha se faltar.
-5. Cor nova? Token novo em `estilo.css`, linha na tabela acima e, se for de texto, par novo em `contraste.test.ts`.
+5. Cor nova? Token novo em `estilo.css` (o catálogo mostra sozinho), linha na tabela acima e, se for de texto, par novo em `contraste.test.ts`.

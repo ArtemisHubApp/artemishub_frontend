@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { definirLargura } from '../../testes/largura';
-import { ABAS } from '../abas';
+import { ABAS } from '../navegacao/abas';
 import { Estrutura } from './Estrutura';
 
 function renderizar(caminho = '/oraculo') {
@@ -65,6 +65,19 @@ describe('Estrutura', () => {
     expect(screen.getByRole('main').id).toBe('conteudo');
     expect(within(screen.getByRole('banner')).getByText('Oráculo de Carreira')).toBeTruthy();
     expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeTruthy();
+  });
+
+  it.each([375, 1440])('com %i px, cabeçalho e conteúdo respeitam a área segura dos lados', (largura) => {
+    definirLargura(largura);
+    renderizar();
+    expect(screen.getByRole('banner').className).toContain('px-seguro');
+    expect(screen.getByRole('main').className).toContain('px-seguro');
+  });
+
+  it('no celular o conteúdo reserva o espaço da navegação inferior pelo token', () => {
+    renderizar();
+    expect(screen.getByRole('main').className).toContain('pb-[calc(var(--spacing-navegacao)+env(safe-area-inset-bottom))]');
+    expect(screen.getByRole('navigation').className).toContain('inset-x-seguro');
   });
 
   it('menu funciona por teclado', async () => {
