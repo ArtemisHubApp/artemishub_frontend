@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ErroApi } from '../aplicacao/erros';
-import { adiado, conta, responder, semSessao, servidorFalso, USUARIA, type RespostaFalsa } from '../testes/servidorFalso';
+import type { PortaSessao } from '../aplicacao/sessao/PortaSessao';
+import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA, type RespostaFalsa } from '../testes/servidorFalso';
 import { criarApi } from './api/cliente';
 import { criarSessaoHttp } from './sessaoHttp';
 
@@ -61,10 +62,47 @@ describe('criarSessaoHttp', () => {
   });
 
   it('cada rota aceita um AbortSignal', async () => {
-    const fetchSimulado = vi.fn().mockResolvedValue(new Response(JSON.stringify(USUARIA)));
-    vi.stubGlobal('fetch', fetchSimulado);
-    const { signal } = new AbortController();
-    await criarApi().conta(signal);
-    expect(fetchSimulado).toHaveBeenCalledWith('/v1/conta', expect.objectContaining({ signal }));
+    servidorFalso({ 'GET /v1/conta': nuncaResponde });
+    const controle = new AbortController();
+    const pedido = criarApi().conta(controle.signal);
+    controle.abort();
+    await expect(pedido).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it.each([
+    ['GET /v1/conta', (porta: PortaSessao) => porta.obterUsuaria()],
+    ['POST /v1/auth/login', (porta: PortaSessao) => porta.entrar('juliana@example.com', 'senha-segura')],
+    ['POST /v1/auth/sair', (porta: PortaSessao) => porta.sair()],
+    [
+      'POST /v1/auth/cadastro',
+      (porta: PortaSessao) => porta.cadastrar({ nome: 'a', email: 'a@example.com', senha: 'senha-segura', consentimento: true }),
+    ],
+    ['GET /v1/consentimento', (porta: PortaSessao) => porta.textoDoConsentimento()],
+  ])('%s tem prazo de 15 s, tratado como falta de resposta', async (rota, chamar) => {
+    vi.useFakeTimers();
+    servidorFalso({ [rota]: nuncaResponde });
+    let erro: unknown;
+    void chamar(criarSessaoHttp()).catch((recebido: unknown) => {
+      erro = recebido;
+    });
+    await vi.advanceTimersByTimeAsync(14_999);
+    expect(erro).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(erro).toMatchObject({ rede: true, status: 0 });
+  });
+
+  it('o prazo também vale para o corpo que não termina de chegar', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', async (_: string, { signal }: RequestInit) => {
+      const corpo = new ReadableStream({
+        start(controle) {
+          signal?.addEventListener('abort', () => controle.error(new DOMException('Abortado', 'AbortError')));
+        },
+      });
+      return new Response(corpo, { status: 200 });
+    });
+    const pedido = criarApi().consentimento().catch((erro: unknown) => erro);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(await pedido).toMatchObject({ rede: true });
   });
 });

@@ -28,7 +28,13 @@ export function servidorFalso(rotas: Record<string, Rota>) {
     pedidos.push({ rota, corpo: opcoes.body ? JSON.parse(String(opcoes.body)) : undefined });
     const responderRota = rotas[rota];
     if (!responderRota) throw new Error(`Rota não simulada: ${rota}`);
-    const falsa = await responderRota();
+    // Como o fetch de verdade, desiste quando o sinal é abortado.
+    const abortada = new Promise<never>((_, rejeitar) => {
+      const desistir = () => rejeitar(new DOMException('Abortado', 'AbortError'));
+      if (opcoes.signal?.aborted) desistir();
+      opcoes.signal?.addEventListener('abort', desistir);
+    });
+    const falsa = await Promise.race([responderRota(), abortada]);
     if (falsa === 'sem-rede') throw new TypeError('Failed to fetch');
     const resposta = new Response(falsa.corpo === undefined ? null : JSON.stringify(falsa.corpo), { status: falsa.status });
     const lerJson = resposta.json.bind(resposta);
@@ -41,3 +47,6 @@ export function servidorFalso(rotas: Record<string, Rota>) {
   const quantos = (rota: string) => pedidos.filter((pedido) => pedido.rota === rota).length;
   return { rotas, pedidos, corposLidos, quantos };
 }
+
+/** Resposta que nunca chega: só o prazo do pedido a encerra. */
+export const nuncaResponde: Rota = () => new Promise<RespostaFalsa>(() => {});

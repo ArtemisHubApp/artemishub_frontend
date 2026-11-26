@@ -7,15 +7,11 @@ interface Opcoes {
   metodo?: 'POST';
   corpo?: unknown;
   signal?: AbortSignal;
+  semCorpo?: boolean;
 }
 
-async function lerJson<T>(resposta: Response): Promise<T> {
-  try {
-    return (await resposta.json()) as T;
-  } catch {
-    throw new ErroApi(resposta.status);
-  }
-}
+/** Depois disso o pedido é abandonado e conta como falta de resposta. */
+const PRAZO_EM_MS = 15_000;
 
 async function erroDaResposta(resposta: Response): Promise<ErroApi> {
   // Um proxy no caminho pode responder sem JSON; o status basta.
@@ -25,22 +21,36 @@ async function erroDaResposta(resposta: Response): Promise<ErroApi> {
   return new ErroApi(resposta.status, corpo?.codigo, false, campos);
 }
 
-/** Mesmo endereço do app: o cookie de sessão vai sozinho, e o navegador manda o `Origin`. */
-async function pedir(caminho: string, { metodo, corpo, signal }: Opcoes = {}): Promise<Response> {
-  let resposta: Response;
+/**
+ * Mesmo endereço do app: o cookie de sessão vai sozinho, e o navegador manda o `Origin`. O prazo
+ * cobre a resposta inteira; `semCorpo` não lê o que veio.
+ */
+async function pedir<T = void>(caminho: string, { metodo, corpo, signal, semCorpo }: Opcoes = {}): Promise<T> {
+  const controle = new AbortController();
+  const desistir = () => controle.abort();
+  if (signal?.aborted) desistir();
+  signal?.addEventListener('abort', desistir);
+  const prazo = setTimeout(desistir, PRAZO_EM_MS);
+  let resposta: Response | undefined;
   try {
     resposta = await fetch(caminho, {
       method: metodo,
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
       headers: corpo === undefined ? undefined : { 'Content-Type': 'application/json' },
-      signal,
+      signal: controle.signal,
     });
+    if (!resposta.ok) throw await erroDaResposta(resposta);
+    return (semCorpo ? undefined : await resposta.json()) as T;
   } catch (erro) {
+    // Quem pediu desistiu: não é falha da API.
     if (signal?.aborted) throw erro;
-    throw new ErroApi(0, undefined, true);
+    if (erro instanceof ErroApi) throw erro;
+    if (!resposta || controle.signal.aborted) throw new ErroApi(0, undefined, true);
+    throw new ErroApi(resposta.status);
+  } finally {
+    clearTimeout(prazo);
+    signal?.removeEventListener('abort', desistir);
   }
-  if (!resposta.ok) throw await erroDaResposta(resposta);
-  return resposta;
 }
 
 /** Rotas da API usadas pelo app. */
@@ -67,26 +77,23 @@ export function criarApi() {
   }
 
   return {
-    conta: (signal?: AbortSignal) =>
-      naSessao(async () => lerJson<Esquemas['ContaSaida']>(await pedir('/v1/conta', { signal }))),
+    conta: (signal?: AbortSignal) => naSessao(() => pedir<Esquemas['ContaSaida']>('/v1/conta', { signal })),
 
     /** O corpo da resposta traz o token e não é lido: o navegador usa o cookie. */
     async entrar(corpo: Esquemas['PedidoLogin'], signal?: AbortSignal): Promise<void> {
-      await pedir('/v1/auth/login', { metodo: 'POST', corpo, signal });
+      await pedir('/v1/auth/login', { metodo: 'POST', corpo, signal, semCorpo: true });
       epoca += 1;
     },
 
     async sair(signal?: AbortSignal): Promise<void> {
-      await pedir('/v1/auth/sair', { metodo: 'POST', signal });
+      await pedir('/v1/auth/sair', { metodo: 'POST', signal, semCorpo: true });
       epoca += 1;
     },
 
-    async cadastrar(corpo: Esquemas['PedidoCadastro'], signal?: AbortSignal): Promise<void> {
-      await pedir('/v1/auth/cadastro', { metodo: 'POST', corpo, signal });
-    },
+    cadastrar: (corpo: Esquemas['PedidoCadastro'], signal?: AbortSignal) =>
+      pedir('/v1/auth/cadastro', { metodo: 'POST', corpo, signal, semCorpo: true }),
 
-    consentimento: async (signal?: AbortSignal) =>
-      lerJson<Esquemas['ConsentimentoSaida']>(await pedir('/v1/consentimento', { signal })),
+    consentimento: (signal?: AbortSignal) => pedir<Esquemas['ConsentimentoSaida']>('/v1/consentimento', { signal }),
 
     aoPerderSessao(ouvinte: () => void): () => void {
       aoPerder.add(ouvinte);
