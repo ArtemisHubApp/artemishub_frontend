@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { NomeNaoConfirmado } from '../../aplicacao/erros';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { ContaTrocada, NomeNaoConfirmado } from '../../aplicacao/erros';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { normalizarNome } from '../../dominio/cadastro';
 import type { Usuaria } from '../../dominio/usuaria';
 import { Aviso } from '../componentes/Aviso';
-import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { Botao } from '../componentes/Botao';
 import { Campo } from '../componentes/Campo';
 import { DICA_DO_NOME, erroNoNome, errosDaApi, ROTULO_DO_NOME } from './errosDoCadastro';
@@ -17,38 +16,44 @@ function mensagemDeNomeNaoSalvo(erro: unknown): string {
   return `Seu nome não foi salvo. ${mensagemDeFalha(erro)}`;
 }
 
-/** Troca do nome em Minha conta, com as regras do cadastro. */
-export function FormularioDoNome({ usuaria }: { usuaria: Usuaria }) {
-  const { renomear, salvandoNome } = useSessao();
-  const [nome, setNome] = useState(usuaria.nome);
+interface PropsDaEdicao {
+  usuaria: Usuaria;
+  salvando: boolean;
+  /** `salvo` quando o nome novo foi gravado; sem ele, só fechou. */
+  aoFechar: (salvo?: boolean) => void;
+}
+
+/** Troca do nome, com as regras do cadastro. Cancelar e Esc descartam sem pedido. */
+export function EdicaoDoNome({ usuaria, salvando, aoFechar }: PropsDaEdicao) {
+  const { renomear } = useSessao();
+  /** null enquanto ela não digita: o campo acompanha o nome da conta. */
+  const [digitado, setDigitado] = useState<string | null>(null);
+  const nome = digitado ?? usuaria.nome;
   // Objetos novos a cada recusa, para o foco voltar mesmo com o mesmo texto.
   const [erro, setErro] = useState<{ mensagem: string }>();
   const [falha, setFalha] = useState<{ mensagem: string }>();
-  const [noticia, setNoticia] = useState<string>();
   const formulario = useRef<HTMLFormElement>(null);
   const aviso = useRef<HTMLParagraphElement>(null);
 
+  // Ao abrir (sem erro) e a cada nome recusado, o foco vai para o campo.
   useEffect(() => {
-    const campo = erro && formulario.current?.elements.namedItem('nome');
+    const campo = formulario.current?.elements.namedItem('nome');
     if (campo instanceof HTMLInputElement) campo.focus();
   }, [erro]);
 
   useEffect(() => aviso.current?.focus(), [falha]);
 
   async function salvar() {
-    setErro(undefined);
     setFalha(undefined);
-    setNoticia(undefined);
     const problema = erroNoNome(nome);
     if (problema) return setErro({ mensagem: problema });
-    if (normalizarNome(nome) === usuaria.nome) {
-      setNome(usuaria.nome);
-      return setNoticia('Nada mudou no nome.');
-    }
+    if (normalizarNome(nome) === usuaria.nome) return aoFechar();
     try {
-      setNome(await renomear(usuaria.id, nome));
-      setNoticia('Nome salvo.');
+      await renomear(usuaria.id, nome);
+      aoFechar(true);
     } catch (recebido) {
+      // A conta mudou: quem avisa é a moldura, já com os dados da conta de agora.
+      if (recebido instanceof ContaTrocada) return;
       const recusado = errosDaApi(recebido).nome;
       if (recusado) setErro({ mensagem: recusado });
       else setFalha({ mensagem: mensagemDeNomeNaoSalvo(recebido) });
@@ -57,11 +62,15 @@ export function FormularioDoNome({ usuaria }: { usuaria: Usuaria }) {
 
   function aoEnviar(evento: FormEvent) {
     evento.preventDefault();
-    if (!salvandoNome) void salvar();
+    if (!salvando) void salvar();
+  }
+
+  function aoTeclar(evento: KeyboardEvent) {
+    if (evento.key === 'Escape' && !salvando && !evento.nativeEvent.isComposing) aoFechar();
   }
 
   return (
-    <form ref={formulario} noValidate onSubmit={aoEnviar} className="flex w-full flex-col items-start gap-4">
+    <form ref={formulario} noValidate onSubmit={aoEnviar} onKeyDown={aoTeclar} className="flex w-full flex-col items-start gap-4">
       <div className="w-full">
         <Campo
           rotulo={ROTULO_DO_NOME}
@@ -70,11 +79,10 @@ export function FormularioDoNome({ usuaria }: { usuaria: Usuaria }) {
           autoComplete="nickname"
           erro={erro?.mensagem}
           value={nome}
-          readOnly={salvandoNome}
+          readOnly={salvando}
           onChange={(evento) => {
-            setNome(evento.target.value);
+            setDigitado(evento.target.value);
             setErro(undefined);
-            setNoticia(undefined);
           }}
         />
       </div>
@@ -83,10 +91,14 @@ export function FormularioDoNome({ usuaria }: { usuaria: Usuaria }) {
           {falha.mensagem}
         </Aviso>
       )}
-      <AvisoAnunciado texto={noticia} />
-      <Botao type="submit" carregando={salvandoNome}>
-        Salvar nome
-      </Botao>
+      <div className="flex flex-wrap gap-3">
+        <Botao type="submit" carregando={salvando}>
+          Salvar nome
+        </Botao>
+        <Botao variante="contorno" disabled={salvando} onClick={() => aoFechar()}>
+          Cancelar
+        </Botao>
+      </div>
     </form>
   );
 }

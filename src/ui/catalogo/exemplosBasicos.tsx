@@ -1,10 +1,12 @@
 import { Aviso } from '../componentes/Aviso';
 import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { Botao, BotaoLink } from '../componentes/Botao';
+import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
 import { CampoDeSenha } from '../componentes/CampoDeSenha';
 import { Campo } from '../componentes/Campo';
 import { Cartao } from '../componentes/Cartao';
+import { Dado } from '../componentes/Dado';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Icone, NOMES_DOS_ICONES } from '../componentes/Icone';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
@@ -25,6 +27,21 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <Botao disabled>Desabilitado</Botao>
         <Botao carregando>Carregando</Botao>
         <BotaoLink para="/oraculo">BotaoLink</BotaoLink>
+      </div>
+    ),
+  },
+  {
+    nome: 'BotaoDeIcone',
+    descricao: 'Botão só com ícone, de 44 px, com nome acessível. Não envia formulário.',
+    exemplo: <BotaoDeIcone rotulo="Editar nome" icone="lapis" />,
+  },
+  {
+    nome: 'Dado',
+    descricao: 'Rótulo e valor em leitura, com uma ação opcional ao lado.',
+    exemplo: (
+      <div className="flex max-w-sm flex-col gap-4">
+        <Dado rotulo="Nome" valor="Luzia" acao={<BotaoDeIcone rotulo="Editar nome (exemplo)" icone="lapis" />} />
+        <Dado rotulo="E-mail" valor="voce@example.com" />
       </div>
     ),
   },

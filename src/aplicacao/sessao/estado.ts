@@ -4,5 +4,6 @@ export type Estado =
   | { fase: 'carregando' }
   | { fase: 'falha'; erro: unknown }
   | { fase: 'anonima'; motivo?: 'saiu' | 'expirou' }
-  | { fase: 'logada'; usuaria: Usuaria };
+  /** `contaTrocada`: o cookie passou a ser de outra conta enquanto a tela estava aberta. */
+  | { fase: 'logada'; usuaria: Usuaria; contaTrocada?: boolean };
 

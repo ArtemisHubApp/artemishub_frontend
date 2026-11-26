@@ -6,6 +6,7 @@ const TRACOS = {
   mercado: 'M4 20V10M10 20V4M16 20v-7M22 20V7M2 20h22',
   olho: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
   olhoCortado: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0M3 3l18 18',
+  lapis: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4',
 } as const;
 
 export type NomeDoIcone = keyof typeof TRACOS;

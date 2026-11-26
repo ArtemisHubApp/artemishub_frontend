@@ -5,12 +5,12 @@ import { ConexaoDaSessao } from '../telas/ConexaoDaSessao';
 import { CAMINHO_DO_INICIO } from './abas';
 import { CAMINHO_DE_ENTRAR } from './caminhos';
 
-/** Telas logadas. Sem sessão, a árvore inteira sai da tela, e nada da conta anterior sobra. */
+/** Telas logadas. Sem sessão, ou com outra conta (a chave remonta), nada da anterior sobra na tela. */
 export function SoComSessao() {
   const { usuaria, carregando, falha, saiu } = useSessao();
   const { pathname, search, hash } = useLocation();
   if (carregando || falha) return <ConexaoDaSessao />;
-  if (usuaria) return <Outlet />;
+  if (usuaria) return <Outlet key={usuaria.id} />;
   // Quem saiu de propósito não deixa o caminho para a próxima pessoa.
   const estado = saiu ? null : { voltarPara: `${pathname}${search}${hash}` };
   return <Navigate to={CAMINHO_DE_ENTRAR} replace state={estado} />;

@@ -19,5 +19,8 @@ export class SessaoNaoAberta extends Error {}
 /** O cadastro deu certo e o login em seguida falhou: ela precisa entrar, não se cadastrar de novo. */
 export class ContaCriadaSemSessao extends Error {}
 
+/** O cookie passou a ser de outra conta (outra aba): nada do que se pediu vale para a tela de antes. */
+export class ContaTrocada extends Error {}
+
 /** A troca de nome ficou sem resposta e a conferência também: pode ter sido salva ou não. */
 export class NomeNaoConfirmado extends Error {}

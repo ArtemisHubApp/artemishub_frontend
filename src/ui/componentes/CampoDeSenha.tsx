@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react';
+import { BotaoDeIcone } from './BotaoDeIcone';
 import { Campo } from './Campo';
-import { Icone } from './Icone';
 
 type PropsDoCampoDeSenha = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type'> & {
   rotulo: string;
@@ -29,18 +29,15 @@ export function CampoDeSenha(props: PropsDoCampoDeSenha) {
       autoCorrect="off"
       spellCheck={false}
       acessorio={
-        <button
+        <BotaoDeIcone
           ref={olho}
-          type="button"
-          aria-label="Mostrar senha"
+          rotulo="Mostrar senha"
+          icone={visivel ? 'olhoCortado' : 'olho'}
           aria-pressed={visivel}
           // Com o mouse ou o dedo, o foco e o cursor ficam onde estavam.
           onMouseDown={(evento) => evento.preventDefault()}
           onClick={() => setVisivel((atual) => !atual)}
-          className="flex size-11 items-center justify-center rounded-campo text-marca hover:bg-fundo"
-        >
-          <Icone nome={visivel ? 'olhoCortado' : 'olho'} />
-        </button>
+        />
       }
     />
   );

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
@@ -11,6 +11,12 @@ const h1 = (nome: string) => screen.getByRole('heading', { level: 1, name: nome 
 const botaoSair = () => screen.getByRole('button', { name: 'Sair' });
 const botaoSalvar = () => screen.getByRole('button', { name: 'Salvar nome' });
 const campoDoNome = () => screen.getByLabelText<HTMLInputElement>('Como você quer ser chamada?');
+const lapis = () => screen.getByRole('button', { name: 'Editar nome' });
+const botaoCancelar = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Cancelar' });
+const emLeitura = () => screen.queryByRole('textbox') === null;
+/** Os pares de rótulo e valor mostrados em texto. */
+const termos = () => [...screen.getByRole('main').querySelectorAll('dt')].map((dt) => [dt.textContent, dt.nextElementSibling?.textContent]);
+const nomeNaTela = () => termos().find(([rotulo]) => rotulo === 'Nome')?.[1];
 
 async function abrirConta() {
   const servidor = servidorFalso({ 'GET /v1/conta': conta(USUARIA_COMPOSTA), 'POST /v1/auth/sair': responder(204) });
@@ -38,14 +44,12 @@ describe('Minha conta', () => {
     expect(document.activeElement).toBe(h1('Minha conta'));
   });
 
-  it('o nome é editável, o e-mail só leitura; nada do que fica para depois', async () => {
+  it('em leitura: nome e e-mail em texto, o lápis e o Sair; nada do que fica para depois', async () => {
     const { container } = await abrirConta();
     const principal = screen.getByRole('main');
-    expect(within(principal).getAllByRole('textbox')).toEqual([campoDoNome()]);
-    expect(campoDoNome().value).toBe('Ana Clara');
-    expect(campoDoNome().getAttribute('autocomplete')).toBe('nickname');
-    expect(within(principal).getByText(USUARIA.email)).toBeTruthy();
-    expect(within(principal).getAllByRole('button')).toEqual([botaoSalvar(), botaoSair()]);
+    expect(within(principal).queryByRole('textbox')).toBeNull();
+    expect(termos()).toEqual([['Nome', 'Ana Clara'], ['E-mail', USUARIA.email]]);
+    expect(within(principal).getAllByRole('button')).toEqual([lapis(), botaoSair()]);
     expect(principal.textContent).not.toMatch(/apagar|em breve|como usamos/i);
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
   });
@@ -95,7 +99,7 @@ describe('Minha conta', () => {
     const aviso = await screen.findByRole('alert');
     expect(aviso.textContent).toMatch(/^Você continua conectada\./);
     expect(aviso.textContent).toMatch(mensagem);
-    expect(document.activeElement).toBe(aviso);
+    await waitFor(() => expect(document.activeElement).toBe(aviso));
     expect(h1('Minha conta')).toBeTruthy();
     expect(sessao().usuaria).not.toBeNull();
     expect(botaoSair().getAttribute('aria-busy')).toBeNull();
@@ -120,51 +124,92 @@ describe('Minha conta', () => {
 
 describe('Minha conta: trocar o nome', () => {
   const NOVA = { ...USUARIA, nome: 'Bia Souza' };
+  const OUTRA = { id: '22222222-2222-4222-8222-222222222222', nome: 'Marina', email: 'marina@example.com' };
   const atalho = () => screen.getByRole('link', { name: 'Minha conta' });
   const naoSalvou = () => {
     expect(within(atalho()).getByText('AC')).toBeTruthy();
     expect(screen.queryByText('Nome salvo.')).toBeNull();
   };
+  const irEVoltar = async () => {
+    await userEvent.click(screen.getByRole('link', { name: 'Início' }));
+    await userEvent.click(atalho());
+  };
 
-  async function digitar(nome: string) {
+  async function editar(nome?: string) {
     const tela = await abrirConta();
     tela.servidor.rotas['PATCH /v1/conta'] = responder(200, NOVA);
     const usuaria = userEvent.setup();
-    await usuaria.clear(campoDoNome());
-    if (nome) await usuaria.type(campoDoNome(), nome);
+    await usuaria.click(lapis());
+    if (nome !== undefined) {
+      await usuaria.clear(campoDoNome());
+      if (nome) await usuaria.type(campoDoNome(), nome);
+    }
     return { ...tela, usuaria };
   }
 
-  it('salva com um pedido só e muda avatar, tela e Início sem recarregar', async () => {
-    const { servidor, usuaria } = await digitar('  Bia   Souza ');
+  it('o lápis abre a edição com o nome atual e o foco no campo', async () => {
+    const { container } = await editar();
+    expect(campoDoNome().value).toBe('Ana Clara');
+    expect(document.activeElement).toBe(campoDoNome());
+    expect(campoDoNome().getAttribute('autocomplete')).toBe('nickname');
+    expect(screen.getByText('Só o primeiro nome ou um apelido.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Editar nome' })).toBeNull();
+    expect(botaoSalvar()).toBeTruthy();
+    expect(botaoCancelar()).toBeTruthy();
+    expect(await violacoesDeAcessibilidade(container)).toEqual([]);
+  });
+
+  it.each([
+    ['Cancelar', (u: ReturnType<typeof userEvent.setup>) => u.click(botaoCancelar())],
+    ['Esc', (u: ReturnType<typeof userEvent.setup>) => u.keyboard('{Escape}')],
+  ])('%s volta à leitura sem pedido, descarta o digitado e devolve o foco ao lápis', async (_, sairDaEdicao) => {
+    const { servidor, usuaria } = await editar('Outro nome');
+    await sairDaEdicao(usuaria);
+    expect(emLeitura()).toBe(true);
+    expect(nomeNaTela()).toBe('Ana Clara');
+    await waitFor(() => expect(document.activeElement).toBe(lapis()));
+    expect(servidor.quantos('PATCH /v1/conta')).toBe(0);
+    await usuaria.click(lapis());
+    expect(campoDoNome().value).toBe('Ana Clara');
+  });
+
+  it('salva com um pedido só, volta à leitura e muda avatar e Início sem recarregar', async () => {
+    const { servidor, usuaria } = await editar('  Bia   Souza ');
     const resposta = adiado();
     servidor.rotas['PATCH /v1/conta'] = () => resposta.promessa;
     await usuaria.dblClick(botaoSalvar());
     await usuaria.type(campoDoNome(), '{Enter}');
     expect(servidor.quantos('PATCH /v1/conta')).toBe(1);
     expect(botaoSalvar().getAttribute('aria-busy')).toBe('true');
+    // O pedido já foi: não há como cancelar.
+    expect(botaoCancelar().disabled).toBe(true);
+    await usuaria.type(campoDoNome(), '{Escape}');
+    expect(emLeitura()).toBe(false);
     naoSalvou();
 
     await act(async () => resposta.resolver({ status: 200, corpo: NOVA }));
     const salvo = await screen.findByText('Nome salvo.');
     expect(salvo.getAttribute('role')).toBe('status');
-    expect(campoDoNome().value).toBe('Bia Souza');
+    expect(emLeitura()).toBe(true);
+    expect(nomeNaTela()).toBe('Bia Souza');
+    await waitFor(() => expect(document.activeElement).toBe(lapis()));
     expect(within(atalho()).getByText('BS')).toBeTruthy();
     await usuaria.click(screen.getByRole('link', { name: 'Início' }));
     expect(screen.getByText(/, Bia Souza$/)).toBeTruthy();
-    expect(servidor.quantos('GET /v1/conta')).toBeLessThanOrEqual(2); // só a conferência ao abrir
   });
 
   it('manda o que ela digitou', async () => {
-    const { servidor, usuaria } = await digitar('Bia Souza');
+    const { servidor, usuaria } = await editar('Bia Souza');
     await usuaria.click(botaoSalvar());
     expect(servidor.pedidos.find((p) => p.rota === 'PATCH /v1/conta')?.corpo).toEqual({ nome: 'Bia Souza' });
   });
 
-  it('sem mudança, não há pedido', async () => {
-    const { servidor, usuaria } = await digitar('  Ana   Clara ');
+  it('sem mudança, Salvar só fecha', async () => {
+    const { servidor, usuaria } = await editar('  Ana   Clara ');
     await usuaria.click(botaoSalvar());
-    expect(await screen.findByText('Nada mudou no nome.')).toBeTruthy();
+    expect(emLeitura()).toBe(true);
+    await waitFor(() => expect(document.activeElement).toBe(lapis()));
+    expect(screen.queryByText('Nome salvo.')).toBeNull();
     expect(servidor.quantos('PATCH /v1/conta')).toBe(0);
   });
 
@@ -173,7 +218,7 @@ describe('Minha conta: trocar o nome', () => {
     ['   ', 'Diga como você quer ser chamada.'],
     ['a'.repeat(41), 'Use no máximo 40 caracteres: só o primeiro nome ou um apelido.'],
   ])('mesmas regras do cadastro: %j', async (nome, mensagem) => {
-    const { servidor, usuaria } = await digitar(nome);
+    const { servidor, usuaria } = await editar(nome);
     await usuaria.click(botaoSalvar());
     expect(screen.getByRole('alert').textContent).toBe(mensagem);
     expect(campoDoNome().getAttribute('aria-invalid')).toBe('true');
@@ -181,8 +226,8 @@ describe('Minha conta: trocar o nome', () => {
     expect(servidor.quantos('PATCH /v1/conta')).toBe(0);
   });
 
-  it('nome recusado pela API (422) ganha a mensagem do cadastro e fica no campo', async () => {
-    const { servidor, usuaria } = await digitar('Bi\u200ba');
+  it('nome recusado pela API (422) continua em edição, com o texto e a mensagem do cadastro', async () => {
+    const { servidor, usuaria } = await editar('Bi\u200ba');
     servidor.rotas['PATCH /v1/conta'] = responder(422, { detail: [{ loc: ['body', 'nome'], msg: 'x', type: 'y' }] });
     await usuaria.click(botaoSalvar());
     expect(screen.getByRole('alert').textContent).toMatch(/sem caracteres invisíveis/);
@@ -196,20 +241,21 @@ describe('Minha conta: trocar o nome', () => {
     ['origem recusada', responder(403, {}), /Algo deu errado/],
     ['sem rede, e a conta continua com o nome antigo', () => 'sem-rede' as const, /Confira sua conexão/],
   ])('falha (%s) não perde o que ela digitou nem finge que salvou', async (_, falha, mensagem) => {
-    const { servidor, usuaria } = await digitar('Bia Souza');
+    const { servidor, usuaria } = await editar('Bia Souza');
     servidor.rotas['PATCH /v1/conta'] = falha;
     await usuaria.click(botaoSalvar());
     const aviso = await screen.findByRole('alert');
     expect(aviso.textContent).toMatch(/^Seu nome não foi salvo\./);
     expect(aviso.textContent).toMatch(mensagem);
-    expect(document.activeElement).toBe(aviso);
+    await waitFor(() => expect(document.activeElement).toBe(aviso));
     expect(campoDoNome().value).toBe('Bia Souza');
     expect(botaoSalvar().getAttribute('aria-busy')).toBeNull();
     naoSalvou();
   });
 
-  async function estourarOPrazo(contaDepois: Parameters<typeof servidorFalso>[0][string]) {
-    const tela = await digitar('Bia Souza');
+  /** Salva com o prazo sob controle do teste e o deixa estourar. */
+  async function salvarSemResposta(contaDepois: Parameters<typeof servidorFalso>[0][string]) {
+    const tela = await editar('Bia Souza');
     tela.servidor.rotas['PATCH /v1/conta'] = nuncaResponde;
     tela.servidor.rotas['GET /v1/conta'] = contaDepois;
     vi.useFakeTimers();
@@ -221,21 +267,22 @@ describe('Minha conta: trocar o nome', () => {
   }
 
   it('prazo estourado e a conta já tem o nome novo: salvou', async () => {
-    await estourarOPrazo(conta(NOVA));
+    await salvarSemResposta(conta(NOVA));
     expect(screen.getByText('Nome salvo.')).toBeTruthy();
-    expect(within(atalho()).getByText('BS')).toBeTruthy();
+    expect(emLeitura()).toBe(true);
+    expect(nomeNaTela()).toBe('Bia Souza');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('prazo estourado e a conta tem o nome antigo: não salvou', async () => {
-    await estourarOPrazo(conta(USUARIA_COMPOSTA));
+    await salvarSemResposta(conta(USUARIA_COMPOSTA));
     expect(screen.getByRole('alert').textContent).toMatch(/^Seu nome não foi salvo\./);
     expect(campoDoNome().value).toBe('Bia Souza');
     naoSalvou();
   });
 
   it('prazo estourado e sem confirmar: não afirma nada', async () => {
-    await estourarOPrazo(() => 'sem-rede');
+    await salvarSemResposta(() => 'sem-rede');
     expect(screen.getByRole('alert').textContent).toBe(
       'Não deu para confirmar se o nome foi salvo. Confira sua conexão e tente de novo.',
     );
@@ -243,23 +290,83 @@ describe('Minha conta: trocar o nome', () => {
     naoSalvou();
   });
 
+  it('sair da tela e voltar com o salvamento pendente: sem segundo PATCH, e o nome verdadeiro quando chegar', async () => {
+    const { servidor, usuaria } = await editar('Bia Souza');
+    const resposta = adiado();
+    servidor.rotas['PATCH /v1/conta'] = () => resposta.promessa;
+    await usuaria.click(botaoSalvar());
+    await irEVoltar();
+    expect(nomeNaTela()).toBe('Ana Clara');
+    await usuaria.click(lapis());
+    expect(botaoSalvar().getAttribute('aria-busy')).toBe('true');
+    await usuaria.click(botaoSalvar());
+    await usuaria.type(campoDoNome(), '{Enter}');
+    expect(servidor.quantos('PATCH /v1/conta')).toBe(1);
+
+    await act(async () => resposta.resolver({ status: 200, corpo: NOVA }));
+    // O campo que ela não editou acompanha o nome novo; salvar de novo não desfaz a troca.
+    expect(campoDoNome().value).toBe('Bia Souza');
+    await usuaria.click(botaoSalvar());
+    expect(servidor.quantos('PATCH /v1/conta')).toBe(1);
+    expect(nomeNaTela()).toBe('Bia Souza');
+  });
+
+  it('o mesmo quando só a conferência depois do prazo diz que salvou', async () => {
+    const confirmacao = adiado();
+    const tela = await editar('Bia Souza');
+    tela.servidor.rotas['PATCH /v1/conta'] = () => 'sem-rede';
+    tela.servidor.rotas['GET /v1/conta'] = () => confirmacao.promessa;
+    await tela.usuaria.click(botaoSalvar());
+    await irEVoltar();
+    await act(async () => confirmacao.resolver({ status: 200, corpo: { ...USUARIA, nome: 'Bia Souza' } }));
+    expect(nomeNaTela()).toBe('Bia Souza');
+  });
+
+  it.each([
+    ['a resposta do PATCH', responder(200, { ...OUTRA, nome: 'Bia Souza' })],
+    ['a conferência', () => 'sem-rede' as const],
+  ])('conta trocada em outra aba (%s): não diz "Nome salvo", mostra a conta verdadeira e avisa', async (_, patch) => {
+    const { servidor, usuaria, sessao } = await editar('Bia Souza');
+    servidor.rotas['PATCH /v1/conta'] = patch;
+    servidor.rotas['GET /v1/conta'] = conta(OUTRA);
+    await usuaria.click(botaoSalvar());
+    const aviso = await screen.findByRole('alert');
+    expect(aviso.textContent).toBe(
+      'A conta aberta neste navegador mudou, provavelmente em outra aba. Esta é a conta de agora: confira o nome.',
+    );
+    await waitFor(() => expect(document.activeElement).toBe(aviso));
+    expect(screen.queryByText('Nome salvo.')).toBeNull();
+    expect(termos()).toEqual([['Nome', 'Marina'], ['E-mail', OUTRA.email]]);
+    expect(document.body.textContent).not.toContain(USUARIA.email);
+    expect(within(atalho()).getByText('M')).toBeTruthy();
+    expect(sessao().usuaria).toEqual(OUTRA);
+  });
+
+  it('conta trocada e sem conseguir reler a sessão: não mostra a conta antiga como se fosse a atual', async () => {
+    const { servidor, usuaria } = await editar('Bia Souza');
+    servidor.rotas['PATCH /v1/conta'] = responder(200, OUTRA);
+    servidor.rotas['GET /v1/conta'] = () => 'sem-rede';
+    await usuaria.click(botaoSalvar());
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sem conexão' })).toBeTruthy();
+    expect(document.body.textContent).not.toContain(USUARIA.email);
+  });
+
   it('401 segue o fluxo de sessão expirada', async () => {
-    const { servidor, usuaria } = await digitar('Bia Souza');
+    const { servidor, usuaria } = await editar('Bia Souza');
     servidor.rotas['PATCH /v1/conta'] = semSessao;
     await usuaria.click(botaoSalvar());
     expect(await screen.findByText('Sua sessão terminou. Entre de novo.')).toBeTruthy();
   });
 
   it('resposta atrasada não muda o nome de outra conta', async () => {
-    const { servidor, usuaria, sessao } = await digitar('Bia Souza');
+    const { servidor, usuaria, sessao } = await editar('Bia Souza');
     const resposta = adiado();
     servidor.rotas['PATCH /v1/conta'] = () => resposta.promessa;
     await usuaria.click(botaoSalvar());
     await act(() => sessao().sair());
 
-    const outra = { ...USUARIA, id: '22222222-2222-4222-8222-222222222222', nome: 'Marina' };
     servidor.rotas['POST /v1/auth/login'] = () => {
-      servidor.rotas['GET /v1/conta'] = conta(outra);
+      servidor.rotas['GET /v1/conta'] = conta(OUTRA);
       return { status: 200, corpo: {} };
     };
     await usuaria.click(await screen.findByRole('button', { name: 'Entrar' }));

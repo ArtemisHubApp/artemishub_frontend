@@ -3,9 +3,10 @@ import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
 import { Cartao } from '../componentes/Cartao';
+import { Dado } from '../componentes/Dado';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
-import { FormularioDoNome } from '../formularios/FormularioDoNome';
 import { mensagemDeFalha } from '../formularios/mensagens';
+import { NomeDaConta } from '../formularios/NomeDaConta';
 
 /** Minha conta: o nome pode mudar, o e-mail não, e o Sair. */
 export function Conta() {
@@ -30,11 +31,8 @@ export function Conta() {
       <TituloDeSecao titulo="Minha conta" />
       <Cartao>
         <h2 className="text-lg font-bold">Perfil</h2>
-        <FormularioDoNome key={usuaria.id} usuaria={usuaria} />
-        <dl className="w-full wrap-anywhere">
-          <dt className="font-bold text-marca">E-mail</dt>
-          <dd>{usuaria.email}</dd>
-        </dl>
+        <NomeDaConta key={usuaria.id} usuaria={usuaria} />
+        <Dado rotulo="E-mail" valor={usuaria.email} />
       </Cartao>
       <Cartao>
         <h2 className="text-lg font-bold">Sessão</h2>

@@ -48,6 +48,7 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   `enviando`, que bloqueia os envios. Sem isso, a tela pode mostrar uma conta com o cookie de outra. Operação nova que grave o
   cookie passa por `umaPorVez`.
 - Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
+  Se a resposta vier de outra conta (cookie trocado em outra aba), a sessão é relida, a tela mostra a conta de agora e avisa.
 - A tela mostra o que o cookie diz: sem resposta no login (ou se desfazer o login falhar), confere `GET /v1/conta`.
 - Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. Uma resposta lenta de propósito (a pergunta à
   Artemis) precisa de um prazo próprio.

@@ -46,7 +46,7 @@ describe('Entrar', () => {
     montar('/entrar');
     await preencherEEntrar();
     const titulo = await inicio();
-    expect(document.activeElement).toBe(titulo);
+    await waitFor(() => expect(document.activeElement).toBe(titulo));
   });
 
   it.each([401, 422])('login errado (%i) mostra erro único e foca no aviso', async (status) => {
@@ -55,7 +55,7 @@ describe('Entrar', () => {
     const usuaria = await preencherEEntrar();
     const aviso = await screen.findByRole('alert');
     expect(aviso.textContent).toBe('E-mail ou senha incorretos.');
-    expect(document.activeElement).toBe(aviso);
+    await waitFor(() => expect(document.activeElement).toBe(aviso));
     expect(screen.getByLabelText('E-mail')).toHaveProperty('value', USUARIA.email);
 
     screen.getByLabelText('E-mail').focus();

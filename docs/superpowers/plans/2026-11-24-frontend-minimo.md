@@ -183,7 +183,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 
 ### Task 6 (frontend): minha conta
 
-**Antecipado para o PR 2, dentro da Task 4 (decisão da Amanda em 26/11):** `AtalhoDaConta` (avatar com as iniciais), rota `/conta` com a troca do nome (`PATCH /v1/conta`), o e-mail só para leitura e o botão Sair. Ficam aqui: apagar todas e apagar a conta.
+**Antecipado para o PR 2, dentro da Task 4 (decisão da Amanda em 26/11):** `AtalhoDaConta` (avatar com as iniciais), rota `/conta` com o nome em leitura e a edição pelo lápis (`PATCH /v1/conta`), o e-mail só para leitura e o botão Sair. Ficam aqui: apagar todas e apagar a conta.
 
 **Files:** Create: `src/ui/telas/Conta.tsx`, `src/ui/componentes/Confirmacao.tsx`. Test: ao lado.
 

@@ -7,6 +7,7 @@ import { EstruturaPublica } from './componentes/EstruturaPublica';
 import { CadastroProvider } from './formularios/Cadastro';
 import { LoginProvider } from './formularios/Login';
 import { ABAS, CAMINHO_DO_INICIO, CAMINHO_DO_ORACULO } from './navegacao/abas';
+import { AvisoDeContaTrocada } from './navegacao/AvisoDeContaTrocada';
 import { CAMINHO_DA_CONTA, CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA, CAMINHO_DE_ENTRAR } from './navegacao/caminhos';
 import { SoComSessao, SoSemSessao } from './navegacao/guardas';
 import { useTrocaDeTela } from './navegacao/useTrocaDeTela';
@@ -37,9 +38,10 @@ function tituloDe(caminho: string): string {
 
 function TelasComAbas() {
   const { pathname } = useLocation();
-  const { usuaria } = useSessao();
+  const { usuaria, contaTrocada } = useSessao();
   return (
     <Estrutura abas={ABAS} titulo={tituloDe(pathname)} iniciais={iniciais(usuaria?.nome ?? '')}>
+      {contaTrocada && <AvisoDeContaTrocada />}
       <Outlet />
     </Estrutura>
   );
@@ -83,7 +85,7 @@ export function App() {
             <Route element={<TelasComAbas />}>
               <Route path={CAMINHO_DO_INICIO} element={<Inicio />} />
               <Route path={CAMINHO_DO_ORACULO} element={<Oraculo />} />
-            <Route path={CAMINHO_DA_CONTA} element={<Conta />} />
+              <Route path={CAMINHO_DA_CONTA} element={<Conta />} />
               {ABAS.filter((aba) => aba.emBreve).map((aba) => (
                 <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />
               ))}

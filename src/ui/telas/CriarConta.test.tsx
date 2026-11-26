@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
@@ -90,7 +90,7 @@ describe('CriarConta', () => {
     const usuaria = await preencher({ nome });
     await usuaria.click(botao());
     expect(erroDoCampo(ROTULO_DO_NOME)).toBe(mensagem);
-    expect(document.activeElement).toBe(campo(ROTULO_DO_NOME));
+    await waitFor(() => expect(document.activeElement).toBe(campo(ROTULO_DO_NOME)));
     expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(0);
   });
 
@@ -102,7 +102,7 @@ describe('CriarConta', () => {
     await usuaria.click(botao());
     expect(await screen.findByText(/sem caracteres invisíveis/)).toBeTruthy();
     expect(erroDoCampo(ROTULO_DO_NOME)).toMatch(/sem caracteres invisíveis/);
-    expect(document.activeElement).toBe(campo(ROTULO_DO_NOME));
+    await waitFor(() => expect(document.activeElement).toBe(campo(ROTULO_DO_NOME)));
   });
 
   it('senha de 7 caracteres: mensagem clara, sem apagar o e-mail', async () => {
@@ -143,7 +143,7 @@ describe('CriarConta', () => {
     await usuaria.click(botao());
     const aviso = await screen.findByRole('alert');
     expect(aviso.textContent).toMatch(/Confira sua conexão/);
-    expect(document.activeElement).toBe(aviso);
+    await waitFor(() => expect(document.activeElement).toBe(aviso));
     expect(campo('E-mail').value).toBe(USUARIA.email);
   });
 

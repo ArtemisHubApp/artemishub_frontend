@@ -97,7 +97,7 @@ export function useEstadoDaSessao(porta: PortaSessao) {
       renomear(conta: string, nome: string): Promise<string> {
         const emCurso = salvamento.current;
         if (emCurso?.conta === conta) return emCurso.resultado;
-        const resultado = salvarNome(nome).finally(() => {
+        const resultado = salvarNome(conta, nome).finally(() => {
           if (salvamento.current?.resultado !== resultado) return;
           salvamento.current = null;
           setContaSalvando(null);
@@ -121,6 +121,7 @@ export function useEstadoDaSessao(porta: PortaSessao) {
       falha: estado.fase === 'falha' ? { erro: estado.erro } : null,
       saiu: estado.fase === 'anonima' && estado.motivo === 'saiu',
       expirou: estado.fase === 'anonima' && estado.motivo === 'expirou',
+      contaTrocada: estado.fase === 'logada' && estado.contaTrocada === true,
       /** Há um login, cadastro ou saída sem resposta: os envios ficam bloqueados. */
       enviando,
       salvandoNome: estado.fase === 'logada' && estado.usuaria.id === contaSalvando,

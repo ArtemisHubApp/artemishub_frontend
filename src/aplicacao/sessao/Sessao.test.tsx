@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { adiado, USUARIA } from '../../testes/servidorFalso';
 import type { Usuaria } from '../../dominio/usuaria';
-import { ErroApi } from '../erros';
+import { ContaTrocada, ErroApi } from '../erros';
 import type { PortaSessao } from './PortaSessao';
 import { SessaoProvider, useSessao } from './Sessao';
 
@@ -127,6 +127,21 @@ describe('useSessao', () => {
     // Resposta de um salvamento da conta anterior.
     await act(() => result.current.renomear(USUARIA.id, 'Bia'));
     expect(result.current.usuaria).toEqual(outra);
+  });
+
+  it('se a resposta é de outra conta, relê a sessão e avisa em vez de dar como salvo', async () => {
+    const outra = { ...USUARIA, id: 'outra-conta', nome: 'Marina' };
+    const { porta } = portaFalsa({
+      obterUsuaria: vi.fn().mockResolvedValueOnce(USUARIA).mockResolvedValue(outra),
+      renomear: vi.fn().mockResolvedValue({ ...outra, nome: 'Bia' }),
+    });
+    const { result } = await montarSessao(porta);
+    let erro: unknown;
+    await act(() => result.current.renomear(USUARIA.id, 'Bia').catch((recebido: unknown) => {
+      erro = recebido;
+    }));
+    expect(erro).toBeInstanceOf(ContaTrocada);
+    expect(result.current).toMatchObject({ usuaria: outra, contaTrocada: true });
   });
 
   it('um salvamento por vez: pedir de novo devolve o mesmo', async () => {
