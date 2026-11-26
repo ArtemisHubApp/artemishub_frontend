@@ -4,7 +4,7 @@ import type { components } from './tipos.gen';
 type Esquemas = components['schemas'];
 
 interface Opcoes {
-  metodo?: 'POST';
+  metodo?: 'POST' | 'PATCH';
   corpo?: unknown;
   signal?: AbortSignal;
   semCorpo?: boolean;
@@ -78,6 +78,9 @@ export function criarApi() {
 
   return {
     conta: (signal?: AbortSignal) => naSessao(() => pedir<Esquemas['ContaSaida']>('/v1/conta', { signal })),
+
+    renomear: (corpo: Esquemas['PedidoNome'], signal?: AbortSignal) =>
+      naSessao(() => pedir<Esquemas['ContaSaida']>('/v1/conta', { metodo: 'PATCH', corpo, signal })),
 
     /** O corpo da resposta traz o token e não é lido: o navegador usa o cookie. */
     async entrar(corpo: Esquemas['PedidoLogin'], signal?: AbortSignal): Promise<void> {

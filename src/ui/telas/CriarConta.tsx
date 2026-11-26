@@ -11,7 +11,7 @@ import { Cartao } from '../componentes/Cartao';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { useCadastro } from '../formularios/Cadastro';
-import { DICA_DA_SENHA, type CampoDoCadastro } from '../formularios/errosDoCadastro';
+import { DICA_DA_SENHA, DICA_DO_NOME, ROTULO_DO_NOME, type CampoDoCadastro } from '../formularios/errosDoCadastro';
 import { ENVIO_EM_ANDAMENTO } from '../formularios/mensagens';
 import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_ENTRAR } from '../navegacao/caminhos';
 
@@ -51,7 +51,7 @@ export function CriarConta() {
       <TituloDeSecao titulo="Criar conta" />
       <AvisoAnunciado texto={enviando && !enviouDaqui ? ENVIO_EM_ANDAMENTO : undefined} />
       <form ref={formulario} noValidate onSubmit={aoEnviar} className="flex w-full flex-col gap-5">
-        <Campo rotulo="Como você quer ser chamada?" dica="Só o primeiro nome ou um apelido." autoComplete="nickname" {...ligar('nome')} />
+        <Campo rotulo={ROTULO_DO_NOME} dica={DICA_DO_NOME} autoComplete="nickname" {...ligar('nome')} />
         <Campo rotulo="E-mail" type="email" autoComplete="email" {...ligar('email')} />
         <CampoDeSenha rotulo="Senha" autoComplete="new-password" dica={DICA_DA_SENHA} {...ligar('senha')} />
         <CaixaDeAceite

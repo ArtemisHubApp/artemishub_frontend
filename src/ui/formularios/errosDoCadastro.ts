@@ -4,6 +4,8 @@ import { NOME_MAXIMO, problemaNaSenha, problemaNoNome, SENHA_MAXIMA, SENHA_MINIM
 export type CampoDoCadastro = 'nome' | 'email' | 'senha';
 export type ErrosDoCadastro = Partial<Record<CampoDoCadastro, string>>;
 
+export const ROTULO_DO_NOME = 'Como você quer ser chamada?';
+export const DICA_DO_NOME = 'Só o primeiro nome ou um apelido.';
 export const DICA_DA_SENHA = `De ${SENHA_MINIMA} a ${SENHA_MAXIMA} caracteres.`;
 
 const NOME = {
@@ -14,11 +16,16 @@ const NOME_RECUSADO = 'Não conseguimos usar esse nome. Use letras, números ou 
 const EMAIL_INVALIDO = 'Informe um e-mail válido.';
 const SENHA_FORA_DO_TAMANHO = `A senha precisa ter de ${SENHA_MINIMA} a ${SENHA_MAXIMA} caracteres.`;
 
+export function erroNoNome(nome: string): string | undefined {
+  const problema = problemaNoNome(nome);
+  return problema ? NOME[problema] : undefined;
+}
+
 /** O que dá para saber antes de enviar. */
 export function conferirCadastro({ nome, email, senha }: Record<CampoDoCadastro, string>): ErrosDoCadastro {
-  const problema = problemaNoNome(nome);
+  const erroDoNome = erroNoNome(nome);
   return {
-    ...(problema && { nome: NOME[problema] }),
+    ...(erroDoNome && { nome: erroDoNome }),
     ...(!email.trim() && { email: 'Informe seu e-mail.' }),
     ...(problemaNaSenha(senha) && { senha: SENHA_FORA_DO_TAMANHO }),
   };

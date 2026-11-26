@@ -6,8 +6,13 @@ export const SENHA_MAXIMA = 128;
 /** Conta caracteres como o backend: um emoji é um, não os dois que o `length` conta. */
 const tamanho = (texto: string) => [...texto].length;
 
+/** Como o backend guarda: NFC, sem as pontas e com um espaço só entre as palavras. */
+export function normalizarNome(nome: string): string {
+  return nome.normalize('NFC').trim().replace(/\s+/g, ' ');
+}
+
 export function problemaNoNome(nome: string): 'vazio' | 'longo' | null {
-  const normalizado = nome.normalize('NFC').trim().replace(/\s+/g, ' ');
+  const normalizado = normalizarNome(nome);
   if (!normalizado) return 'vazio';
   return tamanho(normalizado) > NOME_MAXIMO ? 'longo' : null;
 }

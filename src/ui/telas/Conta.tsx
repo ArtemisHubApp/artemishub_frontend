@@ -4,9 +4,10 @@ import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
 import { Cartao } from '../componentes/Cartao';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
+import { FormularioDoNome } from '../formularios/FormularioDoNome';
 import { mensagemDeFalha } from '../formularios/mensagens';
 
-/** Minha conta. Por enquanto, os dados só para leitura e o Sair. */
+/** Minha conta: o nome pode mudar, o e-mail não, e o Sair. */
 export function Conta() {
   const { usuaria, sair, enviando } = useSessao();
   const [erro, setErro] = useState<{ mensagem: string }>();
@@ -28,15 +29,11 @@ export function Conta() {
     <div className="flex max-w-180 flex-col gap-5">
       <TituloDeSecao titulo="Minha conta" />
       <Cartao>
-        <dl className="grid w-full gap-4 wrap-anywhere">
-          <div>
-            <dt className="font-bold text-marca">Nome</dt>
-            <dd>{usuaria.nome}</dd>
-          </div>
-          <div>
-            <dt className="font-bold text-marca">E-mail</dt>
-            <dd>{usuaria.email}</dd>
-          </div>
+        <h2 className="text-lg font-bold">Perfil</h2>
+        <FormularioDoNome key={usuaria.id} usuaria={usuaria} />
+        <dl className="w-full wrap-anywhere">
+          <dt className="font-bold text-marca">E-mail</dt>
+          <dd>{usuaria.email}</dd>
         </dl>
       </Cartao>
       <Cartao>

@@ -17,6 +17,7 @@ function portaFalsa(trocas: Partial<PortaSessao> = {}) {
     sair: vi.fn().mockResolvedValue(undefined),
     cadastrar: vi.fn().mockResolvedValue(undefined),
     textoDoConsentimento: vi.fn().mockResolvedValue('Texto.'),
+    renomear: vi.fn().mockResolvedValue({ ...USUARIA, nome: 'Bia' }),
     aoExpirar: (ouvinte) => {
       avisar = ouvinte;
       return () => {};
@@ -117,6 +118,30 @@ describe('useSessao', () => {
       await result.current.sair().catch(() => {});
     });
     expect(result.current.usuaria).toEqual(USUARIA);
+  });
+
+  it('o nome só vale para a conta que está na tela', async () => {
+    const outra = { ...USUARIA, id: 'outra-conta', nome: 'Marina' };
+    const { porta } = portaFalsa({ obterUsuaria: vi.fn().mockResolvedValue(outra) });
+    const { result } = await montarSessao(porta);
+    // Resposta de um salvamento da conta anterior.
+    await act(() => result.current.renomear(USUARIA.id, 'Bia'));
+    expect(result.current.usuaria).toEqual(outra);
+  });
+
+  it('um salvamento por vez: pedir de novo devolve o mesmo', async () => {
+    const resposta = adiado<Usuaria>();
+    const renomear = vi.fn(() => resposta.promessa);
+    const { porta } = portaFalsa({ renomear });
+    const { result } = await montarSessao(porta);
+    await act(async () => {
+      void result.current.renomear(USUARIA.id, 'Bia');
+      void result.current.renomear(USUARIA.id, 'Bia');
+    });
+    expect(renomear).toHaveBeenCalledOnce();
+    expect(result.current.salvandoNome).toBe(true);
+    await act(async () => resposta.resolver({ ...USUARIA, nome: 'Bia' }));
+    expect(result.current).toMatchObject({ salvandoNome: false, usuaria: { nome: 'Bia' } });
   });
 
   it('quando a porta avisa que a sessão acabou, a usuária sai e `expirou` fica verdadeiro', async () => {

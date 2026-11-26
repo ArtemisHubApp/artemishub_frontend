@@ -61,6 +61,18 @@ describe('criarSessaoHttp', () => {
     expect(servidor.quantos('POST /v1/auth/sair')).toBe(1);
   });
 
+  it('renomear é PATCH /v1/conta, rota protegida: 401 avisa que a sessão acabou', async () => {
+    const servidor = servidorFalso({ 'PATCH /v1/conta': responder(200, { ...USUARIA, nome: 'Bia' }) });
+    const porta = criarSessaoHttp();
+    const ouvinte = vi.fn();
+    porta.aoExpirar(ouvinte);
+    expect(await porta.renomear('Bia')).toEqual({ ...USUARIA, nome: 'Bia' });
+    expect(servidor.pedidos[0]?.corpo).toEqual({ nome: 'Bia' });
+    servidor.rotas['PATCH /v1/conta'] = semSessao;
+    await expect(porta.renomear('Bia')).rejects.toMatchObject({ status: 401 });
+    expect(ouvinte).toHaveBeenCalledOnce();
+  });
+
   it('cada rota aceita um AbortSignal', async () => {
     servidorFalso({ 'GET /v1/conta': nuncaResponde });
     const controle = new AbortController();
@@ -78,6 +90,7 @@ describe('criarSessaoHttp', () => {
       (porta: PortaSessao) => porta.cadastrar({ nome: 'a', email: 'a@example.com', senha: 'senha-segura', consentimento: true }),
     ],
     ['GET /v1/consentimento', (porta: PortaSessao) => porta.textoDoConsentimento()],
+    ['PATCH /v1/conta', (porta: PortaSessao) => porta.renomear('Bia')],
   ])('%s tem prazo de 15 s, tratado como falta de resposta', async (rota, chamar) => {
     vi.useFakeTimers();
     servidorFalso({ [rota]: nuncaResponde });

@@ -3,6 +3,7 @@ import { ContaCriadaSemSessao } from '../erros';
 import { abridorDeSessao } from './abridorDeSessao';
 import type { Estado } from './estado';
 import type { DadosDeCadastro, PortaSessao } from './PortaSessao';
+import { renomeadorDeConta } from './renomeadorDeConta';
 
 export function useEstadoDaSessao(porta: PortaSessao) {
   const [estado, setEstado] = useState<Estado>({ fase: 'carregando' });
@@ -12,6 +13,9 @@ export function useEstadoDaSessao(porta: PortaSessao) {
   const gravandoCookie = useRef<Promise<void> | null>(null);
   const [enviando, setEnviando] = useState(false);
   const saida = useRef<Promise<void> | null>(null);
+  /** Troca de nome sem resposta, marcada com a conta dela para não valer para a próxima. */
+  const salvamento = useRef<{ conta: string; resultado: Promise<string> } | null>(null);
+  const [contaSalvando, setContaSalvando] = useState<string | null>(null);
 
   const conferir = useCallback(() => {
     const minha = ++ultima.current;
@@ -42,6 +46,7 @@ export function useEstadoDaSessao(porta: PortaSessao) {
 
   const acoes = useMemo(() => {
     const abrir = abridorDeSessao(porta, setEstado);
+    const salvarNome = renomeadorDeConta(porta, setEstado);
 
     /*
      * Login, cadastro e saída gravam o cookie: um de cada vez, senão a resposta atrasada de um deixaria
@@ -88,6 +93,19 @@ export function useEstadoDaSessao(porta: PortaSessao) {
         });
         return saida.current;
       },
+      /** Um pedido por vez; pedir de novo enquanto não volta dá o mesmo resultado. */
+      renomear(conta: string, nome: string): Promise<string> {
+        const emCurso = salvamento.current;
+        if (emCurso?.conta === conta) return emCurso.resultado;
+        const resultado = salvarNome(nome).finally(() => {
+          if (salvamento.current?.resultado !== resultado) return;
+          salvamento.current = null;
+          setContaSalvando(null);
+        });
+        salvamento.current = { conta, resultado };
+        setContaSalvando(conta);
+        return resultado;
+      },
       tentarDeNovo(): void {
         setEstado({ fase: 'carregando' });
         conferir();
@@ -105,8 +123,9 @@ export function useEstadoDaSessao(porta: PortaSessao) {
       expirou: estado.fase === 'anonima' && estado.motivo === 'expirou',
       /** Há um login, cadastro ou saída sem resposta: os envios ficam bloqueados. */
       enviando,
+      salvandoNome: estado.fase === 'logada' && estado.usuaria.id === contaSalvando,
       ...acoes,
     }),
-    [estado, enviando, acoes],
+    [estado, enviando, contaSalvando, acoes],
   );
 }

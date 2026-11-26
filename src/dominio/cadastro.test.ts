@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { problemaNaSenha, problemaNoNome } from './cadastro';
+import { normalizarNome, problemaNaSenha, problemaNoNome } from './cadastro';
 
 describe('problemaNoNome', () => {
   it.each(['', '   ', '  '])('%j está vazio', (nome) => {
@@ -26,5 +26,12 @@ describe('problemaNaSenha', () => {
     [129, 'tamanho'],
   ])('%i caracteres', (tamanho, esperado) => {
     expect(problemaNaSenha('s'.repeat(tamanho))).toBe(esperado);
+  });
+});
+
+describe('normalizarNome', () => {
+  it('como o backend: NFC, sem as pontas e com um espaço só', () => {
+    expect(normalizarNome('  Ana   Clara  ')).toBe('Ana Clara');
+    expect(normalizarNome('é'.normalize('NFD'))).toBe('é');
   });
 });

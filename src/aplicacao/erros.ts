@@ -18,3 +18,6 @@ export class SessaoNaoAberta extends Error {}
 
 /** O cadastro deu certo e o login em seguida falhou: ela precisa entrar, não se cadastrar de novo. */
 export class ContaCriadaSemSessao extends Error {}
+
+/** A troca de nome ficou sem resposta e a conferência também: pode ter sido salva ou não. */
+export class NomeNaoConfirmado extends Error {}
