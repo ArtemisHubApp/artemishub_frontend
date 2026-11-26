@@ -34,6 +34,14 @@ describe('Estrutura', () => {
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
   });
 
+  it('no computador, a página inteira não tem conteúdo fora de landmark', async () => {
+    definirLargura(1440);
+    document.documentElement.lang = 'pt-BR';
+    document.title = 'Teste';
+    renderizar();
+    expect(await violacoesDeAcessibilidade(document.documentElement)).toEqual([]);
+  });
+
   it.each([320, 375, 768, 1023])('navegação inferior com %i px, sem menu lateral', (largura) => {
     definirLargura(largura);
     renderizar();

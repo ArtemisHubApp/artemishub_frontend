@@ -41,7 +41,7 @@ describe('App', () => {
     abrir('/oraculo');
     expect(document.title).toBe('Oráculo de Carreira · Artemis');
     await usuaria.click(screen.getByRole('link', { name: 'Rede, em breve' }));
-    expect(document.title).toBe('Rede Artemis · Artemis');
+    expect(document.title).toBe('Rede Artemis');
   });
 
   it('ao trocar de aba o foco vai para o título da tela; ao abrir, fica onde estava', async () => {
