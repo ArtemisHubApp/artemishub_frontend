@@ -1,0 +1,36 @@
+const TRACOS = {
+  alvos: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  oraculo: 'M12 2.5c.6 5.4 3.2 8.3 8.5 9.5-5.3 1.2-7.9 4.1-8.5 9.5-.6-5.4-3.2-8.3-8.5-9.5C8.8 10.8 11.4 7.9 12 2.5Z',
+  rede: 'M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0M19 8v6M22 11h-6',
+  academia: 'M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17ZM4 19a3 3 0 0 1 3-3h13M9 7h6',
+  mercado: 'M4 20V10M10 20V4M16 20v-7M22 20V7M2 20h22',
+} as const;
+
+export type NomeDoIcone = keyof typeof TRACOS;
+
+export const NOMES_DOS_ICONES = Object.keys(TRACOS) as NomeDoIcone[];
+
+interface PropsDoIcone {
+  nome: NomeDoIcone;
+  tamanho?: number;
+}
+
+/** Ícone decorativo: quem usa dá o nome acessível no texto ao lado. */
+export function Icone({ nome, tamanho = 20 }: PropsDoIcone) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={tamanho}
+      height={tamanho}
+      aria-hidden="true"
+      focusable="false"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={TRACOS[nome]} />
+    </svg>
+  );
+}

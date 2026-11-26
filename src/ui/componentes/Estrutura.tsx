@@ -1,0 +1,52 @@
+import type { ReactNode } from 'react';
+import type { Aba } from '../abas';
+import { useTelaLarga } from '../useTelaLarga';
+import { Marca } from './Marca';
+import { MenuLateral } from './MenuLateral';
+import { NavegacaoInferior } from './NavegacaoInferior';
+
+interface PropsDaEstrutura {
+  abas: readonly Aba[];
+  titulo: string;
+  children: ReactNode;
+}
+
+const PULAR =
+  'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20 focus:rounded-pilula ' +
+  'focus:bg-acao focus:px-5 focus:py-3 focus:font-bold focus:text-texto-sobre-acao';
+
+/** Moldura das telas logadas: menu lateral no computador ou navegação inferior, nunca os dois. */
+export function Estrutura({ abas, titulo, children }: PropsDaEstrutura) {
+  const telaLarga = useTelaLarga();
+  return (
+    <div className="flex min-h-dvh">
+      <a href="#conteudo" className={PULAR}>
+        Pular para o conteúdo
+      </a>
+      {telaLarga && <MenuLateral abas={abas} />}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {telaLarga ? (
+          <header className="flex min-h-16 items-center border-b border-borda px-8">
+            <p className="flex items-center gap-2 text-sm text-texto-suave">
+              <span>Artemis Hub</span>
+              <span aria-hidden="true">›</span>
+              <strong className="text-marca">{titulo}</strong>
+            </p>
+          </header>
+        ) : (
+          <header className="flex min-h-14 items-center border-b border-borda bg-superficie px-4 pt-[env(safe-area-inset-top)]">
+            <Marca tamanho="pequena" />
+          </header>
+        )}
+        <main
+          id="conteudo"
+          tabIndex={-1}
+          className="w-full flex-1 px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] outline-none sm:px-8 lg:pt-9 lg:pb-12"
+        >
+          {children}
+        </main>
+      </div>
+      {!telaLarga && <NavegacaoInferior abas={abas} />}
+    </div>
+  );
+}

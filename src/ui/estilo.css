@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+@import '@fontsource/dm-sans/latin-400.css';
+@import '@fontsource/dm-sans/latin-500.css';
+@import '@fontsource/dm-sans/latin-700.css';
+@import '@fontsource/dm-serif-display/latin-400.css';
+
+/* Os exemplos do teste de lint têm cor hexadecimal de propósito; não viram CSS. */
+@source not '../../testes';
+
+/*
+ * Tokens do design system Artemis, com nome pelo uso. O prefixo (--color-, --font-, --radius-,
+ * --shadow-) é o que o Tailwind 4 exige para gerar as classes: --color-acao vira bg-acao e text-acao.
+ * Paleta do site (GitHub Pages); os pares de texto e fundo são conferidos em contraste.test.ts.
+ */
+@theme {
+  --color-*: initial;
+
+  --color-fundo: #f5f2e9;
+  --color-fundo-alternativo: #ece6d6;
+  --color-superficie: #ffffff;
+  --color-superficie-suave: #f2e2e8;
+  --color-destaque: #e9cfd9;
+
+  --color-texto: #2a1020;
+  --color-texto-suave: #5a4650;
+  --color-marca: #53063a;
+  --color-marca-escura: #25031a;
+  --color-acao: #a60c0b;
+  --color-texto-sobre-acao: #f5f2e9;
+  /* Coral: só detalhe decorativo, nunca texto (2,5:1 sobre o creme). */
+  --color-detalhe: #ff6b5e;
+
+  --color-borda: #53063a1a;
+  --color-borda-acao: #a60c0b59;
+  --color-borda-campo: #8a6a78;
+  --color-foco: #53063a;
+
+  --font-texto: 'DM Sans', system-ui, sans-serif;
+  --font-titulo: 'DM Serif Display', Georgia, serif;
+
+  --radius-campo: 1rem;
+  --radius-cartao: 1.5rem;
+  --radius-pilula: 999px;
+
+  --shadow-cartao: 0 12px 38px #53063a14;
+  --shadow-flutuante: 0 8px 28px #53063a29;
+
+  --breakpoint-lg: 64rem;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-fundo);
+    color: var(--color-texto);
+    font-family: var(--font-texto);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-foco);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

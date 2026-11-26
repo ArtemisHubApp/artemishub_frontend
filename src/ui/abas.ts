@@ -1,0 +1,19 @@
+import type { NomeDoIcone } from './componentes/Icone';
+
+export interface Aba {
+  caminho: string;
+  nome: string;
+  nomeCurto: string;
+  icone: NomeDoIcone;
+  emBreve: boolean;
+}
+
+export const CAMINHO_DO_ORACULO = '/oraculo';
+
+export const ABAS: readonly Aba[] = [
+  { caminho: '/alvos', nome: 'Meus Alvos', nomeCurto: 'Início', icone: 'alvos', emBreve: true },
+  { caminho: CAMINHO_DO_ORACULO, nome: 'Oráculo de Carreira', nomeCurto: 'Oráculo', icone: 'oraculo', emBreve: false },
+  { caminho: '/rede', nome: 'Rede Artemis', nomeCurto: 'Rede', icone: 'rede', emBreve: true },
+  { caminho: '/academia', nome: 'Academia Artemis', nomeCurto: 'Academia', icone: 'academia', emBreve: true },
+  { caminho: '/mercado', nome: 'Salários & Mercado', nomeCurto: 'Mercado', icone: 'mercado', emBreve: true },
+];

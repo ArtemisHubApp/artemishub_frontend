@@ -1,0 +1,19 @@
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { ABAS } from '../abas';
+import { MenuLateral } from './MenuLateral';
+
+describe('MenuLateral', () => {
+  it('menu mostra as cinco abas e marca quatro como em breve', () => {
+    render(<MemoryRouter initialEntries={['/oraculo']}><MenuLateral abas={ABAS} /></MemoryRouter>);
+    const menu = within(screen.getByRole('navigation', { name: 'Navegação principal' }));
+    expect(menu.getAllByRole('link')).toHaveLength(5);
+    for (const nome of ['Meus Alvos', 'Rede Artemis', 'Academia Artemis', 'Salários & Mercado']) {
+      expect(menu.getByRole('link', { name: `${nome}, em breve` })).toBeTruthy();
+    }
+    const oraculo = menu.getByRole('link', { name: 'Oráculo de Carreira' });
+    expect(oraculo.getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('img', { name: 'artemis.HUB' })).toBeTruthy();
+  });
+});

@@ -1,0 +1,17 @@
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { ABAS } from '../abas';
+import { NavegacaoInferior } from './NavegacaoInferior';
+
+describe('NavegacaoInferior', () => {
+  it('mostra os nomes curtos e anuncia as abas em construção como em breve', () => {
+    render(<MemoryRouter initialEntries={['/rede']}><NavegacaoInferior abas={ABAS} /></MemoryRouter>);
+    expect(screen.getAllByRole('link')).toHaveLength(5);
+    for (const nome of ['Início', 'Rede', 'Academia', 'Mercado']) {
+      expect(screen.getByRole('link', { name: `${nome}, em breve` })).toBeTruthy();
+    }
+    expect(screen.getByRole('link', { name: 'Oráculo' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Rede, em breve' }).getAttribute('aria-current')).toBe('page');
+  });
+});

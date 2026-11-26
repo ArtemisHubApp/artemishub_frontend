@@ -1,0 +1,86 @@
+import { Aviso } from '../componentes/Aviso';
+import { Botao, BotaoLink } from '../componentes/Botao';
+import { Campo } from '../componentes/Campo';
+import { Cartao } from '../componentes/Cartao';
+import { Icone, NOMES_DOS_ICONES } from '../componentes/Icone';
+import { Marca } from '../componentes/Marca';
+import { TituloDeSecao } from '../componentes/TituloDeSecao';
+import type { ExemploDoCatalogo } from './tipos';
+
+export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
+  {
+    nome: 'Botao',
+    descricao: 'Variantes primario, contorno e suave; estados desabilitado e carregando. BotaoLink navega com a mesma aparência. Use Tab para ver o foco.',
+    exemplo: (
+      <div className="flex flex-wrap gap-3">
+        <Botao>Primário</Botao>
+        <Botao variante="contorno">Contorno</Botao>
+        <Botao variante="suave">Suave</Botao>
+        <Botao disabled>Desabilitado</Botao>
+        <Botao carregando>Carregando</Botao>
+        <BotaoLink para="/oraculo">BotaoLink</BotaoLink>
+      </div>
+    ),
+  },
+  {
+    nome: 'Campo',
+    descricao: 'Rótulo sempre visível, dica opcional, erro ligado ao campo e estado desabilitado.',
+    exemplo: (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Campo rotulo="E-mail" type="email" placeholder="voce@example.com" />
+        <Campo rotulo="Senha" type="password" dica="Pelo menos 8 caracteres." />
+        <Campo rotulo="E-mail" type="email" erro="Informe um e-mail válido." />
+        <Campo rotulo="Desabilitado" disabled />
+      </div>
+    ),
+  },
+  {
+    nome: 'Cartao',
+    descricao: 'Bloco de conteúdo nas variantes superficie e suave.',
+    exemplo: (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Cartao>Superfície</Cartao>
+        <Cartao variante="suave">Suave</Cartao>
+      </div>
+    ),
+  },
+  {
+    nome: 'Aviso',
+    descricao: 'Erro (anunciado na hora) e informação (anunciada sem interromper).',
+    exemplo: (
+      <div className="flex flex-col gap-3">
+        <Aviso variante="erro">Não foi possível salvar. Tente de novo.</Aviso>
+        <Aviso variante="informacao">A conversa com a Artemis está em construção.</Aviso>
+      </div>
+    ),
+  },
+  {
+    nome: 'TituloDeSecao',
+    descricao: 'Título da tela, com sobretítulo e descrição opcionais.',
+    exemplo: <TituloDeSecao sobretitulo="Sobretítulo" titulo="Título da tela" descricao="Descrição curta da tela." />,
+  },
+  {
+    nome: 'Icone',
+    descricao: 'Ícones de traço, decorativos: o texto ao lado dá o nome.',
+    exemplo: (
+      <ul className="flex flex-wrap gap-5 text-marca">
+        {NOMES_DOS_ICONES.map((nome) => (
+          <li key={nome} className="flex flex-col items-center gap-1 text-sm">
+            <Icone nome={nome} tamanho={24} />
+            {nome}
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+  {
+    nome: 'Marca',
+    descricao: 'Logo do site nos tamanhos grande (menu lateral) e pequena (barra do celular).',
+    exemplo: (
+      <div className="flex flex-col gap-4">
+        <Marca />
+        <Marca tamanho="pequena" />
+      </div>
+    ),
+  },
+];
