@@ -175,7 +175,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 | `carregar mais conversas` | sem repetir |
 | `painel de conversas no celular abre, fecha com Esc e ao escolher, e devolve o foco` | conversa escolhida aparece |
 | `apagar conversa pede confirmação e foca no lugar certo` | 404 conta como apagada |
-| `modos: Salário e direitos ativo, os outros três em breve e desabilitados` | cabeçalho "Artemis · Modo: Salário e direitos" |
+| `cabeçalho do chat` | "Artemis · Conselho de carreira", sem botões de modo |
 | `nova mensagem é anunciada e axe passa` | `aria-live` |
 
 - [ ] **Step 2: rodar** → FAIL. **Step 3: implementar.** **Step 4: rodar** tudo → passa. **Step 5: commit** `feat: Oráculo de Carreira com histórico`.

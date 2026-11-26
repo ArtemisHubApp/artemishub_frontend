@@ -18,7 +18,7 @@ O backend já guarda contas e conversas, mas ninguém consegue usá-lo sem uma t
 
 ## Fora do escopo
 
-Outras abas (aparecem como "em breve"), voz, modos além de "Salário e direitos" (aparecem como "em breve"), currículo, streaming, recuperação de senha, deploy, busca e notificações.
+Outras abas (aparecem como "em breve"), voz, botões de modo, currículo, streaming, recuperação de senha, deploy, busca e notificações.
 
 ## Anti-objetivos
 
@@ -41,7 +41,7 @@ Outras abas (aparecem como "em breve"), voz, modos além de "Salário e direitos
 - Menu do protótipo, com as outras abas visíveis e "em breve".
 - Paleta do site no GitHub Pages (`#53063a`, `#25031a`, `#a60c0b`, `#f5f2e9`, `#ece6d6`, `#e9cfd9`, `#ff6b5e`, `#2a1020`), decisão da Amanda em 24/11; logo do site. Contraste conferido na implementação.
 - "Suas conversas" no lugar das porcentagens; microfone, busca, notificações e "online" fora.
-- Modos do protótipo (decisão da Amanda em 26/11): "Salário e direitos" ativo; "Negociação", "Síntese de currículo" e "Conselho de carreira" aparecem como "em breve", desabilitados. Cabeçalho do chat: "Artemis · Modo: Salário e direitos".
+- Modo (decisão da Amanda em 26/11): um só, "Conselho de carreira", generalista, sem os botões de modo do protótipo. O mesmo agente deve cobrir salário, direitos, negociação e, depois, a síntese de currículo. Cabeçalho do chat: "Artemis · Conselho de carreira".
 - Nome (decisão da Amanda em 26/11): "Como você quer ser chamada?" obrigatório no cadastro, editável em Minha conta (artemishub_backend#25). O avatar mostra as iniciais, fica no fim do menu lateral e no topo do celular, e leva a Minha conta. O nome não vai para os agentes nem para os logs.
 - Texto do Oráculo (pode mudar): "Descubra quanto o mercado paga, conheça seus direitos e chegue mais preparada à sua próxima conversa."
 - Placeholder do campo (pode mudar): "Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?". O rótulo do campo é fixo, "Mensagem para a Artemis", porque o placeholder some ao digitar.
