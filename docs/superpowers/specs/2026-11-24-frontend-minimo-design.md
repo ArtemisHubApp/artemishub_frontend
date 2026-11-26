@@ -18,7 +18,7 @@ O backend já guarda contas e conversas, mas ninguém consegue usá-lo sem uma t
 
 ## Fora do escopo
 
-Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, streaming, recuperação de senha, deploy, busca e notificações.
+Outras abas (aparecem como "em breve"), voz, modos além de "Salário e direitos" (aparecem como "em breve"), currículo, streaming, recuperação de senha, deploy, busca e notificações.
 
 ## Anti-objetivos
 
@@ -40,7 +40,9 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 - Quem fala é **Artemis**; "Oráculo de Carreira" é a aba.
 - Menu do protótipo, com as outras abas visíveis e "em breve".
 - Paleta do site no GitHub Pages (`#53063a`, `#25031a`, `#a60c0b`, `#f5f2e9`, `#ece6d6`, `#e9cfd9`, `#ff6b5e`, `#2a1020`), decisão da Amanda em 24/11; logo do site. Contraste conferido na implementação.
-- "Suas conversas" no lugar das porcentagens; modos e microfone escondidos.
+- "Suas conversas" no lugar das porcentagens; microfone, busca, notificações e "online" fora.
+- Modos do protótipo (decisão da Amanda em 26/11): "Salário e direitos" ativo; "Negociação", "Síntese de currículo" e "Conselho de carreira" aparecem como "em breve", desabilitados. Cabeçalho do chat: "Artemis · Modo: Salário e direitos".
+- Nome (decisão da Amanda em 26/11): "Como você quer ser chamada?" obrigatório no cadastro, editável em Minha conta (artemishub_backend#25). O avatar mostra as iniciais, fica no fim do menu lateral e no topo do celular, e leva a Minha conta. O nome não vai para os agentes nem para os logs.
 - Texto do Oráculo (pode mudar): "Descubra quanto o mercado paga, conheça seus direitos e chegue mais preparada à sua próxima conversa."
 - Placeholder do campo (pode mudar): "Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?". O rótulo do campo é fixo, "Mensagem para a Artemis", porque o placeholder some ao digitar.
 
@@ -55,7 +57,7 @@ Outras abas (aparecem como "em breve"), voz, modos do Oráculo, currículo, stre
 | Criar conta | caixa "Li e concordo com o Aviso de Privacidade", numa linha só, com link discreto. Sem o aceite, não envia. Depois do cadastro, entra sozinha |
 | Aviso de Privacidade | pública; texto de `GET /v1/consentimento`. Abrir e voltar não perde o que foi digitado no cadastro |
 | Oráculo | a conversa é criada no primeiro envio, para não deixar conversas vazias |
-| Minha conta | sair; apagar todas; apagar conta (digitar APAGAR) |
+| Minha conta | nome (editável) e e-mail; sair; apagar todas; apagar conta (digitar APAGAR) |
 
 - **Rotas:** `/entrar`, `/criar-conta`, `/privacidade`, `/oraculo`, `/oraculo/:id`, `/conta` e as abas em construção. Sem login, vão para `/entrar`.
 - **Enquanto a Artemis responde:** aviso "Pode levar até um minuto", envio bloqueado naquela conversa. O cliente espera 75 s. Se a rede cair ou o prazo passar, relê a conversa antes de oferecer nova tentativa, para não duplicar a pergunta.

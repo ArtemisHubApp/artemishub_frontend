@@ -130,7 +130,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 **Files:** Create: `src/adaptadores/api/cliente.ts`, `src/aplicacao/erros.ts`, `src/aplicacao/sessao/Sessao.tsx`, `src/ui/telas/{Entrar,CriarConta,Privacidade}.tsx`. Test: ao lado de cada um.
 
 **Interfaces:**
-- Produces: `api.<rota>()` tipado, com `AbortSignal` e `ErroApi(status, codigo?, rede)`; `useSessao(): { usuaria: {id, email} | null, carregando, entrar, criarConta, sair, expirou }`; rotas protegidas.
+- Produces: `api.<rota>()` tipado, com `AbortSignal` e `ErroApi(status, codigo?, rede)`; `useSessao(): { usuaria: {id, nome, email} | null, carregando, entrar, criarConta, sair, expirou }`; rotas protegidas.
 
 - [ ] **Step 1: testes que falham**
 
@@ -142,6 +142,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 | `criar conta exige o aceite, que começa desmarcado` | sem ele, não envia; uma linha só, com o link |
 | `aviso de privacidade é público e mostra o texto da API` | falha de rede oferece tentar de novo |
 | `abrir o aviso e voltar mantém o cadastro` | e-mail preservado; a senha só na memória |
+| `nome obrigatório: vazio, só espaços e 81 caracteres` | mensagem clara; rótulo "Como você quer ser chamada?" |
 | `criar conta entra sozinha`; `e-mail repetido`; `senha de 7 caracteres` | mensagens claras, sem apagar o e-mail |
 | `duplo envio faz um pedido` | um |
 | `sair apaga tudo da memória e ignora respostas atrasadas` | nada da conta anterior na tela seguinte |
@@ -174,6 +175,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 | `carregar mais conversas` | sem repetir |
 | `painel de conversas no celular abre, fecha com Esc e ao escolher, e devolve o foco` | conversa escolhida aparece |
 | `apagar conversa pede confirmação e foca no lugar certo` | 404 conta como apagada |
+| `modos: Salário e direitos ativo, os outros três em breve e desabilitados` | cabeçalho "Artemis · Modo: Salário e direitos" |
 | `nova mensagem é anunciada e axe passa` | `aria-live` |
 
 - [ ] **Step 2: rodar** → FAIL. **Step 3: implementar.** **Step 4: rodar** tudo → passa. **Step 5: commit** `feat: Oráculo de Carreira com histórico`.
@@ -182,7 +184,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 
 **Files:** Create: `src/ui/telas/Conta.tsx`, `src/ui/componentes/Confirmacao.tsx`. Test: ao lado.
 
-- [ ] **Step 1: testes que falham:** `sair`; `apagar todas pede confirmação e limpa a lista`; `apagar conta só com APAGAR digitado, avisa sobre Langfuse e Gemini e volta ao login`; `erro não finge sucesso`; `foco volta ao botão ao cancelar`; `axe passa`.
+- [ ] **Step 1: testes que falham:** `avatar com as iniciais do nome no menu lateral e no topo do celular leva a Minha conta`; `trocar o nome` (mesmas regras do cadastro); `sair`; `apagar todas pede confirmação e limpa a lista`; `apagar conta só com APAGAR digitado, avisa sobre Langfuse e Gemini e volta ao login`; `erro não finge sucesso`; `foco volta ao botão ao cancelar`; `axe passa`.
 - [ ] **Step 2: rodar** → FAIL. **Step 3: implementar** com os textos do canvas. **Step 4: rodar** tudo → passa. **Step 5: commit** `feat: minha conta`.
 
 ### Task 7: jornada completa e documentação
