@@ -1,0 +1,20 @@
+/** Falha ao falar com a API. Não guarda o que foi enviado nem o texto devolvido. */
+export class ErroApi extends Error {
+  constructor(
+    /** 0 quando não houve resposta. */
+    readonly status: number,
+    readonly codigo?: string,
+    readonly rede = false,
+    /** Campos recusados num 422. */
+    readonly campos: readonly string[] = [],
+  ) {
+    super(`Falha na API (${status})`);
+    this.name = 'ErroApi';
+  }
+}
+
+/** O login foi aceito, mas a sessão não ficou valendo. */
+export class SessaoNaoAberta extends Error {}
+
+/** O cadastro deu certo e o login em seguida falhou: ela precisa entrar, não se cadastrar de novo. */
+export class ContaCriadaSemSessao extends Error {}
