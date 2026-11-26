@@ -30,6 +30,8 @@ Fontes: `font-texto` (DM Sans 400 e 700) e `font-titulo` (DM Serif Display), ser
 Raios: `rounded-campo` (16 px), `rounded-cartao` (24 px) e `rounded-pilula`. Sombras: `shadow-cartao` e `shadow-flutuante`.
 Espaços: a escala padrão do Tailwind (múltiplos de 4 px) e `--spacing-navegacao` (6rem), o espaço que a navegação inferior ocupa; abaixo de 64rem ele vira `scroll-padding-bottom`, para o foco nunca ficar atrás dela. Quebra: `lg` = 64rem (1024 px), menu lateral daí para cima; `useTelaLarga` usa o mesmo valor.
 
+Abaixo de 390 px (`24.375rem`), o `Cartao` usa 16 px de respiro e a `EstruturaPublica` 12 px de margem, para o aceite do cadastro caber numa linha.
+
 Utilitários: `px-seguro` (margem lateral de 16 px, 32 px a partir de `sm`, ou a área segura, se maior) e `inset-x-seguro` (a navegação inferior longe do recorte com o celular deitado).
 
 Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e fundo usados. Par novo entra lá.
@@ -40,8 +42,9 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 |---|---|
 | `Botao` e `BotaoLink` | `primario`, `contorno`, `suave`; desabilitado e `carregando`. `BotaoLink` navega |
 | `Campo` | rótulo visível, `dica`, `erro` (ligado por `aria-describedby` e anunciado com `role="alert"`), desabilitado; fonte de 16 px |
-| `CaixaDeAceite` | aceite de um documento, com o link fora do rótulo, para abrir sem marcar |
-| `LinkDeTexto` | link em textos e formulários, alvo de 44 px |
+| `CaixaDeAceite` | aceite de um documento, com o link discreto fora do rótulo, para abrir sem marcar; 14 px, numa linha de 360 px para cima (com fonte ampliada, quebra) |
+| `LinkDeTexto` | link sublinhado em textos e formulários, alvo de 44 px; `destaque` (negrito, vermelho) e `discreto` (peso normal, cor do texto), usado no aceite |
+| `AvisoAnunciado` | `Aviso` de informação cuja região viva entra vazia e recebe o texto em seguida, para ser anunciado sem mover o foco ("Sua sessão terminou", "Conta criada") |
 | `FalhaDeConexao` | `Aviso` de erro e botão "Tentar de novo" |
 | `EstruturaPublica` | moldura sem menu (entrar, criar conta, aviso, espera pela sessão): marca e `main` centrados |
 | `Cartao` | `superficie` e `suave`; é um bloco (`div`), sem região própria |
@@ -50,7 +53,7 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `Icone` | ícones de traço decorativos, pelo nome |
 | `Marca` | logo `grande` e `pequena`; texto alternativo "Artemis Hub" |
 | `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rotulo` só para o catálogo |
-| `NavegacaoInferior` | celular e tablet, nomes curtos, flutuante sobre a área segura; `rotulo` só para o catálogo |
+| `NavegacaoInferior` | celular e tablet, nomes curtos de 12 px, cada item com a largura do nome e ao menos 44 px, flutuante sobre a área segura; `rotulo` só para o catálogo |
 | `Estrutura` | link para pular ao conteúdo, cabeçalho, menu e `main`; nunca os dois menus |
 
 Todos têm foco visível (contorno ameixa de 3 px afastado 2 px, com 3:1 ou mais sobre todo fundo da paleta, conferido em `contraste.test.ts`; a cor do contorno é fixa em todo elemento, para `transition-colors` não animá-la a partir da cor do texto), alvos de 44 px ou mais e respeitam `prefers-reduced-motion`. Os itens dos dois menus usam a mesma `classesDoItem` (`src/ui/navegacao`).
@@ -58,6 +61,11 @@ Todos têm foco visível (contorno ameixa de 3 px afastado 2 px, com 3:1 ou mais
 O título da página ("<tela> · Artemis", sem repetir o nome quando a tela já o tem) e o foco no `h1` ao trocar de tela vêm de
 `useTrocaDeTela`, chamado uma vez no `App`. As molduras de página inteira do catálogo são rotas de desenvolvimento
 (`/catalogo/estrutura` e `/catalogo/estrutura-publica`), mostradas em iframe sem precisar de sessão.
+
+## Foco quando algo some
+
+Botão que desaparece ao ser usado ("Tentar de novo") leva o foco antes para o título ou o `main` (`focarTela`), para ele não
+cair no `body`. Erro geral de formulário recebe o foco pelo `ref` do `Aviso`.
 
 ## Como criar um componente
 
