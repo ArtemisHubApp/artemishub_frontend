@@ -103,6 +103,6 @@ Biblioteca de rotas, forma do cursor, organização interna dos componentes e te
 
 ## Em aberto
 
-- Contrato do `/v1/responder` (Eduarda, agents#36).
+- Contrato do `/v1/responder` (Amanda, agents#36).
 - Texto final do consentimento (ADR de LGPD).
 - Expiração do token em 60 minutos sem renovação: uma conversa longa pede novo login.

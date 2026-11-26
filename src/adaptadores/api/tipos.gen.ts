@@ -110,7 +110,11 @@ export interface paths {
         delete: operations["excluir_v1_conta_delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Renomear
+         * @description Troca o nome da dona do token; id e e-mail não mudam por aqui.
+         */
+        patch: operations["renomear_v1_conta_patch"];
         trace?: never;
     };
     "/v1/conversas": {
@@ -193,6 +197,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Nome */
+            nome: string;
         };
         /** ConversaDetalheSaida */
         ConversaDetalheSaida: {
@@ -320,6 +326,11 @@ export interface components {
             consentimento: boolean;
             /** Email */
             email: string;
+            /**
+             * Nome
+             * @description Como a usuária quer ser chamada (só o primeiro nome ou apelido). De 1 a 40 caracteres, contados depois de tirar os espaços das pontas e reduzir os repetidos.
+             */
+            nome: string;
             /** Senha */
             senha: string;
         };
@@ -329,6 +340,14 @@ export interface components {
             email: string;
             /** Senha */
             senha: string;
+        };
+        /** PedidoNome */
+        PedidoNome: {
+            /**
+             * Nome
+             * @description Como a usuária quer ser chamada (só o primeiro nome ou apelido). De 1 a 40 caracteres, contados depois de tirar os espaços das pontas e reduzir os repetidos.
+             */
+            nome: string;
         };
         /** PedidoPergunta */
         PedidoPergunta: {
@@ -611,6 +630,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    renomear_v1_conta_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoNome"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContaSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
                 };
             };
             /** @description Banco indisponível */
