@@ -4,6 +4,8 @@ const TRACOS = {
   rede: 'M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0M19 8v6M22 11h-6',
   academia: 'M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17ZM4 19a3 3 0 0 1 3-3h13M9 7h6',
   mercado: 'M4 20V10M10 20V4M16 20v-7M22 20V7M2 20h22',
+  olho: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+  olhoCortado: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0M3 3l18 18',
 } as const;
 
 export type NomeDoIcone = keyof typeof TRACOS;

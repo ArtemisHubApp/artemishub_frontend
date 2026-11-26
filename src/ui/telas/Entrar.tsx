@@ -4,6 +4,7 @@ import { Aviso } from '../componentes/Aviso';
 import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { Botao } from '../componentes/Botao';
 import { Campo } from '../componentes/Campo';
+import { CampoDeSenha } from '../componentes/CampoDeSenha';
 import { Cartao } from '../componentes/Cartao';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
@@ -28,22 +29,26 @@ export function Entrar() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const aviso = useRef<HTMLParagraphElement>(null);
+  /** Com o envio feito aqui, o botão carregando já diz; o texto é para quem chegou com um pendente. */
+  const [enviouDaqui, setEnviouDaqui] = useState(false);
 
   useEffect(() => aviso.current?.focus(), [erro]);
 
   function aoEnviar(evento: FormEvent) {
     evento.preventDefault();
-    if (!enviando) void entrar(email, senha);
+    if (enviando) return;
+    setEnviouDaqui(true);
+    void entrar(email, senha);
   }
 
   return (
     <Cartao>
       <TituloDeSecao titulo="Mire mais alto na sua carreira" descricao="Entre para conversar com a Artemis." />
       <AvisoAnunciado texto={noticia} />
-      <AvisoAnunciado texto={enviando ? ENVIO_EM_ANDAMENTO : undefined} />
+      <AvisoAnunciado texto={enviando && !enviouDaqui ? ENVIO_EM_ANDAMENTO : undefined} />
       <form noValidate onSubmit={aoEnviar} className="flex w-full flex-col gap-5">
         <Campo rotulo="E-mail" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Campo rotulo="Senha" type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+        <CampoDeSenha rotulo="Senha" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
         {erro && (
           <Aviso variante="erro" ref={aviso}>
             {erro.mensagem}

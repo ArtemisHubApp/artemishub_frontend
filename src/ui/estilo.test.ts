@@ -37,6 +37,7 @@ describe('estilo.css', () => {
   it('carrega só os pesos de fonte usados', () => {
     expect(estilo.match(/@import '@fontsource\/[^']+'/g)).toEqual([
       "@import '@fontsource/dm-sans/latin-400.css'",
+      "@import '@fontsource/dm-sans/latin-500.css'",
       "@import '@fontsource/dm-sans/latin-700.css'",
       "@import '@fontsource/dm-serif-display/latin-400.css'",
     ]);

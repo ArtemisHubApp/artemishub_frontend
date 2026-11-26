@@ -26,7 +26,7 @@ As cores padrão do Tailwind foram removidas, então só existem as do Artemis.
 | `borda`, `borda-acao`, `borda-campo` | bordas (a do campo tem 3:1 sobre a superfície) | ameixa a 10%, vermelho a 35%, `#8a6a78` |
 | `foco` | contorno de foco (`:focus-visible`) | `#53063a` |
 
-Fontes: `font-texto` (DM Sans 400 e 700) e `font-titulo` (DM Serif Display), servidas pelo app.
+Fontes: `font-texto` (DM Sans 400, 500 e 700) e `font-titulo` (DM Serif Display), servidas pelo app.
 Raios: `rounded-campo` (16 px), `rounded-cartao` (24 px) e `rounded-pilula`. Sombras: `shadow-cartao` e `shadow-flutuante`.
 Espaços: a escala padrão do Tailwind (múltiplos de 4 px) e `--spacing-navegacao` (6rem), o espaço que a navegação inferior ocupa; abaixo de 64rem ele vira `scroll-padding-bottom`, para o foco nunca ficar atrás dela. Quebra: `lg` = 64rem (1024 px), menu lateral daí para cima; `useTelaLarga` usa o mesmo valor.
 
@@ -47,10 +47,12 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `AvisoAnunciado` | `Aviso` de informação cuja região viva entra vazia e recebe o texto em seguida, para ser anunciado sem mover o foco ("Sua sessão terminou", "Conta criada") |
 | `FalhaDeConexao` | `Aviso` de erro e botão "Tentar de novo" |
 | `EstruturaPublica` | moldura sem menu (entrar, criar conta, aviso, espera pela sessão): marca e `main` centrados |
+| `CampoDeSenha` | `Campo` com o olho ("Mostrar senha", `aria-pressed`), botão de 44 px dentro do campo; começa oculta, volta a ocultar no envio, sem correção do teclado; passe o `autocomplete` |
+| `Saudacao` | linha acima do título do Início, 18 px em peso médio (500), cor `marca` |
 | `Cartao` | `superficie` e `suave`; é um bloco (`div`), sem região própria |
 | `Aviso` | `erro` (vermelho, `role="alert"`) e `informacao` (ameixa, `role="status"`). Só texto em negrito, sem caixa nem borda, para não parecer botão nem campo; `ref` leva o foco até ele (erro de formulário) |
 | `TituloDeSecao` | `nivel` 1 (padrão, recebe o foco ao trocar de tela), 2 ou 3; `sobretitulo` e `descricao` opcionais |
-| `Icone` | ícones de traço decorativos, pelo nome |
+| `Icone` | ícones de traço decorativos, pelo nome (abas, `olho` e `olhoCortado`) |
 | `Marca` | logo `grande` e `pequena`; texto alternativo "Artemis Hub" |
 | `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rotulo` só para o catálogo |
 | `NavegacaoInferior` | celular e tablet, nomes curtos de 12 px, cada item com a largura do nome e ao menos 44 px, flutuante sobre a área segura; `rotulo` só para o catálogo |

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { Aviso } from '../componentes/Aviso';
@@ -6,6 +6,7 @@ import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { Botao } from '../componentes/Botao';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
 import { Campo } from '../componentes/Campo';
+import { CampoDeSenha } from '../componentes/CampoDeSenha';
 import { Cartao } from '../componentes/Cartao';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
@@ -19,6 +20,8 @@ export function CriarConta() {
   const { rascunho, erros, recusa, falha, criada, mudar, enviar } = useCadastro();
   const formulario = useRef<HTMLFormElement>(null);
   const aviso = useRef<HTMLParagraphElement>(null);
+  /** Com o envio feito aqui, o botão carregando já diz; o texto é para quem chegou com um pendente. */
+  const [enviouDaqui, setEnviouDaqui] = useState(false);
 
   useEffect(() => {
     const campo = recusa && formulario.current?.elements.namedItem(recusa.campo);
@@ -31,6 +34,8 @@ export function CriarConta() {
 
   function aoEnviar(evento: FormEvent) {
     evento.preventDefault();
+    if (enviando) return;
+    setEnviouDaqui(true);
     enviar();
   }
 
@@ -44,11 +49,11 @@ export function CriarConta() {
   return (
     <Cartao>
       <TituloDeSecao titulo="Criar conta" />
-      <AvisoAnunciado texto={enviando ? ENVIO_EM_ANDAMENTO : undefined} />
+      <AvisoAnunciado texto={enviando && !enviouDaqui ? ENVIO_EM_ANDAMENTO : undefined} />
       <form ref={formulario} noValidate onSubmit={aoEnviar} className="flex w-full flex-col gap-5">
         <Campo rotulo="Como você quer ser chamada?" dica="Só o primeiro nome ou um apelido." autoComplete="nickname" {...ligar('nome')} />
         <Campo rotulo="E-mail" type="email" autoComplete="email" {...ligar('email')} />
-        <Campo rotulo="Senha" type="password" autoComplete="new-password" dica={DICA_DA_SENHA} {...ligar('senha')} />
+        <CampoDeSenha rotulo="Senha" autoComplete="new-password" dica={DICA_DA_SENHA} {...ligar('senha')} />
         <CaixaDeAceite
           texto="Li e concordo com o"
           documento="Aviso de Privacidade"

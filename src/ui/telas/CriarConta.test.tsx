@@ -169,6 +169,30 @@ describe('CriarConta', () => {
     expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(1);
   });
 
+  it('no envio normal basta o botão carregando: sem "envio em andamento"', async () => {
+    servidorDeCadastro().rotas['POST /v1/auth/cadastro'] = nuncaResponde;
+    montar('/criar-conta');
+    const usuaria = await preencher();
+    await usuaria.click(botao());
+    // O aviso anunciado chega 100 ms depois; espera além disso.
+    await act(() => new Promise((passou) => setTimeout(passou, 200)));
+    expect(botao().getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByText(EM_ANDAMENTO)).toBeNull();
+  });
+
+  it('a senha tem o olho, começa oculta e volta a ocultar ao enviar', async () => {
+    servidorDeCadastro().rotas['POST /v1/auth/cadastro'] = responder(409, {});
+    montar('/criar-conta');
+    const usuaria = await preencher();
+    expect(campo('Senha').type).toBe('password');
+    expect(campo('Senha').getAttribute('autocomplete')).toBe('new-password');
+    await usuaria.click(screen.getByRole('button', { name: 'Mostrar senha' }));
+    expect(campo('Senha').type).toBe('text');
+    await usuaria.click(botao());
+    expect(campo('Senha').type).toBe('password');
+    expect(campo('Senha').value).toBe(SENHA);
+  });
+
   it('abrir o aviso e voltar mantém o cadastro, com a senha só na memória', async () => {
     servidorDeCadastro();
     const tela = montar('/criar-conta');
@@ -219,6 +243,7 @@ describe('CriarConta', () => {
       await usuaria.click(link('Aviso de Privacidade'));
       await usuaria.click(link('Voltar'));
       expect(botao().getAttribute('aria-busy')).toBe('true');
+      expect(await screen.findByText(EM_ANDAMENTO)).toBeTruthy();
       await usuaria.click(botao());
       await usuaria.type(campo('Senha'), '{Enter}');
       expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(1);

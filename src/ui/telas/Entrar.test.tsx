@@ -6,6 +6,7 @@ import { montar } from '../../testes/montar';
 import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA } from '../../testes/servidorFalso';
 
 const SENHA = 'senha-segura';
+const EM_ANDAMENTO = 'Há um envio em andamento. Aguarde.';
 const TOKEN = 'token-que-nao-se-guarda';
 
 function loginQueFunciona() {
@@ -89,6 +90,28 @@ describe('Entrar', () => {
     expect(screen.getByRole('button', { name: 'Entrar' }).getAttribute('aria-busy')).toBe('true');
   });
 
+  it('a senha tem o olho, começa oculta e volta a ocultar ao enviar', async () => {
+    servidorFalso({ 'GET /v1/conta': semSessao, 'POST /v1/auth/login': responder(401, {}) });
+    montar('/entrar');
+    const campo = await screen.findByLabelText<HTMLInputElement>('Senha');
+    expect(campo.type).toBe('password');
+    expect(campo.getAttribute('autocomplete')).toBe('current-password');
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar senha' }));
+    expect(campo.type).toBe('text');
+    await userEvent.type(campo, `${SENHA}{Enter}`);
+    expect(campo.type).toBe('password');
+  });
+
+  it('no envio normal basta o botão carregando: sem "envio em andamento"', async () => {
+    servidorFalso({ 'GET /v1/conta': semSessao, 'POST /v1/auth/login': nuncaResponde });
+    montar('/entrar');
+    await preencherEEntrar();
+    // O aviso anunciado chega 100 ms depois; espera além disso.
+    await act(() => new Promise((passou) => setTimeout(passou, 200)));
+    expect(screen.getByRole('button', { name: 'Entrar' }).getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByText(EM_ANDAMENTO)).toBeNull();
+  });
+
   it('token do corpo do login não é guardado', async () => {
     const servidor = loginQueFunciona();
     const tela = montar('/entrar');
@@ -148,7 +171,7 @@ describe('Entrar', () => {
     it('ir a Criar conta e voltar não libera um segundo login nem um cadastro', async () => {
       const { servidor, usuaria, concluir } = await enviarEEsperar();
       await usuaria.click(link('Criar conta'));
-      expect(await screen.findByText('Há um envio em andamento. Aguarde.')).toBeTruthy();
+      expect(await screen.findByText(EM_ANDAMENTO)).toBeTruthy();
       await usuaria.type(screen.getByLabelText('Como você quer ser chamada?'), 'Bia');
       await usuaria.type(screen.getByLabelText('E-mail'), 'b@example.com');
       await usuaria.type(screen.getByLabelText('Senha'), SENHA);
@@ -157,6 +180,8 @@ describe('Entrar', () => {
       expect(botao('Criar conta').getAttribute('aria-busy')).toBe('true');
 
       await usuaria.click(link('Entrar'));
+      // Saiu e voltou: esta montagem não iniciou o envio, então diz por que está bloqueada.
+      expect(await screen.findByText(EM_ANDAMENTO)).toBeTruthy();
       await usuaria.type(screen.getByLabelText('E-mail'), 'b@example.com');
       await usuaria.type(screen.getByLabelText('Senha'), `${SENHA}{Enter}`);
       expect(botao('Entrar').getAttribute('aria-busy')).toBe('true');
@@ -175,7 +200,7 @@ describe('Entrar', () => {
       await concluir();
       expect(titulo()).toBe('Criar conta');
       expect(servidor.quantos('POST /v1/auth/sair')).toBe(1);
-      expect(screen.queryByText('Há um envio em andamento. Aguarde.')).toBeNull();
+      expect(screen.queryByText(EM_ANDAMENTO)).toBeNull();
     });
 
     it('recusa que chega depois de ela voltar aparece na tela', async () => {

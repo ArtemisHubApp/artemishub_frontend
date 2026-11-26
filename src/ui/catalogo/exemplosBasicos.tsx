@@ -2,12 +2,14 @@ import { Aviso } from '../componentes/Aviso';
 import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { Botao, BotaoLink } from '../componentes/Botao';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
+import { CampoDeSenha } from '../componentes/CampoDeSenha';
 import { Campo } from '../componentes/Campo';
 import { Cartao } from '../componentes/Cartao';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Icone, NOMES_DOS_ICONES } from '../componentes/Icone';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { Marca } from '../componentes/Marca';
+import { Saudacao } from '../componentes/Saudacao';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import type { ExemploDoCatalogo } from './tipos';
 
@@ -32,7 +34,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     exemplo: (
       <div className="grid gap-5 sm:grid-cols-2">
         <Campo rotulo="E-mail" type="email" placeholder="voce@example.com" />
-        <Campo rotulo="Senha" type="password" dica="Pelo menos 8 caracteres." />
+        <Campo rotulo="E-mail" type="email" dica="O mesmo do cadastro." />
         <Campo rotulo="E-mail" type="email" erro="Informe um e-mail válido." />
         <Campo rotulo="Desabilitado" disabled />
       </div>
@@ -63,6 +65,16 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     exemplo: <FalhaDeConexao mensagem="Não foi possível carregar." aoTentar={() => {}} />,
   },
   {
+    nome: 'CampoDeSenha',
+    descricao: 'Campo com o olho para mostrar e ocultar. Começa oculta e volta a ocultar no envio.',
+    exemplo: (
+      <form onSubmit={(evento) => evento.preventDefault()} className="grid gap-5 sm:grid-cols-2">
+        <CampoDeSenha rotulo="Senha atual" autoComplete="off" />
+        <CampoDeSenha rotulo="Senha nova" autoComplete="off" erro="A senha precisa ter de 8 a 128 caracteres." />
+      </form>
+    ),
+  },
+  {
     nome: 'Cartao',
     descricao: 'Bloco de conteúdo nas variantes superficie e suave.',
     exemplo: (
@@ -86,6 +98,11 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     nome: 'AvisoAnunciado',
     descricao: 'Informação que é anunciada mesmo quando a tela já abre com ela, sem mover o foco.',
     exemplo: <AvisoAnunciado texto="Conta criada. Entre para continuar." />,
+  },
+  {
+    nome: 'Saudacao',
+    descricao: 'Linha acima do título do Início, em peso médio (500).',
+    exemplo: <Saudacao texto="Bom dia, Luzia" />,
   },
   {
     nome: 'TituloDeSecao',
