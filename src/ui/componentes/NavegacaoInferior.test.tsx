@@ -20,4 +20,12 @@ describe('NavegacaoInferior', () => {
     render(<MemoryRouter><NavegacaoInferior abas={ABAS} rotulo="Exemplo de navegação inferior" /></MemoryRouter>);
     expect(screen.getByRole('navigation', { name: 'Exemplo de navegação inferior' })).toBeTruthy();
   });
+
+  it('cada item tem a largura do nome, nunca menos que 44 px de toque', () => {
+    render(<MemoryRouter><NavegacaoInferior abas={ABAS} /></MemoryRouter>);
+    for (const item of screen.getAllByRole('listitem')) {
+      expect(item.className).toContain('flex-auto');
+      expect(item.className).toContain('min-w-[44px]');
+    }
+  });
 });

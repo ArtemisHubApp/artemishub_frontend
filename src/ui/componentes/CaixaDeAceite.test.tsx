@@ -27,4 +27,14 @@ describe('CaixaDeAceite', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Aviso' }));
     expect(aoMudar).not.toHaveBeenCalled();
   });
+
+  it('o link é discreto: peso normal, sublinhado, cor do texto, em texto de 14 px', () => {
+    renderizar(false);
+    const link = screen.getByRole('link', { name: 'Aviso' });
+    expect(link.className).toContain('underline');
+    expect(link.className).toContain('font-normal');
+    expect(link.className).toContain('text-texto');
+    expect(link.className).not.toMatch(/font-bold|text-acao/);
+    expect(link.parentElement?.className).toContain('text-sm');
+  });
 });

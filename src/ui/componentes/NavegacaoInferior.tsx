@@ -17,9 +17,10 @@ export function NavegacaoInferior({ abas, rotulo = 'Navegação principal' }: Pr
       aria-label={rotulo}
       className="fixed inset-x-seguro bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-10 mx-auto max-w-xl rounded-cartao bg-superficie p-1.5 shadow-flutuante"
     >
-      <ul className="grid grid-cols-5 gap-1">
+      {/* Largura conforme o nome ("Academia" não cabe num quinto de 320 px); com fonte ampliada, encolhem até 44 px. */}
+      <ul className="flex gap-1">
         {abas.map((aba) => (
-          <li key={aba.caminho}>
+          <li key={aba.caminho} className="min-w-[44px] flex-auto">
             <NavLink to={aba.caminho} className={classesDoItemInferior}>
               <Icone nome={aba.icone} />
               <span>
