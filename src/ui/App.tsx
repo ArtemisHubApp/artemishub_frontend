@@ -1,45 +1,87 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
-import { ABAS, CAMINHO_DO_ORACULO } from './navegacao/abas';
 import { Estrutura } from './componentes/Estrutura';
+import { EstruturaPublica } from './componentes/EstruturaPublica';
+import { RascunhoDoCadastroProvider } from './formularios/RascunhoDoCadastro';
+import { ABAS, CAMINHO_DO_INICIO, CAMINHO_DO_ORACULO } from './navegacao/abas';
+import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA, CAMINHO_DE_ENTRAR } from './navegacao/caminhos';
+import { SoComSessao, SoSemSessao } from './navegacao/guardas';
+import { useTrocaDeTela } from './navegacao/useTrocaDeTela';
+import { CriarConta } from './telas/CriarConta';
 import { EmBreve } from './telas/EmBreve';
+import { Entrar } from './telas/Entrar';
+import { Inicio } from './telas/Inicio';
 import { Oraculo } from './telas/Oraculo';
+import { Privacidade } from './telas/Privacidade';
 
 /** Só no desenvolvimento: no build de produção o import some e o catálogo não é gerado. */
 const Catalogo = import.meta.env.DEV
-  ? lazy(() => import('./catalogo/Catalogo').then((modulo) => ({ default: modulo.Catalogo })))
+  ? lazy(() => import('./catalogo/RotasDoCatalogo').then((modulo) => ({ default: modulo.RotasDoCatalogo })))
   : null;
+
+const TITULOS_SEM_ABA: Record<string, string> = {
+  [CAMINHO_DE_ENTRAR]: 'Entrar',
+  [CAMINHO_DE_CRIAR_CONTA]: 'Criar conta',
+  [CAMINHO_DA_PRIVACIDADE]: 'Aviso de Privacidade',
+};
+
+function abaDe(caminho: string) {
+  return ABAS.find((aba) => caminho === aba.caminho || caminho.startsWith(`${aba.caminho}/`));
+}
 
 function TelasComAbas() {
   const { pathname } = useLocation();
-  const atual = ABAS.find((aba) => pathname === aba.caminho || pathname.startsWith(`${aba.caminho}/`));
   return (
-    <Estrutura abas={ABAS} titulo={atual?.nome ?? ''}>
+    <Estrutura abas={ABAS} titulo={abaDe(pathname)?.nome ?? ''}>
       <Outlet />
     </Estrutura>
   );
 }
 
-export function App() {
+function TelasPublicas() {
   return (
-    <Routes>
-      {Catalogo && (
-        <Route
-          path="/catalogo"
-          element={
-            <Suspense>
-              <Catalogo />
-            </Suspense>
-          }
-        />
-      )}
-      <Route element={<TelasComAbas />}>
-        <Route path={CAMINHO_DO_ORACULO} element={<Oraculo />} />
-        {ABAS.filter((aba) => aba.emBreve).map((aba) => (
-          <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />
-        ))}
-      </Route>
-      <Route path="*" element={<Navigate to={CAMINHO_DO_ORACULO} replace />} />
-    </Routes>
+    <EstruturaPublica>
+      <Outlet />
+    </EstruturaPublica>
+  );
+}
+
+export function App() {
+  const { pathname } = useLocation();
+  useTrocaDeTela(abaDe(pathname)?.nome ?? TITULOS_SEM_ABA[pathname] ?? '');
+  return (
+    <RascunhoDoCadastroProvider>
+      <Routes>
+        {Catalogo && (
+          <Route
+            path="/catalogo/*"
+            element={
+              <Suspense>
+                <Catalogo />
+              </Suspense>
+            }
+          />
+        )}
+        <Route element={<TelasPublicas />}>
+          <Route path={CAMINHO_DA_PRIVACIDADE} element={<Privacidade />} />
+        </Route>
+        <Route element={<SoSemSessao />}>
+          <Route element={<TelasPublicas />}>
+            <Route path={CAMINHO_DE_ENTRAR} element={<Entrar />} />
+            <Route path={CAMINHO_DE_CRIAR_CONTA} element={<CriarConta />} />
+          </Route>
+        </Route>
+        <Route element={<SoComSessao />}>
+          <Route element={<TelasComAbas />}>
+            <Route path={CAMINHO_DO_INICIO} element={<Inicio />} />
+            <Route path={CAMINHO_DO_ORACULO} element={<Oraculo />} />
+            {ABAS.filter((aba) => aba.emBreve).map((aba) => (
+              <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />
+            ))}
+          </Route>
+        </Route>
+        <Route path="*" element={<Navigate to={CAMINHO_DO_INICIO} replace />} />
+      </Routes>
+    </RascunhoDoCadastroProvider>
   );
 }

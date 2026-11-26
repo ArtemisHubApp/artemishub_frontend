@@ -1,8 +1,11 @@
 import { Aviso } from '../componentes/Aviso';
 import { Botao, BotaoLink } from '../componentes/Botao';
+import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
 import { Campo } from '../componentes/Campo';
 import { Cartao } from '../componentes/Cartao';
+import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Icone, NOMES_DOS_ICONES } from '../componentes/Icone';
+import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { Marca } from '../componentes/Marca';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import type { ExemploDoCatalogo } from './tipos';
@@ -35,6 +38,23 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     ),
   },
   {
+    nome: 'CaixaDeAceite',
+    descricao: 'Aceite de um documento, com o link fora do rótulo. Começa desmarcada.',
+    exemplo: (
+      <CaixaDeAceite texto="Li e concordo com o" documento="Aviso de Privacidade" para="/privacidade" marcada={false} aoMudar={() => {}} />
+    ),
+  },
+  {
+    nome: 'LinkDeTexto',
+    descricao: 'Link em textos e formulários, com alvo de 44 px.',
+    exemplo: <LinkDeTexto para="/catalogo">Um link</LinkDeTexto>,
+  },
+  {
+    nome: 'FalhaDeConexao',
+    descricao: 'Algo não carregou: aviso de erro e botão para tentar de novo.',
+    exemplo: <FalhaDeConexao mensagem="Não foi possível carregar." aoTentar={() => {}} />,
+  },
+  {
     nome: 'Cartao',
     descricao: 'Bloco de conteúdo nas variantes superficie e suave.',
     exemplo: (
@@ -46,7 +66,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'Aviso',
-    descricao: 'Erro (anunciado na hora) e informação (anunciada sem interromper).',
+    descricao: 'Erro (anunciado na hora) e informação (anunciada sem interromper). Só texto, sem caixa, para não parecer botão.',
     exemplo: (
       <div className="flex flex-col gap-3">
         <Aviso variante="erro">Não foi possível salvar. Tente de novo.</Aviso>

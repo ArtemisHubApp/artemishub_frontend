@@ -1,0 +1,195 @@
+import { screen } from '@testing-library/react';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { violacoesDeAcessibilidade } from '../../testes/axe';
+import { montar } from '../../testes/montar';
+import { adiado, conta, responder, semSessao, servidorFalso, USUARIA } from '../../testes/servidorFalso';
+
+const ROTULO_DO_NOME = 'Como você quer ser chamada?';
+const ACEITE = 'Li e concordo com o Aviso de Privacidade';
+const SENHA = 'senha-segura';
+
+function servidorDeCadastro() {
+  const servidor = servidorFalso({
+    'GET /v1/conta': semSessao,
+    'GET /v1/consentimento': responder(200, { texto: 'Guardamos suas conversas.' }),
+    'POST /v1/auth/cadastro': responder(201, { id: USUARIA.id }),
+    'POST /v1/auth/login': () => {
+      servidor.rotas['GET /v1/conta'] = conta();
+      return { status: 200, corpo: { token: 't', tipo: 'bearer' } };
+    },
+  });
+  return servidor;
+}
+
+const campo = (rotulo: string) => screen.getByLabelText<HTMLInputElement>(rotulo);
+const botao = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Criar conta' });
+const aceite = () => screen.getByRole<HTMLInputElement>('checkbox', { name: ACEITE });
+
+async function preencher({ nome = USUARIA.nome, email = USUARIA.email, senha = SENHA, aceitar = true } = {}) {
+  const usuaria = userEvent.setup();
+  await screen.findByRole('heading', { level: 1, name: 'Criar conta' });
+  await digitar(usuaria, ROTULO_DO_NOME, nome);
+  await digitar(usuaria, 'E-mail', email);
+  await digitar(usuaria, 'Senha', senha);
+  if (aceitar) await usuaria.click(aceite());
+  return usuaria;
+}
+
+async function digitar(usuaria: UserEvent, rotulo: string, texto: string) {
+  await usuaria.clear(campo(rotulo));
+  if (texto) await usuaria.type(campo(rotulo), texto);
+}
+
+function erroDoCampo(rotulo: string): string {
+  const alvo = campo(rotulo);
+  expect(alvo.getAttribute('aria-invalid')).toBe('true');
+  return document.getElementById(alvo.getAttribute('aria-describedby') ?? '')?.textContent ?? '';
+}
+
+describe('CriarConta', () => {
+  it('criar conta exige o aceite, que começa desmarcado', async () => {
+    const servidor = servidorDeCadastro();
+    const { container } = montar('/criar-conta');
+    const usuaria = await preencher({ aceitar: false });
+    expect(aceite().checked).toBe(false);
+    expect(botao().disabled).toBe(true);
+    await usuaria.type(campo('Senha'), '{Enter}');
+    await usuaria.click(botao());
+    expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(0);
+    const link = screen.getByRole('link', { name: 'Aviso de Privacidade' });
+    expect(link.getAttribute('href')).toBe('/privacidade');
+    expect(link.parentElement?.textContent).toBe('Li e concordo com o Aviso de Privacidade');
+    expect(screen.getAllByRole('link', { name: 'Aviso de Privacidade' })).toHaveLength(1);
+    expect(await violacoesDeAcessibilidade(container)).toEqual([]);
+  });
+
+  it('criar conta entra sozinha', async () => {
+    const servidor = servidorDeCadastro();
+    montar('/criar-conta');
+    const usuaria = await preencher();
+    await usuaria.click(botao());
+    expect(await screen.findByRole('heading', { level: 1, name: 'Qual é o seu próximo alvo hoje?' })).toBeTruthy();
+    expect(servidor.pedidos.find((p) => p.rota === 'POST /v1/auth/cadastro')?.corpo).toEqual({
+      nome: USUARIA.nome,
+      email: USUARIA.email,
+      senha: SENHA,
+      consentimento: true,
+    });
+    expect(servidor.quantos('POST /v1/auth/login')).toBe(1);
+  });
+
+  it.each([
+    ['', 'Diga como você quer ser chamada.'],
+    ['    ', 'Diga como você quer ser chamada.'],
+    ['a'.repeat(41), 'Use no máximo 40 caracteres: só o primeiro nome ou um apelido.'],
+  ])('nome obrigatório: %j', async (nome, mensagem) => {
+    const servidor = servidorDeCadastro();
+    montar('/criar-conta');
+    const usuaria = await preencher({ nome });
+    await usuaria.click(botao());
+    expect(erroDoCampo(ROTULO_DO_NOME)).toBe(mensagem);
+    expect(document.activeElement).toBe(campo(ROTULO_DO_NOME));
+    expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(0);
+  });
+
+  it('nome com caractere invisível recusado pela API ganha mensagem clara', async () => {
+    const servidor = servidorDeCadastro();
+    servidor.rotas['POST /v1/auth/cadastro'] = responder(422, { detail: [{ loc: ['body', 'nome'], msg: 'x', type: 'y' }] });
+    montar('/criar-conta');
+    const usuaria = await preencher({ nome: 'Ju​liana' });
+    await usuaria.click(botao());
+    expect(await screen.findByText(/sem caracteres invisíveis/)).toBeTruthy();
+    expect(erroDoCampo(ROTULO_DO_NOME)).toMatch(/sem caracteres invisíveis/);
+    expect(document.activeElement).toBe(campo(ROTULO_DO_NOME));
+  });
+
+  it('senha de 7 caracteres: mensagem clara, sem apagar o e-mail', async () => {
+    const servidor = servidorDeCadastro();
+    montar('/criar-conta');
+    const usuaria = await preencher({ senha: '1234567' });
+    await usuaria.click(botao());
+    expect(erroDoCampo('Senha')).toBe('A senha precisa ter de 8 a 128 caracteres.');
+    expect(document.activeElement).toBe(campo('Senha'));
+    expect(campo('E-mail').value).toBe(USUARIA.email);
+    expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(0);
+
+    await usuaria.type(campo('Senha'), '8');
+    expect(campo('Senha').getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it.each([
+    [409, { detail: 'E-mail já cadastrado' }, 'Este e-mail já tem conta. Entre ou use outro.'],
+    [422, { detail: [{ loc: ['body', 'email'], msg: 'x', type: 'y' }] }, 'Informe um e-mail válido.'],
+  ])('e-mail recusado (%i): mensagem clara, sem apagar o e-mail', async (status, corpo, mensagem) => {
+    const servidor = servidorDeCadastro();
+    servidor.rotas['POST /v1/auth/cadastro'] = responder(status, corpo);
+    montar('/criar-conta');
+    const usuaria = await preencher();
+    await usuaria.click(botao());
+    expect(await screen.findByText(mensagem)).toBeTruthy();
+    expect(erroDoCampo('E-mail')).toBe(mensagem);
+    expect(campo('E-mail').value).toBe(USUARIA.email);
+    expect(campo(ROTULO_DO_NOME).value).toBe(USUARIA.nome);
+    expect(servidor.quantos('POST /v1/auth/login')).toBe(0);
+  });
+
+  it('sem rede, avisa e mantém tudo', async () => {
+    const servidor = servidorDeCadastro();
+    servidor.rotas['POST /v1/auth/cadastro'] = () => 'sem-rede';
+    montar('/criar-conta');
+    const usuaria = await preencher();
+    await usuaria.click(botao());
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Confira sua conexão/);
+    expect(campo('E-mail').value).toBe(USUARIA.email);
+  });
+
+  it('conta criada mas sem entrar: leva a Entrar e diz que a conta existe', async () => {
+    const servidor = servidorDeCadastro();
+    servidor.rotas['POST /v1/auth/login'] = () => 'sem-rede';
+    montar('/criar-conta');
+    const usuaria = await preencher();
+    await usuaria.click(botao());
+    expect(await screen.findByText('Conta criada. Entre para continuar.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeTruthy();
+  });
+
+  it('duplo envio faz um pedido', async () => {
+    const resposta = adiado();
+    const servidor = servidorDeCadastro();
+    servidor.rotas['POST /v1/auth/cadastro'] = () => resposta.promessa;
+    montar('/criar-conta');
+    const usuaria = await preencher();
+    await usuaria.dblClick(botao());
+    await usuaria.type(campo('Senha'), '{Enter}{Enter}');
+    expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(1);
+  });
+
+  it('abrir o aviso e voltar mantém o cadastro, com a senha só na memória', async () => {
+    servidorDeCadastro();
+    montar('/criar-conta');
+    const usuaria = await preencher();
+    await usuaria.click(screen.getByRole('link', { name: 'Aviso de Privacidade' }));
+    expect(await screen.findByText('Guardamos suas conversas.')).toBeTruthy();
+    const guardado = [JSON.stringify(window.localStorage), JSON.stringify(window.sessionStorage), JSON.stringify(window.history.state)].join();
+    expect(guardado).not.toContain(SENHA);
+    expect(guardado).not.toContain(USUARIA.email);
+
+    await usuaria.click(screen.getByRole('link', { name: 'Voltar' }));
+    expect(campo(ROTULO_DO_NOME).value).toBe(USUARIA.nome);
+    expect(campo('E-mail').value).toBe(USUARIA.email);
+    expect(campo('Senha').value).toBe(SENHA);
+    expect(aceite().checked).toBe(true);
+  });
+
+  it('sair do cadastro para outra tela esquece o que foi digitado', async () => {
+    servidorDeCadastro();
+    montar('/criar-conta');
+    const usuaria = await preencher();
+    await usuaria.click(screen.getByRole('link', { name: 'Entrar' }));
+    await usuaria.click(screen.getByRole('link', { name: 'Criar conta' }));
+    expect(campo('E-mail').value).toBe('');
+    expect(campo('Senha').value).toBe('');
+    expect(aceite().checked).toBe(false);
+  });
+});

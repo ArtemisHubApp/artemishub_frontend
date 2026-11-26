@@ -29,16 +29,23 @@ export const EXEMPLOS_DE_NAVEGACAO: ExemploDoCatalogo[] = [
       'O próprio app numa moldura: até 375 px (navegação inferior) e em 1200 px reduzido a 20% ou 40% (menu lateral, só para ver).',
     exemplo: (
       <div className="flex flex-wrap gap-5">
-        <iframe src="/rede" title="Estrutura no celular" className="h-160 w-full max-w-[375px] rounded-campo border border-borda" />
+        <iframe src="/catalogo/estrutura" title="Estrutura no celular" className="h-160 w-full max-w-[375px] rounded-campo border border-borda" />
         <div className="h-40 w-60 overflow-hidden rounded-campo border border-borda sm:h-80 sm:w-120">
           <iframe
-            src="/rede"
+            src="/catalogo/estrutura"
             title="Estrutura no computador, reduzida"
             inert
             className="h-[800px] w-[1200px] origin-top-left scale-20 sm:scale-40"
           />
         </div>
       </div>
+    ),
+  },
+  {
+    nome: 'EstruturaPublica',
+    descricao: 'Moldura das telas sem menu (entrar, criar conta e aviso), com a marca no topo.',
+    exemplo: (
+      <iframe src="/catalogo/estrutura-publica" title="Estrutura pública no celular" className="h-120 w-full max-w-[375px] rounded-campo border border-borda" />
     ),
   },
 ];

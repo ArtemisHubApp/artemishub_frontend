@@ -27,7 +27,7 @@ export function Campo({ rotulo, dica, erro, ...resto }: PropsDoCampo) {
         }
       />
       {descricao && (
-        <p id={idDaDescricao} className={erro ? 'text-sm font-bold text-acao' : 'text-sm text-texto-suave'}>
+        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-sm font-bold text-acao' : 'text-sm text-texto-suave'}>
           {descricao}
         </p>
       )}

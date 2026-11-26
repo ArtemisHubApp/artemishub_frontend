@@ -8,10 +8,11 @@ export interface Aba {
   emBreve: boolean;
 }
 
+export const CAMINHO_DO_INICIO = '/alvos';
 export const CAMINHO_DO_ORACULO = '/oraculo';
 
 export const ABAS: readonly Aba[] = [
-  { caminho: '/alvos', nome: 'Meus Alvos', nomeCurto: 'Início', icone: 'alvos', emBreve: true },
+  { caminho: CAMINHO_DO_INICIO, nome: 'Meus Alvos', nomeCurto: 'Início', icone: 'alvos', emBreve: false },
   { caminho: CAMINHO_DO_ORACULO, nome: 'Oráculo de Carreira', nomeCurto: 'Oráculo', icone: 'oraculo', emBreve: false },
   { caminho: '/rede', nome: 'Rede Artemis', nomeCurto: 'Rede', icone: 'rede', emBreve: true },
   { caminho: '/academia', nome: 'Academia Artemis', nomeCurto: 'Academia', icone: 'academia', emBreve: true },

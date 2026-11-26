@@ -1,7 +1,6 @@
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Aba } from '../navegacao/abas';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
-import { useTrocaDeTela } from '../navegacao/useTrocaDeTela';
 import { Marca } from './Marca';
 import { MenuLateral } from './MenuLateral';
 import { NavegacaoInferior } from './NavegacaoInferior';
@@ -19,8 +18,6 @@ const PULAR =
 /** Moldura das telas logadas: menu lateral no computador ou navegação inferior, nunca os dois. */
 export function Estrutura({ abas, titulo, children }: PropsDaEstrutura) {
   const telaLarga = useTelaLarga();
-  const conteudo = useRef<HTMLElement>(null);
-  useTrocaDeTela(titulo, conteudo);
   return (
     <div className="flex min-h-dvh">
       <a href="#conteudo" className={PULAR}>
@@ -42,7 +39,6 @@ export function Estrutura({ abas, titulo, children }: PropsDaEstrutura) {
           </header>
         )}
         <main
-          ref={conteudo}
           id="conteudo"
           tabIndex={-1}
           className="w-full flex-1 px-seguro pt-6 pb-[calc(var(--spacing-navegacao)+env(safe-area-inset-bottom))] outline-none lg:pt-9 lg:pb-12"

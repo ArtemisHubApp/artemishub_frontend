@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 
 /** Não repete o nome: "Rede Artemis" já diz que é o Artemis. */
@@ -11,7 +11,7 @@ function tituloDaPagina(titulo: string): string {
  * Título da aba do navegador ("<tela> · Artemis") e, ao trocar de tela (não ao abrir o app), foco no
  * h1 do conteúdo, para o leitor de tela anunciar a tela nova.
  */
-export function useTrocaDeTela(titulo: string, conteudo: RefObject<HTMLElement | null>): void {
+export function useTrocaDeTela(titulo: string): void {
   const { pathname } = useLocation();
   const caminhoAnterior = useRef(pathname);
 
@@ -22,7 +22,7 @@ export function useTrocaDeTela(titulo: string, conteudo: RefObject<HTMLElement |
   useEffect(() => {
     if (caminhoAnterior.current === pathname) return;
     caminhoAnterior.current = pathname;
-    const destino = conteudo.current?.querySelector<HTMLElement>('h1') ?? conteudo.current;
+    const destino = document.querySelector<HTMLElement>('main h1') ?? document.querySelector<HTMLElement>('main');
     destino?.focus();
-  }, [pathname, conteudo]);
+  }, [pathname]);
 }

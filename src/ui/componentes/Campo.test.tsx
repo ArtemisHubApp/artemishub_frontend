@@ -16,5 +16,6 @@ describe('Campo', () => {
     const campo = screen.getByRole('textbox', { name: 'E-mail' });
     expect(campo.getAttribute('aria-invalid')).toBe('true');
     expect(screen.getByRole('textbox', { description: 'Informe um e-mail válido.' })).toBe(campo);
+    expect(screen.getByRole('alert').textContent).toBe('Informe um e-mail válido.');
   });
 });
