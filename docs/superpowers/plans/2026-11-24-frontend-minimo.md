@@ -142,7 +142,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 | `criar conta exige o aceite, que começa desmarcado` | sem ele, não envia; uma linha só, com o link |
 | `aviso de privacidade é público e mostra o texto da API` | falha de rede oferece tentar de novo |
 | `abrir o aviso e voltar mantém o cadastro` | e-mail preservado; a senha só na memória |
-| `nome obrigatório: vazio, só espaços e 81 caracteres` | mensagem clara; rótulo "Como você quer ser chamada?" |
+| `nome obrigatório: vazio, só espaços e 41 caracteres` | mensagem clara; rótulo "Como você quer ser chamada?" |
 | `criar conta entra sozinha`; `e-mail repetido`; `senha de 7 caracteres` | mensagens claras, sem apagar o e-mail |
 | `duplo envio faz um pedido` | um |
 | `sair apaga tudo da memória e ignora respostas atrasadas` | nada da conta anterior na tela seguinte |
