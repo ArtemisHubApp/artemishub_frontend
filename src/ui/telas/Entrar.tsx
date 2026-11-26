@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useLocation } from 'react-router';
 import { ErroApi } from '../../aplicacao/erros';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { useEnvioUnico } from '../../aplicacao/useEnvioUnico';
 import { Aviso } from '../componentes/Aviso';
+import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { Botao } from '../componentes/Botao';
 import { Campo } from '../componentes/Campo';
 import { Cartao } from '../componentes/Cartao';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
+import { useCadastro } from '../formularios/Cadastro';
 import { mensagemDeFalha } from '../formularios/mensagens';
 import { CAMINHO_DE_CRIAR_CONTA } from '../navegacao/caminhos';
 
@@ -18,9 +19,18 @@ function mensagemDoLogin(erro: unknown): string {
   return recusado ? 'E-mail ou senha incorretos.' : mensagemDeFalha(erro);
 }
 
+/** O que aconteceu antes de ela chegar aqui, ou enquanto estava aqui. */
+function useNoticia(): string | undefined {
+  const { expirou } = useSessao();
+  const { criada, porVer } = useCadastro();
+  if (criada) return 'Conta criada. Entre para continuar.';
+  if (porVer) return 'Sua conta não foi criada. Abra Criar conta para ver o motivo.';
+  return expirou ? 'Sua sessão terminou. Entre de novo.' : undefined;
+}
+
 export function Entrar() {
-  const { entrar, expirou } = useSessao();
-  const { state } = useLocation();
+  const { entrar } = useSessao();
+  const noticia = useNoticia();
   const { enviando, enviar } = useEnvioUnico();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -45,8 +55,7 @@ export function Entrar() {
   return (
     <Cartao>
       <TituloDeSecao titulo="Mire mais alto na sua carreira" descricao="Entre para conversar com a Artemis." />
-      {expirou && <Aviso variante="informacao">Sua sessão terminou. Entre de novo.</Aviso>}
-      {state?.contaCriada && <Aviso variante="informacao">Conta criada. Entre para continuar.</Aviso>}
+      <AvisoAnunciado texto={noticia} />
       <form noValidate onSubmit={aoEnviar} className="flex w-full flex-col gap-5">
         <Campo rotulo="E-mail" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Campo rotulo="Senha" type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />

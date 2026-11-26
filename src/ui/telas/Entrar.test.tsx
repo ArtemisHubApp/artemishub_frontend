@@ -97,7 +97,7 @@ describe('Entrar', () => {
     const guardado = [
       JSON.stringify(window.localStorage),
       JSON.stringify(window.sessionStorage),
-      JSON.stringify(window.history.state),
+      tela.estadosDeRota(),
       document.cookie,
       document.documentElement.outerHTML,
       JSON.stringify(tela.sessao()),

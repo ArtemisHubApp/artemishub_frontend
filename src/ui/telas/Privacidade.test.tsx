@@ -28,6 +28,7 @@ describe('Privacidade', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/Não foi possível carregar o aviso/);
     servidor.rotas['GET /v1/consentimento'] = responder(200, { texto: TEXTO });
     await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Aviso de Privacidade' }));
     expect(await screen.findByText(TEXTO)).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });

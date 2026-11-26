@@ -4,7 +4,8 @@ export type VarianteDoAviso = 'erro' | 'informacao';
 
 const ESTILOS: Record<VarianteDoAviso, string> = {
   erro: 'text-acao',
-  informacao: 'text-marca',
+  // Vazio, continua na árvore de acessibilidade (região viva) sem ocupar espaço.
+  informacao: 'text-marca empty:sr-only',
 };
 
 interface PropsDoAviso {

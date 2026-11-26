@@ -1,4 +1,5 @@
 import { Aviso } from '../componentes/Aviso';
+import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { Botao, BotaoLink } from '../componentes/Botao';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
 import { Campo } from '../componentes/Campo';
@@ -46,8 +47,15 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'LinkDeTexto',
-    descricao: 'Link em textos e formulários, com alvo de 44 px.',
-    exemplo: <LinkDeTexto para="/catalogo">Um link</LinkDeTexto>,
+    descricao: 'Link em textos e formulários, com alvo de 44 px. Variantes destaque e discreto.',
+    exemplo: (
+      <div className="flex flex-wrap gap-5">
+        <LinkDeTexto para="/catalogo">Destaque</LinkDeTexto>
+        <LinkDeTexto para="/catalogo" variante="discreto">
+          Discreto
+        </LinkDeTexto>
+      </div>
+    ),
   },
   {
     nome: 'FalhaDeConexao',
@@ -73,6 +81,11 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <Aviso variante="informacao">A conversa com a Artemis está em construção.</Aviso>
       </div>
     ),
+  },
+  {
+    nome: 'AvisoAnunciado',
+    descricao: 'Informação que é anunciada mesmo quando a tela já abre com ela, sem mover o foco.',
+    exemplo: <AvisoAnunciado texto="Conta criada. Entre para continuar." />,
   },
   {
     nome: 'TituloDeSecao',

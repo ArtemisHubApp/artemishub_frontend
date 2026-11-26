@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { definirLargura } from '../testes/largura';
@@ -39,17 +39,49 @@ describe('sessão e rotas', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
+  const SEM_REDE = 'Não foi possível falar com a Artemis. Confira sua conexão e tente de novo.';
+  const FORA_DO_AR = 'A Artemis está fora do ar no momento. Tente de novo em instantes.';
+  const INESPERADO = 'Algo deu errado. Tente de novo em instantes.';
+
   it.each([
-    ['sem conexão', () => 'sem-rede' as const],
-    ['com o servidor fora', responder(503, { detail: 'x' })],
-  ])('falha de rede não desloga (%s): mostra tentar de novo', async (_, falha) => {
+    ['sem conexão', () => 'sem-rede' as const, 'Sem conexão', SEM_REDE],
+    ['500', responder(500, { detail: 'x' }), 'Algo deu errado', FORA_DO_AR],
+    ['502 do proxy', responder(502), 'Algo deu errado', FORA_DO_AR],
+    ['503', responder(503, { detail: 'x' }), 'Algo deu errado', FORA_DO_AR],
+    ['403', responder(403, { detail: 'x' }), 'Algo deu errado', INESPERADO],
+  ])('falha não desloga (%s): diz o que houve e mostra tentar de novo', async (_, falha, titulo, mensagem) => {
     const servidor = servidorFalso({ 'GET /v1/conta': falha });
     montar('/oraculo');
-    expect((await screen.findByRole('alert')).textContent).toMatch(/Não foi possível falar com a Artemis/);
+    expect((await screen.findByRole('alert')).textContent).toBe(mensagem);
+    expect(h1(titulo)).toBeTruthy();
     expect(screen.queryByLabelText('E-mail')).toBeNull();
     servidor.rotas['GET /v1/conta'] = conta();
     await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(await acharH1('Oráculo de Carreira')).toBeTruthy();
+  });
+
+  it('API fora atrás do proxy: o login diz o mesmo que a recarga', async () => {
+    servidorFalso({ 'GET /v1/conta': semSessao, 'POST /v1/auth/login': responder(502) });
+    montar('/entrar');
+    await userEvent.click(await screen.findByRole('button', { name: 'Entrar' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(FORA_DO_AR);
+  });
+
+  it('"Tentar de novo" não deixa o foco cair: espera, nova falha e sucesso', async () => {
+    const resposta = adiado();
+    const servidor = servidorFalso({ 'GET /v1/conta': () => 'sem-rede' });
+    montar('/oraculo');
+    const tentar = () => userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    await screen.findByRole('alert');
+    servidor.rotas['GET /v1/conta'] = () => resposta.promessa;
+    await tentar();
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+    await act(async () => resposta.resolver('sem-rede'));
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+    servidor.rotas['GET /v1/conta'] = conta();
+    await tentar();
+    const titulo = await acharH1('Oráculo de Carreira');
+    await waitFor(() => expect(document.activeElement).toBe(titulo));
   });
 
   it('sair apaga tudo da memória e ignora respostas atrasadas', async () => {
@@ -104,7 +136,8 @@ describe('sessão e rotas', () => {
       await porta.obterUsuaria();
     });
     expect(h1('Mire mais alto na sua carreira')).toBeTruthy();
-    expect(screen.getByText('Sua sessão terminou. Entre de novo.')).toBeTruthy();
+    const anunciado = await screen.findByText('Sua sessão terminou. Entre de novo.');
+    expect(anunciado.getAttribute('role')).toBe('status');
 
     servidor.rotas['POST /v1/auth/login'] = () => {
       servidor.rotas['GET /v1/conta'] = conta();

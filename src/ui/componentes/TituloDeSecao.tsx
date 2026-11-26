@@ -15,7 +15,7 @@ const TAMANHO_POR_NIVEL = {
 
 /**
  * Título com sobretítulo e descrição opcionais, como no protótipo. No nível 1 é o título da tela e
- * aceita foco por programa (tabIndex -1), para onde a Estrutura leva o foco ao trocar de tela.
+ * aceita foco por programa (tabIndex -1), para onde `useTrocaDeTela` leva o foco ao trocar de tela.
  */
 export function TituloDeSecao({ titulo, sobretitulo, descricao, nivel = 1 }: PropsDoTitulo) {
   const Titulo = `h${nivel}` as const;

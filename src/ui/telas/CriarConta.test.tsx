@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
@@ -140,7 +140,9 @@ describe('CriarConta', () => {
     montar('/criar-conta');
     const usuaria = await preencher();
     await usuaria.click(botao());
-    expect((await screen.findByRole('alert')).textContent).toMatch(/Confira sua conexão/);
+    const aviso = await screen.findByRole('alert');
+    expect(aviso.textContent).toMatch(/Confira sua conexão/);
+    expect(document.activeElement).toBe(aviso);
     expect(campo('E-mail').value).toBe(USUARIA.email);
   });
 
@@ -151,6 +153,7 @@ describe('CriarConta', () => {
     const usuaria = await preencher();
     await usuaria.click(botao());
     expect(await screen.findByText('Conta criada. Entre para continuar.')).toBeTruthy();
+    expect(screen.getByText('Conta criada. Entre para continuar.').getAttribute('role')).toBe('status');
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeTruthy();
   });
 
@@ -167,11 +170,11 @@ describe('CriarConta', () => {
 
   it('abrir o aviso e voltar mantém o cadastro, com a senha só na memória', async () => {
     servidorDeCadastro();
-    montar('/criar-conta');
+    const tela = montar('/criar-conta');
     const usuaria = await preencher();
     await usuaria.click(screen.getByRole('link', { name: 'Aviso de Privacidade' }));
     expect(await screen.findByText('Guardamos suas conversas.')).toBeTruthy();
-    const guardado = [JSON.stringify(window.localStorage), JSON.stringify(window.sessionStorage), JSON.stringify(window.history.state)].join();
+    const guardado = [JSON.stringify(window.localStorage), JSON.stringify(window.sessionStorage), tela.estadosDeRota()].join();
     expect(guardado).not.toContain(SENHA);
     expect(guardado).not.toContain(USUARIA.email);
 
@@ -191,5 +194,93 @@ describe('CriarConta', () => {
     expect(campo('E-mail').value).toBe('');
     expect(campo('Senha').value).toBe('');
     expect(aceite().checked).toBe(false);
+  });
+
+  describe('cadastro que demora e ela muda de tela', () => {
+    async function enviarEEsperar() {
+      const resposta = adiado();
+      const servidor = servidorDeCadastro();
+      servidor.rotas['POST /v1/auth/cadastro'] = () => resposta.promessa;
+      servidor.rotas['POST /v1/auth/sair'] = responder(204);
+      montar('/criar-conta');
+      const usuaria = await preencher();
+      await usuaria.click(botao());
+      const concluir = (status = 201, corpo: unknown = { id: USUARIA.id }) =>
+        act(async () => resposta.resolver({ status, corpo }));
+      return { servidor, usuaria, concluir };
+    }
+
+    const link = (nome: string) => screen.getByRole('link', { name: nome });
+    const titulo = () => screen.getByRole('heading', { level: 1 }).textContent;
+
+    it('ir ao Aviso e voltar não permite um segundo cadastro', async () => {
+      const { servidor, usuaria, concluir } = await enviarEEsperar();
+      await usuaria.click(link('Aviso de Privacidade'));
+      await usuaria.click(link('Voltar'));
+      expect(botao().getAttribute('aria-busy')).toBe('true');
+      await usuaria.click(botao());
+      await usuaria.type(campo('Senha'), '{Enter}');
+      expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(1);
+      await concluir();
+      expect(await screen.findByRole('heading', { level: 1, name: 'Qual é o seu próximo alvo hoje?' })).toBeTruthy();
+    });
+
+    it('quem foi para Entrar não é puxada: fica lá e lê que a conta foi criada', async () => {
+      const { servidor, usuaria, concluir } = await enviarEEsperar();
+      await usuaria.click(link('Entrar'));
+      await usuaria.type(campo('E-mail'), 'outra@example.com');
+      await concluir();
+      expect(await screen.findByText('Conta criada. Entre para continuar.')).toBeTruthy();
+      expect(titulo()).toBe('Mire mais alto na sua carreira');
+      expect(campo('E-mail').value).toBe('outra@example.com');
+      expect(document.activeElement).toBe(campo('E-mail'));
+      expect(servidor.quantos('POST /v1/auth/login')).toBe(0);
+
+      await usuaria.click(link('Criar conta'));
+      expect(titulo()).toBe('Criar conta');
+      expect(campo('E-mail').value).toBe('');
+      expect(botao().getAttribute('aria-busy')).toBeNull();
+    });
+
+    it('quem foi para Entrar enquanto o login automático demorava também não é puxada', async () => {
+      const login = adiado();
+      const { servidor, usuaria, concluir } = await enviarEEsperar();
+      servidor.rotas['POST /v1/auth/login'] = () => login.promessa;
+      await concluir();
+      await usuaria.click(link('Entrar'));
+      servidor.rotas['GET /v1/conta'] = conta();
+      await act(async () => login.resolver({ status: 200, corpo: {} }));
+      expect(await screen.findByText('Conta criada. Entre para continuar.')).toBeTruthy();
+      expect(titulo()).toBe('Mire mais alto na sua carreira');
+      expect(servidor.quantos('POST /v1/auth/sair')).toBe(1);
+    });
+
+    it('erro com ela em Entrar não se perde: avisa lá e mostra o motivo no cadastro', async () => {
+      const { usuaria, concluir } = await enviarEEsperar();
+      await usuaria.click(link('Entrar'));
+      await concluir(409, { detail: 'x' });
+      expect(await screen.findByText('Sua conta não foi criada. Abra Criar conta para ver o motivo.')).toBeTruthy();
+      expect(titulo()).toBe('Mire mais alto na sua carreira');
+
+      await usuaria.click(link('Criar conta'));
+      expect(erroDoCampo('E-mail')).toBe('Este e-mail já tem conta. Entre ou use outro.');
+      expect(campo('E-mail').value).toBe(USUARIA.email);
+
+      // Visto o motivo, sair do cadastro apaga tudo como antes.
+      await usuaria.click(link('Entrar'));
+      await usuaria.click(link('Criar conta'));
+      expect(campo('E-mail').value).toBe('');
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('erro com ela no Aviso aparece quando voltar', async () => {
+      const { usuaria, concluir } = await enviarEEsperar();
+      await usuaria.click(link('Aviso de Privacidade'));
+      await concluir(503, { detail: 'x' });
+      await usuaria.click(link('Voltar'));
+      expect(screen.getByRole('alert').textContent).toBe('A Artemis está fora do ar no momento. Tente de novo em instantes.');
+      expect(campo('E-mail').value).toBe(USUARIA.email);
+      expect(botao().getAttribute('aria-busy')).toBeNull();
+    });
   });
 });

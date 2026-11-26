@@ -4,7 +4,8 @@ import { ContaCriadaSemSessao, SessaoNaoAberta } from '../erros';
 import type { DadosDeCadastro, PortaSessao } from './PortaSessao';
 
 type Estado =
-  | { fase: 'carregando' | 'falha' }
+  | { fase: 'carregando' }
+  | { fase: 'falha'; erro: unknown }
   | { fase: 'anonima'; motivo?: 'saiu' | 'expirou' }
   | { fase: 'logada'; usuaria: Usuaria };
 
@@ -20,8 +21,8 @@ function useEstadoDaSessao(porta: PortaSessao) {
         if (minha === ultima.current) setEstado(usuaria ? { fase: 'logada', usuaria } : { fase: 'anonima' });
       },
       // Sem resposta não dá para saber se há sessão: não é o mesmo que estar deslogada.
-      () => {
-        if (minha === ultima.current) setEstado({ fase: 'falha' });
+      (erro: unknown) => {
+        if (minha === ultima.current) setEstado({ fase: 'falha', erro });
       },
     );
   }, [porta]);
@@ -41,13 +42,18 @@ function useEstadoDaSessao(porta: PortaSessao) {
   useEffect(conferir, [conferir]);
 
   const acoes = useMemo(() => {
-    async function entrar(email: string, senha: string): Promise<void> {
+    /** `aindaQuer` é perguntado depois do login: se ela já foi fazer outra coisa, a sessão é desfeita. */
+    async function abrir(email: string, senha: string, aindaQuer: () => boolean): Promise<void> {
       const minha = ++ultima.current;
       try {
         await porta.entrar(email, senha);
         const usuaria = await porta.obterUsuaria();
         if (minha !== ultima.current) return;
         if (!usuaria) throw new SessaoNaoAberta();
+        if (!aindaQuer()) {
+          await porta.sair();
+          throw new SessaoNaoAberta();
+        }
         setEstado({ fase: 'logada', usuaria });
       } catch (erro) {
         if (minha === ultima.current) throw erro;
@@ -55,11 +61,13 @@ function useEstadoDaSessao(porta: PortaSessao) {
     }
 
     return {
-      entrar,
-      async criarConta(dados: DadosDeCadastro): Promise<void> {
+      entrar: (email: string, senha: string) => abrir(email, senha, () => true),
+      /** Entra sozinha só enquanto `aindaEsperando`: quem foi para outra tela não é puxada de volta. */
+      async criarConta(dados: DadosDeCadastro, aindaEsperando: () => boolean): Promise<void> {
         await porta.cadastrar(dados);
+        if (!aindaEsperando()) throw new ContaCriadaSemSessao();
         try {
-          await entrar(dados.email, dados.senha);
+          await abrir(dados.email, dados.senha, aindaEsperando);
         } catch {
           throw new ContaCriadaSemSessao();
         }
@@ -81,7 +89,8 @@ function useEstadoDaSessao(porta: PortaSessao) {
     () => ({
       usuaria: estado.fase === 'logada' ? estado.usuaria : null,
       carregando: estado.fase === 'carregando',
-      falha: estado.fase === 'falha',
+      /** Por que não deu para saber se há sessão. */
+      falha: estado.fase === 'falha' ? { erro: estado.erro } : null,
       saiu: estado.fase === 'anonima' && estado.motivo === 'saiu',
       expirou: estado.fase === 'anonima' && estado.motivo === 'expirou',
       ...acoes,

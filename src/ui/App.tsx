@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { Estrutura } from './componentes/Estrutura';
 import { EstruturaPublica } from './componentes/EstruturaPublica';
-import { RascunhoDoCadastroProvider } from './formularios/RascunhoDoCadastro';
+import { CadastroProvider } from './formularios/Cadastro';
 import { ABAS, CAMINHO_DO_INICIO, CAMINHO_DO_ORACULO } from './navegacao/abas';
 import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA, CAMINHO_DE_ENTRAR } from './navegacao/caminhos';
 import { SoComSessao, SoSemSessao } from './navegacao/guardas';
@@ -50,7 +50,7 @@ export function App() {
   const { pathname } = useLocation();
   useTrocaDeTela(abaDe(pathname)?.nome ?? TITULOS_SEM_ABA[pathname] ?? '');
   return (
-    <RascunhoDoCadastroProvider>
+    <CadastroProvider>
       <Routes>
         {Catalogo && (
           <Route
@@ -82,6 +82,6 @@ export function App() {
         </Route>
         <Route path="*" element={<Navigate to={CAMINHO_DO_INICIO} replace />} />
       </Routes>
-    </RascunhoDoCadastroProvider>
+    </CadastroProvider>
   );
 }
