@@ -36,7 +36,7 @@ describe('TextoFormatado', () => {
     render(<TextoFormatado texto={RESPOSTA} />);
     const links = screen.getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Lei 14.611', 'https://example.com/lei'],
+      ['Lei 14.611 (example.com)', 'https://example.com/lei'],
       ['https://example.com/um-endereco-bem-longo', 'https://example.com/um-endereco-bem-longo'],
     ]);
     for (const link of links) {

@@ -6,7 +6,10 @@ function escrito(trechos: Trecho[]): string {
   return trechos
     .map((trecho) => {
       if (trecho.tipo === 'texto') return trecho.texto;
-      if (trecho.tipo === 'link') return `<a ${trecho.endereco}>${escrito(trecho.trechos)}</a>`;
+      if (trecho.tipo === 'link') {
+        const dominio = trecho.dominio ? ` (${trecho.dominio})` : '';
+        return `<a ${trecho.endereco}>${escrito(trecho.trechos)}${dominio}</a>`;
+      }
       const marca = trecho.tipo === 'negrito' ? 'b' : 'i';
       return `<${marca}>${escrito(trecho.trechos)}</${marca}>`;
     })
@@ -103,13 +106,12 @@ describe('blocosDoMarkdown: negrito, itálico e links', () => {
   });
 
   it.each([
-    ['[a lei](https://example.com/lei).', '<a https://example.com/lei>a lei</a>.'],
-    ['[**a** lei](https://example.com/Lei_(Brasil))', '<a https://example.com/Lei_(Brasil)><b>a</b> lei</a>'],
-    ['**[a lei](https://example.com/l)**', '<b><a https://example.com/l>a lei</a></b>'],
+    ['[a lei](https://example.com/lei).', '<a https://example.com/lei>a lei (example.com)</a>.'],
+    ['[**a** lei](https://example.com/Lei_(Brasil))', '<a https://example.com/Lei_(Brasil)><b>a</b> lei (example.com)</a>'],
+    ['**[a lei](https://example.com/l)**', '<b><a https://example.com/l>a lei (example.com)</a></b>'],
     ['**https://example.com/a**', '<b><a https://example.com/a>https://example.com/a</a></b>'],
     ['_https://example.com/a_b_', '<i><a https://example.com/a_b>https://example.com/a_b</a></i>'],
     ['https://example.com/**x**', '<a https://example.com/**x>https://example.com/**x</a>**'],
-    ['[RAIS](https://example.com/r)', '<a https://example.com/r>RAIS</a>'],
     ['[FONTE 1] (https://example.com/f)', '[FONTE 1] (<a https://example.com/f>https://example.com/f</a>)'],
   ])('link em %j', (texto, esperado) => {
     expect(emLinha(texto)).toBe(`p(${esperado})`);
@@ -162,5 +164,70 @@ describe('blocosDoMarkdown: o link com nome segue a mesma regra de endereço', (
     '[governo](https://www.gov.br﻿.evil.example)',
   ])('%j fica literal', (texto) => {
     expect(emLinha(texto)).toBe(`p(${texto})`);
+  });
+});
+
+describe('blocosDoMarkdown: o nome do link não pode enganar', () => {
+  const solto = (endereco: string) => `<a ${endereco}>${endereco}</a>`;
+
+  it.each([
+    ['FONTE 1', 'FONTE 1'],
+    ['Fonte 1, 2', 'Fonte 1, 2'],
+    ['fonte 01', 'fonte 01'],
+    ['RAIS', 'RAIS'],
+    ['**RAIS**', '<b>RAIS</b>'],
+  ])('a citação [%s](url) fica como citação; só o endereço vira link', (nome, lidoNaTela) => {
+    expect(emLinha(`[${nome}](https://example.com/f)`)).toBe(`p([${lidoNaTela}](${solto('https://example.com/f')}))`);
+  });
+
+  it.each([
+    'https://www.gov.br',
+    'www.gov.br',
+    'gov.br',
+    'Acesse gov.br aqui',
+    '**gov.br**',
+    '(gov.br).',
+    'gov\u200B.br',
+    'www.gov.br@evil.example',
+    'http://gov.br/lei',
+    'g\u043Ev.br',
+  ])('o nome %j parece outro destino: vale o endereço', (nome) => {
+    expect(emLinha(`[${nome}](https://evil.example/x)`)).toBe(`p(${solto('https://evil.example/x')})`);
+  });
+
+  it.each([
+    ['planalto.gov.br', 'https://www.planalto.gov.br/l', 'www.planalto.gov.br'],
+    ['Lei nº 14.611, art. 2', 'https://example.com/l', 'example.com'],
+    ['Ministério do Trabalho', 'https://example.com/r', 'example.com'],
+    ['👩\u200D💻 Mulheres em STEM', 'https://example.com/m', 'example.com'],
+  ])('o nome %j fica, com o domínio do destino junto', (nome, endereco, dominio) => {
+    expect(emLinha(`[${nome}](${endereco})`)).toBe(`p(<a ${endereco}>${nome} (${dominio})</a>)`);
+  });
+
+  it('mostra o domínio como o navegador o lê', () => {
+    expect(emLinha('[governo](https://g\u043Ev.br/)')).toContain('(xn--');
+  });
+
+  it('o nome que é o próprio endereço não repete o domínio', () => {
+    expect(emLinha('[https://example.com/a](https://example.com/a)')).toBe(`p(${solto('https://example.com/a')})`);
+  });
+
+  it.each([
+    '\u200B',
+    '\u2060\u00AD',
+    '\u3164',
+    '\u2800',
+    '\u202Egov',
+    'a\u2066b',
+    'a\u200Fb',
+  ])('o nome invisível ou com controle de direção %j deixa tudo literal', (nome) => {
+    const texto = `[${nome}](https://example.com/a)`;
+    expect(emLinha(texto)).toBe(`p(${texto})`);
+  });
+
+  it.each(['a.', 'a.b ', 'gov.br ', '://', '* ', 'x@'])('um nome com 50 mil "%s" termina depressa', (pedaco) => {
+    const inicio = performance.now();
+    blocosDoMarkdown(`[${pedaco.repeat(50_000)}](https://example.com/a)`);
+    expect(performance.now() - inicio).toBeLessThan(1_000);
   });
 });

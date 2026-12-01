@@ -10,6 +10,7 @@ function Trechos({ trechos }: { trechos: Trecho[] }) {
       return (
         <LinkExterno key={indice} endereco={trecho.endereco}>
           {dentro}
+          {trecho.dominio && ` (${trecho.dominio})`}
         </LinkExterno>
       );
     }

@@ -1,10 +1,12 @@
-import { partesDoTexto, urlSegura } from './links';
+import { partesDoTexto } from './links';
+import { julgarLink } from './nomeDoLink';
 
 /** O que há dentro de uma linha: texto, ênfase e link. */
 export type Trecho =
   | { tipo: 'texto'; texto: string }
   | { tipo: 'negrito' | 'italico'; trechos: Trecho[] }
-  | { tipo: 'link'; endereco: string; trechos: Trecho[] };
+  /** `dominio` acompanha o nome, para ela ver aonde o link leva; sem ele, o texto é o próprio endereço. */
+  | { tipo: 'link'; endereco: string; trechos: Trecho[]; dominio?: string };
 
 interface Marca {
   tipo: 'marca';
@@ -24,6 +26,7 @@ const ESPACO = /^\s?$/;
 const PONTUACAO = /^[\p{P}\p{S}]$/u;
 
 const comoTexto = (texto: string): Peca => ({ tipo: 'texto', texto });
+const linkDoEndereco = (endereco: string): Peca => ({ tipo: 'link', endereco, trechos: [{ tipo: 'texto', texto: endereco }] });
 
 /** As regras de abrir e fechar do CommonMark; `*` e `_` sozinhos não valem no meio de uma palavra. */
 function marcasDaSequencia(sequencia: string, antes: string, depois: string): Peca[] {
@@ -59,7 +62,7 @@ function pecasComEnderecos(linha: string, inicio: number, fim: number): Peca[] {
   let onde = inicio;
   for (const { texto, link } of partesDoTexto(linha.slice(inicio, fim))) {
     const depois = onde + texto.length;
-    if (link) pecas.push({ tipo: 'link', endereco: texto, trechos: [{ tipo: 'texto', texto }] });
+    if (link) pecas.push(linkDoEndereco(texto));
     else for (const peca of pecasSemLink(linha, onde, depois)) pecas.push(peca);
     onde = depois;
   }
@@ -74,11 +77,18 @@ function pecasDaLinha(linha: string): Peca[] {
   let lido = 0;
   for (const achado of linha.matchAll(LINK_COM_NOME)) {
     const [inteiro, imagem, nome = '', endereco = ''] = achado;
+    // Imagem não é carregada nem vira link: fica como foi escrita.
+    const veredito = imagem ? ({ tipo: 'literal' } as const) : julgarLink(nome, endereco);
+    // A citação não é consumida: segue com o texto em volta, onde o endereço é achado sozinho.
+    if (veredito.tipo === 'citacao') continue;
     juntar(pecasComEnderecos(linha, lido, achado.index));
     lido = achado.index + inteiro.length;
-    // Imagem não é carregada nem vira link: fica como foi escrita.
-    if (imagem || !nome.trim() || !urlSegura(endereco)) pecas.push(comoTexto(inteiro));
-    else pecas.push({ tipo: 'link', endereco, trechos: arvore(pecasSemLink(nome, 0, nome.length)) });
+    if (veredito.tipo === 'literal') pecas.push(comoTexto(inteiro));
+    else if (veredito.tipo === 'endereco') pecas.push(linkDoEndereco(endereco));
+    else {
+      const trechos = arvore(pecasSemLink(nome, 0, nome.length));
+      pecas.push({ tipo: 'link', endereco, trechos, dominio: veredito.dominio });
+    }
   }
   juntar(pecasComEnderecos(linha, lido, linha.length));
   return pecas;
