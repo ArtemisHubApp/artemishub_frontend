@@ -39,6 +39,11 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, curriculo, vincular, 
   }
   const { envio, passo } = curriculo;
   const podeAnexar = conversa.carga === 'pronta' && (!passo || passo.tipo === 'guardado');
+  function fecharEnvio() {
+    envio.fechar();
+    // Depois de o painel modal sair: enquanto ele está aberto, o campo não aceita foco.
+    setTimeout(() => campo.current?.focus());
+  }
   const recarregar = () => pelaCaixa(() => void conversa.recarregar());
 
   return (
@@ -84,7 +89,7 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, curriculo, vincular, 
                 vincular={vincular}
                 // Uma pergunta está criando a conversa: guardar agora criaria outra.
                 bloqueado={id === undefined && conversa.pendente !== undefined}
-                aoFechar={() => pelaCaixa(envio.fechar)}
+                aoFechar={fecharEnvio}
               />
             </div>
           )}

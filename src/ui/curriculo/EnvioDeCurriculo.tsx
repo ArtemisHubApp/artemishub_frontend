@@ -29,7 +29,8 @@ export function EnvioDeCurriculo({ envio, passo, mensagemDeGuardado, vincular, b
 
   // Cada passo novo vem à vista; o foco vai junto, a não ser que ela esteja escrevendo.
   useEffect(() => {
-    if (document.activeElement instanceof HTMLTextAreaElement) return;
+    // Na conferência, quem cuida do foco é o painel.
+    if (passo.tipo === 'conferir' || document.activeElement instanceof HTMLTextAreaElement) return;
     bloco.current?.focus();
     bloco.current?.scrollIntoView?.({ block: 'nearest' });
   }, [passo.tipo]);

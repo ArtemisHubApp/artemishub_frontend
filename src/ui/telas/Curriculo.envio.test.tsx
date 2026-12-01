@@ -38,7 +38,7 @@ describe('Currículo no chat: escolher e ler', () => {
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
     await clicar('Cancelar');
     expect(screen.queryByText(FINALIDADE)).toBeNull();
-    expect(document.activeElement).toBe(campo());
+    await waitFor(() => expect(document.activeElement).toBe(campo()));
     expect(servidor.quantos(LER)).toBe(0);
   });
 
@@ -204,7 +204,7 @@ describe('Currículo no chat: conferir e guardar', () => {
     await clicar('Descartar');
     semVestigio();
     expect(servidor.quantos(SALVAR)).toBe(0);
-    expect(document.activeElement).toBe(campo());
+    await waitFor(() => expect(document.activeElement).toBe(campo()));
   });
 
   it.each<[string, RespostaFalsa, string]>([

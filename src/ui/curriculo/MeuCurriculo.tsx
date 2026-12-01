@@ -68,8 +68,9 @@ export function MeuCurriculo() {
   }
 
   function fecharEnvio() {
-    titulo.current?.focus();
     envio.fechar();
+    // Depois de o painel modal sair: enquanto ele está aberto, o título não aceita foco.
+    setTimeout(() => titulo.current?.focus());
   }
 
   const livre = !passo || guardado;
