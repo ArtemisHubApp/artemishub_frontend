@@ -64,7 +64,8 @@ Outras abas (aparecem como "em breve"), voz, botões de modo, currículo, stream
 - **Enquanto a Artemis responde:** aviso "Pode levar até um minuto", envio bloqueado naquela conversa. O cliente espera 75 s. Se a rede cair ou o prazo passar, relê a conversa antes de oferecer nova tentativa, para não duplicar a pergunta.
 - **Estados:** carregando, vazia, sem resposta (pergunta gravada sem resposta), indisponível, ocupada, erro de rede. 401 volta ao login com "Sua sessão terminou", limpa tudo da memória e preserva só o texto digitado, e só se a mesma conta entrar de novo.
 - **Trocar de conversa ou de conta:** resposta que chega atrasada nunca aparece na conversa errada.
-- **Resposta:** texto puro, com quebras de linha; fontes e limites vêm no texto e são mostrados como vieram. Só links `https` viram clicáveis, com `rel="noopener noreferrer"`.
+- **Resposta** (frontend#18, decisão da Amanda em 01/12, no lugar do texto puro): o Markdown que a Artemis escreve aparece formatado: negrito, itálico, listas com e sem número, títulos, parágrafos e quebras de linha. Fontes e limites vêm no texto; citações como `[FONTE 1]` e `[RAIS]` ficam como vieram. Só links `https` (`[texto](url)` ou o endereço solto) viram clicáveis, com `rel="noopener noreferrer"`. HTML, imagem, tabela, código, citação em bloco e lista dentro de lista não são interpretados: aparecem como texto (os itens recuados entram na lista como itens comuns). Os títulos viram `h3`, abaixo do título do cartão.
+- **Texto da usuária:** literal, como foi digitado; só os endereços `https` viram link.
 - **Limite:** 1.000 caracteres, com contador. Aviso abaixo do campo: "Cuide da sua privacidade: não compartilhe nome completo, CPF, endereço ou outros dados que identifiquem você.".
 
 ## Ajustes do Oráculo (frontend#14)
