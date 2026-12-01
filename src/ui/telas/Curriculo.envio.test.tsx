@@ -23,8 +23,8 @@ const abrir = async (rotas: Parameters<typeof abrirOraculo>[1] = {}, endereco = 
 };
 const textoDoCurriculo = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Texto do currículo' });
 const semVestigio = () => {
-  expect(document.body.innerHTML).not.toContain('Analista de sistemas\nEmpresa');
-  expect(document.body.textContent).not.toContain('Ana Exemplo');
+  const naTela = [document.body.textContent, ...[...document.querySelectorAll('textarea, input')].map((c) => (c as HTMLInputElement).value)];
+  expect(naTela.join('\n')).not.toMatch(/Ana Exemplo|Analista de sistemas/);
   expect(screen.queryByRole('dialog')).toBeNull();
 };
 
@@ -62,11 +62,15 @@ describe('Currículo no chat: escolher e ler', () => {
   it('mostra o progresso com o nome do arquivo; Cancelar aborta e a resposta atrasada é ignorada', async () => {
     const lenta = adiado();
     const { servidor } = await abrir({ [LER]: () => lenta.promessa });
+    const espiao = vi.spyOn(globalThis, 'fetch');
     await enviarArquivo();
     expect(await screen.findByText(LENDO)).toBeTruthy();
     expect(screen.getByText('curriculo-ficticio.pdf')).toBeTruthy();
     await waitFor(() => expect(servidor.quantos(LER)).toBe(1));
+    const [, opcoes] = espiao.mock.calls.find(([caminho]) => String(caminho).endsWith('/curriculo/leitura')) ?? [];
+    expect(opcoes?.signal?.aborted).toBe(false);
     await clicar('Cancelar leitura');
+    expect(opcoes?.signal?.aborted).toBe(true);
     await act(async () => lenta.resolver({ status: 200, corpo: LEITURA }));
     expect(screen.queryByText(LENDO)).toBeNull();
     expect(screen.queryByText('curriculo-ficticio.pdf')).toBeNull();
