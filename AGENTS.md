@@ -42,6 +42,10 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 
 ## Cuidados
 
+- O app chama a API por `/api/v1/...`. O prefixo mora só em `src/adaptadores/api/prefixo.ts` (cliente e proxy do Vite
+  importam dele); o proxy o tira antes do backend, que segue em `/v1`, como o `contratos/openapi.json`. Rota nova no
+  cliente é escrita sem o prefixo, e nenhuma tela pode começar com `/api`. Os testes (`servidorFalso`) recusam pedido
+  fora dele.
 - Resposta 401 de rota protegida encerra a sessão sozinha (`criarApi` avisa o `SessaoProvider`). Rota nova protegida passa por
   `naSessao`, que também descarta resposta de antes de entrar ou sair. Não leia o corpo do login: ele traz o token.
 - Só uma operação que grava o cookie por vez (login, cadastro com login automático ou saída): a sessão ignora a segunda e expõe
