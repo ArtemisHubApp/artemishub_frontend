@@ -19,8 +19,8 @@ function escrito(trechos: Trecho[]): string {
 function resumo(bloco: Bloco): string {
   if (bloco.tipo === 'paragrafo') return `p(${escrito(bloco.trechos)})`;
   if (bloco.tipo === 'titulo') return `h(${escrito(bloco.trechos)})`;
-  const itens = bloco.itens.map(escrito).join('|');
-  return bloco.ordenada ? `ol${bloco.inicio}(${itens})` : `ul(${itens})`;
+  const itens = bloco.itens.map(({ numero, trechos }) => `${numero === undefined ? '' : `${numero}=`}${escrito(trechos)}`);
+  return `${bloco.ordenada ? 'ol' : 'ul'}(${itens.join('|')})`;
 }
 
 const lido = (texto: string) => blocosDoMarkdown(texto).map(resumo);
@@ -57,13 +57,14 @@ describe('blocosDoMarkdown: blocos', () => {
     ['#hashtag', ['p(#hashtag)']],
     ['####### sete', ['p(####### sete)']],
     ['- a\n* b\n+ c', ['ul(a|b|c)']],
-    ['1. a\n2) b', ['ol1(a|b)']],
-    ['3. a\n4. b', ['ol3(a|b)']],
+    ['1. a\n2) b', ['ol(1=a|2=b)']],
+    ['3. a\n4. b', ['ol(3=a|4=b)']],
+    ['5. inciso\n7. outro\n7. repetido', ['ol(5=inciso|7=outro|7=repetido)']],
     ['- a\n\n- b\n\nfim', ['ul(a|b)', 'p(fim)']],
     ['- a\n  continua\n- b', ['ul(a\ncontinua|b)']],
-    ['1. a\n   - x\n2. b', ['ol1(a)', 'ul(x)', 'ol2(b)']],
+    ['1. a\n   - x\n2. b', ['ol(1=a)', 'ul(x)', 'ol(2=b)']],
     ['Ele nasceu em\n1990. Depois mudou', ['p(Ele nasceu em\n1990. Depois mudou)']],
-    ['Passos:\n1. a', ['p(Passos:)', 'ol1(a)']],
+    ['Passos:\n1. a', ['p(Passos:)', 'ol(1=a)']],
     ['-5% e -sem espaço', ['p(-5% e -sem espaço)']],
     ['---\n> citação\n`código`', ['p(---\n> citação\n`código`)']],
     ['', []],

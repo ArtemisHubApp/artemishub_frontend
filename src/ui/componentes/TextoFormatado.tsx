@@ -22,12 +22,12 @@ function Trechos({ trechos }: { trechos: Trecho[] }) {
 function BlocoDeTexto({ bloco }: { bloco: Bloco }) {
   if (bloco.tipo === 'lista') {
     const itens = bloco.itens.map((item, indice) => (
-      <li key={indice} className="whitespace-pre-wrap">
-        <Trechos trechos={item} />
+      <li key={indice} value={item.numero} className="whitespace-pre-wrap">
+        <Trechos trechos={item.trechos} />
       </li>
     ));
     return bloco.ordenada ? (
-      <ol start={bloco.inicio} className="flex list-decimal flex-col gap-1 pl-6">
+      <ol className="flex list-decimal flex-col gap-1 pl-6">
         {itens}
       </ol>
     ) : (

@@ -9,7 +9,13 @@ export type { Trecho };
 export type Bloco =
   | { tipo: 'paragrafo'; trechos: Trecho[] }
   | { tipo: 'titulo'; trechos: Trecho[] }
-  | { tipo: 'lista'; ordenada: boolean; inicio: number; itens: Trecho[][] };
+  | { tipo: 'lista'; ordenada: boolean; itens: Item[] };
+
+export interface Item {
+  /** Só na lista numerada, como foi escrito: pode ser o número de um artigo ou inciso. */
+  numero?: number;
+  trechos: Trecho[];
+}
 
 const TITULO = /^ {0,3}#{1,6}[ \t]+(\S.*)$/;
 const ITEM = /^[ \t]*(?:[-*+]|(\d{1,9})[.)])[ \t]+(\S.*)$/;
@@ -46,10 +52,11 @@ export function blocosDoMarkdown(texto: string): Bloco[] {
     } else if (novoItem) {
       const [, numero, conteudo = ''] = item;
       const ordenada = numero !== undefined;
-      if (aberto?.tipo === 'lista' && aberto.ordenada === ordenada) aberto.itens.push(trechosDaLinha(conteudo));
-      else abrir({ tipo: 'lista', ordenada, inicio: Number(numero ?? 1), itens: [trechosDaLinha(conteudo)] });
+      const novo = { numero: ordenada ? Number(numero) : undefined, trechos: trechosDaLinha(conteudo) };
+      if (aberto?.tipo === 'lista' && aberto.ordenada === ordenada) aberto.itens.push(novo);
+      else abrir({ tipo: 'lista', ordenada, itens: [novo] });
     } else if (aberto?.tipo === 'lista' && RECUADA.test(linha)) {
-      continuar(aberto.itens.at(-1) ?? [], linha.trimStart());
+      continuar(aberto.itens.at(-1)?.trechos ?? [], linha.trimStart());
     } else if (emParagrafo && aberto?.tipo === 'paragrafo') {
       continuar(aberto.trechos, linha);
     } else {

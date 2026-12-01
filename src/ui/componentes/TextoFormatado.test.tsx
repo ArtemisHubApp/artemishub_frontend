@@ -12,7 +12,7 @@ const RESPOSTA = [
   '- https://example.com/um-endereco-bem-longo',
   '',
   '3. terceiro',
-  '4. quarto',
+  '7. sétimo',
 ].join('\n');
 
 describe('TextoFormatado', () => {
@@ -22,8 +22,8 @@ describe('TextoFormatado', () => {
     expect(container.querySelector('em')?.textContent).toBe('bruta');
     expect(container.querySelector('strong')?.textContent).toBe('Fontes');
     expect(container.querySelectorAll('ul > li')).toHaveLength(2);
-    expect(container.querySelector('ol')?.getAttribute('start')).toBe('3');
-    expect(container.querySelectorAll('ol > li')).toHaveLength(2);
+    // O número vem como foi escrito: pode ser o de um artigo ou inciso.
+    expect([...container.querySelectorAll('ol > li')].map((item) => item.getAttribute('value'))).toEqual(['3', '7']);
     // As marcas visuais ficam: sem elas, o Safari deixa de anunciar a lista.
     expect(container.querySelector('ul')?.className).toContain('list-disc');
     expect(container.querySelector('ol')?.className).toContain('list-decimal');
