@@ -8,6 +8,7 @@ import { Icone } from '../../componentes/Icone';
 import { LinkDeTexto } from '../../componentes/LinkDeTexto';
 import { PainelLateral } from '../../componentes/PainelLateral';
 import { EnvioDeCurriculo } from '../../curriculo/EnvioDeCurriculo';
+import { IndicadorDoCurriculo } from '../../curriculo/IndicadorDoCurriculo';
 import { GUARDADO_NA_CONVERSA } from '../../curriculo/textos';
 import { mensagemDeFalha } from '../../formularios/mensagens';
 import { AvisoDoEnvio } from './AvisoDoEnvio';
@@ -89,6 +90,16 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, curriculo, vincular, 
           )}
           <CampoDePergunta
             ref={campo}
+            contexto={
+              <IndicadorDoCurriculo
+                nova={id === undefined}
+                ligado={conversa.usaCurriculo}
+                pedido={conversa.semCurriculo}
+                desligando={conversa.desligando}
+                desligouAqui={conversa.desligouAqui}
+                aoDesligar={() => pelaCaixa(conversa.desligarCurriculo)}
+              />
+            }
             anexo={{ aoAnexar: podeAnexar ? envio.abrir : undefined }}
             valor={conversa.texto}
             aoMudar={conversa.escrever}

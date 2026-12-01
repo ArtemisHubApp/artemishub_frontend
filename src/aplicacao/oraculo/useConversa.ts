@@ -8,13 +8,18 @@ export function useConversa(chave: string) {
   const chats = useSyncExternalStore(abertas.assinar, abertas.ler);
   const texto = useSyncExternalStore(rascunhos.assinar, () => rascunhos.ler(conta, chave));
 
+  const semCurriculo = useSyncExternalStore(rascunhos.assinar, () => rascunhos.semCurriculo(conta, chave));
+
   useEffect(() => {
     if (chave !== NOVA) void abertas.carregar(chave);
+    else void abertas.consultarCurriculo();
   }, [abertas, chave]);
 
   return {
     ...chatDe(chats, chave),
     texto,
+    semCurriculo,
+    desligarCurriculo: () => abertas.desligarCurriculo(chave),
     escrever: (novo: string) => rascunhos.escrever(conta, chave, novo),
     enviar: (aoCriar: (id: string) => void) => abertas.enviar(chave, aoCriar),
     recarregar: () => abertas.carregar(chave),

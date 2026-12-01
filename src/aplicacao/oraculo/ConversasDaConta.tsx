@@ -6,13 +6,15 @@ import { naContaDaTela } from './naContaDaTela';
 import { useOraculo } from './OraculoProvider';
 
 function useCriarConversasDaConta(conta: string) {
-  const { porta, rascunhos } = useOraculo();
-  const { conferirConta, perguntaNoAr } = useSessao();
+  const { porta, curriculo, rascunhos } = useOraculo();
+  const { conferirConta, perguntaNoAr, curriculoNoAr } = useSessao();
   const [valor] = useState(() => {
     const conferir = () => conferirConta(conta);
     const lista = criarListaDeConversas((cursor) => naContaDaTela(conferir, () => porta.listar(cursor)));
     const abertas = criarConversasAbertas({
       porta,
+      curriculo,
+      aoGravarCurriculo: curriculoNoAr,
       conta,
       conferir,
       rascunhos,

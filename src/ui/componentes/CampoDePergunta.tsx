@@ -12,6 +12,8 @@ interface PropsDoCampoDePergunta {
   bloqueado?: boolean;
   /** O que houve com o último envio, junto do campo. */
   aviso?: ReactNode;
+  /** Algo sobre o que vai junto com a pergunta, acima do rótulo. */
+  contexto?: ReactNode;
   /** O clipe, ao lado de enviar; `aoAnexar` ausente o deixa desabilitado. */
   anexo?: { aoAnexar?: () => void };
   ref?: Ref<HTMLTextAreaElement>;
@@ -21,7 +23,7 @@ interface PropsDoCampoDePergunta {
  * O campo de pergunta à Artemis: Enter envia, Shift+Enter quebra a linha. São dois blocos, para o pai
  * ser o cartão: o campo fica à vista ao rolar; o aviso de privacidade, não (comprimiria a leitura).
  */
-export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado, aviso, anexo, ref }: PropsDoCampoDePergunta) {
+export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado, aviso, contexto, anexo, ref }: PropsDoCampoDePergunta) {
   const id = useId();
   const mostrado = esperando ? '' : valor;
   const caracteres = tamanhoDaPergunta(mostrado);
@@ -51,6 +53,7 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
     <>
       <form noValidate onSubmit={enviar} className="rodape-do-chat flex flex-col gap-1.5 bg-superficie px-3 pt-2 pb-1.5 sm:px-6">
         {aviso}
+        {contexto}
         <label htmlFor={id} className="text-sm font-bold text-marca">
           Mensagem para a Artemis
         </label>

@@ -1,3 +1,4 @@
+import type { PortaCurriculo } from '../curriculo/PortaCurriculo';
 import { juntarSemRepetir, perguntaGravada, podeEnviar, type Mensagem } from '../../dominio/conversa';
 import { ErroApi } from '../erros';
 import { chatDe, NOVA, type Chat, type Chats, type Envio } from './chat';
@@ -8,6 +9,9 @@ import type { Rascunhos } from './rascunhos';
 
 interface Dependencias {
   porta: PortaConversas;
+  curriculo: PortaCurriculo;
+  /** Avisa a sessão de que uma mudança no currículo saiu; a devolvida, de que acabou. */
+  aoGravarCurriculo: () => () => void;
   /** A conta da tela; nada é enviado nem mostrado com o cookie de outra. */
   conta: string;
   conferir: () => Promise<void>;
@@ -20,7 +24,8 @@ interface Dependencias {
 const naoExiste = (erro: unknown) => erro instanceof ErroApi && (erro.status === 404 || erro.status === 422);
 
 /** As conversas abertas nesta sessão: o que cada uma mostra, o que está em espera e o que falhou. */
-export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMudarALista, aoPerguntar }: Dependencias) {
+export function criarConversasAbertas(dependencias: Dependencias) {
+  const { porta, curriculo, aoGravarCurriculo, conta, conferir, rascunhos, aoMudarALista, aoPerguntar } = dependencias;
   const chats = observavel<Chats>({});
   const emEspera = new Set<string>();
   const versoes = new Map<string, number>();
@@ -55,6 +60,7 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
       aviso = gravada ? undefined : { tipo: 'naoEnviada', erro: falhou?.erro };
       rascunhos.esquecerEnvio(conta, id);
     }
+    if (!usaCurriculo) rascunhos.pedirSemCurriculo(conta, id, false);
     mudar(id, { mensagens, usaCurriculo, carga: 'pronta', falha: undefined, aviso });
   }
 
@@ -81,9 +87,57 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
   }
 
   /** O que foi lido antes desta mudança não pode desfazê-la na tela. */
-  function definirCurriculo(chave: string, usaCurriculo: boolean): void {
+  function definirCurriculo(chave: string, parte: Pick<Chat, 'usaCurriculo' | 'desligouAqui'>): void {
     if (de(chave).carga === 'pronta') novaVersao(chave);
-    mudar(chave, { usaCurriculo });
+    mudar(chave, parte);
+  }
+
+  /** PATCH false. Sem confirmação o pedido dela continua anotado, e nenhuma pergunta sai antes dele. */
+  async function confirmarDesligamento(id: string): Promise<void> {
+    mudar(id, { desligando: true });
+    const fim = aoGravarCurriculo();
+    try {
+      await conferir();
+      await porta.usarCurriculo(id, false);
+      rascunhos.pedirSemCurriculo(conta, id, false);
+      definirCurriculo(id, { usaCurriculo: false, desligouAqui: true });
+      await conferir();
+    } finally {
+      fim();
+      mudar(id, { desligando: false });
+    }
+  }
+
+  /** Na conversa nova só anota: o PATCH vai depois de criá-la, antes da primeira pergunta. */
+  function desligarCurriculo(chave: string): void {
+    rascunhos.pedirSemCurriculo(conta, chave, true);
+    if (de(chave).aviso?.tipo === 'comCurriculo') mudar(chave, { aviso: undefined });
+    if (chave === NOVA || de(chave).desligando) return;
+    // A falha fica à vista pelo pedido anotado; de outra sessão, quem avisa é ela.
+    confirmarDesligamento(chave).catch(() => {});
+  }
+
+  let consultas = 0;
+  /** Na conversa nova: há currículo guardado, que iria junto com a primeira pergunta? */
+  async function consultarCurriculo(): Promise<void> {
+    const minha = ++consultas;
+    try {
+      const ha = (await curriculo.obter()) !== null;
+      if (ha) await conferir();
+      if (minha === consultas) mudar(NOVA, { usaCurriculo: ha });
+    } catch {
+      // Sem resposta, não há o que afirmar: se a conversa nascer ligada, o envio segura a pergunta.
+    }
+  }
+
+  /** Apagado o currículo, o backend desliga todas as conversas. */
+  function curriculoApagado(): void {
+    consultas += 1;
+    rascunhos.esquecerSemCurriculo(conta);
+    for (const chave of Object.keys(chats.ler())) {
+      definirCurriculo(chave, { usaCurriculo: false, desligouAqui: false });
+      if (de(chave).aviso?.tipo === 'comCurriculo') mudar(chave, { aviso: undefined });
+    }
   }
 
   /** A conversa nova passou a existir: o que ela mostrava e o texto digitado vão junto. */
@@ -108,6 +162,7 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
         nascer(criada);
         aoCriar(id);
         aoMudarALista();
+        rascunhos.pedirSemCurriculo(conta, id, false);
         // Já nasce ligada quando há currículo guardado.
         if (criada.usaCurriculo) return await conferir();
       } finally {
@@ -116,7 +171,8 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
     }
     await conferir();
     await porta.usarCurriculo(id, true);
-    definirCurriculo(id, true);
+    rascunhos.pedirSemCurriculo(conta, id, false);
+    definirCurriculo(id, { usaCurriculo: true, desligouAqui: false });
   }
 
   /** Depois de uma falha ao perguntar, relê a conversa antes de oferecer nova tentativa. */
@@ -150,6 +206,8 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
     if (emEspera.has(chave) || bloqueada || !podeEnviar(digitado)) return;
     const envio: Envio = { texto: digitado.trim(), conhecidas: new Set(antes.mensagens.map((m) => m.id)) };
     let id = chave === NOVA ? undefined : chave;
+    /** O que a tela dizia quando ela enviou. */
+    const avisada = antes.usaCurriculo === true;
     let perguntada = false;
     let semDesfecho: (() => void) | undefined;
     emEspera.add(chave);
@@ -166,7 +224,13 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
         aoCriar(id);
         // O cookie pode ter mudado durante a criação: a conversa seria de outra conta.
         await conferir();
+        // O currículo não vai sem ela saber que ia.
+        if (criada.usaCurriculo && !avisada && !rascunhos.semCurriculo(conta, id)) {
+          return mudar(id, { aviso: { tipo: 'comCurriculo' } });
+        }
       }
+      // Ela desligou: a pergunta só sai depois de o backend confirmar.
+      if (rascunhos.semCurriculo(conta, id)) await confirmarDesligamento(id);
       perguntada = true;
       rascunhos.anotarEnvio(conta, id, envio);
       semDesfecho = aoPerguntar();
@@ -194,5 +258,14 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
     }
   }
 
-  return { assinar: chats.assinar, ler: chats.ler, carregar, enviar, ligarCurriculo };
+  return {
+    assinar: chats.assinar,
+    ler: chats.ler,
+    carregar,
+    enviar,
+    ligarCurriculo,
+    desligarCurriculo,
+    consultarCurriculo,
+    curriculoApagado,
+  };
 }
