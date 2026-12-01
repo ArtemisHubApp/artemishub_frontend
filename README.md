@@ -99,7 +99,7 @@ O Artemis é um PWA: dá para instalar e abrir em janela própria. Só vale no b
 
 Os nomes dos menus mudam um pouco entre versões. No iOS o app instalado não aproveita a sessão do Safari: é preciso entrar de novo.
 
-O service worker guarda só o shell e os arquivos estáticos. Nada de `/api` é guardado nem interceptado (dado pessoal, LGPD): sem rede, o app abre e mostra "Sem conexão". Quando há versão nova, o app avisa no topo e só recarrega quando ela toca em "Atualizar agora"; a procura acontece ao abrir ou recarregar. No deploy, o gateway deve servir `/sw.js` e `/index.html` com `Cache-Control: no-cache`.
+O service worker guarda só o shell e os arquivos estáticos. Nada de `/api` é guardado nem interceptado (dado pessoal, LGPD): sem rede, o app abre e mostra "Sem conexão". Quando há versão nova, o app avisa no topo e só recarrega quando ela toca em "Atualizar"; a procura acontece ao abrir ou recarregar. No deploy, o gateway deve servir `/sw.js` e `/index.html` com `Cache-Control: no-cache`.
 
 ## 📋 Contribuindo
 

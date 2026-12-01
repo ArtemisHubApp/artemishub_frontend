@@ -11,8 +11,14 @@ describe('AvisoDeNovaVersao', () => {
     expect(await screen.findByText('Há uma versão nova do Artemis. Ao atualizar, a tela recarrega.')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toContain('versão nova');
     expect(aoAtualizar).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole('button', { name: 'Atualizar agora' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Atualizar' }));
     expect(aoAtualizar).toHaveBeenCalledTimes(1);
+  });
+
+  it('fica numa região com nome, como todo conteúdo da página', () => {
+    render(<AvisoDeNovaVersao aoAtualizar={() => {}} />);
+    const regiao = screen.getByRole('region', { name: 'Atualização do app' });
+    expect(regiao.contains(screen.getByRole('button', { name: 'Atualizar' }))).toBe(true);
   });
 
   it('não rouba o foco de onde ela está digitando', async () => {

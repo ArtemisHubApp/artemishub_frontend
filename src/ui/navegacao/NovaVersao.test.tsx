@@ -17,7 +17,7 @@ describe('NovaVersao', () => {
     const { container, unmount } = render(<NovaVersao porta={porta} />);
     expect(container.innerHTML).toBe('');
     act(() => chegou());
-    await userEvent.click(screen.getByRole('button', { name: 'Atualizar agora' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Atualizar' }));
     expect(porta.atualizar).toHaveBeenCalledTimes(1);
     unmount();
     expect(parar).toHaveBeenCalled();

@@ -22,7 +22,7 @@ const PULAR =
 export function Estrutura({ abas, titulo, iniciais, children }: PropsDaEstrutura) {
   const telaLarga = useTelaLarga();
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex flex-1">
       <a href="#conteudo" className={PULAR}>
         Pular para o conteúdo
       </a>

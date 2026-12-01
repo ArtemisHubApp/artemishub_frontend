@@ -24,7 +24,7 @@ O service worker nunca guarda nem intercepta nada de `/api`, que traz dado pesso
 
 ## Atualização
 
-- A versão nova instala e espera. No topo aparecem "Há uma versão nova do Artemis. Ao atualizar, a tela recarrega." e o botão "Atualizar agora", sem mover o foco.
+- A versão nova instala e espera. No topo aparecem "Há uma versão nova do Artemis. Ao atualizar, a tela recarrega." e o botão "Atualizar", sem mover o foco.
 - Nada recarrega sem ela pedir. Com duas abas, atualizar uma não recarrega a outra.
 - O registro é próprio (`src/adaptadores/atualizacaoPwa.ts`, atrás de `PortaDeAtualizacao`), porque o `registerSW` do plugin recarregaria as outras abas sozinho.
 - A procura por versão nova acontece ao abrir ou recarregar, além das checagens do próprio navegador.

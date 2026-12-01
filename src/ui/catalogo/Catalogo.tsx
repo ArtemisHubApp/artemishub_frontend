@@ -7,7 +7,7 @@ const EXEMPLOS = [...EXEMPLOS_BASICOS, ...EXEMPLOS_DE_NAVEGACAO];
 /** Catálogo do design system em /catalogo, só no desenvolvimento. Peça nova entra aqui primeiro. */
 export function Catalogo() {
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-10 sm:px-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-10 sm:px-8">
       <header className="flex flex-col gap-3">
         <h1 className="font-titulo text-5xl text-acao">Design system Artemis</h1>
         <p className="max-w-160 leading-relaxed text-texto-suave">
