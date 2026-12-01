@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useConversas } from '../../../aplicacao/oraculo/useConversas';
 import { Aviso } from '../../componentes/Aviso';
 import { FalhaDeConexao } from '../../componentes/FalhaDeConexao';
@@ -11,8 +12,16 @@ export const caminhoDaConversa = (id?: string) => (id ? `${CAMINHO_DO_ORACULO}/$
 export function SuasConversas({ atual, aoEscolher }: { atual?: string; aoEscolher?: () => void }) {
   const lista = useConversas();
   const semNenhuma = lista.itens.length === 0;
+  const raiz = useRef<HTMLDivElement>(null);
+
+  function tentarDeNovo() {
+    // O botão vai sumir: o foco passa antes para "Nova conversa".
+    raiz.current?.querySelector('a')?.focus();
+    void lista.atualizar();
+  }
+
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={raiz} className="flex flex-col gap-3">
       <ListaDeConversas
         conversas={lista.itens}
         atual={atual}
@@ -24,7 +33,7 @@ export function SuasConversas({ atual, aoEscolher }: { atual?: string; aoEscolhe
       />
       {lista.carga === 'carregando' && <Aviso variante="informacao">Carregando conversas…</Aviso>}
       {lista.carga === 'falha' && (
-        <FalhaDeConexao mensagem={mensagemDeFalha(lista.falha)} aoTentar={() => void lista.atualizar()} />
+        <FalhaDeConexao mensagem={mensagemDeFalha(lista.falha)} aoTentar={tentarDeNovo} />
       )}
       {lista.carga === 'pronta' && semNenhuma && <p className="text-texto-suave">Você ainda não tem conversas.</p>}
       {lista.falhaAoCarregarMais !== undefined && (

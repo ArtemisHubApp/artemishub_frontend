@@ -118,6 +118,34 @@ describe('Oráculo: falhas', () => {
     expect(document.activeElement).toBe(campo());
   });
 
+  it('o que ela reescreveu durante a dúvida não é apagado pela verificação', async () => {
+    const { servidor } = await abrirComHistorico({
+      [PERGUNTAR]: () => {
+        servidor.rotas[ABRIR] = () => 'sem-rede';
+        return 'sem-rede';
+      },
+    });
+    await enviar('Nova');
+    await screen.findByText(/Não deu para confirmar/);
+    await userEvent.type(campo(), ' e mais isto');
+    servidor.rotas[ABRIR] = detalhe([...antiga, pergunta('Nova', 'p1')]);
+    await userEvent.click(screen.getByRole('button', { name: 'Verificar de novo' }));
+    await screen.findByText(SEM_RESPOSTA);
+    expect(campo().value).toBe('Nova e mais isto');
+  });
+
+  it('404 ao perguntar sem conseguir conferir a conta ainda diz o que houve', async () => {
+    const { servidor } = await abrirComHistorico({
+      [PERGUNTAR]: () => {
+        servidor.rotas['GET /v1/conta'] = () => 'sem-rede';
+        return { status: 404, corpo: { detail: 'x' } };
+      },
+    });
+    await enviar('Nova');
+    expect(await screen.findByText(/Sua pergunta não foi enviada\./)).toBeTruthy();
+    expect(campo().value).toBe('Nova');
+  });
+
   it('pergunta sem resposta no histórico: aviso, e a última pode ser atualizada', async () => {
     const { servidor } = await abrirOraculo(ENDERECO, { [ABRIR]: detalhe([pergunta('Um', 'p1'), pergunta('Dois', 'p2')]) });
     await waitFor(() => expect(screen.getAllByText(SEM_RESPOSTA)).toHaveLength(2));
@@ -152,6 +180,8 @@ describe('Oráculo: falhas', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
     await userEvent.click(screen.getByRole('link', { name: 'Nova conversa' }));
     expect(campo().value).toBe('');
+    // O link sumiu: o foco vai para o título, não se perde.
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
   });
 
   it('conversa apagada em outro lugar antes do envio: o texto passa para uma nova', async () => {

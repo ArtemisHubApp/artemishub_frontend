@@ -39,7 +39,8 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
     let aviso = anterior;
     if (duvida) {
       const gravada = perguntaGravada(mensagens, duvida.texto, duvida.conhecidas);
-      if (gravada) rascunhos.limpar(conta, id);
+      // Só o que foi enviado: se ela já reescreveu o texto, ele fica.
+      if (gravada && rascunhos.ler(conta, id).trim() === duvida.texto) rascunhos.limpar(conta, id);
       aviso = gravada ? undefined : { tipo: 'naoEnviada', erro: falhou?.erro };
     }
     mudar(id, { mensagens, carga: 'pronta', falha: undefined, aviso });
@@ -119,8 +120,11 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
       mudar(id, { mensagens: juntarSemRepetir(de(id).mensagens, novas) });
     } catch (erro) {
       if (deOutraSessao(erro)) return;
-      if (id && perguntada) await explicarFalha(id, erro, envio).catch(() => {});
-      else mudar(id ?? NOVA, { aviso: { tipo: 'naoEnviada', erro } });
+      const naoEnviada = (motivo: unknown) => mudar(id ?? NOVA, { aviso: { tipo: 'naoEnviada', erro: motivo } });
+      if (!id || !perguntada) return naoEnviada(erro);
+      await explicarFalha(id, erro, envio).catch((outro: unknown) => {
+        if (!deOutraSessao(outro)) naoEnviada(outro);
+      });
     } finally {
       const onde = id ?? NOVA;
       emEspera.delete(onde);

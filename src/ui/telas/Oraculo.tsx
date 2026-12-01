@@ -10,6 +10,7 @@ import { PainelLateral } from '../componentes/PainelLateral';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { mensagemDeFalha } from '../formularios/mensagens';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
+import { focarTela } from '../navegacao/useTrocaDeTela';
 import { AvisoDoEnvio } from './oraculo/AvisoDoEnvio';
 import { HistoricoDaConversa } from './oraculo/HistoricoDaConversa';
 import { caminhoDaConversa, SuasConversas } from './oraculo/SuasConversas';
@@ -29,7 +30,11 @@ export function Oraculo() {
   const [nascida, setNascida] = useState<string>();
   /** Para uma conversa criada não puxar de volta quem já foi para outra tela. */
   const naTela = useRef<string | null>(chave);
+  const anterior = useRef(chave);
   useEffect(() => {
+    // O link usado para trocar de conversa pode ter sumido junto com a anterior.
+    if (anterior.current !== chave && document.activeElement === document.body) focarTela();
+    anterior.current = chave;
     naTela.current = chave;
     return () => {
       naTela.current = null;

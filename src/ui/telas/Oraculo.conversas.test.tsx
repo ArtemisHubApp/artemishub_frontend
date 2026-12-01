@@ -94,6 +94,7 @@ describe('Oráculo: suas conversas', () => {
     servidor.rotas['GET /v1/conversas'] = pagina([]);
     await userEvent.click(tentar);
     expect(await screen.findByText('Você ainda não tem conversas.')).toBeTruthy();
+    expect(document.activeElement).toBe(within(listaLateral()).getByRole('link', { name: 'Nova conversa' }));
     expect(servidor.quantos(PERGUNTAR)).toBe(0);
   });
 
