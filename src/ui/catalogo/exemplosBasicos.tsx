@@ -3,6 +3,7 @@ import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { Botao, BotaoLink } from '../componentes/Botao';
 import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
+import { CampoDePergunta } from '../componentes/CampoDePergunta';
 import { CampoDeSenha } from '../componentes/CampoDeSenha';
 import { Campo } from '../componentes/Campo';
 import { Cartao } from '../componentes/Cartao';
@@ -10,7 +11,10 @@ import { Dado } from '../componentes/Dado';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Icone, NOMES_DOS_ICONES } from '../componentes/Icone';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
+import { ListaDeConversas } from '../componentes/ListaDeConversas';
 import { Marca } from '../componentes/Marca';
+import { Mensagem } from '../componentes/Mensagem';
+import { ExemploDePainel } from './ExemploDePainel';
 import { Saudacao } from '../componentes/Saudacao';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import type { ExemploDoCatalogo } from './tipos';
@@ -149,5 +153,48 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <Marca tamanho="pequena" />
       </div>
     ),
+  },
+  {
+    nome: 'Mensagem',
+    descricao: 'Uma fala da conversa, em texto puro, com as quebras de linha; só endereços https viram link.',
+    exemplo: (
+      <div className="flex flex-col gap-4">
+        <Mensagem autora="usuaria" texto="Exemplo de pergunta." />
+        <Mensagem autora="artemis" texto={'Exemplo de resposta.\nFonte: https://example.com/fonte'} />
+      </div>
+    ),
+  },
+  {
+    nome: 'CampoDePergunta',
+    descricao: 'Pergunta à Artemis: Enter envia, contador de 1.000 caracteres, esperando e bloqueado.',
+    exemplo: (
+      <div className="grid gap-6 sm:grid-cols-2">
+        <CampoDePergunta valor="" aoMudar={() => {}} aoEnviar={() => {}} />
+        <CampoDePergunta valor="" aoMudar={() => {}} aoEnviar={() => {}} esperando />
+      </div>
+    ),
+  },
+  {
+    nome: 'ListaDeConversas',
+    descricao: 'Nova conversa, as conversas (a aberta em destaque) e a página seguinte.',
+    exemplo: (
+      <div className="max-w-xs">
+        <ListaDeConversas
+          conversas={[
+            { id: 'a', titulo: 'Exemplo de conversa aberta' },
+            { id: 'b', titulo: null },
+          ]}
+          atual="a"
+          caminho={() => '/catalogo'}
+          temMais
+          aoCarregarMais={() => {}}
+        />
+      </div>
+    ),
+  },
+  {
+    nome: 'PainelLateral',
+    descricao: 'Painel modal à direita: fecha no botão, com Esc ou no fundo, e devolve o foco.',
+    exemplo: <ExemploDePainel />,
   },
 ];

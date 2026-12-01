@@ -1,0 +1,42 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { CampoDePergunta } from './CampoDePergunta';
+
+function renderizar(props: Partial<Parameters<typeof CampoDePergunta>[0]> = {}) {
+  const aoEnviar = vi.fn();
+  render(<CampoDePergunta valor="Oi" aoMudar={() => {}} aoEnviar={aoEnviar} {...props} />);
+  const campo = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Mensagem para a Artemis' });
+  return { aoEnviar, campo, botao: screen.getByRole<HTMLButtonElement>('button', { name: 'Enviar' }) };
+}
+
+describe('CampoDePergunta', () => {
+  it('Enter envia; Shift+Enter não; o contador e a privacidade descrevem o campo', () => {
+    const { aoEnviar, campo } = renderizar();
+    fireEvent.keyDown(campo, { key: 'Enter', shiftKey: true });
+    expect(aoEnviar).not.toHaveBeenCalled();
+    fireEvent.keyDown(campo, { key: 'Enter' });
+    expect(aoEnviar).toHaveBeenCalledOnce();
+    const descricao = (campo.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent);
+    expect(descricao).toEqual(['2/1000 caracteres', expect.stringContaining('Cuide da sua privacidade')]);
+  });
+
+  it.each([
+    ['vazio', { valor: '   ' }],
+    ['longo', { valor: 'a'.repeat(1001) }],
+    ['bloqueado', { bloqueado: true }],
+    ['esperando', { esperando: true }],
+  ])('%s: não envia', (_, props) => {
+    const { aoEnviar, campo, botao } = renderizar(props);
+    fireEvent.keyDown(campo, { key: 'Enter' });
+    fireEvent.click(botao);
+    expect(botao.disabled).toBe(true);
+    expect(aoEnviar).not.toHaveBeenCalled();
+  });
+
+  it('esperando, o campo fica vazio, só de leitura, e o botão carregando', () => {
+    const { campo, botao } = renderizar({ esperando: true });
+    expect(campo.value).toBe('');
+    expect(campo.readOnly).toBe(true);
+    expect(botao.getAttribute('aria-busy')).toBe('true');
+  });
+});
