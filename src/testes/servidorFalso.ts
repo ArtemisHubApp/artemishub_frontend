@@ -29,7 +29,10 @@ export function servidorFalso(rotas: Record<string, Rota>) {
   vi.stubGlobal('fetch', async (caminho: string, opcoes: RequestInit = {}) => {
     if (!caminho.startsWith('/api/')) throw new Error(`Pedido fora de /api: ${caminho}`);
     const rota = `${opcoes.method ?? 'GET'} ${caminho.slice('/api'.length)}`;
-    pedidos.push({ rota, corpo: opcoes.body ? JSON.parse(String(opcoes.body)) : undefined });
+    const { body } = opcoes;
+    // O multipart é guardado como veio, para o teste olhar os campos.
+    const corpo: unknown = body instanceof FormData ? body : body ? JSON.parse(String(body)) : undefined;
+    pedidos.push({ rota, corpo });
     const responderRota = rotas[rota];
     if (!responderRota) throw new Error(`Rota não simulada: ${rota}`);
     // Como o fetch de verdade, desiste quando o sinal é abortado.
