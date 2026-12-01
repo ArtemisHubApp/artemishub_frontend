@@ -67,6 +67,15 @@ Outras abas (aparecem como "em breve"), voz, botões de modo, currículo, stream
 - **Resposta:** texto puro, com quebras de linha; fontes e limites vêm no texto e são mostrados como vieram. Só links `https` viram clicáveis, com `rel="noopener noreferrer"`.
 - **Limite:** 1.000 caracteres, com contador. Aviso abaixo do campo: "Cuide da sua privacidade: não compartilhe nome completo, CPF, endereço ou outros dados que identifiquem você.".
 
+## Ajustes do Oráculo (frontend#14)
+
+- Apagar conversas e a conta ficam para a entrega seguinte (decisão da Amanda).
+- O visual segue o desenho aprovado: título e descrição sempre no topo; chat num cartão com cabeçalho rosado; "Suas conversas" e a frase à direita a partir de 1024 px; abaixo disso, a lista abre num painel pelo cabeçalho do cartão (só o ícone abaixo de 640 px).
+- Decisões da Amanda sobre o desenho: os nomes "Você" e "Artemis" continuam acima dos balões e o rótulo "Mensagem para a Artemis" continua visível.
+- Botão redondo "Enviar mensagem" dentro da caixa; contador a partir de 900 caracteres; aviso de privacidade abaixo, sem ficar fixo.
+- Avisos de falha em texto simples, sem a caixa com borda do desenho (para não parecerem botões).
+- Várias abas só no frontend: sobra, na conversa nova, a possibilidade de uma conversa vazia ficar na outra conta.
+
 ## Mudanças no backend (issue própria)
 
 | Mudança | Contrato |
