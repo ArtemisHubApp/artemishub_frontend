@@ -6,10 +6,11 @@ import { Botao } from '../componentes/Botao';
 import { Cartao } from '../componentes/Cartao';
 import { Dado } from '../componentes/Dado';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
+import { MeuCurriculo } from '../curriculo/MeuCurriculo';
 import { mensagemDeFalha } from '../formularios/mensagens';
 import { NomeDaConta } from '../formularios/NomeDaConta';
 
-/** Minha conta: o nome pode mudar, o e-mail não, e o Sair. */
+/** Minha conta: o nome pode mudar, o e-mail não, o currículo e o Sair. */
 export function Conta() {
   const { usuaria, sair, enviando } = useSessao();
   const [erro, setErro] = useState<{ mensagem: string }>();
@@ -42,6 +43,7 @@ export function Conta() {
         <NomeDaConta key={usuaria.id} usuaria={usuaria} />
         <Dado rotulo="E-mail" valor={usuaria.email} />
       </Cartao>
+      <MeuCurriculo />
       <Cartao>
         <h2 className="text-lg font-bold">Sessão</h2>
         {erro && (

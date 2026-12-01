@@ -23,7 +23,9 @@ export function adiado<T = RespostaFalsa>() {
  * Substitui o `fetch`; as rotas são chaves como "GET /v1/conta" (o caminho do contrato) e podem ser
  * trocadas no meio do teste. Como o proxy, só atende o que chega em `/api` e tira o prefixo.
  */
-export function servidorFalso(rotas: Record<string, Rota>) {
+export function servidorFalso(pedidas: Record<string, Rota>) {
+  // A maioria das contas não tem currículo; quem testa o currículo troca a rota.
+  const rotas: Record<string, Rota> = { 'GET /v1/curriculo': responder(404, { detail: 'x' }), ...pedidas };
   const pedidos: { rota: string; corpo: unknown }[] = [];
   const corposLidos: string[] = [];
   vi.stubGlobal('fetch', async (caminho: string, opcoes: RequestInit = {}) => {

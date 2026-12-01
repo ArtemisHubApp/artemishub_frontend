@@ -47,7 +47,6 @@ export async function abrirOraculo(caminho = '/oraculo', rotas: Parameters<typeo
   const servidor = servidorFalso({
     'GET /v1/conta': conta(USUARIA),
     'GET /v1/conversas': pagina([]),
-    'GET /v1/curriculo': responder(404, { detail: 'Currículo não encontrado' }),
     'POST /v1/conversas': responder(201, CONVERSA),
     [ABRIR]: detalhe(),
     ...rotas,
