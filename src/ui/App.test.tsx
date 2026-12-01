@@ -97,7 +97,7 @@ describe('sessão e rotas', () => {
 
   it('sair apaga tudo da memória e ignora respostas atrasadas', async () => {
     const { servidor, sessao } = await abrirLogada('/rede');
-    await act(() => sessao().sair());
+    await act(() => sessao().sair(USUARIA.id));
     expect(h1('Mire mais alto na sua carreira')).toBeTruthy();
     expect(servidor.quantos('POST /v1/auth/sair')).toBe(1);
     expect(sessao().usuaria).toBeNull();
@@ -134,7 +134,7 @@ describe('sessão e rotas', () => {
     await usuaria.click(screen.getByRole('button', { name: 'Entrar' }));
     let saida!: Promise<void>;
     await act(async () => {
-      saida = sessao().sair();
+      saida = sessao().sair(USUARIA.id);
     });
     expect(servidor.quantos('POST /v1/auth/sair')).toBe(0);
     await act(async () => {

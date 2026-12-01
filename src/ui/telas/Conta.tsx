@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ContaTrocada } from '../../aplicacao/erros';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
@@ -18,12 +19,14 @@ export function Conta() {
 
   useEffect(() => aviso.current?.focus(), [erro]);
 
-  async function aoSair() {
+  async function aoSair(conta: string) {
     setErro(undefined);
     setSaindo(true);
     try {
-      await sair();
+      await sair(conta);
     } catch (falha) {
+      // A conta mudou: quem avisa é a moldura, já com os dados da conta de agora.
+      if (falha instanceof ContaTrocada) return;
       setErro({ mensagem: `Você continua conectada. ${mensagemDeFalha(falha)}` });
     } finally {
       setSaindo(false);
@@ -46,7 +49,7 @@ export function Conta() {
             {erro.mensagem}
           </Aviso>
         )}
-        <Botao variante="contorno" carregando={saindo || enviando} onClick={() => void aoSair()}>
+        <Botao variante="contorno" carregando={saindo || enviando} onClick={() => void aoSair(usuaria.id)}>
           Sair
         </Botao>
       </Cartao>
