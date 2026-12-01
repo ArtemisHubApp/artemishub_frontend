@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
+import { CAMINHO_DO_ORACULO } from './abas';
 
 /** Não repete o nome: "Rede Artemis" já diz que é o Artemis. */
 function tituloDaPagina(titulo: string): string {
@@ -13,21 +14,25 @@ export function focarTela(): void {
   destino?.focus();
 }
 
+/** Trocar de conversa não é trocar de tela: o foco fica onde ela o pôs (o campo, a lista). */
+const telaDe = (caminho: string) => (caminho.startsWith(`${CAMINHO_DO_ORACULO}/`) ? CAMINHO_DO_ORACULO : caminho);
+
 /**
  * Título da aba do navegador ("<tela> · Artemis") e, ao trocar de tela (não ao abrir o app), foco no
  * h1 do conteúdo, para o leitor de tela anunciar a tela nova.
  */
 export function useTrocaDeTela(titulo: string): void {
   const { pathname } = useLocation();
-  const caminhoAnterior = useRef(pathname);
+  const tela = telaDe(pathname);
+  const telaAnterior = useRef(tela);
 
   useEffect(() => {
     document.title = tituloDaPagina(titulo);
   }, [titulo]);
 
   useEffect(() => {
-    if (caminhoAnterior.current === pathname) return;
-    caminhoAnterior.current = pathname;
+    if (telaAnterior.current === tela) return;
+    telaAnterior.current = tela;
     focarTela();
-  }, [pathname]);
+  }, [tela]);
 }

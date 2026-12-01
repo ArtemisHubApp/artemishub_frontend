@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
+import { ConversasDaConta } from '../aplicacao/oraculo/ConversasDaConta';
 import { useSessao } from '../aplicacao/sessao/Sessao';
 import { iniciais } from '../dominio/iniciais';
 import { Estrutura } from './componentes/Estrutura';
@@ -10,6 +11,7 @@ import { ABAS, CAMINHO_DO_INICIO, CAMINHO_DO_ORACULO } from './navegacao/abas';
 import { AvisoDeContaTrocada } from './navegacao/AvisoDeContaTrocada';
 import { CAMINHO_DA_CONTA, CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA, CAMINHO_DE_ENTRAR } from './navegacao/caminhos';
 import { SoComSessao, SoSemSessao } from './navegacao/guardas';
+import { useContaDaAba } from './navegacao/useContaDaAba';
 import { useTrocaDeTela } from './navegacao/useTrocaDeTela';
 import { Conta } from './telas/Conta';
 import { CriarConta } from './telas/CriarConta';
@@ -39,11 +41,16 @@ function tituloDe(caminho: string): string {
 function TelasComAbas() {
   const { pathname } = useLocation();
   const { usuaria } = useSessao();
+  // SoComSessao só monta estas telas com a usuária, e monta de novo se a conta mudar.
+  const conta = usuaria?.id ?? '';
+  useContaDaAba(conta);
   return (
-    <Estrutura abas={ABAS} titulo={tituloDe(pathname)} iniciais={iniciais(usuaria?.nome ?? '')}>
-      <AvisoDeContaTrocada />
-      <Outlet />
-    </Estrutura>
+    <ConversasDaConta conta={conta}>
+      <Estrutura abas={ABAS} titulo={tituloDe(pathname)} iniciais={iniciais(usuaria?.nome ?? '')}>
+        <AvisoDeContaTrocada />
+        <Outlet />
+      </Estrutura>
+    </ConversasDaConta>
   );
 }
 
@@ -84,7 +91,7 @@ export function App() {
           <Route element={<SoComSessao />}>
             <Route element={<TelasComAbas />}>
               <Route path={CAMINHO_DO_INICIO} element={<Inicio />} />
-              <Route path={CAMINHO_DO_ORACULO} element={<Oraculo />} />
+              <Route path={`${CAMINHO_DO_ORACULO}/:id?`} element={<Oraculo />} />
               <Route path={CAMINHO_DA_CONTA} element={<Conta />} />
               {ABAS.filter((aba) => aba.emBreve).map((aba) => (
                 <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />

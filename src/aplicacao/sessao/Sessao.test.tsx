@@ -72,7 +72,7 @@ describe('useSessao', () => {
     let saida!: Promise<void>;
     await act(async () => {
       void result.current.entrar('a@example.com', 'senha-segura', () => true);
-      saida = result.current.sair();
+      saida = result.current.sair(USUARIA.id);
     });
     expect(porta.sair).not.toHaveBeenCalled();
     await act(async () => {
@@ -102,8 +102,8 @@ describe('useSessao', () => {
     const { porta } = portaFalsa({ sair });
     const { result } = await montarSessao(porta);
     await act(async () => {
-      void result.current.sair();
-      void result.current.sair();
+      void result.current.sair(USUARIA.id);
+      void result.current.sair(USUARIA.id);
     });
     await act(() => result.current.entrar('a@example.com', 'senha-segura', () => true));
     expect(sair).toHaveBeenCalledOnce();
@@ -117,7 +117,7 @@ describe('useSessao', () => {
     const { porta } = portaFalsa({ sair: vi.fn().mockRejectedValue(new Error('sem rede')) });
     const { result } = await montarSessao(porta);
     await act(async () => {
-      await result.current.sair().catch(() => {});
+      await result.current.sair(USUARIA.id).catch(() => {});
     });
     expect(result.current.usuaria).toEqual(USUARIA);
   });

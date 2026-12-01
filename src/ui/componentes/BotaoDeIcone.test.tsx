@@ -20,3 +20,14 @@ describe('BotaoDeIcone', () => {
     expect(aoEnviar).not.toHaveBeenCalled();
   });
 });
+
+describe('BotaoDeIcone: enviar', () => {
+  it('só a variante enviar envia o formulário; carregando, fica desabilitado', () => {
+    const { rerender } = render(<BotaoDeIcone rotulo="Enviar" icone="aviao" variante="enviar" />);
+    const botao = screen.getByRole<HTMLButtonElement>('button', { name: 'Enviar' });
+    expect(botao.type).toBe('submit');
+    rerender(<BotaoDeIcone rotulo="Enviar" icone="aviao" variante="enviar" carregando />);
+    expect(botao.disabled).toBe(true);
+    expect(botao.getAttribute('aria-busy')).toBe('true');
+  });
+});
