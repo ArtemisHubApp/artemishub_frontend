@@ -62,6 +62,8 @@ A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda
 
 A conversa é criada no primeiro envio. A pergunta (até 1.000 caracteres) espera até 75 s; se a conexão falhar, o app relê a conversa antes de oferecer novo envio, para não duplicar a pergunta. Antes de enviar e depois de ler, confere se o cookie ainda é da conta da tela (outra aba pode ter trocado). O texto digitado fica só na memória e volta se a sessão vencer e a mesma conta entrar de novo. Para testar as falhas com os agentes simulados, ponha `#lento` ou `#erro` na pergunta.
 
+As respostas da Artemis mostram o Markdown formatado (negrito, itálico, listas, títulos e links `https`); o texto digitado por ela fica literal, e nada é lido como HTML.
+
 ### Comandos
 
 | Comando | O que faz |
