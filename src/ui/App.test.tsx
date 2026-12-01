@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { definirLargura } from '../testes/largura';
 import { montar } from '../testes/montar';
 import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA } from '../testes/servidorFalso';
+import { ABAS } from './navegacao/abas';
+import * as caminhos from './navegacao/caminhos';
 
 const TITULO_DO_INICIO = 'Qual é o seu próximo alvo hoje?';
 const h1 = (nome: string) => screen.getByRole('heading', { level: 1, name: nome });
@@ -201,6 +203,11 @@ describe('telas logadas', () => {
     expect(document.activeElement).toBe(document.body);
     await userEvent.click(screen.getByRole('link', { name: 'Academia, em breve' }));
     expect(document.activeElement).toBe(h1('Academia Artemis'));
+  });
+
+  it('nenhuma tela fica sob /api, que o proxy manda para o backend', () => {
+    const telas = [...ABAS.map((aba) => aba.caminho), ...Object.values(caminhos)];
+    expect(telas.filter((caminho) => /^\/api(\/|$)/.test(caminho))).toEqual([]);
   });
 
   it('caminho desconhecido vai para o Início', async () => {

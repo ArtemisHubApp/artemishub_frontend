@@ -158,6 +158,21 @@ describe('CriarConta', () => {
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeTruthy();
   });
 
+  it('conta criada e sem rede para entrar: vai a Entrar, avisa que a conta existe e deixa verificar', async () => {
+    const servidor = servidorDeCadastro();
+    montar('/criar-conta');
+    const usuaria = await preencher();
+    servidor.rotas['POST /v1/auth/login'] = () => 'sem-rede';
+    servidor.rotas['GET /v1/conta'] = () => 'sem-rede';
+    await usuaria.click(botao());
+    expect(await screen.findByText('Conta criada. Entre para continuar.')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Sem conexão' })).toBeNull();
+    expect(screen.getByRole('alert').textContent).toMatch(/Não deu para confirmar se você entrou/);
+    servidor.rotas['GET /v1/conta'] = conta();
+    await usuaria.click(screen.getByRole('button', { name: 'Verificar de novo' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Qual é o seu próximo alvo hoje?' })).toBeTruthy();
+  });
+
   it('duplo envio faz um pedido', async () => {
     const resposta = adiado();
     const servidor = servidorDeCadastro();

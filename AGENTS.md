@@ -42,6 +42,10 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 
 ## Cuidados
 
+- O app chama a API por `/api/v1/...`. O prefixo mora só em `src/adaptadores/api/prefixo.ts` (cliente e proxy do Vite
+  importam dele); o proxy o tira antes do backend, que segue em `/v1`, como o `contratos/openapi.json`. Rota nova no
+  cliente é escrita sem o prefixo, e nenhuma tela pode começar com `/api`. Os testes (`servidorFalso`) recusam pedido
+  fora dele.
 - Resposta 401 de rota protegida encerra a sessão sozinha (`criarApi` avisa o `SessaoProvider`). Rota nova protegida passa por
   `naSessao`, que também descarta resposta de antes de entrar ou sair. Não leia o corpo do login: ele traz o token.
 - Só uma operação que grava o cookie por vez (login, cadastro com login automático ou saída): a sessão ignora a segunda e expõe
@@ -52,6 +56,14 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 - Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
   Se a resposta vier de outra conta (cookie trocado em outra aba), a sessão é relida, a tela mostra a conta de agora e avisa.
 - A tela mostra o que o cookie diz: sem resposta no login (ou se desfazer o login falhar), confere `GET /v1/conta`.
+- Se essa conferência também falhar, ela fica na tela em que está (o e-mail digitado continua), com uma `duvida` no estado:
+  o app não diz que ela está deslogada e `SessaoNaoConfirmada` (em Entrar e Criar conta) oferece "Verificar de novo",
+  desabilitado enquanto há um envio. A verificação não usa o estado "carregando", que desmontaria a tela, e um envio novo
+  descarta a verificação pendente. Quando a API responde a um envio novo, o aviso deixa de culpar a conexão, mas o verificar
+  continua. A tela de espera e de falha (`ConexaoDaSessao`) fica para a abertura do app e para a releitura depois de trocar
+  o nome.
+- Login sem resposta só abre a conta se o e-mail do cookie for o enviado (`mesmoEmail`). Se for outro, fica a dúvida, sem
+  mostrar de quem é; só o "Verificar de novo" abre o que o cookie diz.
 - Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. Uma resposta lenta de propósito (a pergunta à
   Artemis) precisa de um prazo próprio.
 - Dados de teste só com `@example.com`. Nada de token, e-mail ou mensagem no console.

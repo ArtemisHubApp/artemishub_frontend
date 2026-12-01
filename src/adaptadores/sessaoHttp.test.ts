@@ -104,6 +104,29 @@ describe('criarSessaoHttp', () => {
     expect(erro).toMatchObject({ rede: true, status: 0 });
   });
 
+  it('todo pedido do app sai com o prefixo /api', async () => {
+    const pedidos: string[] = [];
+    vi.stubGlobal('fetch', async (caminho: string, { method = 'GET' }: RequestInit) => {
+      pedidos.push(`${method} ${caminho}`);
+      return new Response(JSON.stringify(USUARIA), { status: 200 });
+    });
+    const porta = criarSessaoHttp();
+    await porta.obterUsuaria();
+    await porta.entrar('juliana@example.com', 'senha-segura');
+    await porta.cadastrar({ nome: 'a', email: 'a@example.com', senha: 'senha-segura', consentimento: true });
+    await porta.renomear('Bia');
+    await porta.textoDoConsentimento();
+    await porta.sair();
+    expect(pedidos).toEqual([
+      'GET /api/v1/conta',
+      'POST /api/v1/auth/login',
+      'POST /api/v1/auth/cadastro',
+      'PATCH /api/v1/conta',
+      'GET /api/v1/consentimento',
+      'POST /api/v1/auth/sair',
+    ]);
+  });
+
   it('o prazo também vale para o corpo que não termina de chegar', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('fetch', async (_: string, { signal }: RequestInit) => {

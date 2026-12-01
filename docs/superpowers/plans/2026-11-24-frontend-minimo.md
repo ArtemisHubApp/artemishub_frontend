@@ -4,7 +4,7 @@
 
 **Goal:** a usuária cria conta, entra, conversa com a Artemis no Oráculo de Carreira, reabre conversas e apaga o que quiser, pelo navegador.
 
-**Architecture:** SPA React que fala só com `/v1` do mesmo endereço (proxy do Vite no desenvolvimento). Sessão em cookie `HttpOnly`. Camadas `ui` → `aplicacao` → `dominio`, com `adaptadores` ligados por portas; telas nunca chamam `fetch`. Os agentes são simulados por um servidor local no contrato v1.
+**Architecture:** SPA React que fala só com `/api/v1` do mesmo endereço (o proxy do Vite, no desenvolvimento, tira o `/api`; frontend#12). Sessão em cookie `HttpOnly`. Camadas `ui` → `aplicacao` → `dominio`, com `adaptadores` ligados por portas; telas nunca chamam `fetch`. Os agentes são simulados por um servidor local no contrato v1.
 
 **Tech Stack:** React 19, Vite, TypeScript estrito, Tailwind 4, React Router, openapi-typescript, Vitest, Testing Library, axe, Playwright; no backend, o que já existe.
 
@@ -119,7 +119,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 
 **Interfaces:**
 - Consumes: `contratos/openapi.json` da Task 2.
-- Produces: `<Estrutura>` (menu, cabeçalho e conteúdo), os componentes acima, `npm run dev|lint|tipos|tipos:conferir|test|build`; proxy de `/v1` para `ARTEMIS_API_URL` (padrão `http://127.0.0.1:8000`), só no Vite.
+- Produces: `<Estrutura>` (menu, cabeçalho e conteúdo), os componentes acima, `npm run dev|lint|tipos|tipos:conferir|test|build`; proxy de `/api` (sem o prefixo) para `ARTEMIS_API_URL` (padrão `http://127.0.0.1:8000`), só no Vite.
 
 - [ ] **Step 1: testes que falham:** `menu mostra as cinco abas e marca quatro como em breve`; `aba em breve leva ao aviso e ao botão do Oráculo`; `todos os pares de texto e fundo da paleta passam de 4,5:1`; `axe sem violação na Estrutura`; `navegação inferior até 1023 px e menu lateral a partir de 1024 px, nunca os dois`; `menu funciona por teclado`; `o catálogo mostra todo componente de src/ui/componentes` (falha se faltar um); `o catálogo não entra no build de produção`; `lint reprova import para fora da camada e cor hexadecimal` (com arquivos de exemplo).
 - [ ] **Step 2: rodar** `npm test -- --run` → FAIL. **Step 3: implementar** com os textos e a estrutura do canvas aprovado. Logo: PNG do `artemishub_docs` reduzido. CI: título do PR, gitleaks, sem skills locais, `npm ci`, lint, tipos, `tipos:conferir`, testes e build.
@@ -148,6 +148,9 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 | `duplo envio faz um pedido` | um |
 | `sair apaga tudo da memória e ignora respostas atrasadas` | nada da conta anterior na tela seguinte |
 | `falha de rede não desloga` | mostra tentar de novo |
+| `login sem rede e sem conferência` (frontend#12) | fica em Entrar com o e-mail e o erro; não afirma que está deslogada; "Verificar de novo" |
+| `sem resposta e o cookie é de outro e-mail` (frontend#12) | não abre a conta nem diz de quem é; "Verificar de novo" abre |
+| `API volta a responder com a dúvida pendente` (frontend#12) | o aviso deixa de culpar a conexão; o verificar continua |
 | `token do corpo do login não é guardado` | ausente dos storages e do estado |
 
 - [ ] **Step 2: rodar** → FAIL. **Step 3: implementar.** **Step 4: rodar** tudo → passa. **Step 5: commit** `feat: entrar, criar conta e sessão`.

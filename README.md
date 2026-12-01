@@ -44,11 +44,11 @@ Abra `http://localhost:5173`. O catálogo do design system fica em `http://local
 
 ### Com o backend e os agentes simulados
 
-O Vite repassa `/v1` para a API, então o navegador vê um endereço só (sem CORS). Suba o backend seguindo o README do [artemishub_backend](https://github.com/ArtemisHubApp/artemishub_backend): Postgres, migrações, os agentes simulados e a API (seção "Agentes simulados e OpenAPI, para o frontend"). No `.env` do backend, use `ARTEMIS_ORIGEM=http://localhost:5173` e, para testar no Safari, `ARTEMIS_COOKIE_SEGURO=false`.
+O app chama a API em `/api/v1/...`, no mesmo endereço das telas; o Vite (`npm run dev` e `vite preview`) tira o `/api` e repassa para o backend, que continua em `/v1`. Assim o navegador vê um endereço só (sem CORS). O prefixo é definido num lugar só, `src/adaptadores/api/prefixo.ts`, e no deploy o gateway precisa fazer o mesmo ([backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)). Suba o backend seguindo o README do [artemishub_backend](https://github.com/ArtemisHubApp/artemishub_backend): Postgres, migrações, os agentes simulados e a API (seção "Agentes simulados e OpenAPI, para o frontend"). No `.env` do backend, use `ARTEMIS_ORIGEM=http://localhost:5173` e, para testar no Safari, `ARTEMIS_COOKIE_SEGURO=false`.
 
 `ARTEMIS_ORIGEM` precisa ser exatamente o endereço aberto no navegador: `http://localhost:5173` e `http://127.0.0.1:5173` são origens diferentes, e com a errada login e cadastro respondem 403.
 
-Sem sessão, o console do navegador mostra `Failed to load resource: 401` para `GET /v1/conta` (e linhas parecidas em 409 e 422). É esperado: quem escreve é o navegador, e é assim que o app descobre que não há sessão.
+Sem sessão, o console do navegador mostra `Failed to load resource: 401` para `GET /api/v1/conta` (e linhas parecidas em 409 e 422). É esperado: quem escreve é o navegador, e é assim que o app descobre que não há sessão.
 
 A API é procurada em `http://127.0.0.1:8000`. Para outro endereço:
 
@@ -56,7 +56,7 @@ A API é procurada em `http://127.0.0.1:8000`. Para outro endereço:
 ARTEMIS_API_URL=http://127.0.0.1:9000 npm run dev
 ```
 
-A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda o token. Cada pedido espera até 15 s; enquanto um login, cadastro ou saída não volta, os outros envios ficam bloqueados. Telas: `/entrar`, `/criar-conta`, `/privacidade` (pública), `/alvos` (Início, para onde vai depois do login), `/oraculo`, `/conta` (Minha conta, pelo avatar: nome e e-mail em leitura, lápis para trocar o nome, e Sair) e as abas em breve. Apagar conversas ou a conta ainda não existe.
+A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda o token. Se não der para falar com a API ao entrar, ela continua na tela, com o e-mail digitado, o motivo e o botão "Verificar de novo", porque o cookie pode ter sido gravado. Se o cookie for de outra conta que não a do e-mail digitado, o app avisa em vez de abri-la. Cada pedido espera até 15 s; enquanto um login, cadastro ou saída não volta, os outros envios ficam bloqueados. Telas: `/entrar`, `/criar-conta`, `/privacidade` (pública), `/alvos` (Início, para onde vai depois do login), `/oraculo`, `/conta` (Minha conta, pelo avatar: nome e e-mail em leitura, lápis para trocar o nome, e Sair) e as abas em breve. Apagar conversas ou a conta ainda não existe.
 
 ### Comandos
 

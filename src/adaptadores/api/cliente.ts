@@ -1,4 +1,5 @@
 import { ErroApi } from '../../aplicacao/erros';
+import { PREFIXO_DA_API } from './prefixo';
 import type { components } from './tipos.gen';
 
 type Esquemas = components['schemas'];
@@ -33,7 +34,7 @@ async function pedir<T = void>(caminho: string, { metodo, corpo, signal, semCorp
   const prazo = setTimeout(desistir, PRAZO_EM_MS);
   let resposta: Response | undefined;
   try {
-    resposta = await fetch(caminho, {
+    resposta = await fetch(`${PREFIXO_DA_API}${caminho}`, {
       method: metodo,
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
       headers: corpo === undefined ? undefined : { 'Content-Type': 'application/json' },

@@ -19,12 +19,16 @@ export function adiado<T = RespostaFalsa>() {
   return { promessa, resolver };
 }
 
-/** Substitui o `fetch`; as rotas são chaves como "GET /v1/conta" e podem ser trocadas no meio do teste. */
+/**
+ * Substitui o `fetch`; as rotas são chaves como "GET /v1/conta" (o caminho do contrato) e podem ser
+ * trocadas no meio do teste. Como o proxy, só atende o que chega em `/api` e tira o prefixo.
+ */
 export function servidorFalso(rotas: Record<string, Rota>) {
   const pedidos: { rota: string; corpo: unknown }[] = [];
   const corposLidos: string[] = [];
   vi.stubGlobal('fetch', async (caminho: string, opcoes: RequestInit = {}) => {
-    const rota = `${opcoes.method ?? 'GET'} ${caminho}`;
+    if (!caminho.startsWith('/api/')) throw new Error(`Pedido fora de /api: ${caminho}`);
+    const rota = `${opcoes.method ?? 'GET'} ${caminho.slice('/api'.length)}`;
     pedidos.push({ rota, corpo: opcoes.body ? JSON.parse(String(opcoes.body)) : undefined });
     const responderRota = rotas[rota];
     if (!responderRota) throw new Error(`Rota não simulada: ${rota}`);

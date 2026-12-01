@@ -1,16 +1,18 @@
+import type { Dispatch, SetStateAction } from 'react';
+import { mesmoEmail } from '../../dominio/email';
 import type { Usuaria } from '../../dominio/usuaria';
 import { ErroApi, SessaoNaoAberta } from '../erros';
-import type { Estado } from './estado';
+import { comDuvida, confirmarSemSessao, semCulparConexao, type Estado } from './estado';
 import type { PortaSessao } from './PortaSessao';
 
 /** O login visto pela tela: o que ela mostra tem de ser o que o cookie diz. */
-export function abridorDeSessao(porta: PortaSessao, setEstado: (estado: Estado) => void) {
-  /** Quem o cookie diz que está logada; undefined (e tela de falha) quando não dá para saber. */
+export function abridorDeSessao(porta: PortaSessao, setEstado: Dispatch<SetStateAction<Estado>>) {
+  /** Quem o cookie diz que está logada; undefined (e a dúvida no estado) quando não dá para saber. */
   async function conferirCookie(): Promise<Usuaria | null | undefined> {
     try {
       return await porta.obterUsuaria();
     } catch (erro) {
-      setEstado({ fase: 'falha', erro });
+      setEstado(comDuvida({ tipo: 'semConferir', erro }));
       return undefined;
     }
   }
@@ -24,13 +26,24 @@ export function abridorDeSessao(porta: PortaSessao, setEstado: (estado: Estado) 
     try {
       await porta.entrar(email, senha);
     } catch (erro) {
-      if (!(erro instanceof ErroApi && erro.rede)) throw erro;
+      if (!(erro instanceof ErroApi && erro.rede)) {
+        setEstado(semCulparConexao);
+        throw erro;
+      }
       // O cookie pode ter sido gravado mesmo assim: a conferência decide.
       semResposta = erro;
     }
     const usuaria = await conferirCookie();
     if (usuaria === undefined) return false;
-    if (!usuaria) throw semResposta ?? new SessaoNaoAberta();
+    if (!usuaria) {
+      setEstado(confirmarSemSessao);
+      throw semResposta ?? new SessaoNaoAberta();
+    }
+    // Sem resposta, o cookie pode ser de antes: outra conta não se abre sem ela pedir.
+    if (semResposta && !mesmoEmail(usuaria.email, email)) {
+      setEstado(comDuvida({ tipo: 'outraConta' }));
+      return false;
+    }
     if (!aindaEsperando()) {
       try {
         await porta.sair();

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ContaCriadaSemSessao, SaidaEmAndamento } from '../erros';
+import { ContaCriadaSemSessao, ErroApi, SaidaEmAndamento } from '../erros';
 import { abridorDeSessao } from './abridorDeSessao';
-import type { Estado } from './estado';
+import { comDuvida, semCulparConexao, type Estado } from './estado';
 import type { DadosDeCadastro, PortaSessao } from './PortaSessao';
 import { renomeadorDeConta } from './renomeadorDeConta';
 
@@ -54,6 +54,8 @@ export function useEstadoDaSessao(porta: PortaSessao) {
      */
     async function umaPorVez(operacao: () => Promise<void>): Promise<void> {
       if (gravandoCookie.current) return;
+      // Uma verificação ainda sem resposta deixa de valer.
+      ultima.current += 1;
       const execucao = operacao();
       gravandoCookie.current = execucao.catch(() => {});
       setEnviando(true);
@@ -84,8 +86,16 @@ export function useEstadoDaSessao(porta: PortaSessao) {
       /** Entra sozinha só enquanto `aindaEsperando`. */
       criarConta: (dados: DadosDeCadastro, aindaEsperando: () => boolean) =>
         umaPorVez(async () => {
-          await porta.cadastrar(dados);
-          const entrou = aindaEsperando() && (await abrir(dados.email, dados.senha, aindaEsperando).catch(() => false));
+          try {
+            await porta.cadastrar(dados);
+          } catch (erro) {
+            if (erro instanceof ErroApi && !erro.rede) setEstado(semCulparConexao);
+            throw erro;
+          }
+          const esperando = aindaEsperando();
+          // Sem login em seguida, só o cadastro respondeu.
+          if (!esperando) setEstado(semCulparConexao);
+          const entrou = esperando && (await abrir(dados.email, dados.senha, aindaEsperando).catch(() => false));
           if (!entrou) throw new ContaCriadaSemSessao();
         }),
       /** Só limpa quando a API confirma: o cookie é dela, e fingir que saiu deixaria a conta aberta. */
@@ -119,6 +129,19 @@ export function useEstadoDaSessao(porta: PortaSessao) {
         setContaSalvando(conta);
         return resultado;
       },
+      /** Confere o cookie sem trocar de tela, para o que ela digitou continuar lá. */
+      async verificar(): Promise<void> {
+        // Com um envio em andamento, a resposta dele é que decide.
+        if (gravandoCookie.current) return;
+        const minha = ++ultima.current;
+        try {
+          const usuaria = await porta.obterUsuaria();
+          if (minha !== ultima.current) return;
+          setEstado(usuaria ? { fase: 'logada', usuaria } : { fase: 'anonima', motivo: 'conferida' });
+        } catch (erro) {
+          if (minha === ultima.current) setEstado(comDuvida({ tipo: 'semConferir', erro }));
+        }
+      },
       tentarDeNovo(): void {
         setEstado({ fase: 'carregando' });
         conferir();
@@ -134,6 +157,9 @@ export function useEstadoDaSessao(porta: PortaSessao) {
       falha: estado.fase === 'falha' ? { erro: estado.erro } : null,
       saiu: estado.fase === 'anonima' && estado.motivo === 'saiu',
       expirou: estado.fase === 'anonima' && estado.motivo === 'expirou',
+      conferida: estado.fase === 'anonima' && estado.motivo === 'conferida',
+      /** O cookie pode estar valendo sem a tela mostrar a sessão. */
+      duvida: estado.fase === 'anonima' ? (estado.duvida ?? null) : null,
       contaTrocada: estado.fase === 'logada' ? estado.contaTrocada : undefined,
       /** Há um login, cadastro ou saída sem resposta: os envios ficam bloqueados. */
       enviando,

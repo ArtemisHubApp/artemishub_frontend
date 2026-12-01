@@ -47,13 +47,13 @@ Outras abas (aparecem como "em breve"), voz, botões de modo, currículo, stream
 - Placeholder do campo (pode mudar): "Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?". O rótulo do campo é fixo, "Mensagem para a Artemis", porque o placeholder some ao digitar.
 
 - **Sessão em cookie** `HttpOnly`, `Secure`, `SameSite=Strict`, de 60 minutos: sobrevive à recarga e o JavaScript não lê o token. Frontend e API no mesmo endereço, com HTTPS no deploy. O login continua devolvendo o token para os testes e para outros clientes; o navegador ignora esse corpo. Sair apaga o cookie, mas não invalida um token já copiado.
-- **Sem CORS por enquanto:** em desenvolvimento, o Vite repassa `/v1` ao backend, e o navegador vê um endereço só. CORS entra se o deploy (backend#6) usar endereços diferentes.
+- **Sem CORS por enquanto:** o app chama `/api/v1/...` (frontend#12); em desenvolvimento, o Vite tira o `/api` e repassa ao backend, que continua em `/v1`, e o navegador vê um endereço só. CORS entra se o deploy (backend#6) usar endereços diferentes.
 
 ## Telas e comportamento
 
 | Tela | Comportamento |
 |---|---|
-| Entrar | erro único para e-mail ou senha errados |
+| Entrar | erro único para e-mail ou senha errados. Sem rede (frontend#12), continua na tela, com o e-mail e o erro; se não deu para confirmar se o cookie foi gravado, diz isso e oferece "Verificar de novo", também em Criar conta. Se o cookie for de outra conta que não a do e-mail enviado, não a abre sozinho nem diz de quem é. Quando a API volta a responder, o aviso deixa de culpar a conexão |
 | Criar conta | caixa "Li e concordo com o Aviso de Privacidade", numa linha só, com link discreto. Sem o aceite, não envia. Depois do cadastro, entra sozinha |
 | Aviso de Privacidade | pública; texto de `GET /v1/consentimento`. Abrir e voltar não perde o que foi digitado no cadastro |
 | Oráculo | a conversa é criada no primeiro envio, para não deixar conversas vazias |

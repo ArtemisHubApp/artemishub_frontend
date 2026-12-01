@@ -11,6 +11,7 @@ import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { useCadastro } from '../formularios/Cadastro';
 import { useLogin } from '../formularios/Login';
 import { ENVIO_EM_ANDAMENTO } from '../formularios/mensagens';
+import { SessaoNaoConfirmada } from '../formularios/SessaoNaoConfirmada';
 import { CAMINHO_DE_CRIAR_CONTA } from '../navegacao/caminhos';
 
 /** O que aconteceu antes de ela chegar aqui, ou enquanto estava aqui. */
@@ -46,6 +47,7 @@ export function Entrar() {
       <TituloDeSecao titulo="Mire mais alto na sua carreira" descricao="Entre para conversar com a Artemis." />
       <AvisoAnunciado texto={noticia} />
       <AvisoAnunciado texto={enviando && !enviouDaqui ? ENVIO_EM_ANDAMENTO : undefined} />
+      <SessaoNaoConfirmada />
       <form noValidate onSubmit={aoEnviar} className="flex w-full flex-col gap-5">
         <Campo rotulo="E-mail" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <CampoDeSenha rotulo="Senha" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
