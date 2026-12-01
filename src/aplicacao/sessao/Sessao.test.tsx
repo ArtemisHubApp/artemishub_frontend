@@ -91,7 +91,7 @@ describe('useSessao', () => {
     const { porta } = portaFalsa({ obterUsuaria, entrar });
     const { result } = await montarSessao(porta);
     await act(() => result.current.entrar('a@example.com', 'senha-segura', () => true));
-    expect(result.current.semConfirmacao).not.toBeNull();
+    expect(result.current.duvida).toMatchObject({ tipo: 'semConferir' });
     // A tela de entrar continua montada: nada de tela de falha nem de "carregando".
     expect(result.current).toMatchObject({ falha: null, carregando: false, usuaria: null });
   });

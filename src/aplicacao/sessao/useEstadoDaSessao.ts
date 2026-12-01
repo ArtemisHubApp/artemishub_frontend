@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ContaCriadaSemSessao, SaidaEmAndamento } from '../erros';
+import { ContaCriadaSemSessao, ErroApi, SaidaEmAndamento } from '../erros';
 import { abridorDeSessao } from './abridorDeSessao';
-import { semConfirmar, type Estado } from './estado';
+import { comDuvida, semCulparConexao, type Estado } from './estado';
 import type { DadosDeCadastro, PortaSessao } from './PortaSessao';
 import { renomeadorDeConta } from './renomeadorDeConta';
 
@@ -86,8 +86,16 @@ export function useEstadoDaSessao(porta: PortaSessao) {
       /** Entra sozinha só enquanto `aindaEsperando`. */
       criarConta: (dados: DadosDeCadastro, aindaEsperando: () => boolean) =>
         umaPorVez(async () => {
-          await porta.cadastrar(dados);
-          const entrou = aindaEsperando() && (await abrir(dados.email, dados.senha, aindaEsperando).catch(() => false));
+          try {
+            await porta.cadastrar(dados);
+          } catch (erro) {
+            if (erro instanceof ErroApi && !erro.rede) setEstado(semCulparConexao);
+            throw erro;
+          }
+          const esperando = aindaEsperando();
+          // Sem login em seguida, só o cadastro respondeu.
+          if (!esperando) setEstado(semCulparConexao);
+          const entrou = esperando && (await abrir(dados.email, dados.senha, aindaEsperando).catch(() => false));
           if (!entrou) throw new ContaCriadaSemSessao();
         }),
       /** Só limpa quando a API confirma: o cookie é dela, e fingir que saiu deixaria a conta aberta. */
@@ -131,7 +139,7 @@ export function useEstadoDaSessao(porta: PortaSessao) {
           if (minha !== ultima.current) return;
           setEstado(usuaria ? { fase: 'logada', usuaria } : { fase: 'anonima', motivo: 'conferida' });
         } catch (erro) {
-          if (minha === ultima.current) setEstado(semConfirmar(erro));
+          if (minha === ultima.current) setEstado(comDuvida({ tipo: 'semConferir', erro }));
         }
       },
       tentarDeNovo(): void {
@@ -150,8 +158,8 @@ export function useEstadoDaSessao(porta: PortaSessao) {
       saiu: estado.fase === 'anonima' && estado.motivo === 'saiu',
       expirou: estado.fase === 'anonima' && estado.motivo === 'expirou',
       conferida: estado.fase === 'anonima' && estado.motivo === 'conferida',
-      /** O login não pôde ser conferido: o cookie pode estar valendo. */
-      semConfirmacao: estado.fase === 'anonima' ? (estado.semConfirmacao ?? null) : null,
+      /** O cookie pode estar valendo sem a tela mostrar a sessão. */
+      duvida: estado.fase === 'anonima' ? (estado.duvida ?? null) : null,
       contaTrocada: estado.fase === 'logada' ? estado.contaTrocada : undefined,
       /** Há um login, cadastro ou saída sem resposta: os envios ficam bloqueados. */
       enviando,

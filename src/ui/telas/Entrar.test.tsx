@@ -220,9 +220,13 @@ describe('Entrar', () => {
     const noLogin = () => screen.getByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' });
     const emailDigitado = () => screen.getByLabelText('E-mail');
 
-    async function entrarSemRede() {
+    const PENDENTE = 'Ainda não deu para confirmar se uma tentativa anterior abriu a sessão.';
+    const entrar = () => screen.getByRole('button', { name: 'Entrar' });
+    const avisos = () => screen.getAllByRole('alert').map((aviso) => aviso.textContent);
+
+    async function entrarSemRede(caminho = '/entrar') {
       const servidor = servidorFalso({ 'GET /v1/conta': semSessao, 'POST /v1/auth/login': () => 'sem-rede' });
-      const tela = montar('/entrar');
+      const tela = montar(caminho);
       const usuaria = userEvent.setup();
       await usuaria.type(await screen.findByLabelText('E-mail'), USUARIA.email);
       await usuaria.type(screen.getByLabelText('Senha'), SENHA);
@@ -299,11 +303,30 @@ describe('Entrar', () => {
       expect(verificar()).toBeTruthy();
     });
 
-    it('nova tentativa recusada não apaga a dúvida da anterior', async () => {
+    it('nova tentativa recusada: sai a culpa da conexão, ficam a dúvida e o verificar', async () => {
       const { servidor, usuaria } = await entrarSemRede();
       servidor.rotas['POST /v1/auth/login'] = responder(401, {});
-      await usuaria.click(screen.getByRole('button', { name: 'Entrar' }));
-      expect(await screen.findByText('E-mail ou senha incorretos.')).toBeTruthy();
+      await usuaria.click(entrar());
+      const recusa = await screen.findByText('E-mail ou senha incorretos.');
+      expect(avisos()).toEqual([PENDENTE, 'E-mail ou senha incorretos.']);
+      await waitFor(() => expect(document.activeElement).toBe(recusa));
+      servidor.rotas['GET /v1/conta'] = conta();
+      await usuaria.click(verificar());
+      expect(await inicio()).toBeTruthy();
+    });
+
+    it('cadastro recusado pela API também tira a culpa da conexão', async () => {
+      const { servidor, usuaria } = await entrarSemRede();
+      servidor.rotas['POST /v1/auth/cadastro'] = responder(409, {});
+      await usuaria.click(screen.getByRole('link', { name: 'Criar conta' }));
+      await usuaria.type(screen.getByLabelText('Como você quer ser chamada?'), 'Bia');
+      await usuaria.type(screen.getByLabelText('E-mail'), 'b@example.com');
+      await usuaria.type(screen.getByLabelText('Senha'), SENHA);
+      await usuaria.click(screen.getByRole('checkbox'));
+      await usuaria.click(screen.getByRole('button', { name: 'Criar conta' }));
+      expect(await screen.findByText(/Este e-mail já tem conta/)).toBeTruthy();
+      expect(screen.queryByText(NAO_CONFIRMADO)).toBeNull();
+      expect(screen.getByText(PENDENTE)).toBeTruthy();
       expect(verificar()).toBeTruthy();
     });
 
@@ -311,10 +334,21 @@ describe('Entrar', () => {
       const { servidor, usuaria } = await entrarSemRede();
       const resposta = adiado();
       servidor.rotas['POST /v1/auth/login'] = () => resposta.promessa;
-      await usuaria.click(screen.getByRole('button', { name: 'Entrar' }));
+      await usuaria.click(entrar());
       expect(verificar()).toHaveProperty('disabled', true);
       await act(async () => resposta.resolver({ status: 401 }));
       expect(verificar()).toHaveProperty('disabled', false);
+    });
+
+    it('rota protegida com a dúvida pendente: volta a Entrar, e verificar leva a ela', async () => {
+      const { servidor, usuaria, ir } = await entrarSemRede();
+      await act(async () => ir('/rede'));
+      expect(noLogin()).toBeTruthy();
+      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(screen.getByRole('alert').textContent).toBe(NAO_CONFIRMADO);
+      servidor.rotas['GET /v1/conta'] = conta();
+      await usuaria.click(verificar());
+      expect(await screen.findByRole('heading', { level: 1, name: 'Rede Artemis' })).toBeTruthy();
     });
 
     it('nova tentativa sem resposta, mas conferida sem sessão, deixa só o erro de conexão', async () => {

@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { Usuaria } from '../../dominio/usuaria';
 import { ErroApi, SessaoNaoAberta } from '../erros';
-import { confirmarSemSessao, semConfirmar, type Estado } from './estado';
+import { comDuvida, confirmarSemSessao, semCulparConexao, type Estado } from './estado';
 import type { PortaSessao } from './PortaSessao';
 
 /** O login visto pela tela: o que ela mostra tem de ser o que o cookie diz. */
@@ -11,7 +11,7 @@ export function abridorDeSessao(porta: PortaSessao, setEstado: Dispatch<SetState
     try {
       return await porta.obterUsuaria();
     } catch (erro) {
-      setEstado(semConfirmar(erro));
+      setEstado(comDuvida({ tipo: 'semConferir', erro }));
       return undefined;
     }
   }
@@ -25,7 +25,10 @@ export function abridorDeSessao(porta: PortaSessao, setEstado: Dispatch<SetState
     try {
       await porta.entrar(email, senha);
     } catch (erro) {
-      if (!(erro instanceof ErroApi && erro.rede)) throw erro;
+      if (!(erro instanceof ErroApi && erro.rede)) {
+        setEstado(semCulparConexao);
+        throw erro;
+      }
       // O cookie pode ter sido gravado mesmo assim: a conferência decide.
       semResposta = erro;
     }
