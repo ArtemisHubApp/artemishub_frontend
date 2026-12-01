@@ -21,7 +21,7 @@ export function useConversa(chave: string) {
     semCurriculo,
     desligarCurriculo: () => abertas.desligarCurriculo(chave),
     escrever: (novo: string) => rascunhos.escrever(conta, chave, novo),
-    enviar: (aoCriar: (id: string) => void) => abertas.enviar(chave, aoCriar),
+    enviar: (aoCriar: (id: string) => void, repetida?: string) => abertas.enviar(chave, aoCriar, repetida),
     recarregar: () => abertas.carregar(chave),
     ligarCurriculo: (aoCriar: (id: string) => void) => abertas.ligarCurriculo(chave, aoCriar),
   };

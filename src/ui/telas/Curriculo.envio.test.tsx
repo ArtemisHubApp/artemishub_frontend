@@ -12,7 +12,7 @@ const ENDERECO = `/oraculo/${CONVERSA.id}`;
 const FINALIDADE =
   'Guardamos só o texto que você conferir, sem e-mail, telefone, CPF e CEP; o arquivo é descartado na hora. O currículo vem ligado nas conversas novas, e o texto pode ir ao Google Gemini e ao Langfuse a cada pergunta, até você desligar na conversa ou apagar o currículo.';
 const LENDO = 'Lendo seu currículo. Pode levar até um minuto e meio.';
-const GUARDADO_E_LIGADO = 'Currículo guardado e ligado a esta conversa. A Artemis ainda não usa o currículo nas respostas.';
+const GUARDADO_E_LIGADO = 'Currículo guardado e ligado a esta conversa. O que você quer saber sobre ele?';
 const GRANDE = 'Arquivo grande demais. Escolha um de até 10 MB.';
 const RECUSADO = 'Não deu para ler esse arquivo. Envie um PDF, JPEG ou PNG legível; PDF com até 5 páginas.';
 
@@ -154,7 +154,7 @@ describe('Currículo no chat: conferir e guardar', () => {
     expect(document.querySelector('img[src="x"]')).toBeNull();
   });
 
-  it('guarda o texto corrigido e liga na conversa atual, dizendo que ainda não é usado', async () => {
+  it('guarda o texto corrigido e liga na conversa atual, convidando a perguntar', async () => {
     const guardar = vi.spyOn(Storage.prototype, 'setItem');
     const log = vi.spyOn(console, 'log');
     const { servidor, estadosDeRota } = await abrir();

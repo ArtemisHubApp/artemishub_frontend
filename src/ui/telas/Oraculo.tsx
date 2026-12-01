@@ -45,9 +45,9 @@ export function Oraculo() {
     navegar(caminhoDaConversa(criada), { replace: true });
   }
 
-  function enviar() {
+  function enviar(repetida?: string) {
     if (curriculo.passo?.tipo === 'guardado') envio.fechar();
-    void conversa.enviar(aoCriar);
+    void conversa.enviar(aoCriar, repetida);
   }
 
   return (

@@ -7,10 +7,8 @@ export const FINALIDADE =
   'O currículo vem ligado nas conversas novas, e o texto pode ir ao Google Gemini e ao Langfuse a cada ' +
   'pergunta, até você desligar na conversa ou apagar o currículo.';
 export const LENDO = 'Lendo seu currículo. Pode levar até um minuto e meio.';
-/** Tirar quando os agentes passarem a usar o currículo nas respostas. */
-export const AINDA_SEM_USO = 'A Artemis ainda não usa o currículo nas respostas.';
-export const GUARDADO_NA_CONVERSA = `Currículo guardado e ligado a esta conversa. ${AINDA_SEM_USO}`;
-export const GUARDADO_NA_CONTA = `Currículo guardado. ${AINDA_SEM_USO}`;
+export const GUARDADO_NA_CONVERSA = 'Currículo guardado e ligado a esta conversa. O que você quer saber sobre ele?';
+export const GUARDADO_NA_CONTA = 'Currículo guardado.';
 
 export const RECUSAS = {
   grande: 'Arquivo grande demais. Escolha um de até 10 MB.',

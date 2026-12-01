@@ -60,7 +60,7 @@ A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda
 
 ### Currículo (opcional)
 
-O clipe do Oráculo envia um PDF, JPEG ou PNG (até 10 MB; PDF até 5 páginas) para o backend ler (até 120 s), mostra o texto para conferir e só então o guarda e liga à conversa atual. Em Minha conta, "Meu currículo" mostra, troca e apaga. Com o currículo ligado, um aviso junto do campo permite desligar; conversas novas nascem ligadas quando há um guardado. A Artemis ainda não usa o currículo nas respostas. Para ler de verdade, o backend precisa do serviço `leitor` (veja o README do backend); os testes usam respostas simuladas.
+O clipe do Oráculo envia um PDF, JPEG ou PNG (até 10 MB; PDF até 5 páginas) para o backend ler (até 120 s), mostra o texto para conferir e só então o guarda e liga à conversa atual. Em Minha conta, "Meu currículo" mostra, troca e apaga. Com o currículo ligado, um aviso junto do campo permite desligar; conversas novas nascem ligadas quando há um guardado. A Artemis analisa o currículo quando a pergunta é sobre ele; se a análise falhar, o chat oferece "Tentar de novo". Para ler de verdade, o backend precisa do serviço `leitor` (veja o README do backend); os testes usam respostas simuladas.
 
 ### Oráculo de Carreira
 

@@ -18,7 +18,7 @@ import { caminhoDaConversa, SuasConversas } from './SuasConversas';
 interface PropsDoCartaoDaConversa {
   id?: string;
   conversa: ReturnType<typeof useConversa>;
-  aoEnviar: () => void;
+  aoEnviar: (repetida?: string) => void;
   curriculo: ReturnType<typeof useEnvioDeCurriculo>;
   /** Liga o currículo guardado a esta conversa. */
   vincular: () => Promise<void>;
@@ -74,7 +74,12 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, curriculo, vincular, 
         </div>
       ) : (
         <>
-          <HistoricoDaConversa key={chaveDoHistorico} chat={conversa} aoAtualizar={recarregar} />
+          <HistoricoDaConversa
+            key={chaveDoHistorico}
+            chat={conversa}
+            aoAtualizar={recarregar}
+            aoRepetir={(texto) => pelaCaixa(() => aoEnviar(texto))}
+          />
           {conversa.carga === 'falha' && (
             <div className="px-4 pb-4 sm:px-7">
               <FalhaDeConexao mensagem={mensagemDeFalha(conversa.falha)} aoTentar={recarregar} />
@@ -108,7 +113,7 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, curriculo, vincular, 
             anexo={{ aoAnexar: podeAnexar ? envio.abrir : undefined }}
             valor={conversa.texto}
             aoMudar={conversa.escrever}
-            aoEnviar={() => pelaCaixa(aoEnviar)}
+            aoEnviar={() => pelaCaixa(() => aoEnviar())}
             esperando={conversa.pendente !== undefined}
             bloqueado={conversa.carga !== 'pronta' || conversa.aviso?.tipo === 'semConfirmar'}
             aviso={conversa.aviso && <AvisoDoEnvio aviso={conversa.aviso} aoVerificar={recarregar} />}

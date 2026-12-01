@@ -199,8 +199,9 @@ export function criarConversasAbertas(dependencias: Dependencias) {
     }
   }
 
-  async function enviar(chave: string, aoCriar: (id: string) => void): Promise<void> {
-    const digitado = rascunhos.ler(conta, chave);
+  /** `repetida`: uma pergunta já feita, enviada de novo sem mexer no que está no campo. */
+  async function enviar(chave: string, aoCriar: (id: string) => void, repetida?: string): Promise<void> {
+    const digitado = repetida ?? rascunhos.ler(conta, chave);
     const antes = de(chave);
     const bloqueada = antes.carga !== 'pronta' || antes.aviso?.tipo === 'semConfirmar';
     if (emEspera.has(chave) || bloqueada || !podeEnviar(digitado)) return;
@@ -236,7 +237,7 @@ export function criarConversasAbertas(dependencias: Dependencias) {
       semDesfecho = aoPerguntar();
       const novas = await porta.perguntar(id, envio.texto);
       rascunhos.esquecerEnvio(conta, id);
-      rascunhos.limpar(conta, id);
+      if (repetida === undefined) rascunhos.limpar(conta, id);
       // A resposta pode chegar com o cookie já de outra conta: aí ela não é mostrada.
       await conferir().catch((erro: unknown) => {
         if (deOutraSessao(erro)) throw erro;

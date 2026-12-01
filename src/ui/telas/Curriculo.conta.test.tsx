@@ -136,7 +136,7 @@ describe('Minha conta: Meu currículo', () => {
     expect(servidor.quantos(SALVAR)).toBe(0);
     servidor.rotas[VER] = responder(200, novo);
     await clicar('Guardar currículo');
-    expect(await screen.findByText('Currículo guardado. A Artemis ainda não usa o currículo nas respostas.')).toBeTruthy();
+    expect(await screen.findByText('Currículo guardado.')).toBeTruthy();
     expect(await screen.findByText('Cientista de dados')).toBeTruthy();
     expect(servidor.pedidos.filter((p) => p.rota.startsWith('PATCH'))).toEqual([]);
   });

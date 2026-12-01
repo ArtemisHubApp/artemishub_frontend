@@ -7,7 +7,9 @@
 
 A usuária pode, se quiser, enviar o currículo na própria conversa, conferir o texto lido e guardá-lo. **Enviar é opcional:** o chat funciona igual sem currículo, e o app nunca exige nem insiste.
 
-**Os agentes ainda não usam o currículo nas respostas.** Eles o recebem, mas a tela não promete uso: depois de guardar ela diz isso, numa frase que mora numa constante só (`AINDA_SEM_USO`), para sair quando o uso existir.
+Os agentes analisam o currículo (artemishub_agents#87) quando a pergunta é sobre ele. Depois de guardar, o chat diz "Currículo guardado e ligado a esta conversa. O que você quer saber sobre ele?". A análise vem em Markdown (título em negrito e itens `- **nome**: "trecho"`, às vezes com "(inferência)"), lido pelo leitor que o chat já usa, e pode levar vários segundos: vale o aviso de espera atual.
+
+Se a última mensagem é exatamente "Não consigo analisar o seu currículo agora. Tente de novo daqui a pouco." (`MSG_INDISPONIVEL` dos agentes) e não há pergunta em andamento, o chat oferece "Tentar de novo", que reenvia a mesma pergunta pelo fluxo normal de envio, sem mexer no que está no campo. Se o texto mudar nos agents, o botão deixa de aparecer.
 
 ## Fluxo
 
@@ -57,7 +59,7 @@ Finalidade mostrada antes de escolher: "Guardamos só o texto que você conferir
 
 ## Fora do escopo
 
-DOCX, várias fotos, religar o currículo numa conversa sem enviar de novo, objetivo profissional e confirmação de competências, gerar currículo novo, uso do currículo nas respostas (agents).
+DOCX, várias fotos, religar o currículo numa conversa sem enviar de novo, objetivo profissional e confirmação de competências, gerar currículo novo.
 
 ## Como é testado
 

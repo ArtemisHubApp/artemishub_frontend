@@ -87,7 +87,8 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 - Conversa com `usa_curriculo` leva o currículo em toda pergunta, e a nova nasce ligada quando há um guardado. Nenhuma
   pergunta pode sair com ele se ela desligou, nem sem a tela ter avisado: a regra está em `conversasAbertas.enviar`.
   Mudança no currículo passa por `curriculoNoAr`, para o aviso de conta trocada não afirmar que nada foi gravado.
-- Os agentes ainda não usam o currículo: a frase que diz isso é `AINDA_SEM_USO` (`ui/curriculo/textos.ts`).
+- "Tentar de novo" da análise depende do texto exato de `MSG_INDISPONIVEL` dos agentes (`perguntaARepetir`, em
+  `dominio/conversa.ts`): mudou lá, mude aqui.
 - Service worker (`pwa.ts`): só precache do shell e dos arquivos estáticos. Nunca `runtimeCaching`, nunca nada de `/api`;
   `testes/build.test.ts` roda o `sw.js` gerado e falha se a regra quebrar. Quem registra é `src/adaptadores/atualizacaoPwa.ts`,
   que não recarrega sozinho (nem quando outra aba atualiza). Arquivo estático de tipo novo precisa entrar no `globPatterns`.
