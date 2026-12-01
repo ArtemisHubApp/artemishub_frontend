@@ -10,11 +10,16 @@ const raiz = resolve(import.meta.dirname, '..');
 const configFile = resolve(raiz, 'vite.config.ts');
 const pasta = mkdtempSync(join(tmpdir(), 'artemis-proxy-'));
 
-const recebidos: { url?: string; headers: IncomingHttpHeaders }[] = [];
+const recebidos: { metodo?: string; url?: string; headers: IncomingHttpHeaders; corpo: string }[] = [];
 /** Faz as vezes da API: anota o que chegou. */
 const api = criarServidorHttp((pedido, resposta) => {
-  recebidos.push({ url: pedido.url, headers: pedido.headers });
-  resposta.end('da api');
+  const partes: Buffer[] = [];
+  pedido.on('data', (parte: Buffer) => partes.push(parte));
+  pedido.on('end', () => {
+    const corpo = Buffer.concat(partes).toString('latin1');
+    recebidos.push({ metodo: pedido.method, url: pedido.url, headers: pedido.headers, corpo });
+    resposta.end('da api');
+  });
 });
 
 const ouvir = (servidor: Server) =>
@@ -86,6 +91,23 @@ describe.each(SERVIDORES)('proxy do vite (%s)', (_, subir) => {
     expect(recebidos).toHaveLength(1);
     expect(recebidos[0]?.url).toBe('/v1/conta?x=1');
     expect(recebidos[0]?.headers).toMatchObject({ ...cabecalhos, host: new URL(servidor.url).host });
+  });
+
+  it('repassa o multipart do currículo inteiro, com a fronteira e o Origin', async () => {
+    recebidos.length = 0;
+    const formulario = new FormData();
+    // Bytes inventados, com mais de um bloco de rede.
+    formulario.append('arquivo', new Blob([`%PDF-${'x'.repeat(2_000_000)}FIM`]), 'curriculo');
+    const opcoes = { method: 'POST', body: formulario, headers: { origin: servidor.url } };
+    await (await fetch(`${servidor.url}/api/v1/curriculo/leitura`, opcoes)).text();
+    const [recebido] = recebidos;
+    expect([recebido?.metodo, recebido?.url]).toEqual(['POST', '/v1/curriculo/leitura']);
+    expect(recebido?.headers.origin).toBe(servidor.url);
+    const fronteira = /^multipart\/form-data; boundary=(.+)$/.exec(recebido?.headers['content-type'] ?? '')?.[1];
+    expect(fronteira).toBeTruthy();
+    expect(recebido?.corpo).toContain('name="arquivo"; filename="curriculo"');
+    expect(recebido?.corpo).toContain('xxxFIM');
+    expect(recebido?.corpo.trimEnd().endsWith(`${fronteira}--`)).toBe(true);
   });
 
   it.each(['/v1/conta', '/apis', '/conta'])('%s não vai para a API', async (caminho) => {
