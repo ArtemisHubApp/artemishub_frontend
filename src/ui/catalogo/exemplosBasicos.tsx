@@ -1,5 +1,6 @@
 import { Aviso } from '../componentes/Aviso';
 import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
+import { AvisoDeNovaVersao } from '../componentes/AvisoDeNovaVersao';
 import { Botao, BotaoLink } from '../componentes/Botao';
 import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
@@ -115,6 +116,11 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     nome: 'AvisoAnunciado',
     descricao: 'Informação que é anunciada mesmo quando a tela já abre com ela, sem mover o foco.',
     exemplo: <AvisoAnunciado texto="Conta criada. Entre para continuar." />,
+  },
+  {
+    nome: 'AvisoDeNovaVersao',
+    descricao: 'Versão nova do app instalado, no topo da página. Nada recarrega sem ela pedir.',
+    exemplo: <AvisoDeNovaVersao aoAtualizar={() => {}} />,
   },
   {
     nome: 'Saudacao',

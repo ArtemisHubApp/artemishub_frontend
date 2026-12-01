@@ -48,6 +48,7 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `FalhaDeConexao` | `Aviso` de erro e botão "Tentar de novo" (ou outro `rotulo`, como "Verificar de novo"); `carregando` (com giro) ou `desabilitado` bloqueiam o botão e `ref` leva o foco ao aviso |
 | `EstruturaPublica` | moldura sem menu (entrar, criar conta, aviso, espera pela sessão): marca e `main` centrados |
 | `CampoDeSenha` | `Campo` com o olho ("Mostrar senha", `aria-pressed`), botão de 44 px dentro do campo; começa oculta, volta a ocultar no envio, sem correção do teclado; passe o `autocomplete` |
+| `AvisoDeNovaVersao` | versão nova do app instalado: `AvisoAnunciado` e o botão "Atualizar agora" (`contorno`), no topo da página, sem caixa; não move o foco nem recarrega sozinho |
 | `Saudacao` | linha acima do título do Início, 18 px em peso médio (500), cor `marca` |
 | `BotaoDeIcone` | botão só com ícone, 44 px, nome acessível em `rotulo`; usado no olho da senha e no lápis do nome |
 | `Dado` | rótulo e valor em leitura (`dt`/`dd`), com `acao` opcional ao lado; Nome e E-mail em Minha conta |
