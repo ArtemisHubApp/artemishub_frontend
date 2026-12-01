@@ -211,7 +211,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 
 ## Markdown nas respostas (frontend#18, 01/12)
 
-**Files:** Create: `src/dominio/{markdown,trechos}.ts`, `src/ui/componentes/{TextoFormatado,LinkExterno}.tsx`. Modify: `src/ui/componentes/Mensagem.tsx`, `src/dominio/links.ts`, catálogo e docs. Sem dependência nova: um leitor pequeno no domínio, montado com elementos do React.
+**Files:** Create: `src/dominio/{markdown,trechos,nomeDoLink}.ts`, `src/ui/componentes/{TextoFormatado,LinkExterno}.tsx`. Modify: `src/ui/componentes/Mensagem.tsx`, `src/dominio/links.ts`, catálogo e docs. Sem dependência nova: um leitor pequeno no domínio, montado com elementos do React.
 
 - [x] **Step 1: testes que falham:** o formato real das respostas dos agentes; citações e endereços que não são `https` literais; HTML e imagem como texto; texto da usuária literal; listas e títulos com os elementos certos; entradas hostis (50 mil repetições) em menos de 1 s.
 - [x] **Step 2: rodar** → FAIL. **Step 3: implementar**, com o corte da pontuação do endereço em tempo linear. **Step 4: rodar** tudo → passa.

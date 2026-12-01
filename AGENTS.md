@@ -65,7 +65,8 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 - Falha ao perguntar: relê a conversa antes de oferecer novo envio; sem conseguir reler, o envio fica bloqueado até
   "Verificar de novo".
 - Texto dela e dos agentes nunca vira HTML (sem `dangerouslySetInnerHTML`). O Markdown é lido só nas respostas da Artemis
-  (`dominio/markdown` e `dominio/trechos`; `dominio/links` separa endereços `https`). Regra nova nesses leitores precisa de
+  (`dominio/markdown` e `dominio/trechos`). Todo link passa por `urlSegura` (`dominio/links`), e o com nome também por
+  `julgarLink` (`dominio/nomeDoLink`). Regra nova nesses leitores precisa de
   teste com entrada longa e hostil, para não travar a tela.
 - Largura das telas logadas: uma regra só, na `Estrutura`. Tela não define largura máxima própria.
 - Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
