@@ -2,9 +2,6 @@ import { useId, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } f
 import { PERGUNTA_MAXIMA, podeEnviar, tamanhoDaPergunta } from '../../dominio/conversa';
 import { BotaoDeIcone } from './BotaoDeIcone';
 
-/** A partir daqui o contador aparece. */
-const PERTO_DO_LIMITE = 900;
-
 interface PropsDoCampoDePergunta {
   valor: string;
   aoMudar: (valor: string) => void;
@@ -24,9 +21,9 @@ interface PropsDoCampoDePergunta {
  */
 export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado, aviso, ref }: PropsDoCampoDePergunta) {
   const id = useId();
-  const caracteres = tamanhoDaPergunta(valor);
+  const mostrado = esperando ? '' : valor;
+  const caracteres = tamanhoDaPergunta(mostrado);
   const longa = caracteres > PERGUNTA_MAXIMA;
-  const contando = caracteres >= PERTO_DO_LIMITE && !esperando;
   const naoEnvia = esperando || bloqueado || !podeEnviar(valor);
 
   function enviar(evento?: FormEvent) {
@@ -43,7 +40,7 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
 
   return (
     <>
-      <form noValidate onSubmit={enviar} className="rodape-do-chat flex flex-col gap-1.5 bg-superficie px-3 pt-2 pb-2 sm:px-6">
+      <form noValidate onSubmit={enviar} className="rodape-do-chat flex flex-col gap-1.5 bg-superficie px-3 pt-2 pb-1.5 sm:px-6">
         {aviso}
         <label htmlFor={id} className="text-sm font-bold text-marca">
           Mensagem para a Artemis
@@ -58,23 +55,22 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
             ref={ref}
             id={id}
             rows={2}
-            value={esperando ? '' : valor}
+            value={mostrado}
             readOnly={esperando}
             placeholder="Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?"
             aria-invalid={longa || undefined}
-            aria-describedby={`${contando ? `${id}-contador ` : ''}${id}-privacidade`}
+            aria-describedby={`${id}-contador ${id}-privacidade`}
             onChange={(evento) => aoMudar(evento.target.value)}
             onKeyDown={aoTeclar}
             className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 basis-40 resize-none bg-transparent px-1.5 py-2.5 text-base leading-snug text-texto placeholder:text-sm focus-visible:outline-none sm:px-2"
           />
           <BotaoDeIcone rotulo="Enviar mensagem" icone="aviao" variante="enviar" carregando={esperando} disabled={naoEnvia} />
         </div>
-        {contando && (
-          <p id={`${id}-contador`} className={`self-end text-sm ${longa ? 'font-bold text-acao' : 'text-texto-suave'}`}>
-            {caracteres}/{PERGUNTA_MAXIMA}
-            <span className="sr-only"> caracteres</span>
-          </p>
-        )}
+        {/* Na parte fixa, para ela o ver enquanto escreve; pequeno, para ocupar pouco da leitura. */}
+        <p id={`${id}-contador`} className={`self-end text-xs leading-none ${longa ? 'font-bold text-acao' : 'text-texto-suave'}`}>
+          {caracteres}/{PERGUNTA_MAXIMA}
+          <span className="sr-only"> caracteres</span>
+        </p>
         {longa && (
           <p role="alert" className="text-sm font-bold text-acao">
             A pergunta passa de 1.000 caracteres.

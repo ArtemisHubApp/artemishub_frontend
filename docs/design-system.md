@@ -55,7 +55,7 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `Saudacao` | linha acima do título do Início, 18 px em peso médio (500), cor `marca` |
 | `BotaoDeIcone` | botão de ícone, 44 px, nome acessível em `rotulo`: olho da senha, lápis do nome, fechar. Variante `enviar` (redondo, vermelho, envia o formulário, com `carregando`); `texto` aparece ao lado a partir de `sm` |
 | `Mensagem` | uma fala, em texto puro, com o nome acima: `usuaria` (à direita, rosado) e `artemis` (à esquerda, creme); só endereços `https` viram link |
-| `CampoDePergunta` | rótulo visível, caixa com o campo e o botão redondo de enviar, `aviso` do envio, contador a partir de 900, privacidade abaixo; `esperando` e `bloqueado`. Renderiza dois blocos, para ficar fixo dentro do cartão |
+| `CampoDePergunta` | rótulo visível, caixa com o campo e o botão redondo de enviar, `aviso` do envio, contador sempre visível abaixo da caixa, privacidade em seguida; `esperando` e `bloqueado`. Renderiza dois blocos, para ficar fixo dentro do cartão |
 | `ListaDeConversas` | links das conversas (a aberta em destaque), "Carregar mais conversas", estados por `children` e "Nova conversa" abaixo |
 | `PainelLateral` | `dialog` modal à direita; fecha no botão, com Esc ou no fundo, e devolve o foco |
 | `Dado` | rótulo e valor em leitura (`dt`/`dd`), com `acao` opcional ao lado; Nome e E-mail em Minha conta |

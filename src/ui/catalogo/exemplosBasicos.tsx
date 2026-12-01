@@ -171,7 +171,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'CampoDePergunta',
-    descricao: 'Pergunta à Artemis: Enter envia, contador a partir de 900, esperando e bloqueado.',
+    descricao: 'Pergunta à Artemis: Enter envia, contador de 1.000 caracteres, esperando e bloqueado.',
     exemplo: (
       <div className="grid gap-6 sm:grid-cols-2">
         <CampoDePergunta valor="" aoMudar={() => {}} aoEnviar={() => {}} />

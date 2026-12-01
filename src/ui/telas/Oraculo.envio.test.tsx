@@ -146,13 +146,12 @@ describe('Oráculo: enviar', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Rede Artemis' })).toBeTruthy();
   });
 
-  it('1.000 caracteres e contador (a partir de 900): 1.001 não envia', async () => {
+  it('1.000 caracteres e contador sempre visível: 1.001 não envia', async () => {
     const { servidor } = await abrirOraculo();
     const escrever = (quantos: number) => fireEvent.change(campo(), { target: { value: 'a'.repeat(quantos) } });
-    escrever(899);
-    expect(screen.queryByText(/\/1000/)).toBeNull();
-    escrever(900);
-    expect(screen.getByText('900/1000')).toBeTruthy();
+    expect(screen.getByText('0/1000')).toBeTruthy();
+    escrever(12);
+    expect(screen.getByText('12/1000')).toBeTruthy();
     escrever(1001);
     expect(screen.getByText('1001/1000')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toBe('A pergunta passa de 1.000 caracteres.');

@@ -10,21 +10,15 @@ function renderizar(props: Partial<Parameters<typeof CampoDePergunta>[0]> = {}) 
 }
 
 describe('CampoDePergunta', () => {
-  it('Enter envia; Shift+Enter não; a privacidade descreve o campo, e o contador só perto do limite', () => {
+  it('Enter envia; Shift+Enter não; o contador e a privacidade descrevem o campo', () => {
     const { aoEnviar, campo } = renderizar();
     const descricao = () => (campo.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent);
     fireEvent.keyDown(campo, { key: 'Enter', shiftKey: true });
     expect(aoEnviar).not.toHaveBeenCalled();
     fireEvent.keyDown(campo, { key: 'Enter' });
     expect(aoEnviar).toHaveBeenCalledOnce();
-    expect(descricao()).toEqual([expect.stringContaining('Cuide da sua privacidade')]);
+    expect(descricao()).toEqual(['2/1000 caracteres', expect.stringContaining('Cuide da sua privacidade')]);
     expect(screen.getByText('Mensagem para a Artemis').className).not.toContain('sr-only');
-  });
-
-  it('perto do limite, o contador também descreve o campo', () => {
-    const { campo } = renderizar({ valor: 'a'.repeat(950) });
-    const ids = (campo.getAttribute('aria-describedby') ?? '').split(' ');
-    expect(ids.map((id) => document.getElementById(id)?.textContent)[0]).toBe('950/1000 caracteres');
   });
 
   it.each([
@@ -43,6 +37,7 @@ describe('CampoDePergunta', () => {
   it('esperando, o campo fica vazio, só de leitura, e o botão carregando', () => {
     const { campo, botao } = renderizar({ esperando: true });
     expect(campo.value).toBe('');
+    expect(screen.getByText('0/1000')).toBeTruthy();
     expect(campo.readOnly).toBe(true);
     expect(botao.getAttribute('aria-busy')).toBe('true');
   });
