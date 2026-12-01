@@ -26,14 +26,36 @@ describe('Oráculo: enviar', () => {
     expect(screen.getByRole('main').textContent).not.toMatch(/online|microfone|em construção/i);
   });
 
-  it('numa conversa guardada, o título e a descrição continuam no topo, sem as boas-vindas', async () => {
-    await abrirOraculo(`/oraculo/${CONVERSA.id}`, { [ABRIR]: detalhe([pergunta('Oi'), respostaDaArtemis('Olá')]) });
+  /** O topo (sobretítulo, título e descrição) está só para o leitor de tela? */
+  const topoEscondido = () => screen.getByRole('heading', { level: 1, name: 'Oráculo de Carreira' }).closest('.sr-only') !== null;
+  const comMensagens = { [ABRIR]: detalhe([pergunta('Oi'), respostaDaArtemis('Olá')]) };
+
+  it.each([
+    [375, true],
+    [1023, true],
+    [1024, false],
+  ])('com %i px, numa conversa com mensagens o topo fica só para o leitor de tela: %s', async (largura, escondido) => {
+    definirLargura(largura);
+    await abrirOraculo(`/oraculo/${CONVERSA.id}`, comMensagens);
     await waitFor(() => expect(mensagens()).toHaveLength(2));
-    const titulo = screen.getByRole('heading', { level: 1, name: 'Oráculo de Carreira' });
-    expect(titulo.className).not.toContain('sr-only');
-    expect(screen.getByText('Mentoria com IA')).toBeTruthy();
-    expect(screen.getByText(/Descubra quanto o mercado paga/)).toBeTruthy();
+    expect(topoEscondido()).toBe(escondido);
+    for (const texto of ['Mentoria com IA', /Descubra quanto o mercado paga/]) {
+      expect(screen.getByText(texto).closest('.sr-only') !== null).toBe(escondido);
+    }
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.queryByText(BOAS_VINDAS)).toBeNull();
+  });
+
+  it('no celular, o topo aparece na conversa vazia e sai na primeira pergunta, sem trocar o h1', async () => {
+    const resposta = adiado();
+    await abrirOraculo('/oraculo', { [PERGUNTAR]: () => resposta.promessa });
+    const titulo = screen.getByRole('heading', { level: 1, name: 'Oráculo de Carreira' });
+    expect(topoEscondido()).toBe(false);
+    await userEvent.type(campo(), 'Oi{Enter}');
+    await screen.findByText(ESPERA);
+    expect(topoEscondido()).toBe(true);
+    // O mesmo elemento: se o foco estiver nele, não se perde.
+    expect(screen.getByRole('heading', { level: 1 })).toBe(titulo);
   });
 
   it('primeiro envio cria a conversa e depois pergunta, um pedido de cada', async () => {

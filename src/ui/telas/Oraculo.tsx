@@ -31,6 +31,9 @@ export function Oraculo() {
     };
   }, [chave]);
 
+  /** Abaixo de 1024 px, começada a conversa, o topo cede o lugar a ela e fica só para o leitor de tela. */
+  const semTopo = !telaLarga && (conversa.mensagens.length > 0 || conversa.pendente !== undefined);
+
   function enviar() {
     void conversa.enviar((criada) => {
       if (naTela.current !== NOVA) return;
@@ -41,11 +44,14 @@ export function Oraculo() {
 
   return (
     <div className="flex flex-1 flex-col gap-4 sm:gap-7">
-      <TituloDeSecao
-        sobretitulo="Mentoria com IA"
-        titulo="Oráculo de Carreira"
-        descricao="Descubra quanto o mercado paga, conheça seus direitos e chegue mais preparada à sua próxima conversa."
-      />
+      {/* Escondido por classe, não trocado: o h1 continua o mesmo, com o foco que tiver. */}
+      <div className={semTopo ? 'sr-only' : undefined}>
+        <TituloDeSecao
+          sobretitulo="Mentoria com IA"
+          titulo="Oráculo de Carreira"
+          descricao="Descubra quanto o mercado paga, conheça seus direitos e chegue mais preparada à sua próxima conversa."
+        />
+      </div>
       <div className="flex flex-1 flex-col gap-5 lg:flex-row lg:items-start">
         <CartaoDaConversa
           id={id}
