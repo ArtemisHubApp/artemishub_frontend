@@ -36,13 +36,15 @@ export function Botao({ variante = 'primario', carregando = false, disabled, typ
 interface PropsDoBotaoLink {
   para: string;
   variante?: VarianteDoBotao;
+  /** Além de navegar (fechar o painel em que o link está, por exemplo). */
+  aoClicar?: () => void;
   children: ReactNode;
 }
 
 /** Navegação com a aparência de botão: é um link, para o leitor de tela e o "abrir em nova aba". */
-export function BotaoLink({ para, variante = 'primario', children }: PropsDoBotaoLink) {
+export function BotaoLink({ para, variante = 'primario', aoClicar, children }: PropsDoBotaoLink) {
   return (
-    <Link to={para} className={classesDoBotao(variante)}>
+    <Link to={para} onClick={aoClicar} className={classesDoBotao(variante)}>
       {children}
     </Link>
   );

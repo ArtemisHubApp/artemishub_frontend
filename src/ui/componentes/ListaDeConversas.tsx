@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { Conversa } from '../../dominio/conversa';
-import { Botao } from './Botao';
+import { Botao, BotaoLink } from './Botao';
 
 interface PropsDaLista {
   conversas: readonly Conversa[];
@@ -13,12 +13,12 @@ interface PropsDaLista {
   temMais?: boolean;
   carregandoMais?: boolean;
   aoCarregarMais: () => void;
+  /** Estados da lista (carregando, falha, vazia), antes de "Nova conversa". */
+  children?: ReactNode;
 }
 
-const ITEM = 'flex min-h-11 items-center rounded-campo px-3 py-2 [overflow-wrap:anywhere]';
-
-/** Links para "Nova conversa" e para cada conversa, e o botão da página seguinte. */
-export function ListaDeConversas({ conversas, atual, caminho, aoEscolher, temMais, carregandoMais, aoCarregarMais }: PropsDaLista) {
+/** Os links das conversas, o botão da página seguinte e, abaixo, "Nova conversa". */
+export function ListaDeConversas({ conversas, atual, caminho, aoEscolher, temMais, carregandoMais, aoCarregarMais, children }: PropsDaLista) {
   const lista = useRef<HTMLUListElement>(null);
   /** Quantas havia quando ela pediu mais: o foco vai para a primeira que chegar. */
   const pedidas = useRef<number>(null);
@@ -35,29 +35,32 @@ export function ListaDeConversas({ conversas, atual, caminho, aoEscolher, temMai
   }
 
   return (
-    <div className="flex w-full flex-col gap-2">
-      <Link to={caminho()} onClick={aoEscolher} className={`${ITEM} border border-borda-acao font-bold text-acao hover:bg-superficie-suave`}>
-        Nova conversa
-      </Link>
-      <ul ref={lista} className="flex flex-col gap-1">
-        {conversas.map((conversa) => (
-          <li key={conversa.id}>
-            <Link
-              to={caminho(conversa.id)}
-              onClick={aoEscolher}
-              aria-current={conversa.id === atual ? 'page' : undefined}
-              className={`${ITEM} ${conversa.id === atual ? 'bg-destaque font-bold text-marca' : 'text-texto hover:bg-superficie-suave'}`}
-            >
-              {conversa.titulo ?? 'Conversa sem pergunta'}
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <div className="flex w-full flex-col gap-3">
+      {conversas.length > 0 && (
+        <ul ref={lista} className="flex flex-col gap-1">
+          {conversas.map((conversa) => (
+            <li key={conversa.id}>
+              <Link
+                to={caminho(conversa.id)}
+                onClick={aoEscolher}
+                aria-current={conversa.id === atual ? 'page' : undefined}
+                className={`flex min-h-12 items-center rounded-campo px-3.5 py-2.5 text-sm font-medium wrap-anywhere text-marca ${conversa.id === atual ? 'bg-destaque' : 'hover:bg-superficie-suave'}`}
+              >
+                {conversa.titulo ?? 'Conversa sem pergunta'}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {temMais && (
-        <Botao variante="suave" carregando={carregandoMais} onClick={carregarMais}>
+        <Botao variante="contorno" carregando={carregandoMais} onClick={carregarMais}>
           Carregar mais conversas
         </Botao>
       )}
+      {children}
+      <BotaoLink para={caminho()} variante="suave" aoClicar={aoEscolher}>
+        Nova conversa
+      </BotaoLink>
     </div>
   );
 }

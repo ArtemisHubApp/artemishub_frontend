@@ -9,6 +9,7 @@ import {
 import { definirLargura } from '../../testes/largura';
 import { adiado, responder } from '../../testes/servidorFalso';
 
+const FRASE = 'Você não precisa soar “perfeita”. Precisa soar dona do que fez.';
 const botaoDoPainel = () => screen.getByRole('button', { name: 'Suas conversas' });
 const nomesDosLinks = (onde: HTMLElement) => within(onde).queryAllByRole('link').map((link) => link.textContent);
 const listaLateral = () => screen.getByRole('region', { name: 'Suas conversas' });
@@ -22,6 +23,7 @@ describe('Oráculo: suas conversas', () => {
     // Sem abrir o painel, a lista nem é pedida.
     expect(servidor.quantos('GET /v1/conversas')).toBe(0);
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText(FRASE)).toBeNull();
     const usuaria = userEvent.setup();
 
     await usuaria.click(botaoDoPainel());
@@ -48,10 +50,11 @@ describe('Oráculo: suas conversas', () => {
     definirLargura(1440);
     await abrirOraculo(`/oraculo/${CONVERSA.id}`, { 'GET /v1/conversas': pagina([CONVERSA, { ...SEGUNDA, titulo: null }]) });
     const lista = listaLateral();
-    await waitFor(() => expect(nomesDosLinks(lista)).toEqual(['Nova conversa', 'Salário em SP', 'Conversa sem pergunta']));
+    await waitFor(() => expect(nomesDosLinks(lista)).toEqual(['Salário em SP', 'Conversa sem pergunta', 'Nova conversa']));
     expect(within(lista).getByRole('link', { name: 'Salário em SP' }).getAttribute('aria-current')).toBe('page');
     expect(screen.queryByRole('button', { name: 'Suas conversas' })).toBeNull();
     expect(within(lista).queryAllByRole('button')).toEqual([]);
+    expect(screen.getByText(FRASE)).toBeTruthy();
   });
 
   it('carregar mais conversas: sem repetir, e o foco vai para a primeira que chegou', async () => {
@@ -66,7 +69,7 @@ describe('Oráculo: suas conversas', () => {
     await userEvent.dblClick(mais);
     expect(servidor.quantos('GET /v1/conversas?cursor=c1')).toBe(1);
     await act(async () => resto.resolver({ status: 200, corpo: { itens: [SEGUNDA, terceira], proximo: null } }));
-    await waitFor(() => expect(nomesDosLinks(listaLateral())).toEqual(['Nova conversa', 'Salário em SP', 'Licença', 'Negociação']));
+    await waitFor(() => expect(nomesDosLinks(listaLateral())).toEqual(['Salário em SP', 'Licença', 'Negociação', 'Nova conversa']));
     expect(screen.queryByRole('button', { name: 'Carregar mais conversas' })).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Negociação' }));
   });
@@ -83,7 +86,7 @@ describe('Oráculo: suas conversas', () => {
     await screen.findByRole('link', { name: 'Licença' });
     servidor.rotas['GET /v1/conversas'] = pagina([SEGUNDA], 'c2');
     await userEvent.type(campo(), 'Oi{Enter}');
-    await waitFor(() => expect(nomesDosLinks(listaLateral())).toEqual(['Nova conversa', 'Licença', 'Salário em SP']));
+    await waitFor(() => expect(nomesDosLinks(listaLateral())).toEqual(['Licença', 'Salário em SP', 'Nova conversa']));
     expect(screen.queryByRole('button', { name: 'Carregar mais conversas' })).toBeNull();
   });
 

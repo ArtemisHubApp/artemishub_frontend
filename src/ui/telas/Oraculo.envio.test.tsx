@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import {
-  abrirOraculo, ABRIR, botaoEnviar, campo, CONVERSA, detalhe, ESPERA, gravando, historico, mensagens, pagina, pergunta, PERGUNTAR,
+  abrirOraculo, ABRIR, BOAS_VINDAS, botaoEnviar, campo, CONVERSA, detalhe, ESPERA, gravando, historico, mensagens, pagina, pergunta, PERGUNTAR,
   respondida, respostaDaArtemis, SEGUNDA, caminhoDa,
 } from '../../testes/conversas';
 import { definirLargura } from '../../testes/largura';
@@ -16,9 +16,24 @@ describe('Oráculo: enviar', () => {
     expect(screen.getByText(/Descubra quanto o mercado paga, conheça seus direitos/)).toBeTruthy();
     expect(campo().placeholder).toBe('Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?');
     expect(screen.getByText(/Cuide da sua privacidade: não compartilhe nome completo, CPF/)).toBeTruthy();
-    const botoes = within(screen.getByRole('main')).getAllByRole('button').map((botao) => botao.textContent);
-    expect(botoes).toEqual(['Suas conversas', 'Enviar']);
+    const cartao = screen.getByRole('region', { name: 'Conversa com a Artemis' });
+    const botoes = within(screen.getByRole('main')).getAllByRole('button');
+    expect(botoes).toEqual([
+      within(cartao).getByRole('button', { name: 'Suas conversas' }),
+      within(cartao).getByRole('button', { name: 'Enviar mensagem' }),
+    ]);
+    expect(within(cartao).getByText(BOAS_VINDAS)).toBeTruthy();
     expect(screen.getByRole('main').textContent).not.toMatch(/online|microfone|em construção/i);
+  });
+
+  it('numa conversa guardada, o título e a descrição continuam no topo, sem as boas-vindas', async () => {
+    await abrirOraculo(`/oraculo/${CONVERSA.id}`, { [ABRIR]: detalhe([pergunta('Oi'), respostaDaArtemis('Olá')]) });
+    await waitFor(() => expect(mensagens()).toHaveLength(2));
+    const titulo = screen.getByRole('heading', { level: 1, name: 'Oráculo de Carreira' });
+    expect(titulo.className).not.toContain('sr-only');
+    expect(screen.getByText('Mentoria com IA')).toBeTruthy();
+    expect(screen.getByText(/Descubra quanto o mercado paga/)).toBeTruthy();
+    expect(screen.queryByText(BOAS_VINDAS)).toBeNull();
   });
 
   it('primeiro envio cria a conversa e depois pergunta, um pedido de cada', async () => {
@@ -131,16 +146,20 @@ describe('Oráculo: enviar', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Rede Artemis' })).toBeTruthy();
   });
 
-  it('1.000 caracteres e contador: 1.001 não envia', async () => {
+  it('1.000 caracteres e contador (a partir de 900): 1.001 não envia', async () => {
     const { servidor } = await abrirOraculo();
-    expect(screen.getByText('0/1000')).toBeTruthy();
-    fireEvent.change(campo(), { target: { value: 'a'.repeat(1001) } });
+    const escrever = (quantos: number) => fireEvent.change(campo(), { target: { value: 'a'.repeat(quantos) } });
+    escrever(899);
+    expect(screen.queryByText(/\/1000/)).toBeNull();
+    escrever(900);
+    expect(screen.getByText('900/1000')).toBeTruthy();
+    escrever(1001);
     expect(screen.getByText('1001/1000')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toBe('A pergunta passa de 1.000 caracteres.');
     expect(botaoEnviar().disabled).toBe(true);
     fireEvent.keyDown(campo(), { key: 'Enter' });
     expect(servidor.quantos('POST /v1/conversas')).toBe(0);
-    fireEvent.change(campo(), { target: { value: 'a'.repeat(1000) } });
+    escrever(1000);
     expect(botaoEnviar().disabled).toBe(false);
     expect(screen.queryByRole('alert')).toBeNull();
   });

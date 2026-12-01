@@ -1,6 +1,9 @@
-import { useId, type FormEvent, type KeyboardEvent, type Ref } from 'react';
+import { useId, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { PERGUNTA_MAXIMA, podeEnviar, tamanhoDaPergunta } from '../../dominio/conversa';
-import { Botao } from './Botao';
+import { BotaoDeIcone } from './BotaoDeIcone';
+
+/** A partir daqui o contador aparece. */
+const PERTO_DO_LIMITE = 900;
 
 interface PropsDoCampoDePergunta {
   valor: string;
@@ -10,14 +13,20 @@ interface PropsDoCampoDePergunta {
   esperando?: boolean;
   /** Não dá para enviar agora; escrever continua liberado. */
   bloqueado?: boolean;
+  /** O que houve com o último envio, junto do campo. */
+  aviso?: ReactNode;
   ref?: Ref<HTMLTextAreaElement>;
 }
 
-/** O campo de pergunta à Artemis: Enter envia, Shift+Enter quebra a linha. */
-export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado, ref }: PropsDoCampoDePergunta) {
+/**
+ * O campo de pergunta à Artemis: Enter envia, Shift+Enter quebra a linha. São dois blocos, para o pai
+ * ser o cartão: o campo fica à vista ao rolar; o aviso de privacidade, não (comprimiria a leitura).
+ */
+export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado, aviso, ref }: PropsDoCampoDePergunta) {
   const id = useId();
   const caracteres = tamanhoDaPergunta(valor);
   const longa = caracteres > PERGUNTA_MAXIMA;
+  const contando = caracteres >= PERTO_DO_LIMITE && !esperando;
   const naoEnvia = esperando || bloqueado || !podeEnviar(valor);
 
   function enviar(evento?: FormEvent) {
@@ -33,43 +42,48 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
   }
 
   return (
-    <form noValidate onSubmit={enviar} className="flex w-full flex-col gap-2">
-      <label htmlFor={id} className="font-bold text-marca">
-        Mensagem para a Artemis
-      </label>
-      <textarea
-        ref={ref}
-        id={id}
-        rows={2}
-        value={esperando ? '' : valor}
-        readOnly={esperando}
-        placeholder="Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?"
-        aria-invalid={longa || undefined}
-        aria-describedby={`${id}-contador ${id}-privacidade`}
-        onChange={(evento) => aoMudar(evento.target.value)}
-        onKeyDown={aoTeclar}
-        className={
-          'field-sizing-content max-h-40 min-h-20 w-full resize-none rounded-campo border bg-superficie px-4 py-3 text-base text-texto ' +
-          (longa ? 'border-2 border-acao' : 'border-borda-campo')
-        }
-      />
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p id={`${id}-contador`} className={`text-sm ${longa ? 'font-bold text-acao' : 'text-texto-suave'}`}>
-          {caracteres}/{PERGUNTA_MAXIMA}
-          <span className="sr-only"> caracteres</span>
-        </p>
-        <Botao type="submit" carregando={esperando} disabled={naoEnvia}>
-          Enviar
-        </Botao>
-      </div>
-      {longa && (
-        <p role="alert" className="text-sm font-bold text-acao">
-          A pergunta passa de 1.000 caracteres.
-        </p>
-      )}
-      <p id={`${id}-privacidade`} className="text-xs text-texto-suave">
+    <>
+      <form noValidate onSubmit={enviar} className="rodape-do-chat flex flex-col gap-1.5 bg-superficie px-4 pt-2 pb-2 sm:px-6">
+        {aviso}
+        <label htmlFor={id} className="text-sm font-bold text-marca">
+          Mensagem para a Artemis
+        </label>
+        <div
+          className={
+            'flex items-end gap-2 rounded-campo bg-superficie p-1.5 has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-offset-2 ' +
+            (longa ? 'border-2 border-acao' : 'border border-borda-campo')
+          }
+        >
+          <textarea
+            ref={ref}
+            id={id}
+            rows={2}
+            value={esperando ? '' : valor}
+            readOnly={esperando}
+            placeholder="Ex.: sou analista de sistemas em SP e ganho R$ 7.500. Está justo?"
+            aria-invalid={longa || undefined}
+            aria-describedby={`${contando ? `${id}-contador ` : ''}${id}-privacidade`}
+            onChange={(evento) => aoMudar(evento.target.value)}
+            onKeyDown={aoTeclar}
+            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-base leading-snug text-texto focus-visible:outline-none"
+          />
+          <BotaoDeIcone rotulo="Enviar mensagem" icone="aviao" variante="enviar" carregando={esperando} disabled={naoEnvia} />
+        </div>
+        {contando && (
+          <p id={`${id}-contador`} className={`self-end text-sm ${longa ? 'font-bold text-acao' : 'text-texto-suave'}`}>
+            {caracteres}/{PERGUNTA_MAXIMA}
+            <span className="sr-only"> caracteres</span>
+          </p>
+        )}
+        {longa && (
+          <p role="alert" className="text-sm font-bold text-acao">
+            A pergunta passa de 1.000 caracteres.
+          </p>
+        )}
+      </form>
+      <p id={`${id}-privacidade`} className="px-4 pb-4 text-xs leading-relaxed text-texto-suave sm:px-6">
         Cuide da sua privacidade: não compartilhe nome completo, CPF, endereço ou outros dados que identifiquem você.
       </p>
-    </form>
+    </>
   );
 }

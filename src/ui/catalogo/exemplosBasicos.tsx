@@ -36,8 +36,13 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'BotaoDeIcone',
-    descricao: 'Botão só com ícone, de 44 px, com nome acessível. Não envia formulário.',
-    exemplo: <BotaoDeIcone rotulo="Editar nome" icone="lapis" />,
+    descricao: 'Botão de ícone, de 44 px, com nome acessível. Só a variante enviar envia formulário.',
+    exemplo: (
+      <div className="flex gap-3">
+        <BotaoDeIcone rotulo="Editar nome" icone="lapis" />
+        <BotaoDeIcone rotulo="Enviar" icone="aviao" variante="enviar" />
+      </div>
+    ),
   },
   {
     nome: 'Dado',
@@ -166,7 +171,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'CampoDePergunta',
-    descricao: 'Pergunta à Artemis: Enter envia, contador de 1.000 caracteres, esperando e bloqueado.',
+    descricao: 'Pergunta à Artemis: Enter envia, contador a partir de 900, esperando e bloqueado.',
     exemplo: (
       <div className="grid gap-6 sm:grid-cols-2">
         <CampoDePergunta valor="" aoMudar={() => {}} aoEnviar={() => {}} />

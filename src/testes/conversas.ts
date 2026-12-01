@@ -59,9 +59,11 @@ export async function abrirOraculo(caminho = '/oraculo', rotas: Parameters<typeo
 }
 
 export const campo = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Mensagem para a Artemis' });
-export const botaoEnviar = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Enviar' });
+export const botaoEnviar = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Enviar mensagem' });
 export const historico = () => screen.getByRole('log');
 /** Texto de cada mensagem mostrada, na ordem. */
 export const mensagens = () => within(historico()).queryAllByRole('listitem').map((item) => item.textContent);
+export const BOAS_VINDAS =
+  'Oi, eu sou a Artemis. O que você quer saber sobre salário na sua área ou sobre seus direitos no trabalho?';
 export const ESPERA = 'Artemis está consultando as fontes. Pode levar até um minuto.';
 export const OCUPADA = 'A Artemis ainda está respondendo sua pergunta anterior. Espere um pouco e envie de novo.';

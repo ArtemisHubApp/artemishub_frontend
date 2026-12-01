@@ -114,6 +114,7 @@
 @utility rodape-do-chat {
   @media (height >= 32rem) {
     position: sticky;
+    z-index: 1;
     bottom: calc(var(--spacing-navegacao) - 0.75rem + env(safe-area-inset-bottom));
 
     @media (width >= 64rem) {
