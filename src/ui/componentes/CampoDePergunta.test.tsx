@@ -41,4 +41,17 @@ describe('CampoDePergunta', () => {
     expect(campo.readOnly).toBe(true);
     expect(botao.getAttribute('aria-busy')).toBe('true');
   });
+
+  it('com um aviso depois da espera, a caixa em foco volta à vista (o aviso a empurra para baixo)', () => {
+    const rolar = vi.fn();
+    HTMLElement.prototype.scrollIntoView = rolar;
+    const props = { valor: 'Oi', aoMudar: () => {}, aoEnviar: () => {} };
+    const { rerender } = render(<CampoDePergunta {...props} esperando />);
+    screen.getByRole('textbox').focus();
+    rerender(<CampoDePergunta {...props} esperando aviso={<p>falhou</p>} />);
+    expect(rolar).not.toHaveBeenCalled();
+    rerender(<CampoDePergunta {...props} aviso={<p>falhou</p>} />);
+    expect(rolar).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' });
+    delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
+  });
 });

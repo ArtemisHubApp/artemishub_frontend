@@ -1,4 +1,4 @@
-import { useId, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useRef, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { PERGUNTA_MAXIMA, podeEnviar, tamanhoDaPergunta } from '../../dominio/conversa';
 import { BotaoDeIcone } from './BotaoDeIcone';
 
@@ -25,6 +25,13 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
   const caracteres = tamanhoDaPergunta(mostrado);
   const longa = caracteres > PERGUNTA_MAXIMA;
   const naoEnvia = esperando || bloqueado || !podeEnviar(valor);
+  const caixa = useRef<HTMLDivElement>(null);
+  const falhou = Boolean(aviso) && !esperando;
+
+  // Em tela baixa o campo não é fixo, e o aviso o empurra para trás da navegação: volta à vista.
+  useEffect(() => {
+    if (falhou && caixa.current?.contains(document.activeElement)) caixa.current.scrollIntoView?.({ block: 'nearest' });
+  }, [falhou]);
 
   function enviar(evento?: FormEvent) {
     evento?.preventDefault();
@@ -46,6 +53,7 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
           Mensagem para a Artemis
         </label>
         <div
+          ref={caixa}
           className={
             'flex flex-wrap items-end justify-end gap-2 rounded-campo bg-superficie p-1.5 has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-offset-2 ' +
             (longa ? 'border-2 border-acao' : 'border border-borda-campo')
