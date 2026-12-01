@@ -3,17 +3,24 @@ import { describe, expect, it } from 'vitest';
 import { Mensagem } from './Mensagem';
 
 describe('Mensagem', () => {
-  it('diz quem falou e mostra o texto como veio, com as quebras de linha', () => {
-    const { container } = render(<Mensagem autora="artemis" texto={'<b>um</b>\ndois'} />);
-    expect(screen.getByText('Artemis')).toBeTruthy();
-    expect(container.querySelector('p')?.textContent).toBe('<b>um</b>\ndois');
+  it('o texto da usuária aparece como foi digitado, com as quebras de linha', () => {
+    const digitado = '<b>um</b>\n**dois** [x](https://example.com)\n- três';
+    const { container } = render(<Mensagem autora="usuaria" texto={digitado} />);
+    expect(screen.getByText('Você')).toBeTruthy();
+    expect(container.querySelector('p')?.textContent).toBe(digitado);
     expect(container.querySelector('p')?.className).toContain('whitespace-pre-wrap');
-    expect(container.querySelector('b')).toBeNull();
+    expect(container.querySelector('b, strong, ul')).toBeNull();
+  });
+
+  it('a resposta da Artemis mostra o Markdown formatado', () => {
+    const { container } = render(<Mensagem autora="artemis" texto={'**Fontes**\n- RAIS'} />);
+    expect(screen.getByText('Artemis')).toBeTruthy();
+    expect(container.querySelector('strong')?.textContent).toBe('Fontes');
+    expect(screen.getByRole('listitem').textContent).toBe('RAIS');
   });
 
   it('endereço https é um link que abre em outra aba; os outros não são', () => {
     render(<Mensagem autora="usuaria" texto="https://example.com e javascript:alert(1)" />);
-    expect(screen.getByText('Você')).toBeTruthy();
     const link = screen.getByRole('link');
     expect(link.getAttribute('href')).toBe('https://example.com');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');

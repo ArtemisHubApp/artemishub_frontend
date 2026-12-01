@@ -11,11 +11,13 @@ import { Dado } from '../componentes/Dado';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Icone, NOMES_DOS_ICONES } from '../componentes/Icone';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
+import { LinkExterno } from '../componentes/LinkExterno';
 import { ListaDeConversas } from '../componentes/ListaDeConversas';
 import { Marca } from '../componentes/Marca';
 import { Mensagem } from '../componentes/Mensagem';
 import { ExemploDePainel } from './ExemploDePainel';
 import { Saudacao } from '../componentes/Saudacao';
+import { TextoFormatado } from '../componentes/TextoFormatado';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import type { ExemploDoCatalogo } from './tipos';
 
@@ -161,13 +163,27 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'Mensagem',
-    descricao: 'Uma fala da conversa, em texto puro, com as quebras de linha; só endereços https viram link.',
+    descricao: 'Uma fala da conversa: a da Artemis com o Markdown formatado, a da usuária como foi digitada.',
     exemplo: (
       <div className="flex flex-col gap-4">
         <Mensagem autora="usuaria" texto="Exemplo de pergunta." />
         <Mensagem autora="artemis" texto={'Exemplo de resposta.\nFonte: https://example.com/fonte'} />
       </div>
     ),
+  },
+  {
+    nome: 'TextoFormatado',
+    descricao: 'O Markdown das respostas: negrito, itálico, listas, títulos e links https. O resto fica como texto.',
+    exemplo: (
+      <TextoFormatado
+        texto={'## Título\nCom **negrito**, *itálico* e [um link](https://example.com).\n\n- um item\n- [FONTE 1]\n\n1. primeiro\n2. segundo'}
+      />
+    ),
+  },
+  {
+    nome: 'LinkExterno',
+    descricao: 'Link para fora do app, nas mensagens: abre em outra aba.',
+    exemplo: <LinkExterno endereco="https://example.com">https://example.com</LinkExterno>,
   },
   {
     nome: 'CampoDePergunta',
