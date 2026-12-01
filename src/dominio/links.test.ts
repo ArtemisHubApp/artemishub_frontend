@@ -28,3 +28,12 @@ describe('partesDoTexto', () => {
     expect(inteiro(texto)).toBe(texto);
   });
 });
+
+describe('partesDoTexto com entrada hostil', () => {
+  it.each(['*', '.', ')', ']', '('])('um endereço seguido de 50 mil "%s" termina depressa', (caractere) => {
+    const texto = `https://example.com/a${caractere.repeat(50_000)}`;
+    const inicio = performance.now();
+    expect(inteiro(texto)).toBe(texto);
+    expect(performance.now() - inicio).toBeLessThan(500);
+  });
+});

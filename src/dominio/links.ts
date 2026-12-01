@@ -5,16 +5,19 @@ export interface ParteDoTexto {
 }
 
 const ENDERECO_HTTPS = /(https:\/\/[^\s<>"'`]+)/g;
-const PONTUACAO_NO_FIM = /[.,;:!?\]}*_]$/;
+const PONTUACAO_NO_FIM = /[.,;:!?\]}*_]/;
 
 /** A pontuação da frase, e o parêntese que não abriu dentro do endereço, não fazem parte dele. */
 function semSobra(endereco: string): string {
-  let atual = endereco;
-  for (;;) {
-    const sobraParentese = atual.endsWith(')') && atual.split('(').length < atual.split(')').length;
-    if (!sobraParentese && !PONTUACAO_NO_FIM.test(atual)) return atual;
-    atual = atual.slice(0, -1);
+  // Conta os parênteses uma vez só: recontar a cada corte travaria a tela num endereço longo.
+  let sobrando = endereco.split(')').length - endereco.split('(').length;
+  let fim = endereco.length;
+  for (; fim > 0; fim -= 1) {
+    const ultimo = endereco.charAt(fim - 1);
+    if (ultimo === ')' && sobrando > 0) sobrando -= 1;
+    else if (!PONTUACAO_NO_FIM.test(ultimo)) break;
   }
+  return endereco.slice(0, fim);
 }
 
 /** Divide o texto em trechos comuns e endereços https; nada mais vira link. */
