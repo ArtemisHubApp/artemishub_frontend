@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { montar } from './montar';
 import { conta, responder, servidorFalso, USUARIA, type RespostaFalsa } from './servidorFalso';
 
@@ -53,6 +53,8 @@ export async function abrirOraculo(caminho = '/oraculo', rotas: Parameters<typeo
   });
   const tela = montar(caminho);
   await screen.findByRole('heading', { level: 1, name: 'Oráculo de Carreira' });
+  // Os efeitos rodam depois de a tela aparecer: sem isso, o teste pode digitar antes de ela escutar.
+  await act(async () => {});
   return { ...tela, servidor };
 }
 
