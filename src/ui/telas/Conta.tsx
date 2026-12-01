@@ -35,7 +35,7 @@ export function Conta() {
 
   if (!usuaria) return null;
   return (
-    <div className="flex max-w-180 flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <TituloDeSecao titulo="Minha conta" />
       <Cartao>
         <h2 className="text-lg font-bold">Perfil</h2>

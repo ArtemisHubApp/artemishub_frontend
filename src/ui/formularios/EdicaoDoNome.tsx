@@ -71,7 +71,7 @@ export function EdicaoDoNome({ usuaria, salvando, aoFechar }: PropsDaEdicao) {
 
   return (
     <form ref={formulario} noValidate onSubmit={aoEnviar} onKeyDown={aoTeclar} className="flex w-full flex-col items-start gap-4">
-      <div className="w-full">
+      <div className="w-full max-w-md">
         <Campo
           rotulo={ROTULO_DO_NOME}
           dica={DICA_DO_NOME}
