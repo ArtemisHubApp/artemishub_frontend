@@ -32,7 +32,8 @@ export function EnvioDeCurriculo({ envio, passo, mensagemDeGuardado, vincular, b
     // Na conferência, quem cuida do foco é o painel.
     if (passo.tipo === 'conferir' || document.activeElement instanceof HTMLTextAreaElement) return;
     bloco.current?.focus();
-    bloco.current?.scrollIntoView?.({ block: 'nearest' });
+    // O cartão de escolha é lido do começo (limites e finalidade antes dos botões).
+    bloco.current?.scrollIntoView?.({ block: passo.tipo === 'escolher' ? 'start' : 'nearest' });
   }, [passo.tipo]);
 
   const escolher = (rotulo: string) => (

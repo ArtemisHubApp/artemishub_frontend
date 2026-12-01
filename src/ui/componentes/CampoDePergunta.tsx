@@ -75,7 +75,7 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
             aria-describedby={`${id}-contador ${id}-privacidade`}
             onChange={(evento) => aoMudar(evento.target.value)}
             onKeyDown={aoTeclar}
-            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 basis-32 resize-none bg-transparent px-1.5 py-2.5 text-base leading-snug text-texto placeholder:text-sm focus-visible:outline-none sm:px-2"
+            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 basis-40 resize-none bg-transparent px-1.5 py-2.5 text-base leading-snug text-texto placeholder:text-sm focus-visible:outline-none sm:px-2"
           />
           {anexo && <BotaoDeIcone rotulo="Anexar currículo" icone="clipe" disabled={!anexo.aoAnexar} onClick={anexo.aoAnexar} />}
           <BotaoDeIcone rotulo="Enviar mensagem" icone="aviao" variante="enviar" carregando={esperando} disabled={naoEnvia} />

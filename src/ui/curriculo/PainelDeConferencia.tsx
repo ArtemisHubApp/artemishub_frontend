@@ -63,7 +63,7 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-superficie p-0 text-texto backdrop:bg-marca-escura/50 sm:m-auto sm:h-fit sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-cartao"
     >
       <div className="flex flex-col gap-4 px-seguro pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <h2 id={id} ref={titulo} tabIndex={-1} className="font-titulo text-3xl text-acao">
+        <h2 id={id} ref={titulo} tabIndex={-1} className="font-titulo text-3xl text-acao outline-none">
           Confira o texto
         </h2>
         <p>Corrija o que foi lido errado. Nada foi guardado ainda.</p>
