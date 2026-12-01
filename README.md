@@ -56,7 +56,11 @@ A API é procurada em `http://127.0.0.1:8000`. Para outro endereço:
 ARTEMIS_API_URL=http://127.0.0.1:9000 npm run dev
 ```
 
-A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda o token. Se não der para falar com a API ao entrar, ela continua na tela, com o e-mail digitado, o motivo e o botão "Verificar de novo", porque o cookie pode ter sido gravado. Se o cookie for de outra conta que não a do e-mail digitado, o app avisa em vez de abri-la. Cada pedido espera até 15 s; enquanto um login, cadastro ou saída não volta, os outros envios ficam bloqueados. Telas: `/entrar`, `/criar-conta`, `/privacidade` (pública), `/alvos` (Início, para onde vai depois do login), `/oraculo`, `/conta` (Minha conta, pelo avatar: nome e e-mail em leitura, lápis para trocar o nome, e Sair) e as abas em breve. Apagar conversas ou a conta ainda não existe.
+A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda o token. Se não der para falar com a API ao entrar, ela continua na tela, com o e-mail digitado, o motivo e o botão "Verificar de novo", porque o cookie pode ter sido gravado. Se o cookie for de outra conta que não a do e-mail digitado, o app avisa em vez de abri-la. Cada pedido espera até 15 s; enquanto um login, cadastro ou saída não volta, os outros envios ficam bloqueados. Telas: `/entrar`, `/criar-conta`, `/privacidade` (pública), `/alvos` (Início, para onde vai depois do login), `/oraculo` e `/oraculo/:id` (o Oráculo de Carreira), `/conta` (Minha conta, pelo avatar: nome e e-mail em leitura, lápis para trocar o nome, e Sair) e as abas em breve. Apagar conversas ou a conta ainda não existe.
+
+### Oráculo de Carreira
+
+A conversa é criada no primeiro envio. A pergunta (até 1.000 caracteres) espera até 75 s; se a conexão falhar, o app relê a conversa antes de oferecer novo envio, para não duplicar a pergunta. Antes de enviar e depois de ler, confere se o cookie ainda é da conta da tela (outra aba pode ter trocado). O texto digitado fica só na memória e volta se a sessão vencer e a mesma conta entrar de novo. Para testar as falhas com os agentes simulados, ponha `#lento` ou `#erro` na pergunta.
 
 ### Comandos
 

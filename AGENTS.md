@@ -51,8 +51,21 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 - Só uma operação que grava o cookie por vez (login, cadastro com login automático ou saída): a sessão ignora a segunda e expõe
   `enviando`, que bloqueia os envios. Sem isso, a tela pode mostrar uma conta com o cookie de outra. Operação nova que grave o
   cookie passa por `umaPorVez`.
-- Antes do `PATCH` do nome, o app lê `GET /v1/conta` e não envia se a conta mudou. A troca de nome entra na fila do cookie (Sair
-  espera por ela). As outras operações ainda não conferem a conta: várias abas ficam para a Task 5.
+- Várias abas: o cookie é um só. `conferirConta` (sessão) lê `GET /v1/conta` e, se a conta mudou, a tela passa a mostrar a de
+  agora, com aviso. Usam-no: a troca de nome e o Sair (antes), a criação de conversa e a pergunta (antes), a resposta da pergunta e as leituras de
+  conversas (depois, por `naContaDaTela`) e a volta à aba ou janela (`useContaDaAba`). Rota nova que mostre ou grave dado da
+  conta passa por ele. A troca de nome entra na fila do cookie (Sair e Entrar esperam por ela). Sair sem conseguir conferir
+  segue: quem pede para sair não fica presa.
+- Conversa nova confere a conta antes de criar e de novo antes de perguntar: se o cookie trocar no meio, o texto não é gravado
+  em outra conta (pode sobrar uma conversa vazia).
+- O estado do Oráculo vive em `src/aplicacao/oraculo`: `OraculoProvider` (acima das rotas: a porta e os rascunhos, só na
+  memória) e `ConversasDaConta` (por conta: conversas abertas e a lista; a espera continua se ela for a outra tela).
+- Pergunta que saiu sem desfecho fica anotada junto do rascunho: se a sessão vencer, o histórico lido depois diz se foi
+  gravada, e o texto não volta ao campo. Com ela no ar, o aviso de conta trocada diz que pode ter sido gravada.
+- Falha ao perguntar: relê a conversa antes de oferecer novo envio; sem conseguir reler, o envio fica bloqueado até
+  "Verificar de novo".
+- Texto dela e dos agentes nunca vira HTML (`dominio/links` só separa endereços `https`).
+- Largura das telas logadas: uma regra só, na `Estrutura`. Tela não define largura máxima própria.
 - Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
   Se a resposta vier de outra conta (cookie trocado em outra aba), a sessão é relida, a tela mostra a conta de agora e avisa.
 - A tela mostra o que o cookie diz: sem resposta no login (ou se desfazer o login falhar), confere `GET /v1/conta`.
@@ -64,7 +77,7 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   o nome.
 - Login sem resposta só abre a conta se o e-mail do cookie for o enviado (`mesmoEmail`). Se for outro, fica a dúvida, sem
   mostrar de quem é; só o "Verificar de novo" abre o que o cookie diz.
-- Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. Uma resposta lenta de propósito (a pergunta à
-  Artemis) precisa de um prazo próprio.
+- Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. A pergunta à Artemis tem prazo próprio de
+  75 s (o backend desiste dos agentes em 60 s).
 - Dados de teste só com `@example.com`. Nada de token, e-mail ou mensagem no console.
 - Versões das dependências fixas no `package.json`, sem `^` nem `~`.

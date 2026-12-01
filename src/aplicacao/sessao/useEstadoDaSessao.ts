@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ContaCriadaSemSessao, ErroApi, SaidaEmAndamento } from '../erros';
+import { ContaCriadaSemSessao, ContaTrocada, ErroApi, SaidaEmAndamento } from '../erros';
 import { abridorDeSessao } from './abridorDeSessao';
+import { conferenteDeConta } from './conferenteDeConta';
 import { comDuvida, semCulparConexao, type Estado } from './estado';
 import type { DadosDeCadastro, PortaSessao } from './PortaSessao';
 import { renomeadorDeConta } from './renomeadorDeConta';
@@ -9,10 +10,13 @@ export function useEstadoDaSessao(porta: PortaSessao) {
   const [estado, setEstado] = useState<Estado>({ fase: 'carregando' });
   /** Cada mudança de sessão ganha um número; resposta de um número antigo é ignorada. */
   const ultima = useRef(0);
-  /** A operação que grava o cookie, enquanto não volta. */
+  /** Há um login, cadastro ou saída em andamento, ou esperando a vez. */
+  const emEnvio = useRef(false);
+  /** O que está gravando o cookie, enquanto não volta. */
   const gravandoCookie = useRef<Promise<void> | null>(null);
   const [enviando, setEnviando] = useState(false);
   const saida = useRef<Promise<void> | null>(null);
+  const perguntasNoAr = useRef(0);
   /** Troca de nome sem resposta, marcada com a conta dela para não valer para a próxima. */
   const salvamento = useRef<{ conta: string; resultado: Promise<string> } | null>(null);
   const [contaSalvando, setContaSalvando] = useState<string | null>(null);
@@ -46,23 +50,28 @@ export function useEstadoDaSessao(porta: PortaSessao) {
 
   const acoes = useMemo(() => {
     const abrir = abridorDeSessao(porta, setEstado);
-    const salvarNome = renomeadorDeConta(porta, setEstado, () => saida.current !== null);
+    const conferirConta = conferenteDeConta(porta, setEstado, () => perguntasNoAr.current > 0);
+    const salvarNome = renomeadorDeConta(porta, setEstado, () => saida.current !== null, conferirConta);
 
     /*
      * Login, cadastro e saída gravam o cookie: um de cada vez, senão a resposta atrasada de um deixaria
-     * o cookie de uma conta com a tela de outra. O segundo pedido é ignorado.
+     * o cookie de uma conta com a tela de outra. O segundo pedido é ignorado; uma troca de nome ainda no
+     * ar é esperada (a sessão pode ter vencido por outra rota com ela pendente).
      */
     async function umaPorVez(operacao: () => Promise<void>): Promise<void> {
-      if (gravandoCookie.current) return;
+      if (emEnvio.current) return;
+      emEnvio.current = true;
+      setEnviando(true);
       // Uma verificação ainda sem resposta deixa de valer.
       ultima.current += 1;
-      const execucao = operacao();
-      gravandoCookie.current = execucao.catch(() => {});
-      setEnviando(true);
       try {
+        while (gravandoCookie.current) await gravandoCookie.current;
+        const execucao = operacao();
+        gravandoCookie.current = execucao.catch(() => {});
         await execucao;
       } finally {
         gravandoCookie.current = null;
+        emEnvio.current = false;
         setEnviando(false);
       }
     }
@@ -98,13 +107,27 @@ export function useEstadoDaSessao(porta: PortaSessao) {
           const entrou = esperando && (await abrir(dados.email, dados.senha, aindaEsperando).catch(() => false));
           if (!entrou) throw new ContaCriadaSemSessao();
         }),
+      /** Falha se o cookie já é de outra conta (outra aba); a tela passa a mostrar a de agora. */
+      conferirConta,
+      /** Uma pergunta saiu: se a conta mudar antes do fim, ela pode ter sido gravada na anterior. */
+      perguntaNoAr(): () => void {
+        perguntasNoAr.current += 1;
+        return () => {
+          perguntasNoAr.current -= 1;
+        };
+      },
       /** Só limpa quando a API confirma: o cookie é dela, e fingir que saiu deixaria a conta aberta. */
-      sair(): Promise<void> {
+      sair(conta: string): Promise<void> {
         // Quem pedir de novo recebe o mesmo resultado, com um pedido só.
         saida.current ??= (async () => {
           // Depois do login pendente, para o cookie dele não chegar depois da saída.
           while (gravandoCookie.current) await gravandoCookie.current;
           await umaPorVez(async () => {
+            // Sair com o cookie de outra conta derrubaria a sessão dela. Sem conseguir conferir, sai:
+            // quem pede para sair não pode ficar presa.
+            await conferirConta(conta).catch((erro: unknown) => {
+              if (erro instanceof ContaTrocada) throw erro;
+            });
             await porta.sair();
             ultima.current += 1;
             setEstado({ fase: 'anonima', motivo: 'saiu' });

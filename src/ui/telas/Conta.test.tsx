@@ -67,7 +67,7 @@ describe('Minha conta', () => {
     const usuaria = userEvent.setup();
     await usuaria.dblClick(botaoSair());
     await act(async () => {
-      void sessao().sair();
+      void sessao().sair(USUARIA.id);
     });
     expect(servidor.quantos('POST /v1/auth/sair')).toBe(1);
     expect(botaoSair().getAttribute('aria-busy')).toBe('true');

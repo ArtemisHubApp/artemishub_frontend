@@ -9,10 +9,15 @@ interface Opcoes {
   corpo?: unknown;
   signal?: AbortSignal;
   semCorpo?: boolean;
+  prazo?: number;
 }
 
 /** Depois disso o pedido é abandonado e conta como falta de resposta. */
 const PRAZO_EM_MS = 15_000;
+/** A Artemis pode levar até um minuto para responder (o backend desiste dos agentes em 60 s). */
+const PRAZO_DA_PERGUNTA_EM_MS = 75_000;
+
+const daConversa = (id: string) => `/v1/conversas/${encodeURIComponent(id)}`;
 
 async function erroDaResposta(resposta: Response): Promise<ErroApi> {
   // Um proxy no caminho pode responder sem JSON; o status basta.
@@ -26,12 +31,12 @@ async function erroDaResposta(resposta: Response): Promise<ErroApi> {
  * Mesmo endereço do app: o cookie de sessão vai sozinho, e o navegador manda o `Origin`. O prazo
  * cobre a resposta inteira; `semCorpo` não lê o que veio.
  */
-async function pedir<T = void>(caminho: string, { metodo, corpo, signal, semCorpo }: Opcoes = {}): Promise<T> {
+async function pedir<T = void>(caminho: string, { metodo, corpo, signal, semCorpo, prazo = PRAZO_EM_MS }: Opcoes = {}): Promise<T> {
   const controle = new AbortController();
   const desistir = () => controle.abort();
   if (signal?.aborted) desistir();
   signal?.addEventListener('abort', desistir);
-  const prazo = setTimeout(desistir, PRAZO_EM_MS);
+  const relogio = setTimeout(desistir, prazo);
   let resposta: Response | undefined;
   try {
     resposta = await fetch(`${PREFIXO_DA_API}${caminho}`, {
@@ -49,7 +54,7 @@ async function pedir<T = void>(caminho: string, { metodo, corpo, signal, semCorp
     if (!resposta || controle.signal.aborted) throw new ErroApi(0, undefined, true);
     throw new ErroApi(resposta.status);
   } finally {
-    clearTimeout(prazo);
+    clearTimeout(relogio);
     signal?.removeEventListener('abort', desistir);
   }
 }
@@ -98,6 +103,24 @@ export function criarApi() {
       pedir('/v1/auth/cadastro', { metodo: 'POST', corpo, signal, semCorpo: true }),
 
     consentimento: (signal?: AbortSignal) => pedir<Esquemas['ConsentimentoSaida']>('/v1/consentimento', { signal }),
+
+    conversas: (cursor?: string) =>
+      naSessao(() =>
+        pedir<Esquemas['PaginaDeConversasSaida']>(`/v1/conversas${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`),
+      ),
+
+    criarConversa: () => naSessao(() => pedir<Esquemas['ConversaSaida']>('/v1/conversas', { metodo: 'POST' })),
+
+    conversa: (id: string) => naSessao(() => pedir<Esquemas['ConversaDetalheSaida']>(daConversa(id))),
+
+    perguntar: (id: string, corpo: Esquemas['PedidoPergunta']) =>
+      naSessao(() =>
+        pedir<Esquemas['PerguntaRespondidaSaida']>(`${daConversa(id)}/mensagens`, {
+          metodo: 'POST',
+          corpo,
+          prazo: PRAZO_DA_PERGUNTA_EM_MS,
+        }),
+      ),
 
     aoPerderSessao(ouvinte: () => void): () => void {
       aoPerder.add(ouvinte);

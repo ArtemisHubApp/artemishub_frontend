@@ -1,7 +1,10 @@
 import { render } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { MemoryRouter, useLocation, useNavigate, type NavigateFunction } from 'react-router';
+import { criarApi } from '../adaptadores/api/cliente';
+import { criarConversasHttp } from '../adaptadores/conversasHttp';
 import { criarSessaoHttp } from '../adaptadores/sessaoHttp';
+import { OraculoProvider } from '../aplicacao/oraculo/OraculoProvider';
 import { SessaoProvider, useSessao } from '../aplicacao/sessao/Sessao';
 import { App } from '../ui/App';
 
@@ -25,19 +28,23 @@ export function montar(caminho: string, estado?: unknown) {
   let sessao: Observado['sessao'] | undefined;
   let navegar: NavigateFunction | undefined;
   const estadosDeRota = new Set<unknown>();
-  const porta = criarSessaoHttp();
+  const api = criarApi();
+  const porta = criarSessaoHttp(api);
+  const conversas = criarConversasHttp(api);
   const tela = render(
     <StrictMode>
       <MemoryRouter initialEntries={[{ pathname: caminho, state: estado }]}>
         <SessaoProvider porta={porta}>
-          <App />
-          <Sonda
-            aoRender={(observado) => {
-              sessao = observado.sessao;
-              navegar = observado.navegar;
-              estadosDeRota.add(observado.estadoDaRota);
-            }}
-          />
+          <OraculoProvider porta={conversas}>
+            <App />
+            <Sonda
+              aoRender={(observado) => {
+                sessao = observado.sessao;
+                navegar = observado.navegar;
+                estadosDeRota.add(observado.estadoDaRota);
+              }}
+            />
+          </OraculoProvider>
         </SessaoProvider>
       </MemoryRouter>
     </StrictMode>,

@@ -103,4 +103,13 @@ describe('Estrutura', () => {
     await usuaria.keyboard('{Enter}');
     expect(rede.getAttribute('aria-current')).toBe('page');
   });
+
+  it.each([375, 900, 1440])('com %i px, o conteúdo de toda tela fica numa coluna centralizada, sem sobra de um lado só', (largura) => {
+    definirLargura(largura);
+    renderizar();
+    const coluna = screen.getByRole('heading', { name: 'Página' }).parentElement;
+    expect(coluna?.parentElement).toBe(screen.getByRole('main'));
+    expect(coluna?.className).toContain('mx-auto');
+    expect(coluna?.className).toContain('w-full');
+  });
 });
