@@ -82,5 +82,12 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   mostrar de quem é; só o "Verificar de novo" abre o que o cookie diz.
 - Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. A pergunta à Artemis tem prazo próprio de
   75 s (o backend desiste dos agentes em 60 s).
+- Service worker (`pwa.ts`): só precache do shell e dos arquivos estáticos. Nunca `runtimeCaching`, nunca nada de `/api`;
+  `testes/build.test.ts` roda o `sw.js` gerado e falha se a regra quebrar. Quem registra é `src/adaptadores/atualizacaoPwa.ts`,
+  que não recarrega sozinho (nem quando outra aba atualiza). Arquivo estático de tipo novo precisa entrar no `globPatterns`.
+- Não há `lazy()` no build de produção (o do catálogo é só de desenvolvimento). Se entrar um, trate a falha ao carregar o
+  pedaço: quem não tocou em "Atualizar" segue na versão antiga, e os arquivos dela somem do cache e do servidor.
+- Ícones do app (`public/icones`): o emblema oficial (a versão grande, `docs/assets/images/brand/emblem-light.png` no
+  artemishub_docs) sobre o `fundo`; no maskable, tudo dentro do círculo seguro (raio de 40%).
 - Dados de teste só com `@example.com`. Nada de token, e-mail ou mensagem no console.
 - Versões das dependências fixas no `package.json`, sem `^` nem `~`.

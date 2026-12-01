@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { pwa } from './pwa.ts';
 import { PREFIXO_DA_API } from './src/adaptadores/api/prefixo.ts';
 
 const API_PADRAO = 'http://127.0.0.1:8000';
@@ -9,7 +10,7 @@ const API_PADRAO = 'http://127.0.0.1:8000';
 export default defineConfig(({ mode }) => {
   const { ARTEMIS_API_URL } = loadEnv(mode, process.cwd(), 'ARTEMIS_API_URL');
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), pwa],
     // O `vite preview` usa o mesmo proxy.
     server: {
       proxy: {
