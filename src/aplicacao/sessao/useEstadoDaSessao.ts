@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ContaCriadaSemSessao } from '../erros';
+import { ContaCriadaSemSessao, SaidaEmAndamento } from '../erros';
 import { abridorDeSessao } from './abridorDeSessao';
 import type { Estado } from './estado';
 import type { DadosDeCadastro, PortaSessao } from './PortaSessao';
@@ -46,7 +46,7 @@ export function useEstadoDaSessao(porta: PortaSessao) {
 
   const acoes = useMemo(() => {
     const abrir = abridorDeSessao(porta, setEstado);
-    const salvarNome = renomeadorDeConta(porta, setEstado);
+    const salvarNome = renomeadorDeConta(porta, setEstado, () => saida.current !== null);
 
     /*
      * Login, cadastro e saída gravam o cookie: um de cada vez, senão a resposta atrasada de um deixaria
@@ -63,6 +63,17 @@ export function useEstadoDaSessao(porta: PortaSessao) {
         gravandoCookie.current = null;
         setEnviando(false);
       }
+    }
+
+    /** A troca de nome também entra na fila do cookie, para `sair` esperar por ela; não bloqueia botões. */
+    function naFila<T>(operacao: () => Promise<T>): Promise<T> {
+      const execucao = operacao();
+      const liberar = () => {
+        if (gravandoCookie.current === vez) gravandoCookie.current = null;
+      };
+      const vez: Promise<void> = execucao.then(liberar, liberar);
+      gravandoCookie.current = vez;
+      return execucao;
     }
 
     return {
@@ -97,7 +108,9 @@ export function useEstadoDaSessao(porta: PortaSessao) {
       renomear(conta: string, nome: string): Promise<string> {
         const emCurso = salvamento.current;
         if (emCurso?.conta === conta) return emCurso.resultado;
-        const resultado = salvarNome(conta, nome).finally(() => {
+        // Com a saída pedida, nada mais é gravado.
+        if (saida.current) return Promise.reject(new SaidaEmAndamento());
+        const resultado = naFila(() => salvarNome(conta, nome)).finally(() => {
           if (salvamento.current?.resultado !== resultado) return;
           salvamento.current = null;
           setContaSalvando(null);
@@ -121,7 +134,7 @@ export function useEstadoDaSessao(porta: PortaSessao) {
       falha: estado.fase === 'falha' ? { erro: estado.erro } : null,
       saiu: estado.fase === 'anonima' && estado.motivo === 'saiu',
       expirou: estado.fase === 'anonima' && estado.motivo === 'expirou',
-      contaTrocada: estado.fase === 'logada' && estado.contaTrocada === true,
+      contaTrocada: estado.fase === 'logada' ? estado.contaTrocada : undefined,
       /** Há um login, cadastro ou saída sem resposta: os envios ficam bloqueados. */
       enviando,
       salvandoNome: estado.fase === 'logada' && estado.usuaria.id === contaSalvando,

@@ -38,10 +38,10 @@ function tituloDe(caminho: string): string {
 
 function TelasComAbas() {
   const { pathname } = useLocation();
-  const { usuaria, contaTrocada } = useSessao();
+  const { usuaria } = useSessao();
   return (
     <Estrutura abas={ABAS} titulo={tituloDe(pathname)} iniciais={iniciais(usuaria?.nome ?? '')}>
-      {contaTrocada && <AvisoDeContaTrocada />}
+      <AvisoDeContaTrocada />
       <Outlet />
     </Estrutura>
   );

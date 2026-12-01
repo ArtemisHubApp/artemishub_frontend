@@ -47,6 +47,8 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 - Só uma operação que grava o cookie por vez (login, cadastro com login automático ou saída): a sessão ignora a segunda e expõe
   `enviando`, que bloqueia os envios. Sem isso, a tela pode mostrar uma conta com o cookie de outra. Operação nova que grave o
   cookie passa por `umaPorVez`.
+- Antes do `PATCH` do nome, o app lê `GET /v1/conta` e não envia se a conta mudou. A troca de nome entra na fila do cookie (Sair
+  espera por ela). As outras operações ainda não conferem a conta: várias abas ficam para a Task 5.
 - Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
   Se a resposta vier de outra conta (cookie trocado em outra aba), a sessão é relida, a tela mostra a conta de agora e avisa.
 - A tela mostra o que o cookie diz: sem resposta no login (ou se desfazer o login falhar), confere `GET /v1/conta`.

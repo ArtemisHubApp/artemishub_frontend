@@ -130,6 +130,17 @@ describe('Minha conta: trocar o nome', () => {
     expect(within(atalho()).getByText('AC')).toBeTruthy();
     expect(screen.queryByText('Nome salvo.')).toBeNull();
   };
+  /** Uma rota para cada chamada, em ordem; a última se repete. */
+  const emSequencia = (...rotas: Parameters<typeof servidorFalso>[0][string][]) => {
+    let chamada = 0;
+    return () => (rotas[Math.min(chamada++, rotas.length - 1)] as (typeof rotas)[number])();
+  };
+  /** A leitura antes de gravar ainda vê a conta da tela; as seguintes, `depois`. */
+  const depoisDeConferida = (depois: Parameters<typeof servidorFalso>[0][string]) => emSequencia(conta(USUARIA_COMPOSTA), depois);
+  const NADA_GRAVADO =
+    'A conta aberta neste navegador mudou, provavelmente em outra aba. Nada foi gravado. Esta é a conta de agora.';
+  const TALVEZ_GRAVADO =
+    'A conta aberta neste navegador mudou, provavelmente em outra aba. A troca de nome pode ter sido gravada: confira o nome desta conta, que é a de agora.';
   const irEVoltar = async () => {
     await userEvent.click(screen.getByRole('link', { name: 'Início' }));
     await userEvent.click(atalho());
@@ -257,7 +268,7 @@ describe('Minha conta: trocar o nome', () => {
   async function salvarSemResposta(contaDepois: Parameters<typeof servidorFalso>[0][string]) {
     const tela = await editar('Bia Souza');
     tela.servidor.rotas['PATCH /v1/conta'] = nuncaResponde;
-    tela.servidor.rotas['GET /v1/conta'] = contaDepois;
+    tela.servidor.rotas['GET /v1/conta'] = depoisDeConferida(contaDepois);
     vi.useFakeTimers();
     fireEvent.click(botaoSalvar());
     await act(() => vi.advanceTimersByTimeAsync(15_000));
@@ -315,40 +326,102 @@ describe('Minha conta: trocar o nome', () => {
     const confirmacao = adiado();
     const tela = await editar('Bia Souza');
     tela.servidor.rotas['PATCH /v1/conta'] = () => 'sem-rede';
-    tela.servidor.rotas['GET /v1/conta'] = () => confirmacao.promessa;
+    tela.servidor.rotas['GET /v1/conta'] = depoisDeConferida(() => confirmacao.promessa);
     await tela.usuaria.click(botaoSalvar());
     await irEVoltar();
     await act(async () => confirmacao.resolver({ status: 200, corpo: { ...USUARIA, nome: 'Bia Souza' } }));
     expect(nomeNaTela()).toBe('Bia Souza');
   });
 
-  it.each([
-    ['a resposta do PATCH', responder(200, { ...OUTRA, nome: 'Bia Souza' })],
-    ['a conferência', () => 'sem-rede' as const],
-  ])('conta trocada em outra aba (%s): não diz "Nome salvo", mostra a conta verdadeira e avisa', async (_, patch) => {
-    const { servidor, usuaria, sessao } = await editar('Bia Souza');
-    servidor.rotas['PATCH /v1/conta'] = patch;
-    servidor.rotas['GET /v1/conta'] = conta(OUTRA);
-    await usuaria.click(botaoSalvar());
-    const aviso = await screen.findByRole('alert');
-    expect(aviso.textContent).toBe(
-      'A conta aberta neste navegador mudou, provavelmente em outra aba. Esta é a conta de agora: confira o nome.',
-    );
-    await waitFor(() => expect(document.activeElement).toBe(aviso));
+  function conferirContaDeAgora() {
     expect(screen.queryByText('Nome salvo.')).toBeNull();
     expect(termos()).toEqual([['Nome', 'Marina'], ['E-mail', OUTRA.email]]);
     expect(document.body.textContent).not.toContain(USUARIA.email);
     expect(within(atalho()).getByText('M')).toBeTruthy();
+  }
+
+  it('outra aba trocou de conta: lê antes de gravar, não envia o PATCH e mostra a conta de agora', async () => {
+    const { servidor, usuaria, sessao } = await editar('Bia Souza');
+    servidor.rotas['GET /v1/conta'] = conta(OUTRA);
+    await usuaria.click(botaoSalvar());
+    const aviso = await screen.findByRole('alert');
+    expect(aviso.textContent).toBe(NADA_GRAVADO);
+    await waitFor(() => expect(document.activeElement).toBe(aviso));
+    expect(servidor.quantos('PATCH /v1/conta')).toBe(0);
+    conferirContaDeAgora();
     expect(sessao().usuaria).toEqual(OUTRA);
+  });
+
+  it.each([
+    ['a resposta do PATCH é de outra', responder(200, { ...OUTRA, nome: 'Bia Souza' })],
+    ['o PATCH fica sem resposta e a conferência é de outra', () => 'sem-rede' as const],
+  ])('troca entre a leitura e o PATCH (%s): avisa que pode ter gravado', async (_, patch) => {
+    const { servidor, usuaria } = await editar('Bia Souza');
+    servidor.rotas['PATCH /v1/conta'] = patch;
+    servidor.rotas['GET /v1/conta'] = depoisDeConferida(conta(OUTRA));
+    await usuaria.click(botaoSalvar());
+    const aviso = await screen.findByRole('alert');
+    expect(aviso.textContent).toBe(TALVEZ_GRAVADO);
+    await waitFor(() => expect(document.activeElement).toBe(aviso));
+    conferirContaDeAgora();
   });
 
   it('conta trocada e sem conseguir reler a sessão: não mostra a conta antiga como se fosse a atual', async () => {
     const { servidor, usuaria } = await editar('Bia Souza');
     servidor.rotas['PATCH /v1/conta'] = responder(200, OUTRA);
-    servidor.rotas['GET /v1/conta'] = () => 'sem-rede';
+    servidor.rotas['GET /v1/conta'] = depoisDeConferida(() => 'sem-rede');
     await usuaria.click(botaoSalvar());
     expect(await screen.findByRole('heading', { level: 1, name: 'Sem conexão' })).toBeTruthy();
     expect(document.body.textContent).not.toContain(USUARIA.email);
+  });
+
+  it.each([
+    ['sem rede', () => 'sem-rede' as const, /Confira sua conexão/],
+    ['servidor fora', responder(503, {}), /fora do ar/],
+  ])('se a leitura antes de gravar falha (%s), não envia o PATCH e mantém o digitado', async (_, leitura, mensagem) => {
+    const { servidor, usuaria } = await editar('Bia Souza');
+    servidor.rotas['GET /v1/conta'] = leitura;
+    await usuaria.click(botaoSalvar());
+    const aviso = await screen.findByRole('alert');
+    expect(aviso.textContent).toMatch(/^Seu nome não foi salvo\./);
+    expect(aviso.textContent).toMatch(mensagem);
+    expect(servidor.quantos('PATCH /v1/conta')).toBe(0);
+    expect(campoDoNome().value).toBe('Bia Souza');
+    naoSalvou();
+  });
+
+  it('se a leitura antes de gravar estoura o prazo, não envia o PATCH', async () => {
+    const { servidor } = await editar('Bia Souza');
+    servidor.rotas['GET /v1/conta'] = nuncaResponde;
+    vi.useFakeTimers();
+    fireEvent.click(botaoSalvar());
+    await act(() => vi.advanceTimersByTimeAsync(15_000));
+    expect(screen.getByRole('alert').textContent).toMatch(/^Seu nome não foi salvo\..*Confira sua conexão/);
+    expect(servidor.quantos('PATCH /v1/conta')).toBe(0);
+    expect(campoDoNome().value).toBe('Bia Souza');
+  });
+
+  it('401 na leitura antes de gravar segue o fluxo de sessão expirada, sem PATCH', async () => {
+    const { servidor, usuaria } = await editar('Bia Souza');
+    servidor.rotas['GET /v1/conta'] = semSessao;
+    await usuaria.click(botaoSalvar());
+    expect(await screen.findByText('Sua sessão terminou. Entre de novo.')).toBeTruthy();
+    expect(servidor.quantos('PATCH /v1/conta')).toBe(0);
+  });
+
+  it('com a leitura pendente, duplo clique e voltar à tela não geram outro pedido', async () => {
+    const { servidor, usuaria } = await editar('Bia Souza');
+    const leitura = adiado();
+    servidor.rotas['GET /v1/conta'] = () => leitura.promessa;
+    const leiturasAntes = servidor.quantos('GET /v1/conta');
+    await usuaria.dblClick(botaoSalvar());
+    await irEVoltar();
+    await usuaria.click(lapis());
+    expect(botaoSalvar().getAttribute('aria-busy')).toBe('true');
+    await usuaria.type(campoDoNome(), '{Enter}');
+    expect(servidor.quantos('GET /v1/conta')).toBe(leiturasAntes + 1);
+    await act(async () => leitura.resolver({ status: 200, corpo: USUARIA_COMPOSTA }));
+    expect(servidor.quantos('PATCH /v1/conta')).toBe(1);
   });
 
   it('401 segue o fluxo de sessão expirada', async () => {
@@ -358,22 +431,50 @@ describe('Minha conta: trocar o nome', () => {
     expect(await screen.findByText('Sua sessão terminou. Entre de novo.')).toBeTruthy();
   });
 
-  it('resposta atrasada não muda o nome de outra conta', async () => {
-    const { servidor, usuaria, sessao } = await editar('Bia Souza');
-    const resposta = adiado();
-    servidor.rotas['PATCH /v1/conta'] = () => resposta.promessa;
-    await usuaria.click(botaoSalvar());
-    await act(() => sessao().sair());
+  async function sairComSalvamentoPendente() {
+    const tela = await editar('Bia Souza');
+    const patch = adiado();
+    const saida = adiado();
+    tela.servidor.rotas['PATCH /v1/conta'] = () => patch.promessa;
+    tela.servidor.rotas['POST /v1/auth/sair'] = () => saida.promessa;
+    await tela.usuaria.click(botaoSalvar());
+    await tela.usuaria.click(botaoSair());
+    return { ...tela, patch, saida };
+  }
+
+  it('Sair espera o salvamento pendente, com um pedido de cada, e a próxima conta não muda', async () => {
+    const { servidor, usuaria, patch, saida } = await sairComSalvamentoPendente();
+    expect(botaoSair().getAttribute('aria-busy')).toBe('true');
+    expect(servidor.quantos('POST /v1/auth/sair')).toBe(0);
+    await act(async () => patch.resolver({ status: 200, corpo: NOVA }));
+    expect(servidor.quantos('POST /v1/auth/sair')).toBe(1);
+    await act(async () => saida.resolver({ status: 204 }));
 
     servidor.rotas['POST /v1/auth/login'] = () => {
       servidor.rotas['GET /v1/conta'] = conta(OUTRA);
       return { status: 200, corpo: {} };
     };
     await usuaria.click(await screen.findByRole('button', { name: 'Entrar' }));
-    await screen.findByText(/, Marina$/);
-    await act(async () => resposta.resolver({ status: 200, corpo: NOVA }));
-    expect(screen.getByText(/, Marina$/)).toBeTruthy();
-    expect(within(atalho()).getByText('M')).toBeTruthy();
+    expect(await screen.findByText(/, Marina$/)).toBeTruthy();
     expect(document.body.textContent).not.toContain('Bia');
+    expect(servidor.quantos('PATCH /v1/conta')).toBe(1);
+  });
+
+  it('depois de pedir para sair, nada mais é gravado', async () => {
+    const { servidor, usuaria, patch } = await sairComSalvamentoPendente();
+    await act(async () => patch.resolver({ status: 503, corpo: {} }));
+    // A saída está em andamento: um novo Salvar não manda PATCH.
+    await usuaria.click(botaoSalvar());
+    expect(servidor.quantos('PATCH /v1/conta')).toBe(1);
+  });
+
+  it('releitura que falha depois do clique em Sair não troca a saída por uma tela de erro', async () => {
+    const { servidor, patch, saida } = await sairComSalvamentoPendente();
+    servidor.rotas['GET /v1/conta'] = () => 'sem-rede';
+    await act(async () => patch.resolver({ status: 200, corpo: OUTRA }));
+    expect(screen.queryByRole('heading', { name: /Sem conexão|Algo deu errado/ })).toBeNull();
+    await act(async () => saida.resolver({ status: 204 }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /Sem conexão|Algo deu errado/ })).toBeNull();
   });
 });

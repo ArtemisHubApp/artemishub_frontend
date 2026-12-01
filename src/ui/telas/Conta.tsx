@@ -12,16 +12,21 @@ import { NomeDaConta } from '../formularios/NomeDaConta';
 export function Conta() {
   const { usuaria, sair, enviando } = useSessao();
   const [erro, setErro] = useState<{ mensagem: string }>();
+  /** Sair pode esperar uma troca de nome terminar: o botão mostra que o pedido foi aceito. */
+  const [saindo, setSaindo] = useState(false);
   const aviso = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => aviso.current?.focus(), [erro]);
 
   async function aoSair() {
     setErro(undefined);
+    setSaindo(true);
     try {
       await sair();
     } catch (falha) {
       setErro({ mensagem: `Você continua conectada. ${mensagemDeFalha(falha)}` });
+    } finally {
+      setSaindo(false);
     }
   }
 
@@ -41,7 +46,7 @@ export function Conta() {
             {erro.mensagem}
           </Aviso>
         )}
-        <Botao variante="contorno" carregando={enviando} onClick={() => void aoSair()}>
+        <Botao variante="contorno" carregando={saindo || enviando} onClick={() => void aoSair()}>
           Sair
         </Botao>
       </Cartao>

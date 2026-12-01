@@ -159,6 +159,8 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 **Interfaces:**
 - Consumes: `PortaConversas`, `useSessao`. Produces: rotas `/oraculo` e `/oraculo/:id`.
 
+**Várias abas (pendência vinda da Task 4):** o cookie é um só para todas as abas, então uma aba antiga pode agir com a conta que outra aba abriu. Na Task 4 só a troca de nome foi protegida, e só no frontend: lê `GET /v1/conta` antes do `PATCH` e não envia se o id mudou; sobra a brecha entre a leitura e o envio, em que a tela avisa que pode ter gravado. Tratar aqui o restante: Sair, as rotas de conversas e a tela que continua mostrando a conta anterior. Opção a avaliar no backend: receber a conta esperada e recusar a operação quando o cookie for de outra, o que fecha a brecha.
+
 - [ ] **Step 1: testes que falham**
 
 | Teste | Resultado |

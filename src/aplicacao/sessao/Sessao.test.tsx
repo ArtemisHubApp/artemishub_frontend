@@ -124,15 +124,17 @@ describe('useSessao', () => {
     const outra = { ...USUARIA, id: 'outra-conta', nome: 'Marina' };
     const { porta } = portaFalsa({ obterUsuaria: vi.fn().mockResolvedValue(outra) });
     const { result } = await montarSessao(porta);
-    // Resposta de um salvamento da conta anterior.
-    await act(() => result.current.renomear(USUARIA.id, 'Bia'));
+    // Pedido de um salvamento da conta anterior.
+    await act(() => result.current.renomear(USUARIA.id, 'Bia').catch(() => {}));
+    expect(porta.renomear).not.toHaveBeenCalled();
     expect(result.current.usuaria).toEqual(outra);
   });
 
   it('se a resposta é de outra conta, relê a sessão e avisa em vez de dar como salvo', async () => {
     const outra = { ...USUARIA, id: 'outra-conta', nome: 'Marina' };
     const { porta } = portaFalsa({
-      obterUsuaria: vi.fn().mockResolvedValueOnce(USUARIA).mockResolvedValue(outra),
+      // A abertura da tela e a leitura antes de gravar ainda veem a conta pedida.
+      obterUsuaria: vi.fn().mockResolvedValueOnce(USUARIA).mockResolvedValueOnce(USUARIA).mockResolvedValue(outra),
       renomear: vi.fn().mockResolvedValue({ ...outra, nome: 'Bia' }),
     });
     const { result } = await montarSessao(porta);
@@ -141,7 +143,7 @@ describe('useSessao', () => {
       erro = recebido;
     }));
     expect(erro).toBeInstanceOf(ContaTrocada);
-    expect(result.current).toMatchObject({ usuaria: outra, contaTrocada: true });
+    expect(result.current).toMatchObject({ usuaria: outra, contaTrocada: 'talvezGravado' });
   });
 
   it('um salvamento por vez: pedir de novo devolve o mesmo', async () => {

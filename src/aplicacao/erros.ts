@@ -22,5 +22,8 @@ export class ContaCriadaSemSessao extends Error {}
 /** O cookie passou a ser de outra conta (outra aba): nada do que se pediu vale para a tela de antes. */
 export class ContaTrocada extends Error {}
 
+/** Ela já pediu para sair: nada mais é gravado nesta sessão. */
+export class SaidaEmAndamento extends Error {}
+
 /** A troca de nome ficou sem resposta e a conferência também: pode ter sido salva ou não. */
 export class NomeNaoConfirmado extends Error {}
