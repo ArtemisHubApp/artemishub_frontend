@@ -4,17 +4,32 @@ export interface ParteDoTexto {
   link: boolean;
 }
 
-const ENDERECO_HTTPS = /(https:\/\/[^\s<>"'`]+)/g;
-const PONTUACAO_NO_FIM = /[.,;:!?\]}*_]$/;
+// Só espaço separa: um caractere invisível fica no endereço, que então é recusado inteiro em vez de cortado.
+const ENDERECO_HTTPS = /(https:\/\/[^\t\n\v\f\r\p{Z}<>"'`]+)/gu;
+const INVISIVEL = /[\p{Cc}\p{Cf}]/u;
+const PONTUACAO_NO_FIM = /[.,;:!?\]}*_]/;
 
 /** A pontuação da frase, e o parêntese que não abriu dentro do endereço, não fazem parte dele. */
 function semSobra(endereco: string): string {
-  let atual = endereco;
-  for (;;) {
-    const sobraParentese = atual.endsWith(')') && atual.split('(').length < atual.split(')').length;
-    if (!sobraParentese && !PONTUACAO_NO_FIM.test(atual)) return atual;
-    atual = atual.slice(0, -1);
+  // Conta os parênteses uma vez só: recontar a cada corte travaria a tela num endereço longo.
+  let sobrando = endereco.split(')').length - endereco.split('(').length;
+  let fim = endereco.length;
+  for (; fim > 0; fim -= 1) {
+    const ultimo = endereco.charAt(fim - 1);
+    if (ultimo === ')' && sobrando > 0) sobrando -= 1;
+    else if (!PONTUACAO_NO_FIM.test(ultimo)) break;
   }
+  return endereco.slice(0, fim);
+}
+
+/**
+ * A regra de todo link, com nome ou solto: https, sem usuário nem senha (`https://www.gov.br@outro` leva a
+ * "outro") e sem caractere de controle ou invisível. Devolve o endereço lido, ou nada se não pode virar link.
+ */
+export function urlSegura(endereco: string): URL | undefined {
+  if (INVISIVEL.test(endereco) || !URL.canParse(endereco)) return undefined;
+  const url = new URL(endereco);
+  return url.protocol === 'https:' && !url.username && !url.password ? url : undefined;
 }
 
 /** Divide o texto em trechos comuns e endereços https; nada mais vira link. */
@@ -24,7 +39,7 @@ export function partesDoTexto(texto: string): ParteDoTexto[] {
   texto.split(ENDERECO_HTTPS).forEach((trecho, indice) => {
     // Com o grupo na expressão, os índices ímpares são os endereços.
     const endereco = indice % 2 === 1 ? semSobra(trecho) : '';
-    if (!URL.canParse(endereco)) {
+    if (!urlSegura(endereco)) {
       comum += trecho;
       return;
     }

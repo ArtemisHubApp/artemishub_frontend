@@ -64,7 +64,10 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   gravada, e o texto não volta ao campo. Com ela no ar, o aviso de conta trocada diz que pode ter sido gravada.
 - Falha ao perguntar: relê a conversa antes de oferecer novo envio; sem conseguir reler, o envio fica bloqueado até
   "Verificar de novo".
-- Texto dela e dos agentes nunca vira HTML (`dominio/links` só separa endereços `https`).
+- Texto dela e dos agentes nunca vira HTML (sem `dangerouslySetInnerHTML`). O Markdown é lido só nas respostas da Artemis
+  (`dominio/markdown` e `dominio/trechos`). Todo link passa por `urlSegura` (`dominio/links`), e o com nome também por
+  `julgarLink` (`dominio/nomeDoLink`). Regra nova nesses leitores precisa de
+  teste com entrada longa e hostil, para não travar a tela.
 - Largura das telas logadas: uma regra só, na `Estrutura`. Tela não define largura máxima própria.
 - Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
   Se a resposta vier de outra conta (cookie trocado em outra aba), a sessão é relida, a tela mostra a conta de agora e avisa.

@@ -185,14 +185,15 @@ describe('Oráculo: enviar', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('texto com HTML, script, markdown e javascript: aparece literal; só https vira link', async () => {
+  it('só a resposta tem o Markdown formatado; HTML e javascript: aparecem literais e só https vira link', async () => {
     const perigoso = '<img src=x onerror=alert(1)><script>alert(2)</script> **negrito** [clique](javascript:alert(3))';
     const comLink = `${perigoso}\nveja https://example.com/lei.`;
     const { container } = await abrirOraculo(`/oraculo/${CONVERSA.id}`, {
       [ABRIR]: detalhe([pergunta(perigoso), respostaDaArtemis(comLink)]),
     });
-    await waitFor(() => expect(mensagens()).toEqual([`Você${perigoso}`, `Artemis${comLink}`]));
-    expect(historico().querySelector('img, script, strong b')).toBeNull();
+    await waitFor(() => expect(mensagens()).toEqual([`Você${perigoso}`, `Artemis${comLink.replaceAll('**', '')}`]));
+    expect(historico().querySelector('img, script')).toBeNull();
+    expect([...historico().querySelectorAll('strong')].map((trecho) => trecho.textContent)).toEqual(['negrito']);
     const links = within(historico()).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['https://example.com/lei']);
     expect(links[0]?.getAttribute('rel')).toBe('noopener noreferrer');
