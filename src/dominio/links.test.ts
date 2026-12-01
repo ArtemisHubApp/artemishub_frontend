@@ -37,3 +37,24 @@ describe('partesDoTexto com entrada hostil', () => {
     expect(performance.now() - inicio).toBeLessThan(500);
   });
 });
+
+describe('endereço que engana não vira link', () => {
+  it.each([
+    'https://www.gov.br@evil.example',
+    'https://usuaria:senha@example.com/a',
+    'https://:senha@example.com',
+    'https://example.com/‮gpj.exe',
+    'https://www.gov.br​.evil.example',
+    'https://www.gov.br﻿.evil.example',
+    'https://example.com/a\u0007b',
+    'https://example.com/a\u0085b',
+    'https://exa­mple.com',
+  ])('%j fica como texto, inteiro', (texto) => {
+    expect(links(texto)).toEqual([]);
+    expect(inteiro(texto)).toBe(texto);
+  });
+
+  it('um @ no caminho não é usuário e senha', () => {
+    expect(links('https://example.com/@artemis?e=a@b')).toEqual(['https://example.com/@artemis?e=a@b']);
+  });
+});

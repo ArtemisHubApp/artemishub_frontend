@@ -152,3 +152,15 @@ describe('blocosDoMarkdown: entrada hostil', () => {
     expect(bloco?.tipo === 'paragrafo' && profundidade(bloco.trechos)).toBeLessThanOrEqual(5);
   });
 });
+
+describe('blocosDoMarkdown: o link com nome segue a mesma regra de endereço', () => {
+  it.each([
+    '[governo](https://www.gov.br@evil.example)',
+    '[governo](https://u:s@example.com/a)',
+    '[governo](https://example.com/‮a)',
+    '[governo](https://www.gov.br​.evil.example)',
+    '[governo](https://www.gov.br﻿.evil.example)',
+  ])('%j fica literal', (texto) => {
+    expect(emLinha(texto)).toBe(`p(${texto})`);
+  });
+});

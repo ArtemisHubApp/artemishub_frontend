@@ -1,4 +1,4 @@
-import { partesDoTexto } from './links';
+import { partesDoTexto, urlSegura } from './links';
 
 /** O que há dentro de uma linha: texto, ênfase e link. */
 export type Trecho =
@@ -77,7 +77,7 @@ function pecasDaLinha(linha: string): Peca[] {
     juntar(pecasComEnderecos(linha, lido, achado.index));
     lido = achado.index + inteiro.length;
     // Imagem não é carregada nem vira link: fica como foi escrita.
-    if (imagem || !nome.trim() || !URL.canParse(endereco)) pecas.push(comoTexto(inteiro));
+    if (imagem || !nome.trim() || !urlSegura(endereco)) pecas.push(comoTexto(inteiro));
     else pecas.push({ tipo: 'link', endereco, trechos: arvore(pecasSemLink(nome, 0, nome.length)) });
   }
   juntar(pecasComEnderecos(linha, lido, linha.length));
