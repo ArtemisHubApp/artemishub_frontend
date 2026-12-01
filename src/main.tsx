@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router';
 import { criarApi } from './adaptadores/api/cliente';
 import { criarAtualizacaoPwa } from './adaptadores/atualizacaoPwa';
 import { criarConversasHttp } from './adaptadores/conversasHttp';
+import { criarCurriculoHttp } from './adaptadores/curriculoHttp';
 import { criarSessaoHttp } from './adaptadores/sessaoHttp';
 import { OraculoProvider } from './aplicacao/oraculo/OraculoProvider';
 import { SessaoProvider } from './aplicacao/sessao/Sessao';
@@ -26,7 +27,7 @@ createRoot(raiz).render(
     <NovaVersao porta={atualizacao} />
     <BrowserRouter>
       <SessaoProvider porta={criarSessaoHttp(api)}>
-        <OraculoProvider porta={criarConversasHttp(api)}>
+        <OraculoProvider porta={criarConversasHttp(api)} curriculo={criarCurriculoHttp(api)}>
           <App />
         </OraculoProvider>
       </SessaoProvider>

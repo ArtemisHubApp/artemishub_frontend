@@ -3,7 +3,7 @@ import { ErroApi } from '../erros';
 import { chatDe, NOVA, type Chat, type Chats, type Envio } from './chat';
 import { deOutraSessao, naContaDaTela } from './naContaDaTela';
 import { observavel } from './observavel';
-import type { PortaConversas } from './PortaConversas';
+import type { ConversaLida, PortaConversas } from './PortaConversas';
 import type { Rascunhos } from './rascunhos';
 
 interface Dependencias {
@@ -42,7 +42,7 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
   }
 
   /** Põe o histórico lido na tela e, se havia um envio em dúvida, resolve-a. */
-  function aplicar(id: string, mensagens: Mensagem[], falhou?: { envio: Envio; erro: unknown }): void {
+  function aplicar(id: string, { mensagens, usaCurriculo }: ConversaLida, falhou?: { envio: Envio; erro: unknown }): void {
     const anterior = de(id).aviso;
     // Em dúvida: o que acabou de falhar, o que não deu para reler ou o que saiu antes de a sessão vencer.
     const emDuvida = anterior?.tipo === 'semConfirmar' ? anterior.envio : rascunhos.envio(conta, id);
@@ -55,7 +55,7 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
       aviso = gravada ? undefined : { tipo: 'naoEnviada', erro: falhou?.erro };
       rascunhos.esquecerEnvio(conta, id);
     }
-    mudar(id, { mensagens, carga: 'pronta', falha: undefined, aviso });
+    mudar(id, { mensagens, usaCurriculo, carga: 'pronta', falha: undefined, aviso });
   }
 
   async function carregar(id: string): Promise<void> {
@@ -64,8 +64,8 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
     const versao = novaVersao(id);
     if (de(id).carga !== 'pronta') mudar(id, { carga: 'carregando', falha: undefined });
     try {
-      const mensagens = await ler(id);
-      if (versao === versoes.get(id)) aplicar(id, mensagens);
+      const lida = await ler(id);
+      if (versao === versoes.get(id)) aplicar(id, lida);
     } catch (erro) {
       if (versao !== versoes.get(id) || deOutraSessao(erro)) return;
       if (naoExiste(erro)) mudar(id, { carga: 'inexistente' });
@@ -78,6 +78,45 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
   function perder(id: string): void {
     rascunhos.mover(conta, id, NOVA);
     mudar(id, { carga: 'inexistente' });
+  }
+
+  /** O que foi lido antes desta mudança não pode desfazê-la na tela. */
+  function definirCurriculo(chave: string, usaCurriculo: boolean): void {
+    if (de(chave).carga === 'pronta') novaVersao(chave);
+    mudar(chave, { usaCurriculo });
+  }
+
+  /** A conversa nova passou a existir: o que ela mostrava e o texto digitado vão junto. */
+  function nascer({ id, usaCurriculo }: { id: string; usaCurriculo: boolean }): void {
+    const emCriacao = { ...de(NOVA), usaCurriculo };
+    const outros = Object.fromEntries(Object.entries(chats.ler()).filter(([outra]) => outra !== NOVA));
+    chats.mudar({ ...outros, [id]: emCriacao });
+    rascunhos.mover(conta, NOVA, id);
+  }
+
+  /** Liga o currículo guardado à conversa da tela; a nova é criada antes. */
+  async function ligarCurriculo(chave: string, aoCriar: (id: string) => void): Promise<void> {
+    let id = chave;
+    if (chave === NOVA) {
+      // Uma pergunta está criando a conversa: criar outra deixaria o currículo na errada.
+      if (emEspera.has(NOVA)) throw new Error('Há uma conversa sendo criada');
+      emEspera.add(NOVA);
+      try {
+        await conferir();
+        const criada = await porta.criar();
+        id = criada.id;
+        nascer(criada);
+        aoCriar(id);
+        aoMudarALista();
+        // Já nasce ligada quando há currículo guardado.
+        if (criada.usaCurriculo) return await conferir();
+      } finally {
+        emEspera.delete(NOVA);
+      }
+    }
+    await conferir();
+    await porta.usarCurriculo(id, true);
+    definirCurriculo(id, true);
   }
 
   /** Depois de uma falha ao perguntar, relê a conversa antes de oferecer nova tentativa. */
@@ -119,13 +158,11 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
     try {
       await conferir();
       if (!id) {
-        id = (await porta.criar()).id;
+        const criada = await porta.criar();
+        id = criada.id;
         emEspera.delete(NOVA);
         emEspera.add(id);
-        const emCriacao = de(NOVA);
-        const outros = Object.fromEntries(Object.entries(chats.ler()).filter(([outra]) => outra !== NOVA));
-        chats.mudar({ ...outros, [id]: emCriacao });
-        rascunhos.mover(conta, NOVA, id);
+        nascer(criada);
         aoCriar(id);
         // O cookie pode ter mudado durante a criação: a conversa seria de outra conta.
         await conferir();
@@ -157,5 +194,5 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
     }
   }
 
-  return { assinar: chats.assinar, ler: chats.ler, carregar, enviar };
+  return { assinar: chats.assinar, ler: chats.ler, carregar, enviar, ligarCurriculo };
 }

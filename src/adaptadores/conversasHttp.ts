@@ -21,8 +21,17 @@ export function criarConversasHttp(api = criarApi()): PortaConversas {
       const { itens, proximo } = await api.conversas(cursor);
       return { itens: itens.map(paraConversa), proximo };
     },
-    criar: async () => paraConversa(await api.criarConversa()),
-    obter: async (id) => (await api.conversa(id)).mensagens.map(paraMensagem),
+    async criar() {
+      const criada = await api.criarConversa();
+      return { ...paraConversa(criada), usaCurriculo: criada.usa_curriculo };
+    },
+    async obter(id) {
+      const { mensagens, usa_curriculo } = await api.conversa(id);
+      return { mensagens: mensagens.map(paraMensagem), usaCurriculo: usa_curriculo };
+    },
+    async usarCurriculo(id, usar) {
+      await api.usarCurriculo(id, { usa_curriculo: usar });
+    },
     async perguntar(id, texto) {
       const { pergunta, resposta } = await api.perguntar(id, { pergunta: texto });
       return [pergunta, resposta].map(paraMensagem);

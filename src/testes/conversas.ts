@@ -5,7 +5,7 @@ import { conta, responder, servidorFalso, USUARIA, type RespostaFalsa } from './
 export const OUTRA = { id: '22222222-2222-4222-8222-222222222222', nome: 'Marina', email: 'marina@example.com' };
 
 const data = '2026-12-01T12:00:00Z';
-export const CONVERSA = { id: 'aaaaaaaa-0000-4000-8000-000000000001', titulo: 'Salário em SP', criada_em: data, atualizada_em: data };
+export const CONVERSA = { id: 'aaaaaaaa-0000-4000-8000-000000000001', titulo: 'Salário em SP', criada_em: data, atualizada_em: data, usa_curriculo: false };
 export const SEGUNDA = { ...CONVERSA, id: 'aaaaaaaa-0000-4000-8000-000000000002', titulo: 'Licença' };
 
 export const pergunta = (texto: string, id = 'p1') => ({
@@ -47,6 +47,7 @@ export async function abrirOraculo(caminho = '/oraculo', rotas: Parameters<typeo
   const servidor = servidorFalso({
     'GET /v1/conta': conta(USUARIA),
     'GET /v1/conversas': pagina([]),
+    'GET /v1/curriculo': responder(404, { detail: 'Currículo não encontrado' }),
     'POST /v1/conversas': responder(201, CONVERSA),
     [ABRIR]: detalhe(),
     ...rotas,

@@ -18,5 +18,6 @@ export function useConversa(chave: string) {
     escrever: (novo: string) => rascunhos.escrever(conta, chave, novo),
     enviar: (aoCriar: (id: string) => void) => abertas.enviar(chave, aoCriar),
     recarregar: () => abertas.carregar(chave),
+    ligarCurriculo: (aoCriar: (id: string) => void) => abertas.ligarCurriculo(chave, aoCriar),
   };
 }

@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { MemoryRouter, useLocation, useNavigate, type NavigateFunction } from 'react-router';
 import { criarApi } from '../adaptadores/api/cliente';
 import { criarConversasHttp } from '../adaptadores/conversasHttp';
+import { criarCurriculoHttp } from '../adaptadores/curriculoHttp';
 import { criarSessaoHttp } from '../adaptadores/sessaoHttp';
 import { OraculoProvider } from '../aplicacao/oraculo/OraculoProvider';
 import { SessaoProvider, useSessao } from '../aplicacao/sessao/Sessao';
@@ -31,11 +32,12 @@ export function montar(caminho: string, estado?: unknown) {
   const api = criarApi();
   const porta = criarSessaoHttp(api);
   const conversas = criarConversasHttp(api);
+  const curriculo = criarCurriculoHttp(api);
   const tela = render(
     <StrictMode>
       <MemoryRouter initialEntries={[{ pathname: caminho, state: estado }]}>
         <SessaoProvider porta={porta}>
-          <OraculoProvider porta={conversas}>
+          <OraculoProvider porta={conversas} curriculo={curriculo}>
             <App />
             <Sonda
               aoRender={(observado) => {

@@ -17,6 +17,7 @@ export function useEstadoDaSessao(porta: PortaSessao) {
   const [enviando, setEnviando] = useState(false);
   const saida = useRef<Promise<void> | null>(null);
   const perguntasNoAr = useRef(0);
+  const curriculosNoAr = useRef(0);
   /** Troca de nome sem resposta, marcada com a conta dela para não valer para a próxima. */
   const salvamento = useRef<{ conta: string; resultado: Promise<string> } | null>(null);
   const [contaSalvando, setContaSalvando] = useState<string | null>(null);
@@ -50,7 +51,10 @@ export function useEstadoDaSessao(porta: PortaSessao) {
 
   const acoes = useMemo(() => {
     const abrir = abridorDeSessao(porta, setEstado);
-    const conferirConta = conferenteDeConta(porta, setEstado, () => perguntasNoAr.current > 0);
+    const conferirConta = conferenteDeConta(porta, setEstado, () => {
+      if (curriculosNoAr.current > 0) return 'curriculoTalvezGravado';
+      return perguntasNoAr.current > 0 ? 'perguntaTalvezGravada' : 'semGravar';
+    });
     const salvarNome = renomeadorDeConta(porta, setEstado, () => saida.current !== null, conferirConta);
 
     /*
@@ -114,6 +118,13 @@ export function useEstadoDaSessao(porta: PortaSessao) {
         perguntasNoAr.current += 1;
         return () => {
           perguntasNoAr.current -= 1;
+        };
+      },
+      /** O mesmo para uma mudança no currículo. */
+      curriculoNoAr(): () => void {
+        curriculosNoAr.current += 1;
+        return () => {
+          curriculosNoAr.current -= 1;
         };
       },
       /** Só limpa quando a API confirma: o cookie é dela, e fingir que saiu deixaria a conta aberta. */

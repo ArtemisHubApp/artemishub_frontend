@@ -20,6 +20,7 @@ describe('Oráculo: enviar', () => {
     const botoes = within(screen.getByRole('main')).getAllByRole('button');
     expect(botoes).toEqual([
       within(cartao).getByRole('button', { name: 'Suas conversas' }),
+      within(cartao).getByRole('button', { name: 'Anexar currículo' }),
       within(cartao).getByRole('button', { name: 'Enviar mensagem' }),
     ]);
     expect(within(cartao).getByText(BOAS_VINDAS)).toBeTruthy();

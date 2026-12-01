@@ -6,11 +6,20 @@ export interface PaginaDeConversas {
   proximo: string | null;
 }
 
+export interface ConversaLida {
+  /** Da mais antiga para a mais nova. */
+  mensagens: Mensagem[];
+  /** Ligado, o texto do currículo vai junto com cada pergunta. */
+  usaCurriculo: boolean;
+}
+
 export interface PortaConversas {
   listar(cursor?: string): Promise<PaginaDeConversas>;
-  criar(): Promise<Conversa>;
-  /** As mensagens, da mais antiga para a mais nova. */
-  obter(id: string): Promise<Mensagem[]>;
+  /** Nasce com o currículo ligado quando há um guardado. */
+  criar(): Promise<Conversa & { usaCurriculo: boolean }>;
+  obter(id: string): Promise<ConversaLida>;
+  /** Liga ou desliga o currículo na conversa; ligar sem currículo guardado falha com 409. */
+  usarCurriculo(id: string, usar: boolean): Promise<void>;
   /** Devolve a pergunta e a resposta gravadas; pode levar mais de um minuto. */
   perguntar(id: string, texto: string): Promise<Mensagem[]>;
 }

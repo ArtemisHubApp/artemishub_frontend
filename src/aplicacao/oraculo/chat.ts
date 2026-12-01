@@ -24,6 +24,8 @@ export interface Chat {
   /** A pergunta em espera. */
   pendente?: string;
   aviso?: AvisoDoEnvio;
+  /** O currículo vai junto com a próxima pergunta. Na conversa nova: há um guardado, e ela foi avisada. */
+  usaCurriculo?: boolean;
 }
 
 const SEM_CONVERSA: Chat = { mensagens: [], carga: 'pronta' };

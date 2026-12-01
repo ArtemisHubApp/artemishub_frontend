@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { useEnvioDeCurriculo } from '../../../aplicacao/curriculo/useEnvioDeCurriculo';
 import type { useConversa } from '../../../aplicacao/oraculo/useConversa';
 import { BotaoDeIcone } from '../../componentes/BotaoDeIcone';
 import { CampoDePergunta } from '../../componentes/CampoDePergunta';
@@ -6,6 +7,8 @@ import { FalhaDeConexao } from '../../componentes/FalhaDeConexao';
 import { Icone } from '../../componentes/Icone';
 import { LinkDeTexto } from '../../componentes/LinkDeTexto';
 import { PainelLateral } from '../../componentes/PainelLateral';
+import { EnvioDeCurriculo } from '../../curriculo/EnvioDeCurriculo';
+import { GUARDADO_NA_CONVERSA } from '../../curriculo/textos';
 import { mensagemDeFalha } from '../../formularios/mensagens';
 import { AvisoDoEnvio } from './AvisoDoEnvio';
 import { HistoricoDaConversa } from './HistoricoDaConversa';
@@ -15,13 +18,16 @@ interface PropsDoCartaoDaConversa {
   id?: string;
   conversa: ReturnType<typeof useConversa>;
   aoEnviar: () => void;
+  curriculo: ReturnType<typeof useEnvioDeCurriculo>;
+  /** Liga o currículo guardado a esta conversa. */
+  vincular: () => Promise<void>;
   chaveDoHistorico: string;
   /** Sem a coluna ao lado, "Suas conversas" abre num painel pelo cabeçalho. */
   comPainel: boolean;
 }
 
 /** O chat: cabeçalho rosado, mensagens e o campo de pergunta. */
-export function CartaoDaConversa({ id, conversa, aoEnviar, chaveDoHistorico, comPainel }: PropsDoCartaoDaConversa) {
+export function CartaoDaConversa({ id, conversa, aoEnviar, curriculo, vincular, chaveDoHistorico, comPainel }: PropsDoCartaoDaConversa) {
   const campo = useRef<HTMLTextAreaElement>(null);
   const [painelAberto, setPainelAberto] = useState(false);
 
@@ -30,6 +36,8 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, chaveDoHistorico, com
     campo.current?.focus();
     acao();
   }
+  const { envio, passo } = curriculo;
+  const podeAnexar = conversa.carga === 'pronta' && (!passo || passo.tipo === 'guardado');
   const recarregar = () => pelaCaixa(() => void conversa.recarregar());
 
   return (
@@ -66,8 +74,22 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, chaveDoHistorico, com
               <FalhaDeConexao mensagem={mensagemDeFalha(conversa.falha)} aoTentar={recarregar} />
             </div>
           )}
+          {passo && (
+            <div className="px-4 pb-4 sm:px-7">
+              <EnvioDeCurriculo
+                envio={envio}
+                passo={passo}
+                mensagemDeGuardado={GUARDADO_NA_CONVERSA}
+                vincular={vincular}
+                // Uma pergunta está criando a conversa: guardar agora criaria outra.
+                bloqueado={id === undefined && conversa.pendente !== undefined}
+                aoFechar={() => pelaCaixa(envio.fechar)}
+              />
+            </div>
+          )}
           <CampoDePergunta
             ref={campo}
+            anexo={{ aoAnexar: podeAnexar ? envio.abrir : undefined }}
             valor={conversa.texto}
             aoMudar={conversa.escrever}
             aoEnviar={() => pelaCaixa(aoEnviar)}

@@ -19,7 +19,7 @@ describe('criarConversasHttp', () => {
       { id: 'p1', autora: 'usuaria', texto: 'Oi', perguntaId: null },
       { id: 'r-p1', autora: 'artemis', texto: 'Olá', perguntaId: 'p1' },
     ];
-    expect(await porta.obter(CONVERSA.id)).toEqual(lidas);
+    expect(await porta.obter(CONVERSA.id)).toEqual({ mensagens: lidas, usaCurriculo: false });
     expect(await porta.perguntar(CONVERSA.id, 'Oi')).toEqual(lidas);
   });
 
