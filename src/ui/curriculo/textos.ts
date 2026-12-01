@@ -3,7 +3,8 @@ import { mensagemDeFalha, semResposta } from '../formularios/mensagens';
 
 export const LIMITES = 'PDF, JPEG ou PNG, até 10 MB. PDF com até 5 páginas.';
 export const FINALIDADE =
-  'Guardamos só o texto que você conferir, sem e-mail, telefone, CPF e CEP; o arquivo é descartado na hora. ' +
+  'Guardamos só o texto que você conferir; e-mail, telefone, CPF e CEP são retirados quando reconhecidos, e o ' +
+  'arquivo é descartado na hora. ' +
   'O currículo vem ligado nas conversas novas, e o texto pode ir ao Google Gemini e ao Langfuse a cada ' +
   'pergunta, até você desligar na conversa ou apagar o currículo.';
 export const LENDO = 'Lendo seu currículo. Pode levar até um minuto e meio.';

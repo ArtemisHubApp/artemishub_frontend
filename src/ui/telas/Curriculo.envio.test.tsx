@@ -10,7 +10,7 @@ import { adiado, conta, nuncaResponde, responder, semSessao, type RespostaFalsa 
 
 const ENDERECO = `/oraculo/${CONVERSA.id}`;
 const FINALIDADE =
-  'Guardamos só o texto que você conferir, sem e-mail, telefone, CPF e CEP; o arquivo é descartado na hora. O currículo vem ligado nas conversas novas, e o texto pode ir ao Google Gemini e ao Langfuse a cada pergunta, até você desligar na conversa ou apagar o currículo.';
+  'Guardamos só o texto que você conferir; e-mail, telefone, CPF e CEP são retirados quando reconhecidos, e o arquivo é descartado na hora. O currículo vem ligado nas conversas novas, e o texto pode ir ao Google Gemini e ao Langfuse a cada pergunta, até você desligar na conversa ou apagar o currículo.';
 const LENDO = 'Lendo seu currículo. Pode levar até um minuto e meio.';
 const GUARDADO_E_LIGADO = 'Currículo guardado e ligado a esta conversa. O que você quer saber sobre ele?';
 const GRANDE = 'Arquivo grande demais. Escolha um de até 10 MB.';
@@ -144,7 +144,7 @@ describe('Currículo no chat: conferir e guardar', () => {
     expect(textoDoCurriculo().value).toBe(TEXTO_LIDO);
     expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Nome: Ana Exemplo' }).checked).toBe(true);
     expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Endereço: Rua Exemplo, 100' }).checked).toBe(true);
-    expect(within(dialogo).getByText('E-mail, telefone, CPF e CEP são sempre retirados.')).toBeTruthy();
+    expect(within(dialogo).getByText('E-mail, telefone, CPF e CEP são retirados quando reconhecidos. Confira se não sobrou nenhum no texto.')).toBeTruthy();
     expect(within(dialogo).getByText('Encontrados: ana@example.com')).toBeTruthy();
     expect(await violacoesDeAcessibilidade(dialogo)).toEqual([]);
     expect(servidor.quantos(SALVAR) + servidor.quantos(AJUSTAR)).toBe(0);
@@ -191,6 +191,18 @@ describe('Currículo no chat: conferir e guardar', () => {
     await userEvent.clear(textoDoCurriculo());
     await userEvent.type(textoDoCurriculo(), 'Ana Exempla, Rua Exemplo, 100');
     expect(screen.getByText('"Ana Exemplo" não está mais no texto como foi lido. Se mudou esse trecho, apague-o à mão.')).toBeTruthy();
+  });
+
+  it('e-mail corrigido só em parte: manda apagar à mão, sem impedir de guardar', async () => {
+    await abrir({ [LER]: responder(200, { ...LEITURA, texto: 'joana[a]example.com', trechos: [{ categoria: 'email', texto: 'joana[a]example.com' }] }) });
+    await enviarArquivo();
+    await painel();
+    const aviso = '"joana[a]example.com" não está mais no texto como foi lido. Se você mudou esse dado, apague-o à mão antes de guardar.';
+    expect(screen.queryByText(aviso)).toBeNull();
+    await userEvent.clear(textoDoCurriculo());
+    await userEvent.type(textoDoCurriculo(), 'joana@example.com');
+    expect(screen.getByText(aviso)).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Guardar currículo' }).disabled).toBe(false);
   });
 
   it('texto vazio não pode ser guardado', async () => {

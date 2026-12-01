@@ -112,10 +112,20 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
               )}
             </div>
           ))}
-          <p className="text-sm">E-mail, telefone, CPF e CEP são sempre retirados.</p>
+          <p className="text-sm">
+            E-mail, telefone, CPF e CEP são retirados quando reconhecidos. Confira se não sobrou nenhum no texto.
+          </p>
           {sempre.length > 0 && (
             <p className="text-sm wrap-anywhere text-texto-suave">{`Encontrados: ${sempre.map((t) => t.texto).join(', ')}`}</p>
           )}
+          {/* A retirada é por trecho exato: corrigido em parte, sobraria um pedaço do dado. */}
+          {sempre
+            .filter((trecho) => !texto.includes(trecho.texto))
+            .map((trecho) => (
+              <p key={trecho.texto} className="text-sm font-bold wrap-anywhere text-acao">
+                {`"${trecho.texto}" não está mais no texto como foi lido. Se você mudou esse dado, apague-o à mão antes de guardar.`}
+              </p>
+            ))}
         </fieldset>
         {falha && <Aviso variante="erro">{falha}</Aviso>}
         {confirmando && !guardando ? (

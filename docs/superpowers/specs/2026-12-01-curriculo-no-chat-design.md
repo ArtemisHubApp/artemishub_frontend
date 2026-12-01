@@ -18,12 +18,12 @@ Se a última mensagem é exatamente "Não consigo analisar o seu currículo agor
 | Anexar | ícone de clipe na caixa de mensagem ("Anexar currículo"). Abre um cartão com os limites, a finalidade e "Escolher arquivo" ou "Cancelar" |
 | Escolher | `accept="application/pdf,image/jpeg,image/png"`, sem DOCX; até 10 MB, conferido antes de enviar. PDF até 5 páginas, conferido pelo servidor |
 | Ler | `POST /api/v1/curriculo/leitura`, multipart, campo `arquivo`. Progresso dentro da conversa, com Cancelar. Prazo de 120 s (o leitor tem 90 s); os outros pedidos mantêm os seus |
-| Conferir | painel (tela cheia no celular) com o texto editável. Nome e endereço marcados para retirar; e-mail, telefone, CPF e CEP listados como sempre retirados. "Guardar currículo" ou "Descartar" |
+| Conferir | painel (tela cheia no celular) com o texto editável. Nome e endereço marcados para retirar; e-mail, telefone, CPF e CEP listados como retirados quando reconhecidos. "Guardar currículo" ou "Descartar" |
 | Guardar | `PUT /api/v1/curriculo {texto, origem, modelo, retirar}` |
 | Ligar | `PATCH /api/v1/conversas/{id} {"usa_curriculo": true}` na **conversa atual**. Na conversa nova, ela é criada antes (já nasce ligada, e então não há `PATCH`). 409: não há currículo guardado |
 | Minha conta | bloco "Meu currículo": data, texto, "Trocar currículo" (mesma escolha e conferência; o novo substitui) e "Apagar currículo" (com confirmação). `GET` com 404 quer dizer que não há |
 
-`retirar` leva os trechos de nome e endereço marcados e todos os de e-mail, telefone, CPF e CEP que a leitura marcou. O backend aceita 20; o que passar disso é trocado por `[retirado]` no app antes de enviar. Como a retirada é por trecho exato, a tela avisa quando um trecho marcado não está mais no texto editado.
+`retirar` leva os trechos de nome e endereço marcados e todos os de e-mail, telefone, CPF e CEP que a leitura marcou. O backend aceita 20; o que passar disso é trocado por `[retirado]` no app antes de enviar. Como a retirada é por trecho exato, a tela avisa, sem impedir de guardar, quando um trecho marcado ou de e-mail, telefone, CPF ou CEP não está mais no texto editado: ela precisa apagar à mão o dado que mudou.
 
 ## Conversas com o currículo ligado
 
@@ -38,7 +38,7 @@ Conversa criada quando há currículo guardado **nasce com `usa_curriculo: true`
 - Esc ou "voltar" na conferência não descartam: o painel pede confirmação. A navegação pelo histórico do navegador (sair da tela) descarta.
 - Conversas antigas podem estar desligadas; só o envio pelo clipe as liga. Apagar o currículo desliga todas.
 
-Finalidade mostrada antes de escolher: "Guardamos só o texto que você conferir, sem e-mail, telefone, CPF e CEP; o arquivo é descartado na hora. O currículo vem ligado nas conversas novas, e o texto pode ir ao Google Gemini e ao Langfuse a cada pergunta, até você desligar na conversa ou apagar o currículo." O texto final depende do ADR de LGPD.
+Finalidade mostrada antes de escolher: "Guardamos só o texto que você conferir; e-mail, telefone, CPF e CEP são retirados quando reconhecidos, e o arquivo é descartado na hora. O currículo vem ligado nas conversas novas, e o texto pode ir ao Google Gemini e ao Langfuse a cada pergunta, até você desligar na conversa ou apagar o currículo." O texto final depende do ADR de LGPD.
 
 ## Erros
 
