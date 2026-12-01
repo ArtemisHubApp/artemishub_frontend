@@ -61,14 +61,14 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `Mensagem` | uma fala, com o nome acima: `usuaria` (à direita, rosado, texto como foi digitado) e `artemis` (à esquerda, creme, com `TextoFormatado`); só endereços `https` viram link |
 | `TextoFormatado` | o Markdown das respostas: negrito, itálico, listas, títulos (`h3`, em tamanho de texto) e links `https` (com o domínio ao lado do nome); HTML, imagens e o resto ficam como texto |
 | `LinkExterno` | link para fora do app, sublinhado, em outra aba, com `rel="noopener noreferrer"` |
-| `CampoDePergunta` | rótulo visível, caixa com o campo e o botão redondo de enviar, `aviso` do envio, contador sempre visível abaixo da caixa, privacidade em seguida; `esperando` e `bloqueado`. Renderiza dois blocos, para ficar fixo dentro do cartão |
+| `CampoDePergunta` | rótulo visível, caixa com o campo e o botão redondo de enviar, `aviso` do envio, contador sempre visível abaixo da caixa, privacidade em seguida; `esperando` e `bloqueado`; `anexo` põe o clipe ("Anexar currículo") ao lado de enviar e `contexto` mostra, acima do rótulo, o que vai junto (o indicador do currículo). Renderiza dois blocos, para ficar fixo dentro do cartão |
 | `ListaDeConversas` | links das conversas (a aberta em destaque), "Carregar mais conversas", estados por `children` e "Nova conversa" abaixo |
 | `PainelLateral` | `dialog` modal à direita; fecha no botão, com Esc ou no fundo, e devolve o foco |
 | `Dado` | rótulo e valor em leitura (`dt`/`dd`), com `acao` opcional ao lado; Nome e E-mail em Minha conta |
 | `Cartao` | `superficie` e `suave`; é um bloco (`div`), sem região própria |
 | `Aviso` | `erro` (vermelho, `role="alert"`) e `informacao` (ameixa, `role="status"`). Só texto em negrito, sem caixa nem borda, para não parecer botão nem campo; `ref` leva o foco até ele (erro de formulário) |
 | `TituloDeSecao` | `nivel` 1 (padrão, recebe o foco ao trocar de tela), 2 ou 3; `sobretitulo` e `descricao` opcionais |
-| `Icone` | ícones de traço decorativos, pelo nome (abas, `olho`, `olhoCortado`, `lapis`, `fechar`, `aviao`, `conversas`) |
+| `Icone` | ícones de traço decorativos, pelo nome (abas, `olho`, `olhoCortado`, `lapis`, `fechar`, `aviao`, `conversas`, `clipe`) |
 | `Marca` | logo `grande` e `pequena`; texto alternativo "Artemis Hub" |
 | `AtalhoDaConta` | avatar com as iniciais (`dominio/iniciais`) que leva a `/conta`, nome acessível "Minha conta", ativo lá; `lateral` (fim do menu, com o texto) e `topo` (à direita da barra, 44 px) |
 | `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rodape` vai para o fim; `rotulo` só para o catálogo |
@@ -80,6 +80,10 @@ Todos têm foco visível (contorno ameixa de 3 px afastado 2 px, com 3:1 ou mais
 O título da página ("<tela> · Artemis", sem repetir o nome quando a tela já o tem) e o foco no `h1` ao trocar de tela vêm de
 `useTrocaDeTela`, chamado uma vez no `App`. As molduras de página inteira do catálogo são rotas de desenvolvimento
 (`/catalogo/estrutura` e `/catalogo/estrutura-publica`), mostradas em iframe sem precisar de sessão.
+
+As peças do currículo (cartão de escolha, painel de conferência, indicador e "Meu currículo") são de uma funcionalidade só e
+ficam em `src/ui/curriculo`, montadas com os componentes acima. O painel de conferência é um `dialog` modal de tela cheia no
+celular e janela centralizada a partir de `sm`; Esc não o fecha, para não apagar o que ela corrigiu.
 
 ## Foco quando algo some
 

@@ -81,7 +81,13 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 - Login sem resposta só abre a conta se o e-mail do cookie for o enviado (`mesmoEmail`). Se for outro, fica a dúvida, sem
   mostrar de quem é; só o "Verificar de novo" abre o que o cookie diz.
 - Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. A pergunta à Artemis tem prazo próprio de
-  75 s (o backend desiste dos agentes em 60 s).
+  75 s (o backend desiste dos agentes em 60 s) e a leitura do currículo, de 120 s (o backend desiste do leitor em 90 s).
+- Currículo (dado pessoal, R3): arquivo e texto só na memória (`aplicacao/curriculo`), nunca em storage, URL, log ou console;
+  sair da tela ou trocar de conversa os descarta. O arquivo vai sem o nome original.
+- Conversa com `usa_curriculo` leva o currículo em toda pergunta, e a nova nasce ligada quando há um guardado. Nenhuma
+  pergunta pode sair com ele se ela desligou, nem sem a tela ter avisado: a regra está em `conversasAbertas.enviar`.
+  Mudança no currículo passa por `curriculoNoAr`, para o aviso de conta trocada não afirmar que nada foi gravado.
+- Os agentes ainda não usam o currículo: a frase que diz isso é `AINDA_SEM_USO` (`ui/curriculo/textos.ts`).
 - Service worker (`pwa.ts`): só precache do shell e dos arquivos estáticos. Nunca `runtimeCaching`, nunca nada de `/api`;
   `testes/build.test.ts` roda o `sw.js` gerado e falha se a regra quebrar. Quem registra é `src/adaptadores/atualizacaoPwa.ts`,
   que não recarrega sozinho (nem quando outra aba atualiza). Arquivo estático de tipo novo precisa entrar no `globPatterns`.
