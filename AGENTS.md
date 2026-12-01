@@ -52,7 +52,7 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   `enviando`, que bloqueia os envios. Sem isso, a tela pode mostrar uma conta com o cookie de outra. Operação nova que grave o
   cookie passa por `umaPorVez`.
 - Várias abas: o cookie é um só. `conferirConta` (sessão) lê `GET /v1/conta` e, se a conta mudou, a tela passa a mostrar a de
-  agora, com aviso. Usam-no: a troca de nome e o Sair (antes), a criação de conversa e a pergunta (antes), as leituras de
+  agora, com aviso. Usam-no: a troca de nome e o Sair (antes), a criação de conversa e a pergunta (antes), a resposta da pergunta e as leituras de
   conversas (depois, por `naContaDaTela`) e a volta à aba ou janela (`useContaDaAba`). Rota nova que mostre ou grave dado da
   conta passa por ele. A troca de nome entra na fila do cookie (Sair e Entrar esperam por ela). Sair sem conseguir conferir
   segue: quem pede para sair não fica presa.
@@ -60,6 +60,8 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   em outra conta (pode sobrar uma conversa vazia).
 - O estado do Oráculo vive em `src/aplicacao/oraculo`: `OraculoProvider` (acima das rotas: a porta e os rascunhos, só na
   memória) e `ConversasDaConta` (por conta: conversas abertas e a lista; a espera continua se ela for a outra tela).
+- Pergunta que saiu sem desfecho fica anotada junto do rascunho: se a sessão vencer, o histórico lido depois diz se foi
+  gravada, e o texto não volta ao campo. Com ela no ar, o aviso de conta trocada diz que pode ter sido gravada.
 - Falha ao perguntar: relê a conversa antes de oferecer novo envio; sem conseguir reler, o envio fica bloqueado até
   "Verificar de novo".
 - Texto dela e dos agentes nunca vira HTML (`dominio/links` só separa endereços `https`).

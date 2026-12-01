@@ -1,3 +1,4 @@
+import type { Envio } from './chat';
 import { observavel } from './observavel';
 
 interface Guardados {
@@ -8,11 +9,14 @@ interface Guardados {
 const NADA: Guardados = { textos: {} };
 
 /**
- * O que ela digitou e ainda não foi, por conversa. Só na memória e só de uma conta: sobrevive à sessão
- * vencida, para voltar se a mesma conta entrar de novo.
+ * O que ela digitou e ainda não foi, por conversa, e o que saiu sem desfecho. Só na memória e só de uma
+ * conta: sobrevive à sessão vencida, para voltar se a mesma conta entrar de novo.
  */
 export function criarRascunhos() {
   const guardados = observavel(NADA);
+  /** Perguntas que saíram e de que não se sabe o desfecho, por conversa. */
+  const envios = new Map<string, Envio>();
+  let dosEnvios: string | undefined;
   const ler = (conta: string, chave: string): string => {
     const atual = guardados.ler();
     return atual.conta === conta ? (atual.textos[chave] ?? '') : '';
@@ -27,6 +31,15 @@ export function criarRascunhos() {
     assinar: guardados.assinar,
     ler,
     escrever,
+    envio: (conta: string, chave: string): Envio | undefined => (dosEnvios === conta ? envios.get(chave) : undefined),
+    anotarEnvio(conta: string, chave: string, envio: Envio): void {
+      if (dosEnvios !== conta) envios.clear();
+      dosEnvios = conta;
+      envios.set(chave, envio);
+    },
+    esquecerEnvio(conta: string, chave: string): void {
+      if (dosEnvios === conta) envios.delete(chave);
+    },
     /** Só mexe no que ainda é dessa conta: uma resposta atrasada não apaga o texto de outra. */
     limpar(conta: string, chave: string): void {
       if (ler(conta, chave)) escrever(conta, chave, '');
@@ -38,6 +51,7 @@ export function criarRascunhos() {
       escrever(conta, de, '');
     },
     descartar(menosDaConta?: string): void {
+      if (dosEnvios !== menosDaConta) envios.clear();
       const { conta } = guardados.ler();
       if (conta && conta !== menosDaConta) guardados.mudar(NADA);
     },

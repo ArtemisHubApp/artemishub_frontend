@@ -2,7 +2,6 @@ import type { Dispatch, SetStateAction } from 'react';
 import { normalizarNome } from '../../dominio/cadastro';
 import type { Usuaria } from '../../dominio/usuaria';
 import { ContaTrocada, ErroApi, NomeNaoConfirmado } from '../erros';
-import { conferenteDeConta } from './conferenteDeConta';
 import type { ContaTrocadaComo, Estado } from './estado';
 import type { PortaSessao } from './PortaSessao';
 
@@ -10,7 +9,12 @@ import type { PortaSessao } from './PortaSessao';
  * Troca o nome e devolve o que ficou salvo. Antes de gravar, confere se o cookie ainda é da conta da
  * tela (outra aba pode ter trocado); sem resposta ao gravar, confere de novo antes de afirmar algo.
  */
-export function renomeadorDeConta(porta: PortaSessao, setEstado: Dispatch<SetStateAction<Estado>>, saindo: () => boolean) {
+export function renomeadorDeConta(
+  porta: PortaSessao,
+  setEstado: Dispatch<SetStateAction<Estado>>,
+  saindo: () => boolean,
+  conferirConta: (pedida: string) => Promise<void>,
+) {
   /** Só vale se a tela ainda mostra a conta pedida: a resposta pode chegar atrasada. */
   const naContaPedida = (pedida: string, novo: Estado) =>
     setEstado((atual) => (atual.fase === 'logada' && atual.usuaria.id === pedida ? novo : atual));
@@ -31,8 +35,6 @@ export function renomeadorDeConta(porta: PortaSessao, setEstado: Dispatch<SetSta
     }
     throw new ContaTrocada();
   }
-
-  const conferirConta = conferenteDeConta(porta, setEstado);
 
   return async function renomear(pedida: string, nome: string): Promise<string> {
     // Se a leitura falhar, o erro sobe e nada é enviado; um 401 aqui já encerra a sessão.

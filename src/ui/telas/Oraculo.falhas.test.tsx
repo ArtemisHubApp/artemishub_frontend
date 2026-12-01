@@ -42,6 +42,30 @@ describe('Oráculo: falhas', () => {
   });
 
   it.each([
+    ['ocupada', OCUPADA],
+    ['expirada', /A resposta demorou demais e foi descartada\./],
+  ])('409 %s: o aviso sai quando a resposta aparece', async (codigo, aviso) => {
+    const { servidor } = await abrirComHistorico({ [PERGUNTAR]: responder(409, { detail: 'x', codigo }) });
+    servidor.rotas[ABRIR] = detalhe([...antiga, pergunta('A que corre', 'p5')]);
+    await enviar('Nova');
+    expect(await screen.findByText(aviso)).toBeTruthy();
+    servidor.rotas[ABRIR] = detalhe([...antiga, pergunta('A que corre', 'p5'), respostaDaArtemis('Pronta', 'p5')]);
+    await userEvent.click(screen.getByRole('button', { name: 'Atualizar conversa' }));
+    await waitFor(() => expect(mensagens().at(-1)).toBe('ArtemisPronta'));
+    expect(screen.queryByText(aviso)).toBeNull();
+    expect(campo().value).toBe('Nova');
+  });
+
+  it('409 ocupada com a resposta já na releitura: não há aviso a dar', async () => {
+    const { servidor } = await abrirComHistorico({ [PERGUNTAR]: responder(409, { detail: 'x', codigo: 'ocupada' }) });
+    servidor.rotas[ABRIR] = detalhe([...antiga, pergunta('A que corria', 'p5'), respostaDaArtemis('Pronta', 'p5')]);
+    await enviar('Nova');
+    await waitFor(() => expect(mensagens().at(-1)).toBe('ArtemisPronta'));
+    expect(screen.queryByText(OCUPADA)).toBeNull();
+    expect(campo().value).toBe('Nova');
+  });
+
+  it.each([
     ['a rede cai', () => 'sem-rede' as const],
     ['a API responde 503', responder(503)],
     ['o proxy responde 502', responder(502)],

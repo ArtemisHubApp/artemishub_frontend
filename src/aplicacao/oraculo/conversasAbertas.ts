@@ -13,12 +13,14 @@ interface Dependencias {
   conferir: () => Promise<void>;
   rascunhos: Rascunhos;
   aoMudarALista: () => void;
+  /** Avisa a sessão de que uma pergunta saiu; a devolvida, de que o envio acabou. */
+  aoPerguntar: () => () => void;
 }
 
 const naoExiste = (erro: unknown) => erro instanceof ErroApi && (erro.status === 404 || erro.status === 422);
 
 /** As conversas abertas nesta sessão: o que cada uma mostra, o que está em espera e o que falhou. */
-export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMudarALista }: Dependencias) {
+export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMudarALista, aoPerguntar }: Dependencias) {
   const chats = observavel<Chats>({});
   const emEspera = new Set<string>();
   const versoes = new Map<string, number>();
@@ -32,16 +34,26 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
   };
   const ler = (id: string) => naContaDaTela(conferir, () => porta.obter(id));
 
+  /** A resposta que ela esperava (ou a que ocupava a conversa) chegou: o aviso do conflito acabou. */
+  function jaRespondida(aviso: Chat['aviso'], mensagens: Mensagem[]): boolean {
+    if (aviso?.tipo !== 'ocupada' && aviso?.tipo !== 'expirada') return false;
+    const ultima = mensagens.at(-1);
+    return ultima?.autora === 'artemis' && !aviso.conhecidas.has(ultima.id);
+  }
+
   /** Põe o histórico lido na tela e, se havia um envio em dúvida, resolve-a. */
   function aplicar(id: string, mensagens: Mensagem[], falhou?: { envio: Envio; erro: unknown }): void {
     const anterior = de(id).aviso;
-    const duvida = falhou?.envio ?? (anterior?.tipo === 'semConfirmar' ? anterior.envio : undefined);
-    let aviso = anterior;
+    // Em dúvida: o que acabou de falhar, o que não deu para reler ou o que saiu antes de a sessão vencer.
+    const emDuvida = anterior?.tipo === 'semConfirmar' ? anterior.envio : rascunhos.envio(conta, id);
+    const duvida = falhou?.envio ?? emDuvida;
+    let aviso = jaRespondida(anterior, mensagens) ? undefined : anterior;
     if (duvida) {
       const gravada = perguntaGravada(mensagens, duvida.texto, duvida.conhecidas);
       // Só o que foi enviado: se ela já reescreveu o texto, ele fica.
       if (gravada && rascunhos.ler(conta, id).trim() === duvida.texto) rascunhos.limpar(conta, id);
       aviso = gravada ? undefined : { tipo: 'naoEnviada', erro: falhou?.erro };
+      rascunhos.esquecerEnvio(conta, id);
     }
     mudar(id, { mensagens, carga: 'pronta', falha: undefined, aviso });
   }
@@ -71,6 +83,8 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
   /** Depois de uma falha ao perguntar, relê a conversa antes de oferecer nova tentativa. */
   async function explicarFalha(id: string, erro: unknown, envio: Envio): Promise<void> {
     const status = erro instanceof ErroApi ? erro.status : 0;
+    // Com estes, o desfecho é sabido; nos outros, só a releitura diz.
+    if ([403, 404, 409, 422].includes(status)) rascunhos.esquecerEnvio(conta, id);
     if (status === 404) {
       await conferir();
       return perder(id);
@@ -78,7 +92,8 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
     if (status === 403 || status === 422) return mudar(id, { aviso: { tipo: 'naoEnviada', erro } });
     const conflito = status === 409;
     if (conflito) {
-      mudar(id, { aviso: { tipo: (erro as ErroApi).codigo === 'expirada' ? 'expirada' : 'ocupada' } });
+      const tipo = (erro as ErroApi).codigo === 'expirada' ? 'expirada' : 'ocupada';
+      mudar(id, { aviso: { tipo, conhecidas: envio.conhecidas } });
     }
     try {
       aplicar(id, await ler(id), conflito ? undefined : { envio, erro });
@@ -97,6 +112,7 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
     const envio: Envio = { texto: digitado.trim(), conhecidas: new Set(antes.mensagens.map((m) => m.id)) };
     let id = chave === NOVA ? undefined : chave;
     let perguntada = false;
+    let semDesfecho: (() => void) | undefined;
     emEspera.add(chave);
     novaVersao(chave);
     mudar(chave, { pendente: envio.texto, aviso: undefined });
@@ -115,8 +131,15 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
         await conferir();
       }
       perguntada = true;
+      rascunhos.anotarEnvio(conta, id, envio);
+      semDesfecho = aoPerguntar();
       const novas = await porta.perguntar(id, envio.texto);
+      rascunhos.esquecerEnvio(conta, id);
       rascunhos.limpar(conta, id);
+      // A resposta pode chegar com o cookie já de outra conta: aí ela não é mostrada.
+      await conferir().catch((erro: unknown) => {
+        if (deOutraSessao(erro)) throw erro;
+      });
       mudar(id, { mensagens: juntarSemRepetir(de(id).mensagens, novas) });
     } catch (erro) {
       if (deOutraSessao(erro)) return;
@@ -126,6 +149,7 @@ export function criarConversasAbertas({ porta, conta, conferir, rascunhos, aoMud
         if (!deOutraSessao(outro)) naoEnviada(outro);
       });
     } finally {
+      semDesfecho?.();
       const onde = id ?? NOVA;
       emEspera.delete(onde);
       mudar(onde, { pendente: undefined });

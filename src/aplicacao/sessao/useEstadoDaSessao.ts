@@ -16,6 +16,7 @@ export function useEstadoDaSessao(porta: PortaSessao) {
   const gravandoCookie = useRef<Promise<void> | null>(null);
   const [enviando, setEnviando] = useState(false);
   const saida = useRef<Promise<void> | null>(null);
+  const perguntasNoAr = useRef(0);
   /** Troca de nome sem resposta, marcada com a conta dela para não valer para a próxima. */
   const salvamento = useRef<{ conta: string; resultado: Promise<string> } | null>(null);
   const [contaSalvando, setContaSalvando] = useState<string | null>(null);
@@ -49,8 +50,8 @@ export function useEstadoDaSessao(porta: PortaSessao) {
 
   const acoes = useMemo(() => {
     const abrir = abridorDeSessao(porta, setEstado);
-    const conferirConta = conferenteDeConta(porta, setEstado);
-    const salvarNome = renomeadorDeConta(porta, setEstado, () => saida.current !== null);
+    const conferirConta = conferenteDeConta(porta, setEstado, () => perguntasNoAr.current > 0);
+    const salvarNome = renomeadorDeConta(porta, setEstado, () => saida.current !== null, conferirConta);
 
     /*
      * Login, cadastro e saída gravam o cookie: um de cada vez, senão a resposta atrasada de um deixaria
@@ -108,6 +109,13 @@ export function useEstadoDaSessao(porta: PortaSessao) {
         }),
       /** Falha se o cookie já é de outra conta (outra aba); a tela passa a mostrar a de agora. */
       conferirConta,
+      /** Uma pergunta saiu: se a conta mudar antes do fim, ela pode ter sido gravada na anterior. */
+      perguntaNoAr(): () => void {
+        perguntasNoAr.current += 1;
+        return () => {
+          perguntasNoAr.current -= 1;
+        };
+      },
       /** Só limpa quando a API confirma: o cookie é dela, e fingir que saiu deixaria a conta aberta. */
       sair(conta: string): Promise<void> {
         // Quem pedir de novo recebe o mesmo resultado, com um pedido só.

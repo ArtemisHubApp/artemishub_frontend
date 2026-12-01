@@ -5,8 +5,8 @@ export const NOVA = 'nova';
 
 /** O que dizer sobre o último envio. */
 export type AvisoDoEnvio =
-  | { tipo: 'ocupada' }
-  | { tipo: 'expirada' }
+  /** O backend recusou ou descartou: o aviso vale até aparecer uma resposta que não havia. */
+  | { tipo: 'ocupada' | 'expirada'; conhecidas: Envio['conhecidas'] }
   | { tipo: 'naoEnviada'; erro?: unknown }
   /** Não deu para reler a conversa: reenviar poderia duplicar a pergunta. */
   | { tipo: 'semConfirmar'; envio: Envio };
