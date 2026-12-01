@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { PREFIXO_DA_API } from './src/adaptadores/api/prefixo';
+import { PREFIXO_DA_API } from './src/adaptadores/api/prefixo.ts';
 
 const API_PADRAO = 'http://127.0.0.1:8000';
 
