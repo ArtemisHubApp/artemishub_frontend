@@ -1,0 +1,29 @@
+/** Falha ao falar com a API. Não guarda o que foi enviado nem o texto devolvido. */
+export class ErroApi extends Error {
+  constructor(
+    /** 0 quando não houve resposta. */
+    readonly status: number,
+    readonly codigo?: string,
+    readonly rede = false,
+    /** Campos recusados num 422. */
+    readonly campos: readonly string[] = [],
+  ) {
+    super(`Falha na API (${status})`);
+    this.name = 'ErroApi';
+  }
+}
+
+/** O login foi aceito, mas a sessão não ficou valendo. */
+export class SessaoNaoAberta extends Error {}
+
+/** O cadastro deu certo e o login em seguida falhou: ela precisa entrar, não se cadastrar de novo. */
+export class ContaCriadaSemSessao extends Error {}
+
+/** O cookie passou a ser de outra conta (outra aba): nada do que se pediu vale para a tela de antes. */
+export class ContaTrocada extends Error {}
+
+/** Ela já pediu para sair: nada mais é gravado nesta sessão. */
+export class SaidaEmAndamento extends Error {}
+
+/** A troca de nome ficou sem resposta e a conferência também: pode ter sido salva ou não. */
+export class NomeNaoConfirmado extends Error {}

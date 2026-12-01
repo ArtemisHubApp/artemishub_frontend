@@ -1,0 +1,46 @@
+import type { Usuaria } from '../../dominio/usuaria';
+import { ErroApi, SessaoNaoAberta } from '../erros';
+import type { Estado } from './estado';
+import type { PortaSessao } from './PortaSessao';
+
+/** O login visto pela tela: o que ela mostra tem de ser o que o cookie diz. */
+export function abridorDeSessao(porta: PortaSessao, setEstado: (estado: Estado) => void) {
+  /** Quem o cookie diz que está logada; undefined (e tela de falha) quando não dá para saber. */
+  async function conferirCookie(): Promise<Usuaria | null | undefined> {
+    try {
+      return await porta.obterUsuaria();
+    } catch (erro) {
+      setEstado({ fase: 'falha', erro });
+      return undefined;
+    }
+  }
+
+  /**
+   * Faz o login e diz se a sessão ficou aberta na tela. `aindaEsperando` é perguntado depois: se ela
+   * já foi para outra tela, a sessão é desfeita em vez de puxá-la de volta.
+   */
+  return async function abrir(email: string, senha: string, aindaEsperando: () => boolean): Promise<boolean> {
+    let semResposta: ErroApi | undefined;
+    try {
+      await porta.entrar(email, senha);
+    } catch (erro) {
+      if (!(erro instanceof ErroApi && erro.rede)) throw erro;
+      // O cookie pode ter sido gravado mesmo assim: a conferência decide.
+      semResposta = erro;
+    }
+    const usuaria = await conferirCookie();
+    if (usuaria === undefined) return false;
+    if (!usuaria) throw semResposta ?? new SessaoNaoAberta();
+    if (!aindaEsperando()) {
+      try {
+        await porta.sair();
+        return false;
+      } catch {
+        // Não deu para desfazer: se o cookie continua valendo, a tela precisa mostrar isso.
+        if (!(await conferirCookie())) return false;
+      }
+    }
+    setEstado({ fase: 'logada', usuaria });
+    return true;
+  };
+}

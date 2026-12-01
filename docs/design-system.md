@@ -1,0 +1,83 @@
+# Design system Artemis
+
+Tokens em `src/ui/estilo.css`, componentes em `src/ui/componentes` e o catálogo em `/catalogo` (só com `npm run dev`).
+Visual do protótipo aprovado, com a paleta e o logo do site.
+
+## Tokens
+
+O Tailwind 4 gera as classes a partir do `@theme`. O prefixo do token é o do Tailwind (`--color-`, `--font-`,
+`--radius-`, `--shadow-`) e o resto é o nome pelo uso: `--color-acao` vira `bg-acao`, `text-acao` e `border-acao`.
+As cores padrão do Tailwind foram removidas, então só existem as do Artemis.
+
+| Token | Uso | Valor |
+|---|---|---|
+| `fundo` | fundo da página (creme) | `#f5f2e9` |
+| `fundo-alternativo` | campo desabilitado, faixas (creme escuro) | `#ece6d6` |
+| `superficie` | cartões, menu, campos | `#ffffff` |
+| `superficie-suave` | cartão suave, hover do botão de contorno | `#f2e2e8` |
+| `destaque` | realce rosado: hover do botão suave (depois, conversa escolhida e mensagem da usuária) | `#e9cfd9` |
+| `texto` | texto principal (tinta) | `#2a1020` |
+| `texto-suave` | texto secundário | `#5a4650` |
+| `marca` | nomes do menu, rótulos (ameixa) | `#53063a` |
+| `marca-escura` | reserva para fundos escuros | `#25031a` |
+| `acao` | botão principal, aba ativa, títulos, erro (vermelho) | `#a60c0b` |
+| `texto-sobre-acao` | texto sobre `acao` ou `marca` | `#f5f2e9` |
+| `detalhe` | coral, só decoração, nunca texto | `#ff6b5e` |
+| `borda`, `borda-acao`, `borda-campo` | bordas (a do campo tem 3:1 sobre a superfície) | ameixa a 10%, vermelho a 35%, `#8a6a78` |
+| `foco` | contorno de foco (`:focus-visible`) | `#53063a` |
+
+Fontes: `font-texto` (DM Sans 400, 500 e 700) e `font-titulo` (DM Serif Display), servidas pelo app.
+Raios: `rounded-campo` (16 px), `rounded-cartao` (24 px) e `rounded-pilula`. Sombras: `shadow-cartao` e `shadow-flutuante`.
+Espaços: a escala padrão do Tailwind (múltiplos de 4 px) e `--spacing-navegacao` (6rem), o espaço que a navegação inferior ocupa; abaixo de 64rem ele vira `scroll-padding-bottom`, para o foco nunca ficar atrás dela. Quebra: `lg` = 64rem (1024 px), menu lateral daí para cima; `useTelaLarga` usa o mesmo valor.
+
+Abaixo de 390 px (`24.375rem`), o `Cartao` usa 16 px de respiro e a `EstruturaPublica` 12 px de margem, para o aceite do cadastro caber numa linha.
+
+Utilitários: `px-seguro` (margem lateral de 16 px, 32 px a partir de `sm`, ou a área segura, se maior) e `inset-x-seguro` (a navegação inferior longe do recorte com o celular deitado).
+
+Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e fundo usados. Par novo entra lá.
+
+## Componentes
+
+| Componente | Variantes e estados |
+|---|---|
+| `Botao` e `BotaoLink` | `primario`, `contorno`, `suave`; desabilitado e `carregando`. `BotaoLink` navega |
+| `Campo` | rótulo visível, `dica`, `erro` (ligado por `aria-describedby` e anunciado com `role="alert"`), desabilitado; fonte de 16 px |
+| `CaixaDeAceite` | aceite de um documento, com o link discreto fora do rótulo, para abrir sem marcar; 14 px, numa linha de 360 px para cima (com fonte ampliada, quebra) |
+| `LinkDeTexto` | link sublinhado em textos e formulários, alvo de 44 px; `destaque` (negrito, vermelho) e `discreto` (peso normal, cor do texto), usado no aceite |
+| `AvisoAnunciado` | `Aviso` de informação cuja região viva entra vazia e recebe o texto em seguida, para ser anunciado sem mover o foco ("Sua sessão terminou", "Conta criada") |
+| `FalhaDeConexao` | `Aviso` de erro e botão "Tentar de novo" |
+| `EstruturaPublica` | moldura sem menu (entrar, criar conta, aviso, espera pela sessão): marca e `main` centrados |
+| `CampoDeSenha` | `Campo` com o olho ("Mostrar senha", `aria-pressed`), botão de 44 px dentro do campo; começa oculta, volta a ocultar no envio, sem correção do teclado; passe o `autocomplete` |
+| `Saudacao` | linha acima do título do Início, 18 px em peso médio (500), cor `marca` |
+| `BotaoDeIcone` | botão só com ícone, 44 px, nome acessível em `rotulo`; usado no olho da senha e no lápis do nome |
+| `Dado` | rótulo e valor em leitura (`dt`/`dd`), com `acao` opcional ao lado; Nome e E-mail em Minha conta |
+| `Cartao` | `superficie` e `suave`; é um bloco (`div`), sem região própria |
+| `Aviso` | `erro` (vermelho, `role="alert"`) e `informacao` (ameixa, `role="status"`). Só texto em negrito, sem caixa nem borda, para não parecer botão nem campo; `ref` leva o foco até ele (erro de formulário) |
+| `TituloDeSecao` | `nivel` 1 (padrão, recebe o foco ao trocar de tela), 2 ou 3; `sobretitulo` e `descricao` opcionais |
+| `Icone` | ícones de traço decorativos, pelo nome (abas, `olho`, `olhoCortado` e `lapis`) |
+| `Marca` | logo `grande` e `pequena`; texto alternativo "Artemis Hub" |
+| `AtalhoDaConta` | avatar com as iniciais (`dominio/iniciais`) que leva a `/conta`, nome acessível "Minha conta", ativo lá; `lateral` (fim do menu, com o texto) e `topo` (à direita da barra, 44 px) |
+| `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rodape` vai para o fim; `rotulo` só para o catálogo |
+| `NavegacaoInferior` | celular e tablet, nomes curtos de 12 px, cada item com a largura do nome e ao menos 44 px, flutuante sobre a área segura; `rotulo` só para o catálogo |
+| `Estrutura` | link para pular ao conteúdo, cabeçalho, menu, atalho da conta (`iniciais`) e `main`; nunca os dois menus |
+
+Todos têm foco visível (contorno ameixa de 3 px afastado 2 px, com 3:1 ou mais sobre todo fundo da paleta, conferido em `contraste.test.ts`; a cor do contorno é fixa em todo elemento, para `transition-colors` não animá-la a partir da cor do texto), alvos de 44 px ou mais e respeitam `prefers-reduced-motion`. Os itens dos dois menus usam a mesma `classesDoItem` (`src/ui/navegacao`).
+
+O título da página ("<tela> · Artemis", sem repetir o nome quando a tela já o tem) e o foco no `h1` ao trocar de tela vêm de
+`useTrocaDeTela`, chamado uma vez no `App`. As molduras de página inteira do catálogo são rotas de desenvolvimento
+(`/catalogo/estrutura` e `/catalogo/estrutura-publica`), mostradas em iframe sem precisar de sessão.
+
+## Foco quando algo some
+
+Botão que desaparece ao ser usado ("Tentar de novo") leva o foco antes para o título ou o `main` (`focarTela`), para ele não
+cair no `body`. Erro geral de formulário recebe o foco pelo `ref` do `Aviso`.
+
+## Como criar um componente
+
+1. Confira se uma variante de um componente existente resolve. Variante em vez de cópia.
+2. Escreva o teste ao lado (`src/ui/componentes/Nome.test.tsx`) e veja falhar.
+3. Crie `src/ui/componentes/Nome.tsx`: tudo por props, só tokens, nome acessível, estados (normal, foco, desabilitado,
+   carregando, erro) quando couberem. Arquivo com mais de umas 150 linhas é dividido.
+4. Ponha um exemplo em `src/ui/catalogo/exemplosBasicos.tsx` ou `exemplosDeNavegacao.tsx`, com `nome` igual ao do
+   arquivo. O teste do catálogo falha se faltar.
+5. Cor nova? Token novo em `estilo.css` (o catálogo mostra sozinho), linha na tabela acima e, se for de texto, par novo em `contraste.test.ts`.

@@ -1,0 +1,58 @@
+# AGENTS.md: artemishub_frontend
+
+As regras de SDD, Git, kanban e código limpo valem para todos os repos e moram no
+[artemishub_orchestration](https://github.com/ArtemisHubApp/artemishub_orchestration) (`AGENTS.md` e a skill
+`artemis-sdd`). Aqui ficam só as particularidades deste repo. Skills nunca são copiadas para cá.
+
+## Camadas
+
+`src/ui` → `src/aplicacao` → `src/dominio`, com `src/adaptadores` implementando as portas da aplicação.
+`src/main.tsx` é o único lugar que liga tudo.
+
+O que o ESLint (`eslint.config.js`) reprova hoje, com um exemplo por regra em `testes/lint/exemplos`:
+
+| Pasta | Reprovado |
+|---|---|
+| `src/dominio` | import (estático ou `import()`) de `aplicacao`, `adaptadores`, `ui`, `react`, `react-dom`, `react-router` e subcaminhos (`react/jsx-runtime`); JSX; `fetch`, `window.fetch`, `globalThis.fetch`, `self.fetch` |
+| `src/aplicacao` | import de `adaptadores`, `ui`, `react-dom`, `react-router` e subcaminhos; `fetch` e as mesmas variantes |
+| `src/adaptadores` | import de `ui` |
+| `src/ui` | import de `adaptadores`; `fetch` e as variantes; cor literal (hexadecimal, `rgb()`, `hsl()`, `oklch()`, `oklab()`, `lab()`, `lch()`) em valor arbitrário de classe (`bg-[...]`), em propriedade de estilo (`color`, `background`, `border`, `fill`, `stroke`, `shadow`, `outline`) e nos atributos `fill`, `stroke` e `color` |
+
+Fora do ESLint: `src/ui/estilo.test.ts` reprova cor literal em qualquer `.css` de `src/ui` que não seja `estilo.css`.
+O lint não pega import por caminho montado em tempo de execução nem tipos que vazam por reexportação; isso fica para a revisão.
+
+## Visual
+
+- Cores, fontes, raios, sombras e espaços próprios só como tokens em `src/ui/estilo.css`.
+- Peça nova entra primeiro no catálogo (`/catalogo`, só em desenvolvimento); um teste falha se faltar algum componente ou token nele.
+- Detalhes em [docs/design-system.md](docs/design-system.md).
+
+## Comandos
+
+```bash
+npm ci
+npm run lint
+npm run tipos:conferir
+npm test -- --run
+npm run build
+```
+
+Tudo isso roda no CI (`.github/workflows/ci.yml`), além do título do PR, do gitleaks e da checagem de skills locais.
+Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run tipos` gera de novo.
+
+## Cuidados
+
+- Resposta 401 de rota protegida encerra a sessão sozinha (`criarApi` avisa o `SessaoProvider`). Rota nova protegida passa por
+  `naSessao`, que também descarta resposta de antes de entrar ou sair. Não leia o corpo do login: ele traz o token.
+- Só uma operação que grava o cookie por vez (login, cadastro com login automático ou saída): a sessão ignora a segunda e expõe
+  `enviando`, que bloqueia os envios. Sem isso, a tela pode mostrar uma conta com o cookie de outra. Operação nova que grave o
+  cookie passa por `umaPorVez`.
+- Antes do `PATCH` do nome, o app lê `GET /v1/conta` e não envia se a conta mudou. A troca de nome entra na fila do cookie (Sair
+  espera por ela). As outras operações ainda não conferem a conta: várias abas ficam para a Task 5.
+- Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
+  Se a resposta vier de outra conta (cookie trocado em outra aba), a sessão é relida, a tela mostra a conta de agora e avisa.
+- A tela mostra o que o cookie diz: sem resposta no login (ou se desfazer o login falhar), confere `GET /v1/conta`.
+- Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. Uma resposta lenta de propósito (a pergunta à
+  Artemis) precisa de um prazo próprio.
+- Dados de teste só com `@example.com`. Nada de token, e-mail ou mensagem no console.
+- Versões das dependências fixas no `package.json`, sem `^` nem `~`.
