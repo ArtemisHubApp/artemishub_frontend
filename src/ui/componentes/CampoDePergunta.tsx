@@ -43,14 +43,14 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
 
   return (
     <>
-      <form noValidate onSubmit={enviar} className="rodape-do-chat flex flex-col gap-1.5 bg-superficie px-4 pt-2 pb-2 sm:px-6">
+      <form noValidate onSubmit={enviar} className="rodape-do-chat flex flex-col gap-1.5 bg-superficie px-3 pt-2 pb-2 sm:px-6">
         {aviso}
         <label htmlFor={id} className="text-sm font-bold text-marca">
           Mensagem para a Artemis
         </label>
         <div
           className={
-            'flex items-end gap-2 rounded-campo bg-superficie p-1.5 has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-offset-2 ' +
+            'flex flex-wrap items-end justify-end gap-2 rounded-campo bg-superficie p-1.5 has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-offset-2 ' +
             (longa ? 'border-2 border-acao' : 'border border-borda-campo')
           }
         >
@@ -65,7 +65,7 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
             aria-describedby={`${contando ? `${id}-contador ` : ''}${id}-privacidade`}
             onChange={(evento) => aoMudar(evento.target.value)}
             onKeyDown={aoTeclar}
-            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-base leading-snug text-texto focus-visible:outline-none"
+            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 basis-40 resize-none bg-transparent px-1.5 py-2.5 text-base leading-snug text-texto placeholder:text-sm focus-visible:outline-none sm:px-2"
           />
           <BotaoDeIcone rotulo="Enviar mensagem" icone="aviao" variante="enviar" carregando={esperando} disabled={naoEnvia} />
         </div>
@@ -81,7 +81,7 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
           </p>
         )}
       </form>
-      <p id={`${id}-privacidade`} className="px-4 pb-4 text-xs leading-relaxed text-texto-suave sm:px-6">
+      <p id={`${id}-privacidade`} className="px-3 pb-4 text-xs leading-relaxed text-texto-suave sm:px-6">
         Cuide da sua privacidade: não compartilhe nome completo, CPF, endereço ou outros dados que identifiquem você.
       </p>
     </>

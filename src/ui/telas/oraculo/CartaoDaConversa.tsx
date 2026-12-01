@@ -35,12 +35,13 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, chaveDoHistorico, com
   return (
     // Sem overflow-hidden: o campo de pergunta é fixo (sticky) dentro do cartão.
     <section aria-label="Conversa com a Artemis" className="flex w-full min-w-0 flex-1 flex-col rounded-cartao border border-borda bg-superficie shadow-cartao lg:self-stretch">
-      <div className="flex items-center justify-between gap-3 rounded-t-cartao border-b border-borda bg-superficie-suave p-4 sm:p-5">
-        <div className="flex min-w-0 items-center gap-3">
-          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-pilula bg-acao text-texto-sobre-acao">
+      <div className="flex items-center justify-between gap-2 rounded-t-cartao border-b border-borda bg-superficie-suave p-3 sm:gap-3 sm:p-5">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          {/* Em rem, a consulta só vale com a fonte do navegador ampliada: o círculo cede o lugar ao nome. */}
+          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-pilula bg-acao text-texto-sobre-acao max-[19rem]:hidden">
             <Icone nome="oraculo" />
           </span>
-          <h2 className="min-w-0 font-bold wrap-anywhere">Artemis · Conselho de carreira</h2>
+          <h2 className="min-w-0 text-sm font-bold wrap-anywhere sm:text-base">Artemis · Conselho de carreira</h2>
         </div>
         {comPainel && (
           <BotaoDeIcone

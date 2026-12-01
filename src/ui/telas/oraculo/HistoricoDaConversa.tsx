@@ -56,7 +56,7 @@ export function HistoricoDaConversa({ chat, aoAtualizar }: { chat: Chat; aoAtual
           )}
         </ol>
       </div>
-      <div className={pendente ? 'max-w-[90%] self-start rounded-campo rounded-tl-sm bg-fundo p-4' : undefined}>
+      <div className={pendente ? 'max-w-[90%] self-start rounded-campo rounded-tl-sm bg-fundo p-4 *:font-normal' : undefined}>
         <AvisoAnunciado texto={pendente ? ESPERA : undefined} />
       </div>
     </div>

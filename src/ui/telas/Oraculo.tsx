@@ -40,7 +40,7 @@ export function Oraculo() {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-7">
+    <div className="flex flex-1 flex-col gap-4 sm:gap-7">
       <TituloDeSecao
         sobretitulo="Mentoria com IA"
         titulo="Oráculo de Carreira"
