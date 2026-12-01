@@ -148,6 +148,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 | `duplo envio faz um pedido` | um |
 | `sair apaga tudo da memória e ignora respostas atrasadas` | nada da conta anterior na tela seguinte |
 | `falha de rede não desloga` | mostra tentar de novo |
+| `login sem rede e sem conferência` (frontend#12) | fica em Entrar com o e-mail e o erro; não afirma que está deslogada; "Verificar de novo" |
 | `token do corpo do login não é guardado` | ausente dos storages e do estado |
 
 - [ ] **Step 2: rodar** → FAIL. **Step 3: implementar.** **Step 4: rodar** tudo → passa. **Step 5: commit** `feat: entrar, criar conta e sessão`.

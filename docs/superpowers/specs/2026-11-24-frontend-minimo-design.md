@@ -53,7 +53,7 @@ Outras abas (aparecem como "em breve"), voz, botões de modo, currículo, stream
 
 | Tela | Comportamento |
 |---|---|
-| Entrar | erro único para e-mail ou senha errados |
+| Entrar | erro único para e-mail ou senha errados. Sem rede (frontend#12), continua na tela, com o e-mail e o erro; se não deu para confirmar se o cookie foi gravado, diz isso e oferece "Verificar de novo", também em Criar conta |
 | Criar conta | caixa "Li e concordo com o Aviso de Privacidade", numa linha só, com link discreto. Sem o aceite, não envia. Depois do cadastro, entra sozinha |
 | Aviso de Privacidade | pública; texto de `GET /v1/consentimento`. Abrir e voltar não perde o que foi digitado no cadastro |
 | Oráculo | a conversa é criada no primeiro envio, para não deixar conversas vazias |

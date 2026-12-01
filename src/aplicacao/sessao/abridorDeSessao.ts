@@ -1,16 +1,17 @@
+import type { Dispatch, SetStateAction } from 'react';
 import type { Usuaria } from '../../dominio/usuaria';
 import { ErroApi, SessaoNaoAberta } from '../erros';
-import type { Estado } from './estado';
+import { confirmarSemSessao, semConfirmar, type Estado } from './estado';
 import type { PortaSessao } from './PortaSessao';
 
 /** O login visto pela tela: o que ela mostra tem de ser o que o cookie diz. */
-export function abridorDeSessao(porta: PortaSessao, setEstado: (estado: Estado) => void) {
-  /** Quem o cookie diz que está logada; undefined (e tela de falha) quando não dá para saber. */
+export function abridorDeSessao(porta: PortaSessao, setEstado: Dispatch<SetStateAction<Estado>>) {
+  /** Quem o cookie diz que está logada; undefined (e a dúvida no estado) quando não dá para saber. */
   async function conferirCookie(): Promise<Usuaria | null | undefined> {
     try {
       return await porta.obterUsuaria();
     } catch (erro) {
-      setEstado({ fase: 'falha', erro });
+      setEstado(semConfirmar(erro));
       return undefined;
     }
   }
@@ -30,7 +31,10 @@ export function abridorDeSessao(porta: PortaSessao, setEstado: (estado: Estado) 
     }
     const usuaria = await conferirCookie();
     if (usuaria === undefined) return false;
-    if (!usuaria) throw semResposta ?? new SessaoNaoAberta();
+    if (!usuaria) {
+      setEstado(confirmarSemSessao);
+      throw semResposta ?? new SessaoNaoAberta();
+    }
     if (!aindaEsperando()) {
       try {
         await porta.sair();

@@ -11,4 +11,11 @@ describe('FalhaDeConexao', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(aoTentar).toHaveBeenCalledOnce();
   });
+
+  it('aceita outro rótulo e bloqueia o botão enquanto tenta', () => {
+    render(<FalhaDeConexao mensagem="x" rotulo="Verificar de novo" carregando aoTentar={() => {}} />);
+    const botao = screen.getByRole('button', { name: 'Verificar de novo' });
+    expect(botao).toHaveProperty('disabled', true);
+    expect(botao.getAttribute('aria-busy')).toBe('true');
+  });
 });

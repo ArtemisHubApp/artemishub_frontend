@@ -91,7 +91,9 @@ describe('useSessao', () => {
     const { porta } = portaFalsa({ obterUsuaria, entrar });
     const { result } = await montarSessao(porta);
     await act(() => result.current.entrar('a@example.com', 'senha-segura', () => true));
-    expect(result.current.falha).not.toBeNull();
+    expect(result.current.semConfirmacao).not.toBeNull();
+    // A tela de entrar continua montada: nada de tela de falha nem de "carregando".
+    expect(result.current).toMatchObject({ falha: null, carregando: false, usuaria: null });
   });
 
   it('sair ocupa a mesma fila: um pedido só, e nenhum login enquanto não volta', async () => {
