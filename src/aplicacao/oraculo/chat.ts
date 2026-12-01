@@ -28,6 +28,8 @@ export interface Chat {
   aviso?: AvisoDoEnvio;
   /** O currículo vai junto com a próxima pergunta. Na conversa nova: há um guardado, e ela foi avisada. */
   usaCurriculo?: boolean;
+  /** Pediu-se para ligar e não se sabe se ligou. */
+  curriculoIncerto?: boolean;
   desligando?: boolean;
   /** Ela acabou de desligar nesta tela. */
   desligouAqui?: boolean;

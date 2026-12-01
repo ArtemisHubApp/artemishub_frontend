@@ -44,6 +44,8 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, curriculo, vincular, 
     // Depois de o painel modal sair: enquanto ele está aberto, o campo não aceita foco.
     setTimeout(() => campo.current?.focus());
   }
+  /** Enquanto liga, não se sabe se a pergunta iria com o currículo. */
+  const ligando = passo?.tipo === 'ligar' && passo.ligando;
   const recarregar = () => pelaCaixa(() => void conversa.recarregar());
 
   return (
@@ -104,6 +106,7 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, curriculo, vincular, 
               <IndicadorDoCurriculo
                 nova={id === undefined}
                 ligado={conversa.usaCurriculo}
+                incerto={conversa.curriculoIncerto}
                 pedido={conversa.semCurriculo}
                 desligando={conversa.desligando}
                 desligouAqui={conversa.desligouAqui}
@@ -115,7 +118,7 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, curriculo, vincular, 
             aoMudar={conversa.escrever}
             aoEnviar={() => pelaCaixa(() => aoEnviar())}
             esperando={conversa.pendente !== undefined}
-            bloqueado={conversa.carga !== 'pronta' || conversa.aviso?.tipo === 'semConfirmar'}
+            bloqueado={conversa.carga !== 'pronta' || conversa.aviso?.tipo === 'semConfirmar' || ligando}
             aviso={conversa.aviso && <AvisoDoEnvio aviso={conversa.aviso} aoVerificar={recarregar} />}
           />
         </>

@@ -56,7 +56,8 @@ describe('Currículo ligado numa conversa guardada', () => {
     expect(await screen.findByText('olá')).toBeTruthy();
     expect(screen.queryByText(/urrículo/, { selector: 'p' })).toBeNull();
     expect(rotas(servidor)).toEqual([PERGUNTAR]);
-    expect(servidor.quantos(VER)).toBe(0);
+    // Um pedido pequeno antes de perguntar: outra aba pode ter ligado o currículo.
+    expect(servidor.quantos(VER)).toBe(1);
   });
 
   it('se o desligar falha, a pergunta não sai; confirmado o desligar, sai', async () => {

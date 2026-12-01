@@ -61,7 +61,7 @@ export function criarConversasAbertas(dependencias: Dependencias) {
       rascunhos.esquecerEnvio(conta, id);
     }
     if (!usaCurriculo) rascunhos.pedirSemCurriculo(conta, id, false);
-    mudar(id, { mensagens, usaCurriculo, carga: 'pronta', falha: undefined, aviso });
+    mudar(id, { mensagens, usaCurriculo, curriculoIncerto: false, carga: 'pronta', falha: undefined, aviso });
   }
 
   async function carregar(id: string): Promise<void> {
@@ -87,9 +87,35 @@ export function criarConversasAbertas(dependencias: Dependencias) {
   }
 
   /** O que foi lido antes desta mudança não pode desfazê-la na tela. */
-  function definirCurriculo(chave: string, parte: Pick<Chat, 'usaCurriculo' | 'desligouAqui'>): void {
+  function definirCurriculo(chave: string, parte: Pick<Chat, 'usaCurriculo' | 'curriculoIncerto' | 'desligouAqui'>): void {
     if (de(chave).carga === 'pronta') novaVersao(chave);
-    mudar(chave, parte);
+    mudar(chave, { curriculoIncerto: false, ...parte });
+  }
+
+  /** PATCH true. Sem desfecho sabido, a conversa fica como possivelmente ligada. */
+  async function confirmarLigacao(id: string): Promise<void> {
+    if (!de(id).usaCurriculo) definirCurriculo(id, { curriculoIncerto: true, desligouAqui: false });
+    try {
+      await porta.usarCurriculo(id, true);
+    } catch (erro) {
+      // 404 e 409 dizem que não ligou. Nos outros, o pedido de desligar de antes já não vale como certeza.
+      if (erro instanceof ErroApi && (erro.status === 404 || erro.status === 409)) definirCurriculo(id, {});
+      else rascunhos.pedirSemCurriculo(conta, id, false);
+      throw erro;
+    }
+    rascunhos.pedirSemCurriculo(conta, id, false);
+    definirCurriculo(id, { usaCurriculo: true, desligouAqui: false });
+  }
+
+  /**
+   * A tela não afirma que o currículo vai junto, mas outra aba ou aparelho pode ter ligado. Só relê a
+   * conversa se há currículo guardado (ou dúvida); sem conseguir saber, falha e a pergunta fica.
+   */
+  async function ligadoSemAviso(id: string): Promise<boolean> {
+    if (!de(id).curriculoIncerto && (await curriculo.obter()) === null) return false;
+    const { usaCurriculo } = await ler(id);
+    definirCurriculo(id, { usaCurriculo, desligouAqui: !usaCurriculo && de(id).desligouAqui });
+    return usaCurriculo;
   }
 
   /** PATCH false. Sem confirmação o pedido dela continua anotado, e nenhuma pergunta sai antes dele. */
@@ -170,9 +196,7 @@ export function criarConversasAbertas(dependencias: Dependencias) {
       }
     }
     await conferir();
-    await porta.usarCurriculo(id, true);
-    rascunhos.pedirSemCurriculo(conta, id, false);
-    definirCurriculo(id, { usaCurriculo: true, desligouAqui: false });
+    await confirmarLigacao(id);
   }
 
   /** Depois de uma falha ao perguntar, relê a conversa antes de oferecer nova tentativa. */
@@ -215,6 +239,10 @@ export function criarConversasAbertas(dependencias: Dependencias) {
     novaVersao(chave);
     mudar(chave, { pendente: envio.texto, aviso: undefined });
     try {
+      // Antes de conferir a conta, para a conferência continuar sendo o último passo antes de perguntar.
+      if (id && !antes.usaCurriculo && !rascunhos.semCurriculo(conta, id) && (await ligadoSemAviso(id))) {
+        return mudar(id, { aviso: { tipo: 'comCurriculo' } });
+      }
       await conferir();
       if (!id) {
         const criada = await porta.criar();

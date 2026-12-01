@@ -33,6 +33,9 @@ Conversa criada quando há currículo guardado **nasce com `usa_curriculo: true`
 - Na conversa nova ainda não criada, o app pergunta ao `GET /v1/curriculo` se há currículo e avisa antes do primeiro envio, com "Desligar".
 - Se ela desligou, a pergunta só sai depois de o `PATCH false` ser confirmado (na conversa nova: criar, desligar, perguntar). Sem confirmação, a pergunta não é enviada e o texto fica no campo.
 - Se a conversa nascer ligada sem o aviso ter aparecido (consulta falhou, currículo guardado em outra aba), a pergunta é segurada uma vez, com o aviso.
+- Antes de perguntar numa conversa que a tela mostra desligada, o app confere `GET /v1/curriculo` (um pedido, 404 para quem não tem) e, havendo currículo, relê a conversa: se outra aba ou aparelho a ligou, a pergunta é segurada uma vez. Sem conseguir conferir, não é enviada.
+- `PATCH true` sem desfecho (tudo menos 404 e 409) deixa a conversa "possivelmente ligada", com "Desligar"; a pergunta só sai depois de reler a conversa. Enquanto liga, o envio fica bloqueado.
+- Esc ou "voltar" na conferência não descartam: o painel pede confirmação. A navegação pelo histórico do navegador (sair da tela) descarta.
 - Conversas antigas podem estar desligadas; só o envio pelo clipe as liga. Apagar o currículo desliga todas.
 
 Finalidade mostrada antes de escolher: "Guardamos só o texto que você conferir, sem e-mail, telefone, CPF e CEP; o arquivo é descartado na hora. O currículo vem ligado nas conversas novas, e o texto pode ir ao Google Gemini e ao Langfuse a cada pergunta, até você desligar na conversa ou apagar o currículo." O texto final depende do ADR de LGPD.
@@ -56,6 +59,10 @@ Finalidade mostrada antes de escolher: "Guardamos só o texto que você conferir
 - Texto lido é texto puro; nunca HTML.
 - Antes de ler, gravar, ligar, desligar ou apagar, conferir a conta aberta (várias abas). Se a conta mudar depois de um pedido que grava, o aviso não afirma que nada foi gravado.
 - Cancelar durante a leitura aborta o pedido; resposta atrasada é ignorada.
+
+## Risco residual
+
+Entre conferir a conta (`GET /v1/conta`) e o pedido que grava (`PUT`, `PATCH`, `DELETE`, pergunta) há uma janela em que outra aba pode trocar o cookie, e a gravação cai na outra conta; o mesmo vale entre reler a conversa e perguntar, se outra aba ou aparelho ligar o currículo nesse intervalo. O app reduz a janela, mas só o backend a fecha (por exemplo, recebendo no pedido a conta ou o estado esperado).
 
 ## Fora do escopo
 

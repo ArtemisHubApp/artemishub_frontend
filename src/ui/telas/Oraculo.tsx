@@ -27,6 +27,8 @@ export function Oraculo() {
   useEffect(() => {
     // Outra conversa descarta o envio; a que acabou de nascer da nova continua a mesma.
     if (anterior.current !== chave && !(anterior.current === NOVA && chave === nascida)) envio.fechar();
+    // Saindo da conversa que nasceu da nova, ela deixa de contar como a mesma.
+    if (anterior.current === nascida && chave !== nascida) setNascida(undefined);
     // O link usado para trocar de conversa pode ter sumido junto com a anterior.
     if (anterior.current !== chave && document.activeElement === document.body) focarTela();
     anterior.current = chave;

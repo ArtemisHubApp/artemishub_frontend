@@ -28,6 +28,14 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
   const sempre = trechos.filter((trecho) => !opcional(trecho));
   const [marcados, setMarcados] = useState(() => new Set(opcionais.map((trecho) => trecho.texto)));
 
+  /** O navegador pediu para sair (Esc ou "voltar"): só descarta se ela confirmar. */
+  const [confirmando, setConfirmando] = useState(false);
+  const confirmacao = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (confirmando) confirmacao.current?.focus();
+  }, [confirmando]);
+
   useEffect(() => {
     const dialogo = painel.current;
     dialogo?.showModal();
@@ -46,9 +54,14 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
   function aoFechar() {
     const dialogo = painel.current;
     if (!dialogo || dialogo.open) return;
-    // Gravando, não dá para desistir: o painel volta.
-    if (guardando) dialogo.showModal();
-    else aoDescartar();
+    // O navegador fecha mesmo com o `cancel` recusado (Esc repetido, "voltar"): o painel volta.
+    dialogo.showModal();
+    pedirParaSair();
+  }
+
+  function pedirParaSair() {
+    // Gravando, não há o que desistir.
+    if (!guardando) setConfirmando(true);
   }
 
   const longo = [...texto].length > TEXTO_MAXIMO;
@@ -57,8 +70,10 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
     <dialog
       ref={painel}
       aria-labelledby={id}
-      // Esc não descarta: apagaria sem querer o que ela corrigiu. Há o botão "Descartar".
-      onCancel={(evento) => evento.preventDefault()}
+      onCancel={(evento) => {
+        evento.preventDefault();
+        pedirParaSair();
+      }}
       onClose={aoFechar}
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-superficie p-0 text-texto backdrop:bg-marca-escura/50 sm:m-auto sm:h-fit sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-cartao"
     >
@@ -103,21 +118,35 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
           )}
         </fieldset>
         {falha && <Aviso variante="erro">{falha}</Aviso>}
-        <div className="flex flex-wrap gap-3">
-          <Botao
-            carregando={guardando}
-            disabled={bloqueado || textoInvalido(texto)}
-            onClick={() => {
-              const pronto = prepararParaGuardar(texto, leitura.trechos, marcados);
-              aoGuardar({ ...pronto, origem: leitura.origem, modelo: leitura.modelo });
-            }}
-          >
-            Guardar currículo
-          </Botao>
-          <Botao variante="contorno" disabled={guardando} onClick={aoDescartar}>
-            Descartar
-          </Botao>
-        </div>
+        {confirmando && !guardando ? (
+          <div className="flex flex-col items-start gap-3">
+            <p ref={confirmacao} tabIndex={-1} className="font-bold text-marca">
+              Descartar o texto lido? O que você corrigiu será perdido.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Botao onClick={aoDescartar}>Descartar texto</Botao>
+              <Botao variante="contorno" onClick={() => setConfirmando(false)}>
+                Continuar conferindo
+              </Botao>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            <Botao
+              carregando={guardando}
+              disabled={bloqueado || textoInvalido(texto)}
+              onClick={() => {
+                const pronto = prepararParaGuardar(texto, leitura.trechos, marcados);
+                aoGuardar({ ...pronto, origem: leitura.origem, modelo: leitura.modelo });
+              }}
+            >
+              Guardar currículo
+            </Botao>
+            <Botao variante="contorno" disabled={guardando} onClick={aoDescartar}>
+              Descartar
+            </Botao>
+          </div>
+        )}
       </div>
     </dialog>
   );
