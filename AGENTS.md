@@ -66,5 +66,10 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   mostrar de quem é; só o "Verificar de novo" abre o que o cookie diz.
 - Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. Uma resposta lenta de propósito (a pergunta à
   Artemis) precisa de um prazo próprio.
+- Service worker (`pwa.ts`): só precache do shell e dos arquivos estáticos. Nunca `runtimeCaching`, nunca nada de `/api`;
+  `testes/build.test.ts` roda o `sw.js` gerado e falha se a regra quebrar. Quem registra é `src/adaptadores/atualizacaoPwa.ts`,
+  que não recarrega sozinho (nem quando outra aba atualiza). Arquivo estático de tipo novo precisa entrar no `globPatterns`.
+- Ícones do app (`public/icones`): o emblema oficial (a versão grande, `docs/assets/images/brand/emblem-light.png` no
+  artemishub_docs) sobre o `fundo`; no maskable, tudo dentro do círculo seguro (raio de 40%).
 - Dados de teste só com `@example.com`. Nada de token, e-mail ou mensagem no console.
 - Versões das dependências fixas no `package.json`, sem `^` nem `~`.
