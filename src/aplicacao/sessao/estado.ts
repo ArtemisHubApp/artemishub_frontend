@@ -1,7 +1,10 @@
 import type { Usuaria } from '../../dominio/usuaria';
 
-/** Se a troca de conta foi percebida antes de enviar o nome, ou depois, quando ele pode ter sido gravado. */
-export type ContaTrocadaComo = 'semGravar' | 'talvezGravado';
+/**
+ * Se a troca de conta foi percebida sem nada enviado, ou com algo que pode ter sido gravado: o nome ou
+ * a pergunta.
+ */
+export type ContaTrocadaComo = 'semGravar' | 'talvezGravado' | 'perguntaTalvezGravada';
 
 /** Por que o cookie pode estar valendo sem a tela mostrar a sessão. */
 export type Duvida =

@@ -97,7 +97,7 @@ describe('sessão e rotas', () => {
 
   it('sair apaga tudo da memória e ignora respostas atrasadas', async () => {
     const { servidor, sessao } = await abrirLogada('/rede');
-    await act(() => sessao().sair());
+    await act(() => sessao().sair(USUARIA.id));
     expect(h1('Mire mais alto na sua carreira')).toBeTruthy();
     expect(servidor.quantos('POST /v1/auth/sair')).toBe(1);
     expect(sessao().usuaria).toBeNull();
@@ -134,7 +134,7 @@ describe('sessão e rotas', () => {
     await usuaria.click(screen.getByRole('button', { name: 'Entrar' }));
     let saida!: Promise<void>;
     await act(async () => {
-      saida = sessao().sair();
+      saida = sessao().sair(USUARIA.id);
     });
     expect(servidor.quantos('POST /v1/auth/sair')).toBe(0);
     await act(async () => {
@@ -177,12 +177,6 @@ describe('telas logadas', () => {
     expect(screen.getByText('Esta área ainda está em construção.')).toBeTruthy();
     await userEvent.click(screen.getByRole('link', { name: 'Conversar no Oráculo de Carreira' }));
     expect(h1('Oráculo de Carreira')).toBeTruthy();
-  });
-
-  it('o Oráculo mostra o texto aprovado e avisa que está em construção', async () => {
-    await abrirLogada('/oraculo');
-    expect(screen.getByText(/Descubra quanto o mercado paga/)).toBeTruthy();
-    expect(screen.getByRole('status').textContent).toContain('em construção');
   });
 
   it('no computador, o cabeçalho mostra a aba atual', async () => {

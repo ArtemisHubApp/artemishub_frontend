@@ -162,6 +162,10 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 **Interfaces:**
 - Consumes: `PortaConversas`, `useSessao`. Produces: rotas `/oraculo` e `/oraculo/:id`.
 
+**Escopo (decisão da Amanda, frontend#14):** apagar uma conversa, todas ou a conta não entra aqui; passou para a Task 6. A linha `apagar conversa pede confirmação e foca no lugar certo` (404 conta como apagada) foi para lá.
+
+**Como ficou:** as várias abas foram tratadas só no frontend (conferência da conta antes de gravar e depois de ler; sem mudança no backend). O visual segue o desenho aprovado, com os ajustes registrados na spec.
+
 **Várias abas (pendência vinda da Task 4):** o cookie é um só para todas as abas, então uma aba antiga pode agir com a conta que outra aba abriu. Na Task 4 só a troca de nome foi protegida, e só no frontend: lê `GET /v1/conta` antes do `PATCH` e não envia se o id mudou; sobra a brecha entre a leitura e o envio, em que a tela avisa que pode ter gravado. Tratar aqui o restante: Sair, as rotas de conversas e a tela que continua mostrando a conta anterior. Opção a avaliar no backend: receber a conta esperada e recusar a operação quando o cookie for de outra, o que fecha a brecha.
 
 - [ ] **Step 1: testes que falham**
@@ -180,7 +184,6 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 | `1.000 caracteres e contador` | 1.001 não envia |
 | `carregar mais conversas` | sem repetir |
 | `painel de conversas no celular abre, fecha com Esc e ao escolher, e devolve o foco` | conversa escolhida aparece |
-| `apagar conversa pede confirmação e foca no lugar certo` | 404 conta como apagada |
 | `cabeçalho do chat` | "Artemis · Conselho de carreira", sem botões de modo |
 | `nova mensagem é anunciada e axe passa` | `aria-live` |
 
@@ -189,6 +192,8 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 ### Task 6 (frontend): minha conta
 
 **Antecipado para o PR 2, dentro da Task 4 (decisão da Amanda em 26/11):** `AtalhoDaConta` (avatar com as iniciais), rota `/conta` com o nome em leitura e a edição pelo lápis (`PATCH /v1/conta`), o e-mail só para leitura e o botão Sair. Ficam aqui: apagar todas e apagar a conta.
+
+**Veio da Task 5:** apagar uma conversa, com confirmação e foco no lugar certo; 404 conta como apagada. O botão e a confirmação do desenho do Oráculo seguem pendentes de decisão.
 
 **Files:** Create: `src/ui/telas/Conta.tsx`, `src/ui/componentes/Confirmacao.tsx`. Test: ao lado.
 
