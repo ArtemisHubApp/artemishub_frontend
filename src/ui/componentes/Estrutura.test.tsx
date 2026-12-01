@@ -1,0 +1,115 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { violacoesDeAcessibilidade } from '../../testes/axe';
+import { definirLargura } from '../../testes/largura';
+import { ABAS } from '../navegacao/abas';
+import { Estrutura } from './Estrutura';
+
+function renderizar(caminho = '/oraculo') {
+  return render(
+    <MemoryRouter initialEntries={[caminho]}>
+      <Routes>
+        <Route path="*" element={<Estrutura abas={ABAS} iniciais="AC" titulo="Oráculo de Carreira"><h1>Página</h1></Estrutura>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+function menus() {
+  expect(screen.getAllByRole('navigation')).toHaveLength(1);
+  return {
+    lateral: screen.queryByRole('link', { name: 'Oráculo de Carreira' }),
+    inferior: screen.queryByRole('link', { name: 'Oráculo' }),
+  };
+}
+
+describe('Estrutura', () => {
+  it('axe sem violação na Estrutura, no celular e no computador', async () => {
+    const { container, rerender } = renderizar();
+    expect(await violacoesDeAcessibilidade(container)).toEqual([]);
+    act(() => definirLargura(1440));
+    rerender(<MemoryRouter initialEntries={['/rede']}><Estrutura abas={ABAS} iniciais="AC" titulo="Rede Artemis"><h1>Rede</h1></Estrutura></MemoryRouter>);
+    expect(await violacoesDeAcessibilidade(container)).toEqual([]);
+  });
+
+  it('no computador, a página inteira não tem conteúdo fora de landmark', async () => {
+    definirLargura(1440);
+    document.documentElement.lang = 'pt-BR';
+    document.title = 'Teste';
+    renderizar();
+    expect(await violacoesDeAcessibilidade(document.documentElement)).toEqual([]);
+  });
+
+  it.each([320, 375, 768, 1023])('navegação inferior com %i px, sem menu lateral', (largura) => {
+    definirLargura(largura);
+    renderizar();
+    expect(menus().inferior).not.toBeNull();
+    expect(menus().lateral).toBeNull();
+  });
+
+  it.each([1024, 1440])('menu lateral com %i px, sem navegação inferior', (largura) => {
+    definirLargura(largura);
+    renderizar();
+    expect(menus().lateral).not.toBeNull();
+    expect(menus().inferior).toBeNull();
+  });
+
+  it('troca de menu ao redimensionar, nunca mostrando os dois', () => {
+    renderizar();
+    act(() => definirLargura(1024));
+    expect(menus().lateral).not.toBeNull();
+    expect(menus().inferior).toBeNull();
+    act(() => definirLargura(1023));
+    expect(menus().inferior).not.toBeNull();
+    expect(menus().lateral).toBeNull();
+  });
+
+  it('tem link para pular ao conteúdo, cabeçalho, navegação e conteúdo principal', () => {
+    definirLargura(1440);
+    renderizar();
+    expect(screen.getByRole('link', { name: 'Pular para o conteúdo' })).toHaveProperty('hash', '#conteudo');
+    expect(screen.getByRole('main').id).toBe('conteudo');
+    expect(within(screen.getByRole('banner')).getByText('Oráculo de Carreira')).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeTruthy();
+  });
+
+  it.each([375, 1440])('com %i px, cabeçalho e conteúdo respeitam a área segura dos lados', (largura) => {
+    definirLargura(largura);
+    renderizar();
+    expect(screen.getByRole('banner').className).toContain('px-seguro');
+    expect(screen.getByRole('main').className).toContain('px-seguro');
+  });
+
+  it('no celular o conteúdo reserva o espaço da navegação inferior pelo token', () => {
+    renderizar();
+    expect(screen.getByRole('main').className).toContain('pb-[calc(var(--spacing-navegacao)+env(safe-area-inset-bottom))]');
+    expect(screen.getByRole('navigation').className).toContain('inset-x-seguro');
+  });
+
+  it('menu funciona por teclado', async () => {
+    definirLargura(1440);
+    const usuaria = userEvent.setup();
+    renderizar('/oraculo');
+    await usuaria.tab();
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Pular para o conteúdo' }));
+    await usuaria.tab();
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Meus Alvos' }));
+    await usuaria.tab();
+    await usuaria.tab();
+    const rede = screen.getByRole('link', { name: 'Rede Artemis, em breve' });
+    expect(document.activeElement).toBe(rede);
+    await usuaria.keyboard('{Enter}');
+    expect(rede.getAttribute('aria-current')).toBe('page');
+  });
+
+  it.each([375, 900, 1440])('com %i px, o conteúdo de toda tela fica numa coluna centralizada, sem sobra de um lado só', (largura) => {
+    definirLargura(largura);
+    renderizar();
+    const coluna = screen.getByRole('heading', { name: 'Página' }).parentElement;
+    expect(coluna?.parentElement).toBe(screen.getByRole('main'));
+    expect(coluna?.className).toContain('mx-auto');
+    expect(coluna?.className).toContain('w-full');
+  });
+});

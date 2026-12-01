@@ -1,0 +1,106 @@
+import { lazy, Suspense } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
+import { ConversasDaConta } from '../aplicacao/oraculo/ConversasDaConta';
+import { useSessao } from '../aplicacao/sessao/Sessao';
+import { iniciais } from '../dominio/iniciais';
+import { Estrutura } from './componentes/Estrutura';
+import { EstruturaPublica } from './componentes/EstruturaPublica';
+import { CadastroProvider } from './formularios/Cadastro';
+import { LoginProvider } from './formularios/Login';
+import { ABAS, CAMINHO_DO_INICIO, CAMINHO_DO_ORACULO } from './navegacao/abas';
+import { AvisoDeContaTrocada } from './navegacao/AvisoDeContaTrocada';
+import { CAMINHO_DA_CONTA, CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA, CAMINHO_DE_ENTRAR } from './navegacao/caminhos';
+import { SoComSessao, SoSemSessao } from './navegacao/guardas';
+import { useContaDaAba } from './navegacao/useContaDaAba';
+import { useTrocaDeTela } from './navegacao/useTrocaDeTela';
+import { Conta } from './telas/Conta';
+import { CriarConta } from './telas/CriarConta';
+import { EmBreve } from './telas/EmBreve';
+import { Entrar } from './telas/Entrar';
+import { Inicio } from './telas/Inicio';
+import { Oraculo } from './telas/Oraculo';
+import { Privacidade } from './telas/Privacidade';
+
+/** Só no desenvolvimento: no build de produção o import some e o catálogo não é gerado. */
+const Catalogo = import.meta.env.DEV
+  ? lazy(() => import('./catalogo/RotasDoCatalogo').then((modulo) => ({ default: modulo.RotasDoCatalogo })))
+  : null;
+
+const TITULOS_SEM_ABA: Record<string, string> = {
+  [CAMINHO_DE_ENTRAR]: 'Entrar',
+  [CAMINHO_DE_CRIAR_CONTA]: 'Criar conta',
+  [CAMINHO_DA_PRIVACIDADE]: 'Aviso de Privacidade',
+  [CAMINHO_DA_CONTA]: 'Minha conta',
+};
+
+function tituloDe(caminho: string): string {
+  const aba = ABAS.find((item) => caminho === item.caminho || caminho.startsWith(`${item.caminho}/`));
+  return aba?.nome ?? TITULOS_SEM_ABA[caminho] ?? '';
+}
+
+function TelasComAbas() {
+  const { pathname } = useLocation();
+  const { usuaria } = useSessao();
+  // SoComSessao só monta estas telas com a usuária, e monta de novo se a conta mudar.
+  const conta = usuaria?.id ?? '';
+  useContaDaAba(conta);
+  return (
+    <ConversasDaConta conta={conta}>
+      <Estrutura abas={ABAS} titulo={tituloDe(pathname)} iniciais={iniciais(usuaria?.nome ?? '')}>
+        <AvisoDeContaTrocada />
+        <Outlet />
+      </Estrutura>
+    </ConversasDaConta>
+  );
+}
+
+function TelasPublicas() {
+  return (
+    <EstruturaPublica>
+      <Outlet />
+    </EstruturaPublica>
+  );
+}
+
+export function App() {
+  const { pathname } = useLocation();
+  useTrocaDeTela(tituloDe(pathname));
+  return (
+    <CadastroProvider>
+      <LoginProvider>
+        <Routes>
+          {Catalogo && (
+            <Route
+              path="/catalogo/*"
+              element={
+                <Suspense>
+                  <Catalogo />
+                </Suspense>
+              }
+            />
+          )}
+          <Route element={<TelasPublicas />}>
+            <Route path={CAMINHO_DA_PRIVACIDADE} element={<Privacidade />} />
+          </Route>
+          <Route element={<SoSemSessao />}>
+            <Route element={<TelasPublicas />}>
+              <Route path={CAMINHO_DE_ENTRAR} element={<Entrar />} />
+              <Route path={CAMINHO_DE_CRIAR_CONTA} element={<CriarConta />} />
+            </Route>
+          </Route>
+          <Route element={<SoComSessao />}>
+            <Route element={<TelasComAbas />}>
+              <Route path={CAMINHO_DO_INICIO} element={<Inicio />} />
+              <Route path={`${CAMINHO_DO_ORACULO}/:id?`} element={<Oraculo />} />
+              <Route path={CAMINHO_DA_CONTA} element={<Conta />} />
+              {ABAS.filter((aba) => aba.emBreve).map((aba) => (
+                <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />
+              ))}
+            </Route>
+          </Route>
+          <Route path="*" element={<Navigate to={CAMINHO_DO_INICIO} replace />} />
+        </Routes>
+      </LoginProvider>
+    </CadastroProvider>
+  );
+}

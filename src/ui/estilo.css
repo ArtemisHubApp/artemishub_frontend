@@ -1,0 +1,134 @@
+@import 'tailwindcss';
+@import '@fontsource/dm-sans/latin-400.css';
+@import '@fontsource/dm-sans/latin-500.css';
+@import '@fontsource/dm-sans/latin-700.css';
+@import '@fontsource/dm-serif-display/latin-400.css';
+
+/* Os exemplos do teste de lint têm cor hexadecimal de propósito; não viram CSS. */
+@source not '../../testes';
+
+/*
+ * Tokens do design system Artemis, com nome pelo uso. O prefixo (--color-, --font-, --radius-,
+ * --shadow-, --spacing-) é o que o Tailwind 4 exige para gerar as classes: --color-acao vira bg-acao e
+ * text-acao. `static` publica todas as variáveis, usadas ou não, para o catálogo e para var() no CSS.
+ * Paleta do site (GitHub Pages); os pares de texto e fundo são conferidos em contraste.test.ts.
+ */
+@theme static {
+  --color-*: initial;
+
+  --color-fundo: #f5f2e9;
+  --color-fundo-alternativo: #ece6d6;
+  --color-superficie: #ffffff;
+  --color-superficie-suave: #f2e2e8;
+  --color-destaque: #e9cfd9;
+
+  --color-texto: #2a1020;
+  --color-texto-suave: #5a4650;
+  --color-marca: #53063a;
+  --color-marca-escura: #25031a;
+  --color-acao: #a60c0b;
+  --color-texto-sobre-acao: #f5f2e9;
+  /* Coral: só detalhe decorativo, nunca texto (2,5:1 sobre o creme). */
+  --color-detalhe: #ff6b5e;
+
+  --color-borda: #53063a1a;
+  --color-borda-acao: #a60c0b59;
+  --color-borda-campo: #8a6a78;
+  --color-foco: #53063a;
+
+  --font-texto: 'DM Sans', system-ui, sans-serif;
+  --font-titulo: 'DM Serif Display', Georgia, serif;
+
+  --radius-campo: 1rem;
+  --radius-cartao: 1.5rem;
+  --radius-pilula: 999px;
+
+  --shadow-cartao: 0 12px 38px #53063a14;
+  --shadow-flutuante: 0 8px 28px #53063a29;
+
+  /* Altura da navegação inferior (68 px), a distância dela à borda (12 px) e uma folga. */
+  --spacing-navegacao: 6rem;
+
+  --breakpoint-lg: 64rem;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-fundo);
+    color: var(--color-texto);
+    font-family: var(--font-texto);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /*
+   * Coluna: o que fica acima das telas (o aviso de versão nova) divide a altura da janela com elas, sem
+   * criar rolagem. As molduras usam flex-1, não a altura da janela.
+   */
+  #raiz {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  /* Cor do foco fixa em todo elemento: com transition-colors, ela não parte da cor do texto. */
+  *,
+  ::before,
+  ::after {
+    outline-color: var(--color-foco);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-foco);
+    outline-offset: 2px;
+  }
+
+  /* Abaixo de 64rem, o foco e a rolagem não ficam escondidos atrás da navegação inferior. */
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: calc(var(--spacing-navegacao) + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Margens laterais que respeitam o recorte da tela com o celular deitado. */
+@utility px-seguro {
+  padding-left: max(--spacing(4), env(safe-area-inset-left));
+  padding-right: max(--spacing(4), env(safe-area-inset-right));
+
+  @media (width >= 40rem) {
+    padding-left: max(--spacing(8), env(safe-area-inset-left));
+    padding-right: max(--spacing(8), env(safe-area-inset-right));
+  }
+}
+
+@utility inset-x-seguro {
+  left: max(--spacing(3), env(safe-area-inset-left));
+  right: max(--spacing(3), env(safe-area-inset-right));
+}
+
+/*
+ * O campo de pergunta fica à vista enquanto ela lê, acima da navegação inferior. Em tela baixa (celular
+ * deitado, fonte muito ampliada) ele rola com a página, para não cobrir a conversa.
+ */
+@utility rodape-do-chat {
+  @media (height >= 32rem) {
+    position: sticky;
+    z-index: 1;
+    bottom: calc(var(--spacing-navegacao) - 0.75rem + env(safe-area-inset-bottom));
+
+    @media (width >= 64rem) {
+      bottom: 0;
+    }
+  }
+}

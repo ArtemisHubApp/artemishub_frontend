@@ -1,0 +1,57 @@
+import type { ReactNode } from 'react';
+import type { Aba } from '../navegacao/abas';
+import { useTelaLarga } from '../navegacao/useTelaLarga';
+import { AtalhoDaConta } from './AtalhoDaConta';
+import { Marca } from './Marca';
+import { MenuLateral } from './MenuLateral';
+import { NavegacaoInferior } from './NavegacaoInferior';
+
+interface PropsDaEstrutura {
+  abas: readonly Aba[];
+  titulo: string;
+  /** Iniciais do avatar que leva a Minha conta. */
+  iniciais: string;
+  children: ReactNode;
+}
+
+const PULAR =
+  'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20 focus:rounded-pilula ' +
+  'focus:bg-acao focus:px-5 focus:py-3 focus:font-bold focus:text-texto-sobre-acao';
+
+/** Moldura das telas logadas: menu lateral no computador ou navegação inferior, nunca os dois. */
+export function Estrutura({ abas, titulo, iniciais, children }: PropsDaEstrutura) {
+  const telaLarga = useTelaLarga();
+  return (
+    <div className="flex flex-1">
+      <a href="#conteudo" className={PULAR}>
+        Pular para o conteúdo
+      </a>
+      {telaLarga && <MenuLateral abas={abas} rodape={<AtalhoDaConta iniciais={iniciais} formato="lateral" />} />}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {telaLarga ? (
+          <header className="flex min-h-16 items-center border-b border-borda px-seguro">
+            <p className="flex items-center gap-2 text-sm text-texto-suave">
+              <span>Artemis Hub</span>
+              <span aria-hidden="true">›</span>
+              <strong className="text-marca">{titulo}</strong>
+            </p>
+          </header>
+        ) : (
+          <header className="flex min-h-14 items-center justify-between gap-3 border-b border-borda bg-superficie px-seguro pt-[env(safe-area-inset-top)]">
+            <Marca tamanho="pequena" />
+            <AtalhoDaConta iniciais={iniciais} formato="topo" />
+          </header>
+        )}
+        <main
+          id="conteudo"
+          tabIndex={-1}
+          className="flex w-full flex-1 flex-col px-seguro pt-6 pb-[calc(var(--spacing-navegacao)+env(safe-area-inset-bottom))] outline-none lg:pt-9 lg:pb-12"
+        >
+          {/* A única regra de largura das telas: uma coluna centralizada, no eixo da navegação inferior. */}
+          <div className="mx-auto flex w-full max-w-400 flex-1 flex-col">{children}</div>
+        </main>
+      </div>
+      {!telaLarga && <NavegacaoInferior abas={abas} />}
+    </div>
+  );
+}

@@ -1,0 +1,227 @@
+import { Aviso } from '../componentes/Aviso';
+import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
+import { AvisoDeNovaVersao } from '../componentes/AvisoDeNovaVersao';
+import { Botao, BotaoLink } from '../componentes/Botao';
+import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
+import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
+import { CampoDePergunta } from '../componentes/CampoDePergunta';
+import { CampoDeSenha } from '../componentes/CampoDeSenha';
+import { Campo } from '../componentes/Campo';
+import { Cartao } from '../componentes/Cartao';
+import { Dado } from '../componentes/Dado';
+import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
+import { Icone, NOMES_DOS_ICONES } from '../componentes/Icone';
+import { LinkDeTexto } from '../componentes/LinkDeTexto';
+import { LinkExterno } from '../componentes/LinkExterno';
+import { ListaDeConversas } from '../componentes/ListaDeConversas';
+import { Marca } from '../componentes/Marca';
+import { Mensagem } from '../componentes/Mensagem';
+import { ExemploDePainel } from './ExemploDePainel';
+import { Saudacao } from '../componentes/Saudacao';
+import { TextoFormatado } from '../componentes/TextoFormatado';
+import { TituloDeSecao } from '../componentes/TituloDeSecao';
+import type { ExemploDoCatalogo } from './tipos';
+
+export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
+  {
+    nome: 'Botao',
+    descricao: 'Variantes primario, contorno e suave; estados desabilitado e carregando. BotaoLink navega com a mesma aparência. Use Tab para ver o foco.',
+    exemplo: (
+      <div className="flex flex-wrap gap-3">
+        <Botao>Primário</Botao>
+        <Botao variante="contorno">Contorno</Botao>
+        <Botao variante="suave">Suave</Botao>
+        <Botao disabled>Desabilitado</Botao>
+        <Botao carregando>Carregando</Botao>
+        <BotaoLink para="/oraculo">BotaoLink</BotaoLink>
+      </div>
+    ),
+  },
+  {
+    nome: 'BotaoDeIcone',
+    descricao: 'Botão de ícone, de 44 px, com nome acessível. Só a variante enviar envia formulário.',
+    exemplo: (
+      <div className="flex gap-3">
+        <BotaoDeIcone rotulo="Editar nome" icone="lapis" />
+        <BotaoDeIcone rotulo="Enviar" icone="aviao" variante="enviar" />
+      </div>
+    ),
+  },
+  {
+    nome: 'Dado',
+    descricao: 'Rótulo e valor em leitura, com uma ação opcional ao lado.',
+    exemplo: (
+      <div className="flex max-w-sm flex-col gap-4">
+        <Dado rotulo="Nome" valor="Luzia" acao={<BotaoDeIcone rotulo="Editar nome (exemplo)" icone="lapis" />} />
+        <Dado rotulo="E-mail" valor="voce@example.com" />
+      </div>
+    ),
+  },
+  {
+    nome: 'Campo',
+    descricao: 'Rótulo sempre visível, dica opcional, erro ligado ao campo e estado desabilitado.',
+    exemplo: (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Campo rotulo="E-mail" type="email" placeholder="voce@example.com" />
+        <Campo rotulo="E-mail" type="email" dica="O mesmo do cadastro." />
+        <Campo rotulo="E-mail" type="email" erro="Informe um e-mail válido." />
+        <Campo rotulo="Desabilitado" disabled />
+      </div>
+    ),
+  },
+  {
+    nome: 'CaixaDeAceite',
+    descricao: 'Aceite de um documento, com o link fora do rótulo. Começa desmarcada.',
+    exemplo: (
+      <CaixaDeAceite texto="Li e concordo com o" documento="Aviso de Privacidade" para="/privacidade" marcada={false} aoMudar={() => {}} />
+    ),
+  },
+  {
+    nome: 'LinkDeTexto',
+    descricao: 'Link em textos e formulários, com alvo de 44 px. Variantes destaque e discreto.',
+    exemplo: (
+      <div className="flex flex-wrap gap-5">
+        <LinkDeTexto para="/catalogo">Destaque</LinkDeTexto>
+        <LinkDeTexto para="/catalogo" variante="discreto">
+          Discreto
+        </LinkDeTexto>
+      </div>
+    ),
+  },
+  {
+    nome: 'FalhaDeConexao',
+    descricao: 'Algo não carregou: aviso de erro e botão para tentar de novo.',
+    exemplo: <FalhaDeConexao mensagem="Não foi possível carregar." aoTentar={() => {}} />,
+  },
+  {
+    nome: 'CampoDeSenha',
+    descricao: 'Campo com o olho para mostrar e ocultar. Começa oculta e volta a ocultar no envio.',
+    exemplo: (
+      <form onSubmit={(evento) => evento.preventDefault()} className="grid gap-5 sm:grid-cols-2">
+        <CampoDeSenha rotulo="Senha atual" autoComplete="off" />
+        <CampoDeSenha rotulo="Senha nova" autoComplete="off" erro="A senha precisa ter de 8 a 128 caracteres." />
+      </form>
+    ),
+  },
+  {
+    nome: 'Cartao',
+    descricao: 'Bloco de conteúdo nas variantes superficie e suave.',
+    exemplo: (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Cartao>Superfície</Cartao>
+        <Cartao variante="suave">Suave</Cartao>
+      </div>
+    ),
+  },
+  {
+    nome: 'Aviso',
+    descricao: 'Erro (anunciado na hora) e informação (anunciada sem interromper). Só texto, sem caixa, para não parecer botão.',
+    exemplo: (
+      <div className="flex flex-col gap-3">
+        <Aviso variante="erro">Não foi possível salvar. Tente de novo.</Aviso>
+        <Aviso variante="informacao">A conversa com a Artemis está em construção.</Aviso>
+      </div>
+    ),
+  },
+  {
+    nome: 'AvisoAnunciado',
+    descricao: 'Informação que é anunciada mesmo quando a tela já abre com ela, sem mover o foco.',
+    exemplo: <AvisoAnunciado texto="Conta criada. Entre para continuar." />,
+  },
+  {
+    nome: 'AvisoDeNovaVersao',
+    descricao: 'Versão nova do app instalado, no topo da página. Nada recarrega sem ela pedir.',
+    exemplo: <AvisoDeNovaVersao aoAtualizar={() => {}} />,
+  },
+  {
+    nome: 'Saudacao',
+    descricao: 'Linha acima do título do Início, em peso médio (500).',
+    exemplo: <Saudacao texto="Bom dia, Luzia" />,
+  },
+  {
+    nome: 'TituloDeSecao',
+    descricao: 'Título com sobretítulo e descrição opcionais; nivel 1 (padrão) é o h1 da tela. Aqui, nivel 3.',
+    exemplo: <TituloDeSecao nivel={3} sobretitulo="Sobretítulo" titulo="Título" descricao="Descrição curta." />,
+  },
+  {
+    nome: 'Icone',
+    descricao: 'Ícones de traço, decorativos: o texto ao lado dá o nome.',
+    exemplo: (
+      <ul className="flex flex-wrap gap-5 text-marca">
+        {NOMES_DOS_ICONES.map((nome) => (
+          <li key={nome} className="flex flex-col items-center gap-1 text-sm">
+            <Icone nome={nome} tamanho={24} />
+            {nome}
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+  {
+    nome: 'Marca',
+    descricao: 'Logo do site nos tamanhos grande (menu lateral) e pequena (barra do celular).',
+    exemplo: (
+      <div className="flex flex-col gap-4">
+        <Marca />
+        <Marca tamanho="pequena" />
+      </div>
+    ),
+  },
+  {
+    nome: 'Mensagem',
+    descricao: 'Uma fala da conversa: a da Artemis com o Markdown formatado, a da usuária como foi digitada.',
+    exemplo: (
+      <div className="flex flex-col gap-4">
+        <Mensagem autora="usuaria" texto="Exemplo de pergunta." />
+        <Mensagem autora="artemis" texto={'Exemplo de resposta.\nFonte: https://example.com/fonte'} />
+      </div>
+    ),
+  },
+  {
+    nome: 'TextoFormatado',
+    descricao: 'O Markdown das respostas: negrito, itálico, listas, títulos e links https. O resto fica como texto.',
+    exemplo: (
+      <TextoFormatado
+        texto={'## Título\nCom **negrito**, *itálico* e [um link](https://example.com).\n\n- um item\n- [FONTE 1]\n\n1. primeiro\n2. segundo'}
+      />
+    ),
+  },
+  {
+    nome: 'LinkExterno',
+    descricao: 'Link para fora do app, nas mensagens: abre em outra aba.',
+    exemplo: <LinkExterno endereco="https://example.com">https://example.com</LinkExterno>,
+  },
+  {
+    nome: 'CampoDePergunta',
+    descricao: 'Pergunta à Artemis: Enter envia, contador de 1.000 caracteres, esperando e bloqueado.',
+    exemplo: (
+      <div className="grid gap-6 sm:grid-cols-2">
+        <CampoDePergunta valor="" aoMudar={() => {}} aoEnviar={() => {}} anexo={{ aoAnexar: () => {} }} />
+        <CampoDePergunta valor="" aoMudar={() => {}} aoEnviar={() => {}} esperando />
+      </div>
+    ),
+  },
+  {
+    nome: 'ListaDeConversas',
+    descricao: 'Nova conversa, as conversas (a aberta em destaque) e a página seguinte.',
+    exemplo: (
+      <div className="max-w-xs">
+        <ListaDeConversas
+          conversas={[
+            { id: 'a', titulo: 'Exemplo de conversa aberta' },
+            { id: 'b', titulo: null },
+          ]}
+          atual="a"
+          caminho={() => '/catalogo'}
+          temMais
+          aoCarregarMais={() => {}}
+        />
+      </div>
+    ),
+  },
+  {
+    nome: 'PainelLateral',
+    descricao: 'Painel modal à direita: fecha no botão, com Esc ou no fundo, e devolve o foco.',
+    exemplo: <ExemploDePainel />,
+  },
+];

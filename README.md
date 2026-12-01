@@ -18,7 +18,7 @@ Este repositório contém a **interface web** do Artemis: a experiência pela qu
 
 ## 🎨 Princípios
 
-- **Acessibilidade:** seguir as diretrizes WCAG 2.1 AA.
+- **Acessibilidade:** seguir as diretrizes WCAG 2.2 AA.
 - **Transparência:** toda resposta gerada por IA deve mostrar as fontes utilizadas.
 - **Linguagem acolhedora:** textos claros, inclusivos e sem jargão desnecessário.
 - **Responsividade:** funcionar bem em celular e desktop.
@@ -29,11 +29,83 @@ O frontend consome exclusivamente a API do [artemishub_backend](https://github.c
 
 ## 🧰 Stack
 
-A definir pela equipe. As decisões serão registradas como ADR no [artemishub_docs](https://github.com/ArtemisHubApp/artemishub_docs).
+React 19, Vite, TypeScript estrito, Tailwind 4 e React Router. Testes com Vitest, Testing Library e axe-core. Os tipos da API são gerados do OpenAPI do backend com openapi-typescript. Fontes DM Sans e DM Serif Display servidas pelo próprio app.
 
 ## ▶️ Como executar
 
-As instruções de instalação e execução serão adicionadas junto com o primeiro scaffold da aplicação.
+Pré-requisito: Node 26 (a versão está em `.nvmrc`; com nvm, `nvm use`).
+
+```bash
+npm ci
+npm run dev
+```
+
+Abra `http://localhost:5173`. O catálogo do design system fica em `http://localhost:5173/catalogo`, só no desenvolvimento.
+
+### Com o backend e os agentes simulados
+
+O app chama a API em `/api/v1/...`, no mesmo endereço das telas; o Vite (`npm run dev` e `vite preview`) tira o `/api` e repassa para o backend, que continua em `/v1`. Assim o navegador vê um endereço só (sem CORS). O prefixo é definido num lugar só, `src/adaptadores/api/prefixo.ts`, e no deploy o gateway precisa fazer o mesmo ([backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)). Suba o backend seguindo o README do [artemishub_backend](https://github.com/ArtemisHubApp/artemishub_backend): Postgres, migrações, os agentes simulados e a API (seção "Agentes simulados e OpenAPI, para o frontend"). No `.env` do backend, use `ARTEMIS_ORIGEM=http://localhost:5173` e, para testar no Safari, `ARTEMIS_COOKIE_SEGURO=false`.
+
+`ARTEMIS_ORIGEM` precisa ser exatamente o endereço aberto no navegador: `http://localhost:5173` e `http://127.0.0.1:5173` são origens diferentes, e com a errada login e cadastro respondem 403.
+
+Sem sessão, o console do navegador mostra `Failed to load resource: 401` para `GET /api/v1/conta` (e linhas parecidas em 409 e 422). É esperado: quem escreve é o navegador, e é assim que o app descobre que não há sessão.
+
+A API é procurada em `http://127.0.0.1:8000`. Para outro endereço:
+
+```bash
+ARTEMIS_API_URL=http://127.0.0.1:9000 npm run dev
+```
+
+A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda o token. Se não der para falar com a API ao entrar, ela continua na tela, com o e-mail digitado, o motivo e o botão "Verificar de novo", porque o cookie pode ter sido gravado. Se o cookie for de outra conta que não a do e-mail digitado, o app avisa em vez de abri-la. Cada pedido espera até 15 s; enquanto um login, cadastro ou saída não volta, os outros envios ficam bloqueados. Telas: `/entrar`, `/criar-conta`, `/privacidade` (pública), `/alvos` (Início, para onde vai depois do login), `/oraculo` e `/oraculo/:id` (o Oráculo de Carreira), `/conta` (Minha conta, pelo avatar: nome e e-mail em leitura, lápis para trocar o nome, "Meu currículo" e Sair) e as abas em breve. Apagar conversas ou a conta ainda não existe.
+
+### Currículo (opcional)
+
+O clipe do Oráculo envia um PDF, JPEG ou PNG (até 10 MB; PDF até 5 páginas) para o backend ler (até 120 s), mostra o texto para conferir e só então o guarda e liga à conversa atual. Em Minha conta, "Meu currículo" mostra, troca e apaga. Com o currículo ligado, um aviso junto do campo permite desligar; conversas novas nascem ligadas quando há um guardado. A Artemis analisa o currículo quando a pergunta é sobre ele; se a análise falhar, o chat oferece "Tentar de novo". Para ler de verdade, o backend precisa do serviço `leitor` (veja o README do backend); os testes usam respostas simuladas.
+
+### Oráculo de Carreira
+
+A conversa é criada no primeiro envio. A pergunta (até 1.000 caracteres) espera até 75 s; se a conexão falhar, o app relê a conversa antes de oferecer novo envio, para não duplicar a pergunta. Antes de enviar e depois de ler, confere se o cookie ainda é da conta da tela (outra aba pode ter trocado). O texto digitado fica só na memória e volta se a sessão vencer e a mesma conta entrar de novo. Para testar as falhas com os agentes simulados, ponha `#lento` ou `#erro` na pergunta.
+
+As respostas da Artemis mostram o Markdown formatado (negrito, itálico, listas, títulos e links `https`, com o domínio de destino à vista); o texto digitado por ela fica literal, e nada é lido como HTML.
+
+### Comandos
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | servidor de desenvolvimento |
+| `npm run lint` | ESLint, inclusive as fronteiras entre camadas e a proibição de cor hexadecimal nas telas |
+| `npm test -- --run` | testes uma vez (sem `--run`, fica observando). Inclui um `vite build` de produção de verdade, numa pasta temporária, para conferir que o catálogo fica fora, o manifest e os ícones, e que o service worker não toca em `/api` |
+| `npm run build` | confere os tipos e gera o `dist/` |
+| `npm run tipos` | gera `src/adaptadores/api/tipos.gen.ts` de `contratos/openapi.json` |
+| `npm run tipos:conferir` | falha se os tipos gerados estiverem desatualizados |
+
+O `contratos/openapi.json` é cópia do arquivo de mesmo nome no backend, que é a fonte da verdade. Mudou lá? Copie, rode `npm run tipos` e commite os dois.
+
+### Organização
+
+| Pasta | Papel |
+|---|---|
+| `src/dominio` | tipos e regras puras, sem React |
+| `src/aplicacao` | casos de uso, hooks e portas (`PortaSessao`, `useSessao`) |
+| `src/adaptadores` | cliente HTTP e tipos gerados do OpenAPI |
+| `src/ui` | `componentes`, `telas`, `catalogo` e os tokens em `estilo.css` |
+| `src/main.tsx` | único ponto que liga as camadas |
+
+As dependências só apontam para dentro (`ui` → `aplicacao` → `dominio`), e o lint reprova o contrário. Tokens, componentes e como criar um novo: [docs/design-system.md](docs/design-system.md).
+
+## 📲 Instalar como app
+
+O Artemis é um PWA: dá para instalar e abrir em janela própria. Só vale no build (`npm run build`), servido por HTTPS ou em `localhost`; no `npm run dev` o service worker fica desligado, e abrir pelo IP da rede em HTTP não instala. Para testar aqui: `npm run build` e `npx vite preview` (com `ARTEMIS_ORIGEM` do backend igual ao endereço do preview).
+
+| Onde | Como instalar |
+|---|---|
+| Chrome no computador | ícone de instalar na barra de endereço, ou menu ⋮ → "Transmitir, salvar e compartilhar" → "Instalar página como app" |
+| Android (Chrome) | menu ⋮ → "Adicionar à tela inicial" → "Instalar" |
+| iPhone e iPad (Safari) | botão Compartilhar → "Adicionar à Tela de Início" |
+
+Os nomes dos menus mudam um pouco entre versões. No iOS o app instalado não aproveita a sessão do Safari: é preciso entrar de novo.
+
+O service worker guarda só o shell e os arquivos estáticos. Nada de `/api` é guardado nem interceptado (dado pessoal, LGPD): sem rede, o app abre e mostra "Sem conexão". Quando há versão nova, o app avisa no topo e só recarrega quando ela toca em "Atualizar"; a procura acontece ao abrir ou recarregar. No deploy, o gateway deve servir `/sw.js` e `/index.html` com `Cache-Control: no-cache`.
 
 ## 📋 Contribuindo
 
