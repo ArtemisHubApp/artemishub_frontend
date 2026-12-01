@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { mesmoEmail } from '../../dominio/email';
 import type { Usuaria } from '../../dominio/usuaria';
 import { ErroApi, SessaoNaoAberta } from '../erros';
 import { comDuvida, confirmarSemSessao, semCulparConexao, type Estado } from './estado';
@@ -37,6 +38,11 @@ export function abridorDeSessao(porta: PortaSessao, setEstado: Dispatch<SetState
     if (!usuaria) {
       setEstado(confirmarSemSessao);
       throw semResposta ?? new SessaoNaoAberta();
+    }
+    // Sem resposta, o cookie pode ser de antes: outra conta não se abre sem ela pedir.
+    if (semResposta && !mesmoEmail(usuaria.email, email)) {
+      setEstado(comDuvida({ tipo: 'outraConta' }));
+      return false;
     }
     if (!aindaEsperando()) {
       try {

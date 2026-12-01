@@ -8,8 +8,12 @@ import { mensagemDeFalha } from './mensagens';
 
 const AINDA_NAO_ENTROU = 'Você ainda não entrou. Pode tentar de novo.';
 const TENTATIVA_PENDENTE = 'Ainda não deu para confirmar se uma tentativa anterior abriu a sessão.';
+const OUTRA_CONTA =
+  'Não deu para confirmar sua entrada com este e-mail: há outra conta aberta neste navegador. Verificar de novo abre essa conta.';
 
+/** Nunca diz de quem é a outra conta. */
 function mensagemDaDuvida(duvida: Duvida): string {
+  if (duvida.tipo === 'outraConta') return OUTRA_CONTA;
   if (duvida.tipo === 'pendente') return TENTATIVA_PENDENTE;
   return `${mensagemDeFalha(duvida.erro)} Não deu para confirmar se você entrou.`;
 }

@@ -220,6 +220,8 @@ describe('Entrar', () => {
     const noLogin = () => screen.getByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' });
     const emailDigitado = () => screen.getByLabelText('E-mail');
 
+    const OUTRA_CONTA =
+      'Não deu para confirmar sua entrada com este e-mail: há outra conta aberta neste navegador. Verificar de novo abre essa conta.';
     const PENDENTE = 'Ainda não deu para confirmar se uma tentativa anterior abriu a sessão.';
     const entrar = () => screen.getByRole('button', { name: 'Entrar' });
     const avisos = () => screen.getAllByRole('alert').map((aviso) => aviso.textContent);
@@ -338,6 +340,50 @@ describe('Entrar', () => {
       expect(verificar()).toHaveProperty('disabled', true);
       await act(async () => resposta.resolver({ status: 401 }));
       expect(verificar()).toHaveProperty('disabled', false);
+    });
+
+    async function tentarComOutroEmail() {
+      const tela = await entrarSemRede();
+      await tela.usuaria.clear(emailDigitado());
+      await tela.usuaria.type(emailDigitado(), 'marina@example.com');
+      tela.servidor.rotas['GET /v1/conta'] = conta();
+      await tela.usuaria.click(entrar());
+      await screen.findByText(OUTRA_CONTA);
+      return tela;
+    }
+
+    it('sem resposta e o cookie é de outro e-mail: não abre a conta nem diz de quem é', async () => {
+      await tentarComOutroEmail();
+      expect(noLogin()).toBeTruthy();
+      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(emailDigitado()).toHaveProperty('value', 'marina@example.com');
+      expect(avisos()).toEqual([OUTRA_CONTA]);
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('alert')));
+      expect(document.body.textContent).not.toContain(USUARIA.nome);
+      expect(document.body.textContent).not.toContain(USUARIA.email);
+    });
+
+    it('com outra conta aberta, verificar de novo abre o que o cookie diz', async () => {
+      const { usuaria } = await tentarComOutroEmail();
+      await usuaria.click(verificar());
+      expect(await inicio()).toBeTruthy();
+    });
+
+    it('uma recusa depois não troca o aviso de outra conta', async () => {
+      const { servidor, usuaria } = await tentarComOutroEmail();
+      servidor.rotas['POST /v1/auth/login'] = responder(401, {});
+      await usuaria.click(entrar());
+      expect(await screen.findByText('E-mail ou senha incorretos.')).toBeTruthy();
+      expect(screen.getByText(OUTRA_CONTA)).toBeTruthy();
+    });
+
+    it('o mesmo e-mail com outra caixa abre a conta', async () => {
+      const { servidor, usuaria } = await entrarSemRede();
+      await usuaria.clear(emailDigitado());
+      await usuaria.type(emailDigitado(), USUARIA.email.toUpperCase());
+      servidor.rotas['GET /v1/conta'] = conta();
+      await usuaria.click(entrar());
+      expect(await inicio()).toBeTruthy();
     });
 
     it('rota protegida com a dúvida pendente: volta a Entrar, e verificar leva a ela', async () => {

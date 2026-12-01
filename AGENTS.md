@@ -62,6 +62,8 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   descarta a verificação pendente. Quando a API responde a um envio novo, o aviso deixa de culpar a conexão, mas o verificar
   continua. A tela de espera e de falha (`ConexaoDaSessao`) fica para a abertura do app e para a releitura depois de trocar
   o nome.
+- Login sem resposta só abre a conta se o e-mail do cookie for o enviado (`mesmoEmail`). Se for outro, fica a dúvida, sem
+  mostrar de quem é; só o "Verificar de novo" abre o que o cookie diz.
 - Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. Uma resposta lenta de propósito (a pergunta à
   Artemis) precisa de um prazo próprio.
 - Dados de teste só com `@example.com`. Nada de token, e-mail ou mensagem no console.

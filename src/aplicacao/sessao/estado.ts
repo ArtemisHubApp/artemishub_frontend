@@ -8,7 +8,9 @@ export type Duvida =
   /** A conferência falhou. */
   | { tipo: 'semConferir'; erro: unknown }
   /** A API já respondeu a um envio novo, mas o de antes segue sem conferência. */
-  | { tipo: 'pendente' };
+  | { tipo: 'pendente' }
+  /** O cookie é de uma conta com outro e-mail que não o enviado. */
+  | { tipo: 'outraConta' };
 
 export type Estado =
   | { fase: 'carregando' }
