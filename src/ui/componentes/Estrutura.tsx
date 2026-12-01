@@ -45,7 +45,7 @@ export function Estrutura({ abas, titulo, iniciais, children }: PropsDaEstrutura
         <main
           id="conteudo"
           tabIndex={-1}
-          className="w-full flex-1 px-seguro pt-6 pb-[calc(var(--spacing-navegacao)+env(safe-area-inset-bottom))] outline-none lg:pt-9 lg:pb-12"
+          className="flex w-full flex-1 flex-col px-seguro pt-6 pb-[calc(var(--spacing-navegacao)+env(safe-area-inset-bottom))] outline-none lg:pt-9 lg:pb-12"
         >
           {children}
         </main>

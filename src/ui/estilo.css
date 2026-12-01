@@ -106,3 +106,18 @@
   left: max(--spacing(3), env(safe-area-inset-left));
   right: max(--spacing(3), env(safe-area-inset-right));
 }
+
+/*
+ * O campo de pergunta fica à vista enquanto ela lê, acima da navegação inferior. Em tela baixa (celular
+ * deitado, fonte muito ampliada) ele rola com a página, para não cobrir a conversa.
+ */
+@utility rodape-do-chat {
+  @media (height >= 32rem) {
+    position: sticky;
+    bottom: calc(var(--spacing-navegacao) - 0.75rem + env(safe-area-inset-bottom));
+
+    @media (width >= 64rem) {
+      bottom: 0;
+    }
+  }
+}

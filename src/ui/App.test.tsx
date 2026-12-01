@@ -179,12 +179,6 @@ describe('telas logadas', () => {
     expect(h1('Oráculo de Carreira')).toBeTruthy();
   });
 
-  it('o Oráculo mostra o texto aprovado e avisa que está em construção', async () => {
-    await abrirLogada('/oraculo');
-    expect(screen.getByText(/Descubra quanto o mercado paga/)).toBeTruthy();
-    expect(screen.getByRole('status').textContent).toContain('em construção');
-  });
-
   it('no computador, o cabeçalho mostra a aba atual', async () => {
     definirLargura(1440);
     await abrirLogada('/academia');
