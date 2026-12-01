@@ -12,6 +12,10 @@ interface PropsDoCampoDePergunta {
   bloqueado?: boolean;
   /** O que houve com o último envio, junto do campo. */
   aviso?: ReactNode;
+  /** Algo sobre o que vai junto com a pergunta, acima do rótulo. */
+  contexto?: ReactNode;
+  /** O clipe, ao lado de enviar; `aoAnexar` ausente o deixa desabilitado. */
+  anexo?: { aoAnexar?: () => void };
   ref?: Ref<HTMLTextAreaElement>;
 }
 
@@ -19,7 +23,7 @@ interface PropsDoCampoDePergunta {
  * O campo de pergunta à Artemis: Enter envia, Shift+Enter quebra a linha. São dois blocos, para o pai
  * ser o cartão: o campo fica à vista ao rolar; o aviso de privacidade, não (comprimiria a leitura).
  */
-export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado, aviso, ref }: PropsDoCampoDePergunta) {
+export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado, aviso, contexto, anexo, ref }: PropsDoCampoDePergunta) {
   const id = useId();
   const mostrado = esperando ? '' : valor;
   const caracteres = tamanhoDaPergunta(mostrado);
@@ -49,6 +53,7 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
     <>
       <form noValidate onSubmit={enviar} className="rodape-do-chat flex flex-col gap-1.5 bg-superficie px-3 pt-2 pb-1.5 sm:px-6">
         {aviso}
+        {contexto}
         <label htmlFor={id} className="text-sm font-bold text-marca">
           Mensagem para a Artemis
         </label>
@@ -72,6 +77,7 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
             onKeyDown={aoTeclar}
             className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 basis-40 resize-none bg-transparent px-1.5 py-2.5 text-base leading-snug text-texto placeholder:text-sm focus-visible:outline-none sm:px-2"
           />
+          {anexo && <BotaoDeIcone rotulo="Anexar currículo" icone="clipe" disabled={!anexo.aoAnexar} onClick={anexo.aoAnexar} />}
           <BotaoDeIcone rotulo="Enviar mensagem" icone="aviao" variante="enviar" carregando={esperando} disabled={naoEnvia} />
         </div>
         {/* Na parte fixa, para ela o ver enquanto escreve; pequeno, para ocupar pouco da leitura. */}

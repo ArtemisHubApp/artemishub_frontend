@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { ContaTrocada, SessaoNaoAberta } from '../erros';
-import type { Estado } from './estado';
+import type { ContaTrocadaComo, Estado } from './estado';
 import type { PortaSessao } from './PortaSessao';
 
 /**
@@ -10,13 +10,14 @@ import type { PortaSessao } from './PortaSessao';
 export function conferenteDeConta(
   porta: PortaSessao,
   setEstado: Dispatch<SetStateAction<Estado>>,
-  haPerguntaNoAr: () => boolean,
+  /** O que pode ter sido gravado se a conta mudou. */
+  oQueSaiu: () => ContaTrocadaComo,
 ) {
   return async function conferirConta(pedida: string): Promise<void> {
     const atual = await porta.obterUsuaria();
     if (!atual) throw new SessaoNaoAberta();
     if (atual.id === pedida) return;
-    const contaTrocada = haPerguntaNoAr() ? 'perguntaTalvezGravada' : 'semGravar';
+    const contaTrocada = oQueSaiu();
     setEstado((estado) =>
       estado.fase === 'logada' && estado.usuaria.id === pedida ? { fase: 'logada', usuaria: atual, contaTrocada } : estado,
     );

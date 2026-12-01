@@ -23,13 +23,18 @@ export function adiado<T = RespostaFalsa>() {
  * Substitui o `fetch`; as rotas são chaves como "GET /v1/conta" (o caminho do contrato) e podem ser
  * trocadas no meio do teste. Como o proxy, só atende o que chega em `/api` e tira o prefixo.
  */
-export function servidorFalso(rotas: Record<string, Rota>) {
+export function servidorFalso(pedidas: Record<string, Rota>) {
+  // A maioria das contas não tem currículo; quem testa o currículo troca a rota.
+  const rotas: Record<string, Rota> = { 'GET /v1/curriculo': responder(404, { detail: 'x' }), ...pedidas };
   const pedidos: { rota: string; corpo: unknown }[] = [];
   const corposLidos: string[] = [];
   vi.stubGlobal('fetch', async (caminho: string, opcoes: RequestInit = {}) => {
     if (!caminho.startsWith('/api/')) throw new Error(`Pedido fora de /api: ${caminho}`);
     const rota = `${opcoes.method ?? 'GET'} ${caminho.slice('/api'.length)}`;
-    pedidos.push({ rota, corpo: opcoes.body ? JSON.parse(String(opcoes.body)) : undefined });
+    const { body } = opcoes;
+    // O multipart é guardado como veio, para o teste olhar os campos.
+    const corpo: unknown = body instanceof FormData ? body : body ? JSON.parse(String(body)) : undefined;
+    pedidos.push({ rota, corpo });
     const responderRota = rotas[rota];
     if (!responderRota) throw new Error(`Rota não simulada: ${rota}`);
     // Como o fetch de verdade, desiste quando o sinal é abortado.

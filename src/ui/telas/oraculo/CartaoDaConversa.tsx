@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { useEnvioDeCurriculo } from '../../../aplicacao/curriculo/useEnvioDeCurriculo';
 import type { useConversa } from '../../../aplicacao/oraculo/useConversa';
 import { BotaoDeIcone } from '../../componentes/BotaoDeIcone';
 import { CampoDePergunta } from '../../componentes/CampoDePergunta';
@@ -6,6 +7,9 @@ import { FalhaDeConexao } from '../../componentes/FalhaDeConexao';
 import { Icone } from '../../componentes/Icone';
 import { LinkDeTexto } from '../../componentes/LinkDeTexto';
 import { PainelLateral } from '../../componentes/PainelLateral';
+import { EnvioDeCurriculo } from '../../curriculo/EnvioDeCurriculo';
+import { IndicadorDoCurriculo } from '../../curriculo/IndicadorDoCurriculo';
+import { GUARDADO_NA_CONVERSA } from '../../curriculo/textos';
 import { mensagemDeFalha } from '../../formularios/mensagens';
 import { AvisoDoEnvio } from './AvisoDoEnvio';
 import { HistoricoDaConversa } from './HistoricoDaConversa';
@@ -14,14 +18,17 @@ import { caminhoDaConversa, SuasConversas } from './SuasConversas';
 interface PropsDoCartaoDaConversa {
   id?: string;
   conversa: ReturnType<typeof useConversa>;
-  aoEnviar: () => void;
+  aoEnviar: (repetida?: string) => void;
+  curriculo: ReturnType<typeof useEnvioDeCurriculo>;
+  /** Liga o currículo guardado a esta conversa. */
+  vincular: () => Promise<void>;
   chaveDoHistorico: string;
   /** Sem a coluna ao lado, "Suas conversas" abre num painel pelo cabeçalho. */
   comPainel: boolean;
 }
 
 /** O chat: cabeçalho rosado, mensagens e o campo de pergunta. */
-export function CartaoDaConversa({ id, conversa, aoEnviar, chaveDoHistorico, comPainel }: PropsDoCartaoDaConversa) {
+export function CartaoDaConversa({ id, conversa, aoEnviar, curriculo, vincular, chaveDoHistorico, comPainel }: PropsDoCartaoDaConversa) {
   const campo = useRef<HTMLTextAreaElement>(null);
   const [painelAberto, setPainelAberto] = useState(false);
 
@@ -30,6 +37,15 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, chaveDoHistorico, com
     campo.current?.focus();
     acao();
   }
+  const { envio, passo } = curriculo;
+  const podeAnexar = conversa.carga === 'pronta' && (!passo || passo.tipo === 'guardado');
+  function fecharEnvio() {
+    envio.fechar();
+    // Depois de o painel modal sair: enquanto ele está aberto, o campo não aceita foco.
+    setTimeout(() => campo.current?.focus());
+  }
+  /** Enquanto liga, não se sabe se a pergunta iria com o currículo. */
+  const ligando = passo?.tipo === 'ligar' && passo.ligando;
   const recarregar = () => pelaCaixa(() => void conversa.recarregar());
 
   return (
@@ -60,19 +76,49 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, chaveDoHistorico, com
         </div>
       ) : (
         <>
-          <HistoricoDaConversa key={chaveDoHistorico} chat={conversa} aoAtualizar={recarregar} />
+          <HistoricoDaConversa
+            key={chaveDoHistorico}
+            chat={conversa}
+            aoAtualizar={recarregar}
+            aoRepetir={(texto) => pelaCaixa(() => aoEnviar(texto))}
+          />
           {conversa.carga === 'falha' && (
             <div className="px-4 pb-4 sm:px-7">
               <FalhaDeConexao mensagem={mensagemDeFalha(conversa.falha)} aoTentar={recarregar} />
             </div>
           )}
+          {passo && (
+            <div className="px-4 pb-4 sm:px-7">
+              <EnvioDeCurriculo
+                envio={envio}
+                passo={passo}
+                mensagemDeGuardado={GUARDADO_NA_CONVERSA}
+                vincular={vincular}
+                // Uma pergunta está criando a conversa: guardar agora criaria outra.
+                bloqueado={id === undefined && conversa.pendente !== undefined}
+                aoFechar={fecharEnvio}
+              />
+            </div>
+          )}
           <CampoDePergunta
             ref={campo}
+            contexto={
+              <IndicadorDoCurriculo
+                nova={id === undefined}
+                ligado={conversa.usaCurriculo}
+                incerto={conversa.curriculoIncerto}
+                pedido={conversa.semCurriculo}
+                desligando={conversa.desligando}
+                desligouAqui={conversa.desligouAqui}
+                aoDesligar={() => pelaCaixa(conversa.desligarCurriculo)}
+              />
+            }
+            anexo={{ aoAnexar: podeAnexar ? envio.abrir : undefined }}
             valor={conversa.texto}
             aoMudar={conversa.escrever}
-            aoEnviar={() => pelaCaixa(aoEnviar)}
+            aoEnviar={() => pelaCaixa(() => aoEnviar())}
             esperando={conversa.pendente !== undefined}
-            bloqueado={conversa.carga !== 'pronta' || conversa.aviso?.tipo === 'semConfirmar'}
+            bloqueado={conversa.carga !== 'pronta' || conversa.aviso?.tipo === 'semConfirmar' || ligando}
             aviso={conversa.aviso && <AvisoDoEnvio aviso={conversa.aviso} aoVerificar={recarregar} />}
           />
         </>

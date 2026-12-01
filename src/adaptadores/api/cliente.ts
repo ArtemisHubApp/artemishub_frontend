@@ -5,7 +5,8 @@ import type { components } from './tipos.gen';
 type Esquemas = components['schemas'];
 
 interface Opcoes {
-  metodo?: 'POST' | 'PATCH';
+  metodo?: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  /** Um `FormData` vai como multipart; o resto, como JSON. */
   corpo?: unknown;
   signal?: AbortSignal;
   semCorpo?: boolean;
@@ -16,6 +17,8 @@ interface Opcoes {
 const PRAZO_EM_MS = 15_000;
 /** A Artemis pode levar até um minuto para responder (o backend desiste dos agentes em 60 s). */
 const PRAZO_DA_PERGUNTA_EM_MS = 75_000;
+/** O leitor de currículo pode levar um minuto e meio (o backend desiste dele em 90 s). */
+const PRAZO_DA_LEITURA_EM_MS = 120_000;
 
 const daConversa = (id: string) => `/v1/conversas/${encodeURIComponent(id)}`;
 
@@ -38,11 +41,13 @@ async function pedir<T = void>(caminho: string, { metodo, corpo, signal, semCorp
   signal?.addEventListener('abort', desistir);
   const relogio = setTimeout(desistir, prazo);
   let resposta: Response | undefined;
+  // No multipart, quem escreve o Content-Type é o navegador, com a fronteira das partes.
+  const emJson = corpo !== undefined && !(corpo instanceof FormData);
   try {
     resposta = await fetch(`${PREFIXO_DA_API}${caminho}`, {
       method: metodo,
-      body: corpo === undefined ? undefined : JSON.stringify(corpo),
-      headers: corpo === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: emJson ? JSON.stringify(corpo) : (corpo as FormData | undefined),
+      headers: emJson ? { 'Content-Type': 'application/json' } : undefined,
       signal: controle.signal,
     });
     if (!resposta.ok) throw await erroDaResposta(resposta);
@@ -121,6 +126,26 @@ export function criarApi() {
           prazo: PRAZO_DA_PERGUNTA_EM_MS,
         }),
       ),
+
+    usarCurriculo: (id: string, corpo: Esquemas['PedidoDaConversa']) =>
+      naSessao(() => pedir<Esquemas['ConversaSaida']>(daConversa(id), { metodo: 'PATCH', corpo })),
+
+    lerCurriculo: (corpo: FormData, signal: AbortSignal) =>
+      naSessao(() =>
+        pedir<Esquemas['LeituraSaida']>('/v1/curriculo/leitura', {
+          metodo: 'POST',
+          corpo,
+          signal,
+          prazo: PRAZO_DA_LEITURA_EM_MS,
+        }),
+      ),
+
+    curriculo: () => naSessao(() => pedir<Esquemas['CurriculoSaida']>('/v1/curriculo')),
+
+    salvarCurriculo: (corpo: Esquemas['PedidoCurriculo']) =>
+      naSessao(() => pedir<Esquemas['CurriculoSaida']>('/v1/curriculo', { metodo: 'PUT', corpo })),
+
+    apagarCurriculo: () => naSessao(() => pedir('/v1/curriculo', { metodo: 'DELETE', semCorpo: true })),
 
     aoPerderSessao(ouvinte: () => void): () => void {
       aoPerder.add(ouvinte);

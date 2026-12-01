@@ -45,6 +45,31 @@ describe('TextoFormatado', () => {
     }
   });
 
+  it('mostra a análise de currículo: título em negrito, itens com aspas e "(inferência)"', () => {
+    // O formato de formatar_analise, nos agentes, com conteúdo inventado.
+    const analise = [
+      '**Competências e o trecho do seu currículo que mostra cada uma**',
+      '- **SQL**: "Manutenção de sistemas em Python e SQL"',
+      '- **Comunicação** (inferência): "Levantamento de requisitos com as áreas"',
+      '',
+      '**Sugestões**',
+      '- Detalhar os resultados',
+    ].join('\n');
+    const { container } = render(<TextoFormatado texto={analise} />);
+    expect([...container.querySelectorAll('strong')].map((s) => s.textContent)).toEqual([
+      'Competências e o trecho do seu currículo que mostra cada uma',
+      'SQL',
+      'Comunicação',
+      'Sugestões',
+    ]);
+    expect([...container.querySelectorAll('ul > li')].map((li) => li.textContent)).toEqual([
+      'SQL: "Manutenção de sistemas em Python e SQL"',
+      'Comunicação (inferência): "Levantamento de requisitos com as áreas"',
+      'Detalhar os resultados',
+    ]);
+    expect(container.textContent).not.toContain('*');
+  });
+
   it('HTML, imagem e outros endereços aparecem como texto', () => {
     const perigoso = '<img src=x onerror=alert(1)> <b>oi</b>\n![i](https://example.com/i.png) [x](javascript:alert(2))';
     const { container } = render(<TextoFormatado texto={perigoso} />);

@@ -4,9 +4,11 @@ import { observavel } from './observavel';
 interface Guardados {
   conta?: string;
   textos: Readonly<Record<string, string>>;
+  /** Conversas em que ela pediu para desligar o currículo e o backend ainda não confirmou. */
+  semCurriculo: Readonly<Record<string, boolean>>;
 }
 
-const NADA: Guardados = { textos: {} };
+const NADA: Guardados = { textos: {}, semCurriculo: {} };
 
 /**
  * O que ela digitou e ainda não foi, por conversa, e o que saiu sem desfecho. Só na memória e só de uma
@@ -21,16 +23,27 @@ export function criarRascunhos() {
     const atual = guardados.ler();
     return atual.conta === conta ? (atual.textos[chave] ?? '') : '';
   };
-  /** O que ela digita passa a ser o da conta dela; o de outra se perde. */
+  /** O guardado desta conta; o de outra se perde na próxima escrita. */
+  const daConta = (conta: string): Guardados => (guardados.ler().conta === conta ? guardados.ler() : { ...NADA, conta });
   const escrever = (conta: string, chave: string, texto: string): void => {
-    const atual = guardados.ler();
-    const textos = atual.conta === conta ? atual.textos : {};
-    guardados.mudar({ conta, textos: { ...textos, [chave]: texto } });
+    const atual = daConta(conta);
+    guardados.mudar({ ...atual, textos: { ...atual.textos, [chave]: texto } });
+  };
+  const semCurriculo = (conta: string, chave: string): boolean => daConta(conta).semCurriculo[chave] === true;
+  const pedirSemCurriculo = (conta: string, chave: string, pediu: boolean): void => {
+    if (semCurriculo(conta, chave) === pediu) return;
+    const atual = daConta(conta);
+    guardados.mudar({ ...atual, semCurriculo: { ...atual.semCurriculo, [chave]: pediu } });
   };
   return {
     assinar: guardados.assinar,
     ler,
     escrever,
+    semCurriculo,
+    pedirSemCurriculo,
+    esquecerSemCurriculo(conta: string): void {
+      guardados.mudar({ ...daConta(conta), semCurriculo: {} });
+    },
     envio: (conta: string, chave: string): Envio | undefined => (dosEnvios === conta ? envios.get(chave) : undefined),
     anotarEnvio(conta: string, chave: string, envio: Envio): void {
       if (dosEnvios !== conta) envios.clear();
@@ -45,6 +58,10 @@ export function criarRascunhos() {
       if (ler(conta, chave)) escrever(conta, chave, '');
     },
     mover(conta: string, de: string, para: string): void {
+      if (semCurriculo(conta, de)) {
+        pedirSemCurriculo(conta, para, true);
+        pedirSemCurriculo(conta, de, false);
+      }
       const texto = ler(conta, de);
       if (!texto || ler(conta, para)) return;
       escrever(conta, para, texto);

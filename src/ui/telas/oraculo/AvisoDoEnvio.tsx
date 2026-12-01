@@ -8,6 +8,8 @@ const TEXTOS = {
   expirada:
     'A resposta demorou demais e foi descartada. Sua pergunta está no histórico; envie de novo se quiser tentar outra vez.',
   naoEnviada: 'Sua pergunta não foi enviada.',
+  comCurriculo:
+    'Sua pergunta não foi enviada: você tem um currículo guardado e ele iria junto. Envie de novo para mandar com ele, ou desligue antes.',
   semConfirmar: 'Não deu para confirmar se a pergunta foi enviada. Verifique antes de enviar de novo.',
 } as const;
 

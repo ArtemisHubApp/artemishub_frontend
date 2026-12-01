@@ -196,7 +196,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     descricao: 'Pergunta à Artemis: Enter envia, contador de 1.000 caracteres, esperando e bloqueado.',
     exemplo: (
       <div className="grid gap-6 sm:grid-cols-2">
-        <CampoDePergunta valor="" aoMudar={() => {}} aoEnviar={() => {}} />
+        <CampoDePergunta valor="" aoMudar={() => {}} aoEnviar={() => {}} anexo={{ aoAnexar: () => {} }} />
         <CampoDePergunta valor="" aoMudar={() => {}} aoEnviar={() => {}} esperando />
       </div>
     ),

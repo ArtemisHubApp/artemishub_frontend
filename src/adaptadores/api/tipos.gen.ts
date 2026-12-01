@@ -151,7 +151,11 @@ export interface paths {
         delete: operations["apagar_v1_conversas__conversa_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Ajustar
+         * @description Liga ou desliga o currículo nesta conversa.
+         */
+        patch: operations["ajustar_v1_conversas__conversa_id__patch"];
         trace?: never;
     };
     "/v1/conversas/{conversa_id}/mensagens": {
@@ -165,6 +169,48 @@ export interface paths {
         put?: never;
         /** Perguntar */
         post: operations["perguntar_v1_conversas__conversa_id__mensagens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/curriculo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver */
+        get: operations["ver_v1_curriculo_get"];
+        /**
+         * Salvar
+         * @description Guarda o texto conferido, sempre mascarado; substitui o anterior.
+         */
+        put: operations["salvar_v1_curriculo_put"];
+        post?: never;
+        /** Apagar */
+        delete: operations["apagar_v1_curriculo_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/curriculo/leitura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ler
+         * @description Lê o arquivo e devolve o texto para conferir. Nada é gravado.
+         */
+        post: operations["ler_v1_curriculo_leitura_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -221,6 +267,8 @@ export interface components {
             mensagens: components["schemas"]["MensagemSaida"][];
             /** Titulo */
             titulo: string | null;
+            /** Usa Curriculo */
+            usa_curriculo: boolean;
         };
         /** ConversaSaida */
         ConversaSaida: {
@@ -241,6 +289,25 @@ export interface components {
             id: string;
             /** Titulo */
             titulo: string | null;
+            /** Usa Curriculo */
+            usa_curriculo: boolean;
+        };
+        /** CurriculoSaida */
+        CurriculoSaida: {
+            /**
+             * Atualizado Em
+             * Format: date-time
+             */
+            atualizado_em: string;
+            /** Modelo */
+            modelo: string;
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "pdf_texto" | "pdf_escaneado" | "foto";
+            /** Texto */
+            texto: string;
         };
         /**
          * DetalheDeValidacao
@@ -276,6 +343,20 @@ export interface components {
         ErroDeValidacao: {
             /** Detail */
             detail: components["schemas"]["DetalheDeValidacao"][];
+        };
+        /** LeituraSaida */
+        LeituraSaida: {
+            /** Modelo */
+            modelo: string;
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "pdf_texto" | "pdf_escaneado" | "foto";
+            /** Texto */
+            texto: string;
+            /** Trechos */
+            trechos: components["schemas"]["TrechoSaida"][];
         };
         /** LoginSaida */
         LoginSaida: {
@@ -334,6 +415,25 @@ export interface components {
             /** Senha */
             senha: string;
         };
+        /** PedidoCurriculo */
+        PedidoCurriculo: {
+            /** Modelo */
+            modelo: string;
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "pdf_texto" | "pdf_escaneado" | "foto";
+            /** Retirar */
+            retirar: string[];
+            /** Texto */
+            texto: string;
+        };
+        /** PedidoDaConversa */
+        PedidoDaConversa: {
+            /** Usa Curriculo */
+            usa_curriculo: boolean;
+        };
         /** PedidoLogin */
         PedidoLogin: {
             /** Email */
@@ -363,6 +463,16 @@ export interface components {
         Saude: {
             /** Status */
             status: string;
+        };
+        /** TrechoSaida */
+        TrechoSaida: {
+            /**
+             * Categoria
+             * @enum {string}
+             */
+            categoria: "email" | "telefone" | "cpf" | "cep" | "nome" | "endereco";
+            /** Texto */
+            texto: string;
         };
     };
     responses: never;
@@ -968,6 +1078,86 @@ export interface operations {
             };
         };
     };
+    ajustar_v1_conversas__conversa_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversa_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDaConversa"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversaSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conversa não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não há currículo guardado para ligar */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
     perguntar_v1_conversas__conversa_id__mensagens_post: {
         parameters: {
             query?: never;
@@ -1038,6 +1228,248 @@ export interface operations {
                 };
             };
             /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    ver_v1_curriculo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculoSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Currículo não encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    salvar_v1_curriculo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoCurriculo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculoSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    apagar_v1_curriculo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Currículo não encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    ler_v1_curriculo_leitura_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    arquivo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeituraSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Arquivo maior que 10 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Tipo não aceito (PDF, JPEG ou PNG) ou arquivo ilegível */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Leitor de currículo ou banco indisponível */
             503: {
                 headers: {
                     [name: string]: unknown;

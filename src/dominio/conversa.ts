@@ -20,6 +20,16 @@ export const tamanhoDaPergunta = (texto: string) => [...texto].length;
 
 export const podeEnviar = (texto: string) => texto.trim() !== '' && tamanhoDaPergunta(texto) <= PERGUNTA_MAXIMA;
 
+/** A resposta dos agentes quando a análise do currículo falha (`MSG_INDISPONIVEL`), letra por letra. */
+const ANALISE_INDISPONIVEL = 'Não consigo analisar o seu currículo agora. Tente de novo daqui a pouco.';
+
+/** A pergunta a repetir quando a última mensagem é a falha da análise. */
+export function perguntaARepetir(mensagens: readonly Mensagem[]): string | undefined {
+  const ultima = mensagens.at(-1);
+  if (ultima?.autora !== 'artemis' || ultima.texto !== ANALISE_INDISPONIVEL) return undefined;
+  return mensagens.find((mensagem) => mensagem.id === ultima.perguntaId)?.texto;
+}
+
 export function ficouSemResposta(mensagens: readonly Mensagem[], pergunta: Mensagem): boolean {
   return pergunta.autora === 'usuaria' && !mensagens.some((mensagem) => mensagem.perguntaId === pergunta.id);
 }

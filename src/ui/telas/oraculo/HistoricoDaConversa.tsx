@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Chat } from '../../../aplicacao/oraculo/chat';
-import { ficouSemResposta } from '../../../dominio/conversa';
+import { ficouSemResposta, perguntaARepetir } from '../../../dominio/conversa';
 import { Aviso } from '../../componentes/Aviso';
 import { AvisoAnunciado } from '../../componentes/AvisoAnunciado';
 import { Botao } from '../../componentes/Botao';
@@ -12,12 +12,20 @@ const BOAS_VINDAS =
 /** Parte da janela que o campo fixo e a navegação não cobrem, com folga. */
 const ALTURA_LIVRE = 0.6;
 
+interface PropsDoHistorico {
+  chat: Chat;
+  aoAtualizar: () => void;
+  aoRepetir: (pergunta: string) => void;
+}
+
 /** As mensagens da conversa. A região é um `log`: o que chega é anunciado pelo leitor de tela. */
-export function HistoricoDaConversa({ chat, aoAtualizar }: { chat: Chat; aoAtualizar: () => void }) {
+export function HistoricoDaConversa({ chat, aoAtualizar, aoRepetir }: PropsDoHistorico) {
   const { mensagens, pendente, carga } = chat;
   const lista = useRef<HTMLOListElement>(null);
   const quantas = mensagens.length + (pendente ? 1 : 0);
   const vazia = carga === 'pronta' && quantas === 0;
+  const repetivel = carga === 'pronta' && !pendente && chat.aviso?.tipo !== 'semConfirmar';
+  const aRepetir = repetivel ? perguntaARepetir(mensagens) : undefined;
 
   // Se a última mensagem não está à vista, vai ao começo dela: uma resposta longa é lida do início.
   useEffect(() => {
@@ -56,6 +64,13 @@ export function HistoricoDaConversa({ chat, aoAtualizar }: { chat: Chat; aoAtual
           )}
         </ol>
       </div>
+      {aRepetir !== undefined && (
+        <div className="self-start">
+          <Botao variante="contorno" onClick={() => aoRepetir(aRepetir)}>
+            Tentar de novo
+          </Botao>
+        </div>
+      )}
       <div className={pendente ? 'max-w-[90%] self-start rounded-campo rounded-tl-sm bg-fundo p-4 *:font-normal' : undefined}>
         <AvisoAnunciado texto={pendente ? ESPERA : undefined} />
       </div>
