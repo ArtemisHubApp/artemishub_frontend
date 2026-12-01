@@ -27,7 +27,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 - Com cookie, POST e DELETE exigem `Origin` igual a `ARTEMIS_ORIGEM`; senão, 403. `Authorization` presente tem prioridade e dispensa `Origin`.
 - Quem fala é "Artemis"; "Oráculo de Carreira" é a aba. Outras abas: "em breve".
 - Paleta do site (GitHub Pages): ameixa `#53063a`, ameixa escura `#25031a`, vermelho `#a60c0b`, creme `#f5f2e9` e `#ece6d6`, rosado `#e9cfd9`, coral `#ff6b5e` (só detalhe, nunca texto pequeno), tinta `#2a1020`; tons neutros derivados entram como tokens. Logo do site, com cada imagem abaixo de 60 KB. Fontes DM Sans e DM Serif Display servidas pelo app.
-- Texto da usuária e dos agentes nunca vira HTML. Só links `https`, com `rel="noopener noreferrer"`.
+- Texto da usuária e dos agentes nunca vira HTML. Só links `https`, com `rel="noopener noreferrer"`. O Markdown é formatado só nas respostas da Artemis (frontend#18).
 - Clean architecture (`codigo-limpo.md` do orquestrador); dependências só apontam para dentro, e o lint reprova o contrário:
   - `src/dominio`: tipos e regras puras (estado de uma pergunta, limites, texto com links). Sem React, sem `fetch`, sem tipo gerado.
   - `src/aplicacao`: casos de uso, hooks e portas (`PortaConversas`, `PortaSessao`). Importa só o domínio e o React.
@@ -180,7 +180,7 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 | `rede cai depois de enviar` e `prazo de 75 s` | relê; se a pergunta está gravada, não oferece reenviar |
 | `pergunta sem resposta no histórico` | aviso "sem resposta" |
 | `sessão vence com texto digitado` | texto volta só para o mesmo id |
-| `texto com HTML, script, markdown e javascript:` | aparece literal; só `https` vira link |
+| `texto com HTML, script, markdown e javascript:` | literal para a usuária; na resposta, Markdown formatado (frontend#18) e HTML literal; só `https` vira link |
 | `1.000 caracteres e contador` | 1.001 não envia |
 | `carregar mais conversas` | sem repetir |
 | `painel de conversas no celular abre, fecha com Esc e ao escolher, e devolve o foco` | conversa escolhida aparece |
@@ -208,6 +208,14 @@ Cada task: um subagente implementa, outro revisa e um terceiro faz o QA com o pr
 - [ ] **Step 2: rodar** → FAIL. **Step 3: CI** com Postgres, backend fixado por commit e agentes simulados; sem segredos reais.
 - [ ] **Step 4: rodar** `npx playwright test` → passa; `mkdocs build --strict` → passa.
 - [ ] **Step 5: commit** `test: jornada completa no navegador`.
+
+## Markdown nas respostas (frontend#18, 01/12)
+
+**Files:** Create: `src/dominio/{markdown,trechos,nomeDoLink}.ts`, `src/ui/componentes/{TextoFormatado,LinkExterno}.tsx`. Modify: `src/ui/componentes/Mensagem.tsx`, `src/dominio/links.ts`, catálogo e docs. Sem dependência nova: um leitor pequeno no domínio, montado com elementos do React.
+
+- [x] **Step 1: testes que falham:** o formato real das respostas dos agentes; citações e endereços que não são `https` literais; HTML e imagem como texto; texto da usuária literal; listas e títulos com os elementos certos; entradas hostis (50 mil repetições) em menos de 1 s.
+- [x] **Step 2: rodar** → FAIL. **Step 3: implementar**, com o corte da pontuação do endereço em tempo linear. **Step 4: rodar** tudo → passa.
+- [x] **Step 5: commit** `fix: mostrar o Markdown das respostas no chat`.
 
 ## Fora deste plano
 

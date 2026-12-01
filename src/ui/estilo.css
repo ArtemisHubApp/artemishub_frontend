@@ -60,6 +60,16 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /*
+   * Coluna: o que fica acima das telas (o aviso de versão nova) divide a altura da janela com elas, sem
+   * criar rolagem. As molduras usam flex-1, não a altura da janela.
+   */
+  #raiz {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
   /* Cor do foco fixa em todo elemento: com transition-colors, ela não parte da cor do texto. */
   *,
   ::before,

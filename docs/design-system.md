@@ -35,6 +35,9 @@ Abaixo de 390 px (`24.375rem`), o `Cartao` usa 16 px de respiro e a `EstruturaPu
 Largura: a `Estrutura` põe toda tela logada numa coluna centralizada de até 100rem (`max-w-400`), no eixo da navegação
 inferior; as telas não definem largura própria.
 
+Altura: o `#raiz` é uma coluna com a altura da janela, e as molduras (`Estrutura`, `EstruturaPublica`) usam `flex-1`,
+não `min-h-dvh`, para o aviso de versão nova não criar rolagem.
+
 Utilitários: `rodape-do-chat` (o campo de pergunta fica fixo acima da navegação em telas com 32rem de altura ou mais),
 `px-seguro` (margem lateral de 16 px, 32 px a partir de `sm`, ou a área segura, se maior) e `inset-x-seguro` (a navegação inferior longe do recorte com o celular deitado).
 
@@ -52,9 +55,12 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `FalhaDeConexao` | `Aviso` de erro e botão "Tentar de novo" (ou outro `rotulo`, como "Verificar de novo"); `carregando` (com giro) ou `desabilitado` bloqueiam o botão e `ref` leva o foco ao aviso |
 | `EstruturaPublica` | moldura sem menu (entrar, criar conta, aviso, espera pela sessão): marca e `main` centrados |
 | `CampoDeSenha` | `Campo` com o olho ("Mostrar senha", `aria-pressed`), botão de 44 px dentro do campo; começa oculta, volta a ocultar no envio, sem correção do teclado; passe o `autocomplete` |
+| `AvisoDeNovaVersao` | versão nova do app instalado: `AvisoAnunciado` e o botão "Atualizar" (`contorno`), no topo da página, numa região "Atualização do app", sem caixa; não move o foco nem recarrega sozinho |
 | `Saudacao` | linha acima do título do Início, 18 px em peso médio (500), cor `marca` |
 | `BotaoDeIcone` | botão de ícone, 44 px, nome acessível em `rotulo`: olho da senha, lápis do nome, fechar. Variante `enviar` (redondo, vermelho, envia o formulário, com `carregando`); `texto` aparece ao lado a partir de `sm` |
-| `Mensagem` | uma fala, em texto puro, com o nome acima: `usuaria` (à direita, rosado) e `artemis` (à esquerda, creme); só endereços `https` viram link |
+| `Mensagem` | uma fala, com o nome acima: `usuaria` (à direita, rosado, texto como foi digitado) e `artemis` (à esquerda, creme, com `TextoFormatado`); só endereços `https` viram link |
+| `TextoFormatado` | o Markdown das respostas: negrito, itálico, listas, títulos (`h3`, em tamanho de texto) e links `https` (com o domínio ao lado do nome); HTML, imagens e o resto ficam como texto |
+| `LinkExterno` | link para fora do app, sublinhado, em outra aba, com `rel="noopener noreferrer"` |
 | `CampoDePergunta` | rótulo visível, caixa com o campo e o botão redondo de enviar, `aviso` do envio, contador sempre visível abaixo da caixa, privacidade em seguida; `esperando` e `bloqueado`. Renderiza dois blocos, para ficar fixo dentro do cartão |
 | `ListaDeConversas` | links das conversas (a aberta em destaque), "Carregar mais conversas", estados por `children` e "Nova conversa" abaixo |
 | `PainelLateral` | `dialog` modal à direita; fecha no botão, com Esc ou no fundo, e devolve o foco |

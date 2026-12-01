@@ -19,7 +19,7 @@ export function MenuLateral({ abas, rotulo = 'Navegação principal', rodape }: 
   return (
     <nav
       aria-label={rotulo}
-      className="sticky top-0 flex h-dvh w-72 shrink-0 flex-col gap-9 overflow-y-auto border-r border-borda bg-superficie py-6 pr-5 pl-[max(1.25rem,env(safe-area-inset-left))]"
+      className="sticky top-0 flex max-h-dvh w-72 shrink-0 flex-col gap-9 overflow-y-auto border-r border-borda bg-superficie py-6 pr-5 pl-[max(1.25rem,env(safe-area-inset-left))]"
     >
       <div className="px-2">
         <Marca />

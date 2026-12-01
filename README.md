@@ -62,13 +62,15 @@ A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda
 
 A conversa é criada no primeiro envio. A pergunta (até 1.000 caracteres) espera até 75 s; se a conexão falhar, o app relê a conversa antes de oferecer novo envio, para não duplicar a pergunta. Antes de enviar e depois de ler, confere se o cookie ainda é da conta da tela (outra aba pode ter trocado). O texto digitado fica só na memória e volta se a sessão vencer e a mesma conta entrar de novo. Para testar as falhas com os agentes simulados, ponha `#lento` ou `#erro` na pergunta.
 
+As respostas da Artemis mostram o Markdown formatado (negrito, itálico, listas, títulos e links `https`, com o domínio de destino à vista); o texto digitado por ela fica literal, e nada é lido como HTML.
+
 ### Comandos
 
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | servidor de desenvolvimento |
 | `npm run lint` | ESLint, inclusive as fronteiras entre camadas e a proibição de cor hexadecimal nas telas |
-| `npm test -- --run` | testes uma vez (sem `--run`, fica observando). Inclui um `vite build` de produção de verdade, numa pasta temporária, para conferir que o catálogo fica fora |
+| `npm test -- --run` | testes uma vez (sem `--run`, fica observando). Inclui um `vite build` de produção de verdade, numa pasta temporária, para conferir que o catálogo fica fora, o manifest e os ícones, e que o service worker não toca em `/api` |
 | `npm run build` | confere os tipos e gera o `dist/` |
 | `npm run tipos` | gera `src/adaptadores/api/tipos.gen.ts` de `contratos/openapi.json` |
 | `npm run tipos:conferir` | falha se os tipos gerados estiverem desatualizados |
@@ -86,6 +88,20 @@ O `contratos/openapi.json` é cópia do arquivo de mesmo nome no backend, que é
 | `src/main.tsx` | único ponto que liga as camadas |
 
 As dependências só apontam para dentro (`ui` → `aplicacao` → `dominio`), e o lint reprova o contrário. Tokens, componentes e como criar um novo: [docs/design-system.md](docs/design-system.md).
+
+## 📲 Instalar como app
+
+O Artemis é um PWA: dá para instalar e abrir em janela própria. Só vale no build (`npm run build`), servido por HTTPS ou em `localhost`; no `npm run dev` o service worker fica desligado, e abrir pelo IP da rede em HTTP não instala. Para testar aqui: `npm run build` e `npx vite preview` (com `ARTEMIS_ORIGEM` do backend igual ao endereço do preview).
+
+| Onde | Como instalar |
+|---|---|
+| Chrome no computador | ícone de instalar na barra de endereço, ou menu ⋮ → "Transmitir, salvar e compartilhar" → "Instalar página como app" |
+| Android (Chrome) | menu ⋮ → "Adicionar à tela inicial" → "Instalar" |
+| iPhone e iPad (Safari) | botão Compartilhar → "Adicionar à Tela de Início" |
+
+Os nomes dos menus mudam um pouco entre versões. No iOS o app instalado não aproveita a sessão do Safari: é preciso entrar de novo.
+
+O service worker guarda só o shell e os arquivos estáticos. Nada de `/api` é guardado nem interceptado (dado pessoal, LGPD): sem rede, o app abre e mostra "Sem conexão". Quando há versão nova, o app avisa no topo e só recarrega quando ela toca em "Atualizar"; a procura acontece ao abrir ou recarregar. No deploy, o gateway deve servir `/sw.js` e `/index.html` com `Cache-Control: no-cache`.
 
 ## 📋 Contribuindo
 
