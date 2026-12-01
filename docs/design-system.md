@@ -45,7 +45,7 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `CaixaDeAceite` | aceite de um documento, com o link discreto fora do rótulo, para abrir sem marcar; 14 px, numa linha de 360 px para cima (com fonte ampliada, quebra) |
 | `LinkDeTexto` | link sublinhado em textos e formulários, alvo de 44 px; `destaque` (negrito, vermelho) e `discreto` (peso normal, cor do texto), usado no aceite |
 | `AvisoAnunciado` | `Aviso` de informação cuja região viva entra vazia e recebe o texto em seguida, para ser anunciado sem mover o foco ("Sua sessão terminou", "Conta criada") |
-| `FalhaDeConexao` | `Aviso` de erro e botão "Tentar de novo" (ou outro `rotulo`, como "Verificar de novo"); `carregando` bloqueia o botão e `ref` leva o foco ao aviso |
+| `FalhaDeConexao` | `Aviso` de erro e botão "Tentar de novo" (ou outro `rotulo`, como "Verificar de novo"); `carregando` (com giro) ou `desabilitado` bloqueiam o botão e `ref` leva o foco ao aviso |
 | `EstruturaPublica` | moldura sem menu (entrar, criar conta, aviso, espera pela sessão): marca e `main` centrados |
 | `CampoDeSenha` | `Campo` com o olho ("Mostrar senha", `aria-pressed`), botão de 44 px dentro do campo; começa oculta, volta a ocultar no envio, sem correção do teclado; passe o `autocomplete` |
 | `Saudacao` | linha acima do título do Início, 18 px em peso médio (500), cor `marca` |

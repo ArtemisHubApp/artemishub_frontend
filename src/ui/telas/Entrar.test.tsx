@@ -307,6 +307,16 @@ describe('Entrar', () => {
       expect(verificar()).toBeTruthy();
     });
 
+    it('durante um login pendente, verificar fica desabilitado', async () => {
+      const { servidor, usuaria } = await entrarSemRede();
+      const resposta = adiado();
+      servidor.rotas['POST /v1/auth/login'] = () => resposta.promessa;
+      await usuaria.click(screen.getByRole('button', { name: 'Entrar' }));
+      expect(verificar()).toHaveProperty('disabled', true);
+      await act(async () => resposta.resolver({ status: 401 }));
+      expect(verificar()).toHaveProperty('disabled', false);
+    });
+
     it('nova tentativa sem resposta, mas conferida sem sessão, deixa só o erro de conexão', async () => {
       const { servidor, usuaria } = await entrarSemRede();
       servidor.rotas['GET /v1/conta'] = semSessao;

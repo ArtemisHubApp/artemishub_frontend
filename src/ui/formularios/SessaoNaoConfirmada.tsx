@@ -12,7 +12,7 @@ const AINDA_NAO_ENTROU = 'Você ainda não entrou. Pode tentar de novo.';
  * a tela não afirma nada e oferece verificar. Fica na própria tela, para o que ela digitou não sumir.
  */
 export function SessaoNaoConfirmada() {
-  const { semConfirmacao, conferida, verificar } = useSessao();
+  const { semConfirmacao, conferida, enviando, verificar } = useSessao();
   const { enviando: verificando, enviar } = useEnvioUnico();
   const aviso = useRef<HTMLParagraphElement>(null);
 
@@ -32,6 +32,8 @@ export function SessaoNaoConfirmada() {
       mensagem={`${mensagemDeFalha(semConfirmacao.erro)} Não deu para confirmar se você entrou.`}
       rotulo="Verificar de novo"
       carregando={verificando}
+      // Com um envio em andamento, a resposta dele é que decide.
+      desabilitado={enviando}
       aoTentar={aoVerificar}
     />
   );
