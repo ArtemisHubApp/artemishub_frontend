@@ -1,7 +1,7 @@
 # Design: onboarding "Vamos te conhecer"
 
 **Issue:** artemishub_frontend#23 (S2, risco R3). Backend: artemishub_backend#42, primeira entrega da artemishub_backend#40, com desenho próprio em `artemishub_backend/docs/superpowers/specs/2026-12-03-perfil-e-dados-de-impacto-design.md` (fonte das rotas e dos códigos). ADR-016 no artemishub_docs#86. Retenção e texto final do consentimento: artemishub_docs#51.
-**Data:** 03/12/2026. **Estado:** proposta visual aprovada pela Amanda em 03/12 (tela 12 do canvas [Artemis: telas mínimas](https://claude.ai/artifact/WziZHCMtrVnno3iBK41LoU), link privado); este documento aguarda aprovação.
+**Data:** 03/12/2026. **Estado:** proposta visual aprovada pela Amanda em 03/12 (tela 12 do canvas [Artemis: telas mínimas](https://claude.ai/artifact/WziZHCMtrVnno3iBK41LoU), link privado); desenho aprovado pela Amanda em 03/12
 
 ## Por que
 
