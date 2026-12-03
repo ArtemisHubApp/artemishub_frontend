@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { Perfil } from '../dominio/perfil';
 import { montar } from './montar';
 import { naApi, PERFIL_NOVO, SALVAR_PERFIL, VER_PERFIL } from './perfil';
-import { conta, responder, servidorFalso } from './servidorFalso';
+import { conta, servidorFalso } from './servidorFalso';
 
 /** O backend de verdade: guarda o que recebe e nunca faz o onboarding voltar atrás. */
 export function backendDoPerfil(inicial: Perfil = PERFIL_NOVO, extras: Parameters<typeof servidorFalso>[0] = {}) {
@@ -19,7 +19,10 @@ export function backendDoPerfil(inicial: Perfil = PERFIL_NOVO, extras: Parameter
       guardado = { ...corpo, onboarding };
       return { status: 200, corpo: naApi(guardado) };
     },
-    'DELETE /v1/perfil': responder(204),
+    'DELETE /v1/perfil': () => {
+      guardado = { ...PERFIL_NOVO, onboarding: 'concluido' };
+      return { status: 204 };
+    },
     ...extras,
   });
   return { servidor, guardado: () => guardado };

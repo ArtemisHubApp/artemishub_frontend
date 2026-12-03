@@ -9,8 +9,10 @@ import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { MeuCurriculo } from '../curriculo/MeuCurriculo';
 import { mensagemDeFalha } from '../formularios/mensagens';
 import { NomeDaConta } from '../formularios/NomeDaConta';
+import { SeuPerfil } from '../onboarding/SeuPerfil';
+import { SeusDadosDeImpacto } from '../onboarding/SeusDadosDeImpacto';
 
-/** Minha conta: o nome pode mudar, o e-mail não, o currículo e o Sair. */
+/** Minha conta: o nome pode mudar, o e-mail não, o perfil, os dados de impacto, o currículo e o Sair. */
 export function Conta() {
   const { usuaria, sair, enviando } = useSessao();
   const [erro, setErro] = useState<{ mensagem: string }>();
@@ -39,10 +41,12 @@ export function Conta() {
     <div className="flex flex-col gap-5">
       <TituloDeSecao titulo="Minha conta" />
       <Cartao>
-        <h2 className="text-lg font-bold">Perfil</h2>
+        <h2 className="text-lg font-bold">Sua conta</h2>
         <NomeDaConta key={usuaria.id} usuaria={usuaria} />
         <Dado rotulo="E-mail" valor={usuaria.email} />
       </Cartao>
+      <SeuPerfil />
+      <SeusDadosDeImpacto />
       <MeuCurriculo />
       <Cartao>
         <h2 className="text-lg font-bold">Sessão</h2>

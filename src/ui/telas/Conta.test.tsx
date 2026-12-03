@@ -15,7 +15,8 @@ const lapis = () => screen.getByRole('button', { name: 'Editar nome' });
 const botaoCancelar = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Cancelar' });
 const emLeitura = () => screen.queryByRole('textbox') === null;
 /** Os pares de rótulo e valor mostrados em texto. */
-const termos = () => [...screen.getByRole('main').querySelectorAll('dt')].map((dt) => [dt.textContent, dt.nextElementSibling?.textContent]);
+/** Só o cartão da conta (nome e e-mail); o perfil tem os próprios testes. */
+const termos = () => [...(screen.getByRole('heading', { level: 2, name: 'Sua conta' }).parentElement as HTMLElement).querySelectorAll('dt')].map((dt) => [dt.textContent, dt.nextElementSibling?.textContent]);
 const nomeNaTela = () => termos().find(([rotulo]) => rotulo === 'Nome')?.[1];
 
 async function abrirConta() {
@@ -49,8 +50,10 @@ describe('Minha conta', () => {
     const principal = screen.getByRole('main');
     expect(within(principal).queryByRole('textbox')).toBeNull();
     expect(termos()).toEqual([['Nome', 'Ana Clara'], ['E-mail', USUARIA.email]]);
-    expect(within(principal).getAllByRole('button')).toEqual([lapis(), botaoSair()]);
-    expect(principal.textContent).not.toMatch(/apagar|em breve|como usamos/i);
+    // O perfil (onboarding) tem "Apagar respostas"; apagar conversas e conta ainda fica para depois.
+    const apagarRespostas = await within(principal).findByRole('button', { name: 'Apagar respostas' });
+    expect(within(principal).getAllByRole('button')).toEqual([lapis(), apagarRespostas, botaoSair()]);
+    expect(principal.textContent).not.toMatch(/apagar (conversas|conta|todas)|em breve|como usamos/i);
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
   });
 
