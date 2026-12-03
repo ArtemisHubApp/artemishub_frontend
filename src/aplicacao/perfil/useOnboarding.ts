@@ -1,5 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { primeiraSemResposta, respondida, type Perfil } from '../../dominio/perfil';
+
+/** Os campos que cada pergunta grava: só eles saem do aparelho quando ela toca em "Continuar". */
+function respostaDoPasso(perfil: Perfil, passo: number): Partial<Perfil> {
+  switch (passo) {
+    case 1:
+      return { situacao: perfil.situacao };
+    case 2:
+      return { formacao: perfil.formacao };
+    case 3:
+      return { areas: perfil.areas, cargo: perfil.cargo };
+    case 4:
+      return { experiencia: perfil.experiencia };
+    case 5:
+      return { uf: perfil.uf };
+    case 6:
+      return { alvo: perfil.alvo };
+    default:
+      return {};
+  }
+}
 import { useEnvioUnico } from '../useEnvioUnico';
 import { usePerfilDaConta } from './PerfilDaConta';
 
@@ -29,6 +49,10 @@ export function useOnboarding(perfilInicial: Perfil, inicio: Inicio, aoSair: (de
   const { enviando, enviar } = useEnvioUnico();
   const [passo, setPasso] = useState(() => passoInicial(perfilInicial, inicio));
   const [rascunho, setRascunho] = useState(perfilInicial);
+  /** O que o backend já guardou: a base de toda gravação, para nada não confirmado sair junto. */
+  const [confirmado, setConfirmado] = useState(perfilInicial);
+  /** A gravação do "dispensado" ao abrir: as respostas esperam por ela, para não serem sobrescritas. */
+  const abertura = useRef<Promise<unknown>>(Promise.resolve());
   const [revisando, setRevisando] = useState(false);
   const [falha, setFalha] = useState<unknown>(null);
   const ofereceu = useRef(false);
@@ -38,8 +62,11 @@ export function useOnboarding(perfilInicial: Perfil, inicio: Inicio, aoSair: (de
     if (ofereceu.current || perfilInicial.onboarding !== null) return;
     ofereceu.current = true;
     marcarOferecido();
-    salvar({ ...perfilInicial, onboarding: 'dispensado' }).then(
-      (salvo) => setRascunho((atual) => ({ ...atual, onboarding: salvo.onboarding })),
+    abertura.current = salvar({ ...perfilInicial, onboarding: 'dispensado' }).then(
+      (salvo) => {
+        setConfirmado(salvo);
+        setRascunho((atual) => ({ ...atual, onboarding: salvo.onboarding }));
+      },
       () => {},
     );
   }, [perfilInicial, salvar, marcarOferecido]);
@@ -60,7 +87,9 @@ export function useOnboarding(perfilInicial: Perfil, inicio: Inicio, aoSair: (de
 
   async function gravar(perfil: Perfil): Promise<boolean> {
     try {
+      await abertura.current;
       const salvo = await salvar(perfil);
+      setConfirmado(salvo);
       // Outra aba pode ter concluído: o backend nunca volta atrás, e o rascunho fica com o que valeu.
       setRascunho((atual) => ({ ...atual, onboarding: salvo.onboarding }));
       setFalha(null);
@@ -73,8 +102,11 @@ export function useOnboarding(perfilInicial: Perfil, inicio: Inicio, aoSair: (de
 
   const continuar = () =>
     enviar(async () => {
-      if (passo >= 1 && passo <= 6 && respondida(rascunho, passo)) {
-        if (!(await gravar(rascunho))) return;
+      // Revendo (resumo ou Minha conta), "Salvar" grava também uma resposta apagada.
+      const gravarVazia = revisando || inicio.voltarParaConta;
+      if (passo >= 1 && passo <= 6 && (gravarVazia || respondida(rascunho, passo))) {
+        const perfil = { ...confirmado, ...respostaDoPasso(rascunho, passo), onboarding: rascunho.onboarding };
+        if (!(await gravar(perfil))) return;
       }
       seguir();
     });
@@ -108,18 +140,20 @@ export function useOnboarding(perfilInicial: Perfil, inicio: Inicio, aoSair: (de
   const terminarDepois = () =>
     enviar(async () => {
       // Sem esperar sucesso: o fluxo já foi oferecido e não reabre nesta sessão.
-      await salvar({ ...rascunho, onboarding: rascunho.onboarding ?? 'dispensado' }).catch(() => {});
+      await abertura.current;
+      await salvar({ ...confirmado, onboarding: confirmado.onboarding ?? 'dispensado' }).catch(() => {});
       aoSair('inicio');
     });
 
   const concluir = () =>
     enviar(async () => {
-      if (await gravar({ ...rascunho, onboarding: 'concluido' })) aoSair('inicio');
+      if (await gravar({ ...confirmado, onboarding: 'concluido' })) aoSair('inicio');
     });
 
   return {
     passo,
     rascunho,
+    confirmado,
     revisando,
     enviando,
     falha,

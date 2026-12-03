@@ -75,7 +75,18 @@ export function useDadosDeImpacto() {
   async function apagar(): Promise<void> {
     await conferirConta(conta);
     await porta.apagarImpacto();
-    await recarregar();
+    // Apagado é apagado: a tela não volta a mostrar as respostas se a releitura falhar.
+    versao.current += 1;
+    setEstado((atual) =>
+      atual.carga === 'pronta'
+        ? {
+            carga: 'pronta',
+            guardado: { ...atual.guardado, compartilhado: false, dados: IMPACTO_VAZIO, consentiuEm: null },
+          }
+        : atual,
+    );
+    setRascunho(IMPACTO_VAZIO);
+    void recarregar();
   }
 
   return {

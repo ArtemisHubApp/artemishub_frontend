@@ -238,7 +238,7 @@ function Fluxo({ perfil }: { perfil: Perfil }) {
         <AvisoDeContaTrocada />
         <Resumo
           nome={nome}
-          perfil={rascunho}
+          perfil={fluxo.confirmado}
           impactoCompartilhado={compartilhado}
           carregando={enviando}
           aoAlterar={fluxo.irPara}
@@ -269,7 +269,7 @@ function Fluxo({ perfil }: { perfil: Perfil }) {
         acertou={passo === 6 && rascunho.alvo !== null}
         rotuloDoBotao={rotulo}
         carregando={enviando}
-        aoContinuar={() => void (tem ? fluxo.continuar() : fluxo.pular())}
+        aoContinuar={() => void (tem || revisando || inicio.voltarParaConta ? fluxo.continuar() : fluxo.pular())}
         aoVoltar={fluxo.voltar}
         falha={
           falha !== null && !deOutraSessao(falha) ? (

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import type { Perfil } from '../../dominio/perfil';
+import { PERFIL_VAZIO, type Perfil } from '../../dominio/perfil';
 import { useSessao } from '../sessao/Sessao';
 import { usePortaPerfil } from './PerfilProvider';
 import { useLeituraDoPerfil } from './useLeituraDoPerfil';
@@ -43,8 +43,10 @@ export function PerfilDaConta({ conta, children }: { conta: string; children: Re
   const apagar = useCallback(async () => {
     await conferirConta(conta);
     await porta.apagar();
-    await recarregar();
-  }, [porta, conta, conferirConta, recarregar]);
+    // O backend deixa as respostas vazias e o onboarding concluído; a releitura só confirma.
+    aplicar({ ...PERFIL_VAZIO, onboarding: 'concluido' });
+    void recarregar();
+  }, [porta, conta, conferirConta, recarregar, aplicar]);
 
   const marcarOferecido = useCallback(() => setJaOferecido(true), []);
 
