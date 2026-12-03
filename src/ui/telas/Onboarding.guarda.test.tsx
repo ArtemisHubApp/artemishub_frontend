@@ -23,7 +23,10 @@ describe('guarda do onboarding', () => {
   });
 
   it.each(['concluido', 'dispensado'] as const)('com o onboarding %s, fica no Início', async (onboarding) => {
-    servidorFalso({ 'GET /v1/conta': conta(), [VER_PERFIL]: responder(200, naApi({ ...PERFIL_RESOLVIDO, onboarding })) });
+    servidorFalso({
+      'GET /v1/conta': conta(),
+      [VER_PERFIL]: responder(200, naApi({ ...PERFIL_RESOLVIDO, onboarding })),
+    });
     montar('/alvos');
     expect(await inicio()).toBeTruthy();
     await new Promise((pronto) => setTimeout(pronto, 50));

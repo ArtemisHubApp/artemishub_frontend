@@ -40,7 +40,6 @@ const TITULOS_SEM_ABA: Record<string, string> = {
   [CAMINHO_DE_CRIAR_CONTA]: 'Criar conta',
   [CAMINHO_DA_PRIVACIDADE]: 'Aviso de Privacidade',
   [CAMINHO_DA_CONTA]: 'Minha conta',
-  [CAMINHO_DO_ONBOARDING]: 'Boas-vindas',
 };
 
 function tituloDe(caminho: string): string {
@@ -84,7 +83,7 @@ function TelasPublicas() {
 
 export function App() {
   const { pathname } = useLocation();
-  useTrocaDeTela(tituloDe(pathname));
+  useTrocaDeTela(pathname === CAMINHO_DO_ONBOARDING ? null : tituloDe(pathname));
   return (
     <CadastroProvider>
       <LoginProvider>

@@ -41,7 +41,15 @@ export function montar(caminho: string, estado?: unknown) {
   const curriculo = criarCurriculoHttp(api);
   const tela = render(
     <StrictMode>
-      <MemoryRouter initialEntries={[{ pathname: caminho, state: estado }]}>
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: caminho.split('?')[0],
+            search: caminho.includes('?') ? `?${caminho.split('?')[1]}` : '',
+            state: estado,
+          },
+        ]}
+      >
         <SessaoProvider porta={porta}>
           <OraculoProvider porta={conversas} curriculo={curriculo}>
             <PerfilProvider porta={criarPerfilHttp(api)}>
