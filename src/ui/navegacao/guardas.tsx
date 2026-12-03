@@ -22,5 +22,8 @@ export function SoSemSessao() {
   const { state } = useLocation();
   if (carregando || falha) return <ConexaoDaSessao />;
   if (!usuaria) return <Outlet />;
-  return <Navigate to={destinoInterno(state?.voltarPara) ?? CAMINHO_DO_INICIO} replace />;
+  const destino = destinoInterno(state?.voltarPara);
+  // Um destino pedido vence o onboarding: ela chega aonde pediu.
+  if (destino) return <Navigate to={destino} replace state={{ vindoDoLogin: true }} />;
+  return <Navigate to={CAMINHO_DO_INICIO} replace />;
 }

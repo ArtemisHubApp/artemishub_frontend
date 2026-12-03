@@ -4,8 +4,10 @@ import { MemoryRouter, useLocation, useNavigate, type NavigateFunction } from 'r
 import { criarApi } from '../adaptadores/api/cliente';
 import { criarConversasHttp } from '../adaptadores/conversasHttp';
 import { criarCurriculoHttp } from '../adaptadores/curriculoHttp';
+import { criarPerfilHttp } from '../adaptadores/perfilHttp';
 import { criarSessaoHttp } from '../adaptadores/sessaoHttp';
 import { OraculoProvider } from '../aplicacao/oraculo/OraculoProvider';
+import { PerfilProvider } from '../aplicacao/perfil/PerfilProvider';
 import { SessaoProvider, useSessao } from '../aplicacao/sessao/Sessao';
 import { App } from '../ui/App';
 
@@ -20,7 +22,11 @@ interface Observado {
  * não vê nada.
  */
 function Sonda({ aoRender }: { aoRender: (observado: Observado) => void }) {
-  aoRender({ sessao: useSessao(), estadoDaRota: useLocation().state, navegar: useNavigate() });
+  aoRender({
+    sessao: useSessao(),
+    estadoDaRota: useLocation().state,
+    navegar: useNavigate(),
+  });
   return null;
 }
 
@@ -38,14 +44,16 @@ export function montar(caminho: string, estado?: unknown) {
       <MemoryRouter initialEntries={[{ pathname: caminho, state: estado }]}>
         <SessaoProvider porta={porta}>
           <OraculoProvider porta={conversas} curriculo={curriculo}>
-            <App />
-            <Sonda
-              aoRender={(observado) => {
-                sessao = observado.sessao;
-                navegar = observado.navegar;
-                estadosDeRota.add(observado.estadoDaRota);
-              }}
-            />
+            <PerfilProvider porta={criarPerfilHttp(api)}>
+              <App />
+              <Sonda
+                aoRender={(observado) => {
+                  sessao = observado.sessao;
+                  navegar = observado.navegar;
+                  estadosDeRota.add(observado.estadoDaRota);
+                }}
+              />
+            </PerfilProvider>
           </OraculoProvider>
         </SessaoProvider>
       </MemoryRouter>

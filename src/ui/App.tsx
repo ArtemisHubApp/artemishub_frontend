@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { ConversasDaConta } from '../aplicacao/oraculo/ConversasDaConta';
+import { PerfilDaConta } from '../aplicacao/perfil/PerfilDaConta';
 import { useSessao } from '../aplicacao/sessao/Sessao';
 import { iniciais } from '../dominio/iniciais';
 import { Estrutura } from './componentes/Estrutura';
@@ -9,7 +10,14 @@ import { CadastroProvider } from './formularios/Cadastro';
 import { LoginProvider } from './formularios/Login';
 import { ABAS, CAMINHO_DO_INICIO, CAMINHO_DO_ORACULO } from './navegacao/abas';
 import { AvisoDeContaTrocada } from './navegacao/AvisoDeContaTrocada';
-import { CAMINHO_DA_CONTA, CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA, CAMINHO_DE_ENTRAR } from './navegacao/caminhos';
+import {
+  CAMINHO_DA_CONTA,
+  CAMINHO_DA_PRIVACIDADE,
+  CAMINHO_DE_CRIAR_CONTA,
+  CAMINHO_DE_ENTRAR,
+  CAMINHO_DO_ONBOARDING,
+} from './navegacao/caminhos';
+import { ComOnboardingResolvido } from './navegacao/ComOnboardingResolvido';
 import { SoComSessao, SoSemSessao } from './navegacao/guardas';
 import { useContaDaAba } from './navegacao/useContaDaAba';
 import { useTrocaDeTela } from './navegacao/useTrocaDeTela';
@@ -18,6 +26,7 @@ import { CriarConta } from './telas/CriarConta';
 import { EmBreve } from './telas/EmBreve';
 import { Entrar } from './telas/Entrar';
 import { Inicio } from './telas/Inicio';
+import { Onboarding } from './telas/Onboarding';
 import { Oraculo } from './telas/Oraculo';
 import { Privacidade } from './telas/Privacidade';
 
@@ -31,6 +40,7 @@ const TITULOS_SEM_ABA: Record<string, string> = {
   [CAMINHO_DE_CRIAR_CONTA]: 'Criar conta',
   [CAMINHO_DA_PRIVACIDADE]: 'Aviso de Privacidade',
   [CAMINHO_DA_CONTA]: 'Minha conta',
+  [CAMINHO_DO_ONBOARDING]: 'Boas-vindas',
 };
 
 function tituloDe(caminho: string): string {
@@ -51,6 +61,16 @@ function TelasComAbas() {
         <Outlet />
       </Estrutura>
     </ConversasDaConta>
+  );
+}
+
+/** O perfil da conta, para as telas com abas e para o onboarding. */
+function ComPerfil() {
+  const { usuaria } = useSessao();
+  return (
+    <PerfilDaConta conta={usuaria?.id ?? ''}>
+      <Outlet />
+    </PerfilDaConta>
   );
 }
 
@@ -89,13 +109,18 @@ export function App() {
             </Route>
           </Route>
           <Route element={<SoComSessao />}>
-            <Route element={<TelasComAbas />}>
-              <Route path={CAMINHO_DO_INICIO} element={<Inicio />} />
-              <Route path={`${CAMINHO_DO_ORACULO}/:id?`} element={<Oraculo />} />
-              <Route path={CAMINHO_DA_CONTA} element={<Conta />} />
-              {ABAS.filter((aba) => aba.emBreve).map((aba) => (
-                <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />
-              ))}
+            <Route element={<ComPerfil />}>
+              <Route path={CAMINHO_DO_ONBOARDING} element={<Onboarding />} />
+              <Route element={<TelasComAbas />}>
+                <Route element={<ComOnboardingResolvido />}>
+                  <Route path={CAMINHO_DO_INICIO} element={<Inicio />} />
+                  <Route path={`${CAMINHO_DO_ORACULO}/:id?`} element={<Oraculo />} />
+                  <Route path={CAMINHO_DA_CONTA} element={<Conta />} />
+                  {ABAS.filter((aba) => aba.emBreve).map((aba) => (
+                    <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />
+                  ))}
+                </Route>
+              </Route>
             </Route>
           </Route>
           <Route path="*" element={<Navigate to={CAMINHO_DO_INICIO} replace />} />
