@@ -3,6 +3,8 @@ import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { AvisoDeNovaVersao } from '../componentes/AvisoDeNovaVersao';
 import { Botao, BotaoLink } from '../componentes/Botao';
 import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
+import { AREAS } from '../../dominio/perfil';
+import { BarraDaFlecha } from '../componentes/BarraDaFlecha';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
 import { CampoDePergunta } from '../componentes/CampoDePergunta';
 import { CampoDeSenha } from '../componentes/CampoDeSenha';
@@ -16,6 +18,7 @@ import { LinkExterno } from '../componentes/LinkExterno';
 import { ListaDeConversas } from '../componentes/ListaDeConversas';
 import { Marca } from '../componentes/Marca';
 import { Mensagem } from '../componentes/Mensagem';
+import { Opcoes } from '../componentes/Opcoes';
 import { ExemploDePainel } from './ExemploDePainel';
 import { Saudacao } from '../componentes/Saudacao';
 import { TextoFormatado } from '../componentes/TextoFormatado';
@@ -223,5 +226,26 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     nome: 'PainelLateral',
     descricao: 'Painel modal à direita: fecha no botão, com Esc ou no fundo, e devolve o foco.',
     exemplo: <ExemploDePainel />,
+  },
+  {
+    nome: 'Opcoes',
+    descricao: 'Rádios ou caixas nativos num fieldset, com o círculo desenhado; com máximo, as outras desabilitam.',
+    exemplo: (
+      <Opcoes
+        legenda="Em que parte de STEM você está?"
+        dica="Até três."
+        opcoes={AREAS.slice(0, 4)}
+        selecionadas={['dados_ia']}
+        multipla
+        maximo={3}
+        nome="catalogo-areas"
+        aoMudar={() => {}}
+      />
+    ),
+  },
+  {
+    nome: 'BarraDaFlecha',
+    descricao: 'Progresso do onboarding: texto lido e flecha decorativa que acerta o alvo no fim.',
+    exemplo: <BarraDaFlecha atual={3} total={6} acertou={false} />,
   },
 ];
