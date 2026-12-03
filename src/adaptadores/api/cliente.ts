@@ -147,6 +147,20 @@ export function criarApi() {
 
     apagarCurriculo: () => naSessao(() => pedir('/v1/curriculo', { metodo: 'DELETE', semCorpo: true })),
 
+    perfil: () => naSessao(() => pedir<Esquemas['PerfilSaida']>('/v1/perfil')),
+
+    salvarPerfil: (corpo: Esquemas['PedidoPerfil']) =>
+      naSessao(() => pedir<Esquemas['PerfilSaida']>('/v1/perfil', { metodo: 'PUT', corpo })),
+
+    apagarPerfil: () => naSessao(() => pedir('/v1/perfil', { metodo: 'DELETE', semCorpo: true })),
+
+    dadosDeImpacto: () => naSessao(() => pedir<Esquemas['DadosDeImpactoSaida']>('/v1/dados-de-impacto')),
+
+    salvarDadosDeImpacto: (corpo: Esquemas['PedidoDadosDeImpacto']) =>
+      naSessao(() => pedir<Esquemas['DadosDeImpactoSaida']>('/v1/dados-de-impacto', { metodo: 'PUT', corpo })),
+
+    apagarDadosDeImpacto: () => naSessao(() => pedir('/v1/dados-de-impacto', { metodo: 'DELETE', semCorpo: true })),
+
     aoPerderSessao(ouvinte: () => void): () => void {
       aoPerder.add(ouvinte);
       return () => {

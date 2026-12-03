@@ -52,7 +52,7 @@ describe('perfil', () => {
   });
 
   it('os textos das perguntas são os do desenho', () => {
-    expect(PERGUNTAS[1].porque).toBe('Muitos editais de bolsa, estágio e programa exigem um nível de formação.');
+    expect(PERGUNTAS[1]?.porque).toBe('Muitos editais de bolsa, estágio e programa exigem um nível de formação.');
     expect(PERGUNTAS.map((p) => p.titulo)).toEqual([
       'O que você está fazendo hoje?',
       'Qual é a sua formação?',
