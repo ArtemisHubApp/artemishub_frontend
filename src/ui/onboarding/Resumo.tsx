@@ -26,7 +26,7 @@ export function Resumo({ nome, perfil, impactoCompartilhado, carregando, aoAlter
   }
   return (
     <section className="grid animate-[entrar_var(--duracao-elemento)_var(--ease-saida)_both] gap-10 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:py-12">
-      <div className="flex flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-6">
         <p className="text-xs font-bold tracking-widest text-acao uppercase">Tudo pronto</p>
         <h1
           tabIndex={-1}
@@ -44,7 +44,7 @@ export function Resumo({ nome, perfil, impactoCompartilhado, carregando, aoAlter
           </Botao>
         </div>
       </div>
-      <div className="flex flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-4">
         <dl className="divide-y divide-borda rounded-cartao border border-borda bg-superficie px-5">
           {linhas.map((linha) => (
             <div key={linha.numero} className="flex items-center justify-between gap-4 py-4">

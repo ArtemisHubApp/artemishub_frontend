@@ -11,7 +11,7 @@ export function BarraDaFlecha({ atual, total, acertou }: PropsDaBarraDaFlecha) {
   const feitas = Math.min(Math.max(atual - 1, 0) + (acertou ? 1 : 0), total);
   const largura = extra ? 100 : (feitas / total) * 100;
   return (
-    <div className="flex items-center gap-4" data-acertou={acertou || extra ? 'sim' : 'nao'}>
+    <div className="flex items-center gap-4 overflow-x-clip py-2" data-acertou={acertou || extra ? 'sim' : 'nao'}>
       <p className="shrink-0 text-sm font-bold text-marca">
         {extra ? 'Extra, opcional' : `Pergunta ${atual} de ${total}`}
       </p>

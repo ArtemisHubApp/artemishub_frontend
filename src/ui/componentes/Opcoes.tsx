@@ -98,7 +98,7 @@ export function Opcoes<T extends string>({
                 className="sr-only"
               />
               <Marcador multipla={multipla} />
-              <span className="min-w-0 break-words">{opcao.rotulo}</span>
+              <span className="min-w-0 break-words hyphens-auto">{opcao.rotulo}</span>
             </label>
           );
         })}

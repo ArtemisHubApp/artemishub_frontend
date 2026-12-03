@@ -49,7 +49,7 @@ export function SeusDadosDeImpacto() {
         <FalhaDeConexao mensagem="Não foi possível abrir esta parte agora." aoTentar={() => void recarregar()} />
       )}
       {estado.carga === 'pronta' && !estado.guardado.compartilhado && (
-        <div className="flex w-full max-w-md items-center justify-between gap-3">
+        <div className="flex w-full max-w-md flex-wrap items-center justify-between gap-3">
           <p>Não compartilhados</p>
           <LinkDeAlterar numero={7} rotulo="dados de impacto" texto="Responder" />
         </div>

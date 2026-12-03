@@ -38,7 +38,9 @@ inferior; as telas não definem largura própria.
 Altura: o `#raiz` é uma coluna com a altura da janela, e as molduras (`Estrutura`, `EstruturaPublica`) usam `flex-1`,
 não `min-h-dvh`, para o aviso de versão nova não criar rolagem.
 
-Utilitários: `rodape-do-chat` (o campo de pergunta fica fixo acima da navegação em telas com 32rem de altura ou mais),
+Movimento: `--ease-saida` (`cubic-bezier(.16, 1, .3, 1)`), `--duracao-estado` (180 ms, cor e marcação), `--duracao-elemento` (400 ms, entrada de um passo, `@keyframes entrar`: sobe 24 px com opacidade, em grupo) e `--duracao-flecha` (900 ms, a flecha do progresso e o `@keyframes anel`). Com `prefers-reduced-motion`, a regra global zera tudo.
+
+Utilitários: `rodape-do-onboarding` (botões do onboarding fixos no rodapé abaixo de 64rem, acima da área segura; rolam com a página em tela baixa), `rodape-do-chat` (o campo de pergunta fica fixo acima da navegação em telas com 32rem de altura ou mais),
 `px-seguro` (margem lateral de 16 px, 32 px a partir de `sm`, ou a área segura, se maior) e `inset-x-seguro` (a navegação inferior longe do recorte com o celular deitado).
 
 Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e fundo usados. Par novo entra lá.
@@ -64,6 +66,8 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `CampoDePergunta` | rótulo visível, caixa com o campo e o botão redondo de enviar, `aviso` do envio, contador sempre visível abaixo da caixa, privacidade em seguida; `esperando` e `bloqueado`; `anexo` põe o clipe ("Anexar currículo") ao lado de enviar e `contexto` mostra, acima do rótulo, o que vai junto (o indicador do currículo). Renderiza dois blocos, para ficar fixo dentro do cartão |
 | `ListaDeConversas` | links das conversas (a aberta em destaque), "Carregar mais conversas", estados por `children` e "Nova conversa" abaixo |
 | `PainelLateral` | `dialog` modal à direita; fecha no botão, com Esc ou no fundo, e devolve o foco |
+| `Opcoes` | rádios (`multipla={false}`) ou caixas nativos num `fieldset` com `legend` (pode ficar só para o leitor com `legendaEscondida`) e `dica`; círculo desenhado que ganha o visto, 56 px na `lista` e 44 px nas `pilulas`; com `maximo`, as não marcadas desabilitam |
+| `BarraDaFlecha` | "Pergunta N de 6" (ou "Extra, opcional") em texto; barra, flecha e alvo decorativos; `acertou` enche o centro e abre o anel duas vezes |
 | `Dado` | rótulo e valor em leitura (`dt`/`dd`), com `acao` opcional ao lado; Nome e E-mail em Minha conta |
 | `Cartao` | `superficie` e `suave`; é um bloco (`div`), sem região própria |
 | `Aviso` | `erro` (vermelho, `role="alert"`) e `informacao` (ameixa, `role="status"`). Só texto em negrito, sem caixa nem borda, para não parecer botão nem campo; `ref` leva o foco até ele (erro de formulário) |
@@ -84,6 +88,8 @@ O título da página ("<tela> · Artemis", sem repetir o nome quando a tela já 
 As peças do currículo (cartão de escolha, painel de conferência, indicador e "Meu currículo") são de uma funcionalidade só e
 ficam em `src/ui/curriculo`, montadas com os componentes acima. O painel de conferência é um `dialog` modal de tela cheia no
 celular e janela centralizada a partir de `sm`; Esc não o fecha, para não apagar o que ela corrigiu.
+
+As peças do onboarding ficam em `src/ui/onboarding`: `EstruturaDoOnboarding` (moldura sem abas, com "Terminar depois"), `BoasVindas`, `PassoDaPergunta` (número decorativo, pergunta como `h1`, `PorQuePerguntamos` e rodapé), `CartaoDeAlvo` (rádios grandes, o marcado vira ameixa), `PassoExtra`, `Resumo`, `SeuPerfil` e `SeusDadosDeImpacto` (Minha conta) e `CartaoDeRetomar` (Início). Uma coluna abaixo de 64rem e duas a partir dela; conferido a 320, 390 (em pé e deitado), 1024 e 1440 px e com a fonte a 200%, sem rolagem lateral.
 
 ## Foco quando algo some
 

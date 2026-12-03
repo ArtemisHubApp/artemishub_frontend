@@ -40,11 +40,11 @@ export function PassoExtra({ impacto, aoSeguir, rotuloDePular = 'Pular esta part
     <section className="flex flex-col gap-6">
       <BarraDaFlecha atual={7} total={6} acertou />
       <div className="grid animate-[entrar_var(--duracao-elemento)_var(--ease-saida)_both] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16">
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <p className="text-xs font-bold tracking-widest text-acao uppercase">Extra · opcional</p>
           <h1
             tabIndex={-1}
-            className="font-titulo text-4xl leading-tight font-normal text-marca outline-none lg:text-5xl"
+            className="font-titulo text-3xl leading-tight font-normal break-words hyphens-auto text-marca outline-none sm:text-4xl lg:text-5xl"
           >
             Quer ajudar a medir a desigualdade em STEM?
           </h1>
@@ -107,7 +107,7 @@ export function PassoExtra({ impacto, aoSeguir, rotuloDePular = 'Pular esta part
         </div>
       </div>
       <div className="rodape-do-onboarding -mx-4 flex flex-col gap-2 bg-fundo px-4 pt-3 lg:mx-0 lg:px-0">
-        <div className="flex items-center justify-between gap-3 lg:justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
           <Botao variante="suave" onClick={aoSeguir}>
             {rotuloDePular}
           </Botao>

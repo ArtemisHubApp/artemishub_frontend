@@ -15,7 +15,7 @@ export function CartaoDeAlvo({ legenda, selecionado, aoMudar }: PropsDoCartaoDeA
         {ALVOS.map((alvo) => (
           <label
             key={alvo.codigo}
-            className="flex min-h-14 cursor-pointer items-start gap-4 rounded-cartao border border-borda-campo bg-superficie p-5 text-texto transition-colors duration-(--duracao-estado) ease-(--ease-saida) has-checked:border-marca has-checked:bg-marca has-checked:text-texto-sobre-acao has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-foco"
+            className="flex min-h-14 cursor-pointer items-start gap-3 rounded-cartao border border-borda-campo bg-superficie p-4 lg:gap-4 lg:p-5 text-texto transition-colors duration-(--duracao-estado) ease-(--ease-saida) has-checked:border-marca has-checked:bg-marca has-checked:text-texto-sobre-acao has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-foco"
           >
             <input
               type="radio"
@@ -25,11 +25,11 @@ export function CartaoDeAlvo({ legenda, selecionado, aoMudar }: PropsDoCartaoDeA
               onChange={() => aoMudar(alvo.codigo)}
               className="sr-only"
             />
-            <span aria-hidden="true" className="w-8 shrink-0 font-titulo text-2xl">
+            <span aria-hidden="true" className="w-7 shrink-0 font-titulo text-xl lg:w-8 lg:text-2xl">
               {alvo.numeral}
             </span>
-            <span className="min-w-0">
-              <span className="block font-titulo text-2xl">{alvo.rotulo}</span>
+            <span className="min-w-0 break-words hyphens-auto">
+              <span className="block font-titulo text-xl lg:text-2xl">{alvo.rotulo}</span>
               <span className="mt-1 block">{alvo.descricao}</span>
             </span>
           </label>
