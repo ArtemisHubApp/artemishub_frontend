@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Textos exatos da tabela "Títulos do roadmap e etapas" da spec; sem cargo ou estado da usuária nas descrições.
+- Textos exatos da tabela "Títulos do roadmap e etapas" e da tabela da Rede da spec; sem cargo ou estado da usuária nas descrições.
 - Estados `nao_iniciada`, `em_andamento`, `concluida`; etapa ausente = `nao_iniciada`.
 - Estado de cada etapa em texto ("Concluído", "Em andamento"), nunca só cor; botões "Concluí: {título}" e "Desfazer: {título}".
 - Cores só dos tokens de `estilo.css` (o `estilo.test` reprova hex fora deles).
@@ -26,6 +26,7 @@
 3. Cargo no perfil sem nenhuma ocupação encontrada: o bloco de mercado some, sem esqueleto eterno.
 4. Escolher alvo com o `PUT /v1/perfil` falhando: continua na escolha e anuncia o erro.
 5. Sessão expirada (401) no `PUT` da etapa: o caminho das outras telas, sem aviso duplicado.
+6. Rede lenta ou fora do ar: o Início carrega e mostra o convite, sem erro nem esqueleto eterno; o convite nunca diz que a Rede está vazia.
 
 ---
 
@@ -36,9 +37,9 @@
 **Interfaces — Produces:**
 - `type EstadoDaEtapa = 'nao_iniciada' | 'em_andamento' | 'concluida'`; `type CodigoDeEtapa` (os 9 códigos); `interface EtapaGuardada { alvo: Alvo; etapa: CodigoDeEtapa; estado: EstadoDaEtapa }`.
 - `ETAPAS: Record<Alvo, readonly CodigoDeEtapa[]>`; `estadosDoAlvo(alvo, guardadas): EstadoDaEtapa[]`; `etapaAtual(estados): number | null`; `contagem(estados): string`; `aoAbrir(e): EstadoDaEtapa`; `aoAlternar(e): EstadoDaEtapa`.
-- `TEXTOS_DOS_ALVOS: Record<Alvo, { roadmap: string; frase: string; etapas: { titulo; descricao; acao; destino }[]; dica: { titulo; texto?; link; destino } }>`.
+- `TEXTOS_DOS_ALVOS: Record<Alvo, { roadmap: string; frase: string; etapas: { titulo; descricao; acao; destino }[]; dica: { secao; titulo; texto?; link; destino }; rede: { tema: Tema; titulo; link; convite: string } }>` (`dica.secao`: "Salários & Mercado" no `valor`, "Oráculo de Carreira" nos outros; `rede.tema`: carreira, mentoria, trocas).
 
-- [ ] **Step 1:** testes: `estadosDoAlvo('valor', [{alvo:'valor',etapa:'argumentos',estado:'concluida'}, {alvo:'oportunidade',etapa:'curriculo',estado:'concluida'}])` → `['nao_iniciada','concluida','nao_iniciada']`; `etapaAtual(['concluida','em_andamento','nao_iniciada'])` → 1, e `null` com as três concluídas; `contagem` → "1 de 3 etapas feitas" e "Tudo feito"; `aoAbrir` e `aoAlternar` nos três estados; `alvos.test`: três etapas por alvo, títulos do roadmap exatos, e nenhuma descrição contém "Bahia" nem "Analista".
+- [ ] **Step 1:** testes: `estadosDoAlvo('valor', [{alvo:'valor',etapa:'argumentos',estado:'concluida'}, {alvo:'oportunidade',etapa:'curriculo',estado:'concluida'}])` → `['nao_iniciada','concluida','nao_iniciada']`; `etapaAtual(['concluida','em_andamento','nao_iniciada'])` → 1, e `null` com as três concluídas; `contagem` → "1 de 3 etapas feitas" e "Tudo feito"; `aoAbrir` e `aoAlternar` nos três estados; `alvos.test`: três etapas por alvo, títulos do roadmap exatos, nenhuma descrição contém "Bahia" nem "Analista"; o tema da Rede é carreira, mentoria e trocas, os títulos e o convite são os da spec e nenhum convite diz "vazia".
 - [ ] **Step 2:** `npx vitest run src/dominio/plano.test.ts src/dominio/alvos.test.ts` → FAIL.
 - [ ] **Step 3:** implementar.
 - [ ] **Step 4:** → PASS.
@@ -92,10 +93,28 @@
 - [ ] **Step 2:** FAIL. **Step 3:** implementar. **Step 4:** PASS; a suíte da tela de Mercado continua verde.
 - [ ] **Step 5:** commit `feat: blocos de mercado e ponto de partida no Início`.
 
-### Task 5: Cartão do alvo no menu lateral e docs
+### Task 5: Bloco da Rede Artemis e sobretítulos
+
+**Files:** Create `src/aplicacao/rede/usePublicacaoDoTema.ts`, `src/ui/inicio/BlocoDaRede.tsx`, `src/ui/inicio/SobretituloDoBloco.tsx`, `src/ui/telas/Inicio.rede.test.tsx`. Modify `src/ui/telas/Inicio.tsx`, `LugarNoMercado.tsx` e `PontoDePartida.tsx` (usam o sobretítulo), `src/ui/componentes/MenuLateral.test.tsx`.
+
+**Interfaces — Consumes:** Task 1 (`TEXTOS_DOS_ALVOS[alvo].rede`), `usePortaRede().listar`. **Produces:** `usePublicacaoDoTema(tema): { carga: 'carregando' } | { carga: 'publicacao'; publicacao: Publicacao } | { carga: 'convite' }`; a lista vazia e a falha dão `convite`; trocar o tema descarta a resposta do anterior.
+
+- [ ] **Step 1:** testes em `Inicio.rede.test.tsx` (porta de rede falsa de `src/testes`):
+  - cada alvo pede `listar({ tipo: 'tema', tema })` com o tema certo (valor → carreira, oportunidade → mentoria, proximo_passo → trocas);
+  - com publicação: título do alvo (h2), inicial, apelido, área, tema, texto, "12 curtidas · 2 comentários" e "1 comentário" no singular; o link "Ler na Rede Artemis" (e "Ver as respostas na Rede" no `proximo_passo`) vai a `/rede`;
+  - lista vazia: "Conecte-se com mulheres de STEM", a pergunta do alvo e o link "Fazer uma pergunta na Rede" a `/rede`; o texto não contém "vazia";
+  - falha na listagem: o mesmo convite, e o resto do Início segue de pé;
+  - trocar de alvo com a resposta do primeiro ainda pendente: vale a do novo alvo;
+  - sobretítulos em caixa alta nos três blocos: "Salários & Mercado" (`valor`) ou "Oráculo de Carreira", "Rede Artemis", "Seu perfil";
+  - `MenuLateral.test.tsx`: o link "Rede Artemis" aponta para `/rede` e não tem "em breve";
+  - axe sem violações com publicação e com convite.
+- [ ] **Step 2:** FAIL. **Step 3:** implementar; o bloco é só leitura (sem curtir nem comentar); o círculo da inicial é `aria-hidden`; os três blocos lado a lado em 1024 px ou mais e empilhados no celular. **Step 4:** PASS, `npm run lint`, `npx tsc --noEmit`.
+- [ ] **Step 5:** commit `feat: bloco da Rede Artemis e sobretítulos no Início`.
+
+### Task 6: Cartão do alvo no menu lateral e docs
 
 **Files:** Create `src/ui/inicio/CartaoDoAlvo.tsx`. Modify `src/ui/componentes/Estrutura.tsx` (passa o cartão no `rodape` ou acima das abas do `MenuLateral`), `src/ui/componentes/MenuLateral.test.tsx`, `README.md`.
 
 - [ ] **Step 1:** teste: com alvo `valor` e uma etapa concluída, o menu lateral (1440 px) mostra "Alvo ativo", "Receber um salário justo" e "1 de 3"; concluir uma etapa no Início muda para "2 de 3" sem recarregar; sem alvo, o cartão não aparece; no celular (375 px) não aparece.
-- [ ] **Step 2:** FAIL. **Step 3:** implementar lendo o mesmo estado do `PlanoProvider` (o provider guarda as etapas; `usePlano` não refaz o `GET` a cada tela). README: a tela de Início. **Step 4:** `npm test`, `npm run lint`, `npx tsc --noEmit` → limpos.
+- [ ] **Step 2:** FAIL. **Step 3:** implementar lendo o mesmo estado do `PlanoProvider` (o provider guarda as etapas; `usePlano` não refaz o `GET` a cada tela). README: a tela de Início, incluindo o bloco da Rede. **Step 4:** `npm test`, `npm run lint`, `npx tsc --noEmit` → limpos.
 - [ ] **Step 5:** commit `feat: cartão do alvo no menu lateral`.
