@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import { IMPACTO_VAZIO_NA_API, PERFIL_RESOLVIDO_NA_API } from './perfil';
+import { PLANO_VAZIO } from './plano';
 
 /** O que o servidor falso devolve; `'sem-rede'` faz o fetch falhar como sem conexão. */
 export type RespostaFalsa = { status: number; corpo?: unknown } | 'sem-rede';
@@ -30,6 +31,7 @@ export function servidorFalso(pedidas: Record<string, Rota>) {
     'GET /v1/curriculo': responder(404, { detail: 'x' }),
     'GET /v1/perfil': responder(200, PERFIL_RESOLVIDO_NA_API),
     'GET /v1/dados-de-impacto': responder(200, IMPACTO_VAZIO_NA_API),
+    'GET /v1/plano': responder(200, PLANO_VAZIO),
     ...pedidas,
   };
   const pedidos: { rota: string; corpo: unknown }[] = [];

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { ConversasDaConta } from '../aplicacao/oraculo/ConversasDaConta';
 import { PerfilDaConta } from '../aplicacao/perfil/PerfilDaConta';
+import { PlanoDaConta } from '../aplicacao/plano/PlanoDaConta';
 import { useSessao } from '../aplicacao/sessao/Sessao';
 import { iniciais } from '../dominio/iniciais';
 import { Estrutura } from './componentes/Estrutura';
@@ -57,10 +58,12 @@ function TelasComAbas() {
   useContaDaAba(conta);
   return (
     <ConversasDaConta conta={conta}>
-      <Estrutura abas={ABAS} titulo={tituloDe(pathname)} iniciais={iniciais(usuaria?.nome ?? '')}>
-        <AvisoDeContaTrocada />
-        <Outlet />
-      </Estrutura>
+      <PlanoDaConta>
+        <Estrutura abas={ABAS} titulo={tituloDe(pathname)} iniciais={iniciais(usuaria?.nome ?? '')}>
+          <AvisoDeContaTrocada />
+          <Outlet />
+        </Estrutura>
+      </PlanoDaConta>
     </ConversasDaConta>
   );
 }

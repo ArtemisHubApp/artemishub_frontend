@@ -177,6 +177,16 @@ export function criarApi() {
       ),
 
     /** `consulta` já montada (tema, salvas, cursor), sem o `?`. */
+    plano: () => naSessao(() => pedir<Esquemas['PlanoSaida']>('/v1/plano')),
+
+    mudarEtapa: (alvo: string, etapa: string, corpo: Esquemas['PedidoEtapa']) =>
+      naSessao(() =>
+        pedir<Esquemas['EtapaSaida']>(`/v1/plano/${encodeURIComponent(alvo)}/${encodeURIComponent(etapa)}`, {
+          metodo: 'PUT',
+          corpo,
+        }),
+      ),
+
     publicacoes: (consulta: string) =>
       naSessao(() =>
         pedir<Esquemas['PaginaDePublicacoesSaida']>(`/v1/rede/publicacoes${consulta ? `?${consulta}` : ''}`),
