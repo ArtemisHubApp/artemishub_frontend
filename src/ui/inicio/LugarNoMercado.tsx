@@ -33,20 +33,20 @@ function LugarDoValor({ cargo, uf }: { cargo: string; uf: string }) {
       <p className="text-lg leading-snug">
         {ocupacao.nome} {comPreposicao(faixa.ufUsada)}: a mediana é {formatarReais(faixa.todos.p50)}.
       </p>
-      <p className="text-destaque">
+      <p className="text-texto-suave">
         Metade ganha entre {formatarReais(faixa.todos.p25)} e {formatarReais(faixa.todos.p75)}. Fonte: {faixa.fonte}.
       </p>
     </BlocoEscuro>
   );
 }
 
-/** O bloco escuro: o lugar no mercado (alvo `valor`) ou a dica do alvo. */
+/** O bloco rosa: o lugar no mercado (alvo `valor`) ou a dica do alvo. */
 export function LugarNoMercado({ alvo, perfil }: { alvo: Alvo; perfil: Perfil }) {
   const dica = TEXTOS_DOS_ALVOS[alvo].dica;
   if (alvo !== 'valor') {
     return (
       <BlocoEscuro secao={dica.secao} titulo={dica.titulo} link={{ rotulo: dica.link, destino: dica.destino }}>
-        {dica.texto && <p className="leading-relaxed text-destaque">{dica.texto}</p>}
+        {dica.texto && <p className="leading-relaxed text-texto-suave">{dica.texto}</p>}
       </BlocoEscuro>
     );
   }
@@ -60,7 +60,7 @@ export function LugarNoMercado({ alvo, perfil }: { alvo: Alvo; perfil: Perfil })
       titulo={dica.titulo}
       link={{ rotulo: 'Escolher cargo e estado', destino: CAMINHO_DO_MERCADO }}
     >
-      <p className="leading-relaxed text-destaque">{CONVITE}</p>
+      <p className="leading-relaxed text-texto-suave">{CONVITE}</p>
     </BlocoEscuro>
   );
 }

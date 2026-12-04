@@ -89,7 +89,7 @@
   - sem cargo: o convite "Diga seu cargo e estado…" com o link "Escolher cargo e estado"; "Falta: cargo, experiência";
   - sem dados da RAIS (busca sem ocupação, ou faixa com os recortes nulos): o bloco de mercado não aparece;
   - vazio: nenhum dos dois blocos, e o `CartaoDeRetomar` aparece quando o onboarding foi dispensado;
-  - alvo `oportunidade`: o bloco escuro mostra a dica do alvo, sem chamar `/v1/mercado`.
+  - alvo `oportunidade`: o bloco rosa (o mesmo fundo do painel da Rede) mostra a dica do alvo, sem chamar `/v1/mercado`.
 - [ ] **Step 2:** FAIL. **Step 3:** implementar. **Step 4:** PASS; a suíte da tela de Mercado continua verde.
 - [ ] **Step 5:** commit `feat: blocos de mercado e ponto de partida no Início`.
 

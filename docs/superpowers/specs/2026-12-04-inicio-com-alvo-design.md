@@ -50,8 +50,8 @@ Rota `/alvos`, como hoje, na `Estrutura` de sempre.
    - Cada etapa tem o botão "Concluí" (vira "Desfazer"), com o nome acessível "Concluí: {título}".
    - Desfazer volta a etapa para `em_andamento`.
    - Clicar na ação de uma etapa `nao_iniciada` (no roadmap ou no topo) grava `em_andamento` antes de navegar, sem esperar a resposta.
-3. **Três blocos lado a lado** abaixo do roadmap. Todos têm sobretítulo em caixa alta com a página de origem (mesmo estilo do "Roadmap de carreira"): o bloco escuro ("Seu lugar no mercado" ou a dica) diz **"Salários & Mercado"** no alvo `valor` e **"Oráculo de Carreira"** nos outros dois; o da Rede diz **"Rede Artemis"**; o ponto de partida diz **"Seu perfil"**. No celular empilham.
-   **Bloco escuro: Seu lugar no mercado** (só no alvo `valor`) e a **dica** dos outros alvos:
+3. **Três blocos lado a lado** abaixo do roadmap. Todos têm sobretítulo em caixa alta com a página de origem (mesmo estilo do "Roadmap de carreira"): o bloco rosa (o mesmo fundo do painel da Rede) ("Seu lugar no mercado" ou a dica) diz **"Salários & Mercado"** no alvo `valor` e **"Oráculo de Carreira"** nos outros dois; o da Rede diz **"Rede Artemis"**; o ponto de partida diz **"Seu perfil"**. No celular empilham.
+   **Bloco rosa: Seu lugar no mercado** (só no alvo `valor`) e a **dica** dos outros alvos:
    - Com cargo e UF, a primeira ocupação da busca pelo cargo e a faixa da UF: "{Ocupação} {na/no/em} {estado}: a mediana é {mediana}." e "Metade ganha entre {P25} e {P75}. Fonte: {fonte}." (as mesmas funções `comPreposicao` e `formatarReais` da tela Salários & Mercado), com o link "Abrir Salários e Mercado".
    - Com cargo e UF, mas sem ocupação ou sem faixa: o bloco não aparece.
    - Sem cargo ou sem UF: "Diga seu cargo e estado para ver quanto o mercado paga e onde o seu salário fica na faixa." e o link "Escolher cargo e estado".
@@ -112,7 +112,7 @@ As descrições não citam cargo nem estado da usuária (o quadro usa "Analista 
 - Domínio: `estadosDoAlvo`, `etapaAtual`, `contagem`, `aoAbrir`, `aoAlternar`.
 - Tela: sem alvo, escolher grava o perfil e mostra o roadmap; "Concluí" grava e avança a etapa atual; "Desfazer"; abrir a ação grava `em_andamento` só a partir de `nao_iniciada`; falha no `PUT` reverte e anuncia; trocar de alvo e voltar mantém o progresso; os cinco casos de perfil do quadro (completo, sem experiência, sem cargo, sem dados da RAIS, vazio); o cartão do menu acompanha a contagem.
 - Rede: com publicação, o bloco mostra inicial, apelido, área, tema, texto, curtidas e comentários e o link do alvo (os três alvos pedem o tema certo: carreira, mentoria, trocas); lista vazia vira o convite do alvo, com "Conecte-se com mulheres de STEM" e "Fazer uma pergunta na Rede", e nunca contém "vazia" nem "nenhuma publicação"; falha na listagem também mostra o convite; o link leva a `/rede`; trocar de alvo pede o tema do novo alvo e descarta a resposta do anterior.
-- Sobretítulos: "Salários & Mercado" no alvo `valor` e "Oráculo de Carreira" nos outros dois (bloco escuro), "Rede Artemis" e "Seu perfil", em caixa alta.
+- Sobretítulos: "Salários & Mercado" no alvo `valor` e "Oráculo de Carreira" nos outros dois (bloco rosa), "Rede Artemis" e "Seu perfil", em caixa alta.
 - Menu: "Rede Artemis" leva a `/rede` e não tem "em breve".
 - Acessibilidade: axe sem violações nos estados; o estado de cada etapa está no texto; os botões têm nome com o título da etapa.
 
