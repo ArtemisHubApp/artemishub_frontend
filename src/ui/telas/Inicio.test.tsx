@@ -5,7 +5,7 @@ import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { definirLargura } from '../../testes/largura';
 import { montar } from '../../testes/montar';
 import { abrir as abrirOnboarding } from '../../testes/onboarding';
-import { CHEIO } from '../../testes/perfil';
+import { CHEIO, PERFIL_RESOLVIDO } from '../../testes/perfil';
 import { conta, servidorFalso, USUARIA } from '../../testes/servidorFalso';
 
 async function abrirAs(hora: number, minuto = 0, nome = USUARIA.nome) {
@@ -42,10 +42,12 @@ describe('Início', () => {
     expect(screen.getByRole('main').querySelector('img')).toBeNull();
   });
 
-  it('tem só a saudação, o título e o botão para o Oráculo: sem cartão nem data', async () => {
+  it('tem a saudação, o título e o botão para o Oráculo, e só o convite a recomeçar (perfil vazio): sem data', async () => {
     const { container } = await abrirAs(14);
+    await screen.findByRole('link', { name: /Quer recomeçar o seu perfil\?/ });
     expect(screen.getByRole('main').textContent).toBe(
-      `Boa tarde, ${USUARIA.nome}Qual é o seu próximo alvo hoje?Conversar no Oráculo`,
+      `Boa tarde, ${USUARIA.nome}Qual é o seu próximo alvo hoje?Conversar no Oráculo` +
+        'Quer recomeçar o seu perfil?Responda de novo e a Artemis volta a recomendar com o seu momento em mente.',
     );
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
     await userEvent.click(screen.getByRole('link', { name: 'Conversar no Oráculo' }));
@@ -75,6 +77,15 @@ describe('Início: retomar o onboarding', () => {
     expect(parseFloat(barra?.style.width ?? '')).toBeCloseTo((4 / 6) * 100, 2);
     await userEvent.click(cartao);
     expect(await screen.findByRole('heading', { level: 1, name: 'Em que estado você mora?' })).toBeTruthy();
+  });
+
+  it('concluído com o perfil vazio (apagou as respostas) convida a recomeçar, sem barra de progresso', async () => {
+    await abrirOnboarding('/alvos', PERFIL_RESOLVIDO);
+    const cartao = await screen.findByRole('link', { name: /Quer recomeçar o seu perfil\?/ });
+    expect(cartao.textContent).toContain('Responda de novo');
+    expect(cartao.querySelector('[data-progresso]')).toBeNull();
+    await userEvent.click(cartao);
+    expect(await screen.findByRole('heading', { level: 1, name: 'O que você está fazendo hoje?' })).toBeTruthy();
   });
 
   it.each([
