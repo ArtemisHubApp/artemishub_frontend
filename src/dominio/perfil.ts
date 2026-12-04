@@ -217,7 +217,7 @@ export const ALVOS: readonly OpcaoDeAlvo[] = [
   {
     codigo: 'valor',
     numeral: 'II',
-    rotulo: 'Ganhar o que eu valho',
+    rotulo: 'Receber um salário justo',
     descricao: 'Entender meu salário no mercado e treinar a negociação.',
     mensagem: 'Alvo definido. O início vai abrir com o seu lugar no mercado.',
   },

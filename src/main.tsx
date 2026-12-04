@@ -5,8 +5,10 @@ import { criarApi } from './adaptadores/api/cliente';
 import { criarAtualizacaoPwa } from './adaptadores/atualizacaoPwa';
 import { criarConversasHttp } from './adaptadores/conversasHttp';
 import { criarCurriculoHttp } from './adaptadores/curriculoHttp';
+import { criarMercadoHttp } from './adaptadores/mercadoHttp';
 import { criarPerfilHttp } from './adaptadores/perfilHttp';
 import { criarSessaoHttp } from './adaptadores/sessaoHttp';
+import { MercadoProvider } from './aplicacao/mercado/MercadoProvider';
 import { OraculoProvider } from './aplicacao/oraculo/OraculoProvider';
 import { PerfilProvider } from './aplicacao/perfil/PerfilProvider';
 import { SessaoProvider } from './aplicacao/sessao/Sessao';
@@ -31,7 +33,9 @@ createRoot(raiz).render(
       <SessaoProvider porta={criarSessaoHttp(api)}>
         <OraculoProvider porta={criarConversasHttp(api)} curriculo={criarCurriculoHttp(api)}>
           <PerfilProvider porta={criarPerfilHttp(api)}>
-            <App />
+            <MercadoProvider porta={criarMercadoHttp(api)}>
+              <App />
+            </MercadoProvider>
           </PerfilProvider>
         </OraculoProvider>
       </SessaoProvider>

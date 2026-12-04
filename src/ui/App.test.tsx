@@ -170,7 +170,6 @@ describe('telas logadas', () => {
   it.each([
     ['/rede', 'Rede Artemis'],
     ['/academia', 'Academia Artemis'],
-    ['/mercado', 'Salários & Mercado'],
   ])('aba em breve %s leva ao aviso e ao botão do Oráculo', async (caminho, nome) => {
     await abrirLogada(caminho);
     expect(h1(nome)).toBeTruthy();

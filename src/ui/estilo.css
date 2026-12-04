@@ -21,6 +21,9 @@
   --color-superficie: #ffffff;
   --color-superficie-suave: #f2e2e8;
   --color-destaque: #e9cfd9;
+  /* Gradiente da faixa salarial (Salários & Mercado): do rosa ao vermelho escuro. */
+  --color-faixa-meio: #d08a98;
+  --color-faixa-fim: #6e1a1a;
 
   --color-texto: #2a1020;
   --color-texto-suave: #5a4650;

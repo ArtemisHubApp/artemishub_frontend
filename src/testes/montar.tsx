@@ -4,8 +4,10 @@ import { MemoryRouter, useLocation, useNavigate, type NavigateFunction } from 'r
 import { criarApi } from '../adaptadores/api/cliente';
 import { criarConversasHttp } from '../adaptadores/conversasHttp';
 import { criarCurriculoHttp } from '../adaptadores/curriculoHttp';
+import { criarMercadoHttp } from '../adaptadores/mercadoHttp';
 import { criarPerfilHttp } from '../adaptadores/perfilHttp';
 import { criarSessaoHttp } from '../adaptadores/sessaoHttp';
+import { MercadoProvider } from '../aplicacao/mercado/MercadoProvider';
 import { OraculoProvider } from '../aplicacao/oraculo/OraculoProvider';
 import { PerfilProvider } from '../aplicacao/perfil/PerfilProvider';
 import { SessaoProvider, useSessao } from '../aplicacao/sessao/Sessao';
@@ -53,6 +55,7 @@ export function montar(caminho: string, estado?: unknown) {
         <SessaoProvider porta={porta}>
           <OraculoProvider porta={conversas} curriculo={curriculo}>
             <PerfilProvider porta={criarPerfilHttp(api)}>
+              <MercadoProvider porta={criarMercadoHttp(api)}>
               <App />
               <Sonda
                 aoRender={(observado) => {
@@ -61,6 +64,7 @@ export function montar(caminho: string, estado?: unknown) {
                   estadosDeRota.add(observado.estadoDaRota);
                 }}
               />
+              </MercadoProvider>
             </PerfilProvider>
           </OraculoProvider>
         </SessaoProvider>
