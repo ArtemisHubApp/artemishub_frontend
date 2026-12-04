@@ -1,4 +1,5 @@
 import { useId, useState, type KeyboardEvent } from 'react';
+import { Campo } from '../componentes/Campo';
 import { useOcupacoes } from '../../aplicacao/mercado/useOcupacoes';
 import type { Ocupacao } from '../../dominio/mercado';
 
@@ -39,12 +40,9 @@ export function CampoDeCargo({ escolhida, aoEscolher }: PropsDoCampoDeCargo) {
   }
 
   return (
-    <div className="relative flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="font-bold text-marca">
-        Cargo
-      </label>
-      <input
-        id={id}
+    <div className="relative min-w-0">
+      <Campo
+        rotulo="Cargo"
         type="text"
         role="combobox"
         autoComplete="off"
@@ -60,7 +58,6 @@ export function CampoDeCargo({ escolhida, aoEscolher }: PropsDoCampoDeCargo) {
         }}
         onKeyDown={aoTeclar}
         onBlur={() => setDigitado(null)}
-        className="min-h-12 w-full rounded-campo border border-borda-campo bg-superficie px-4 text-base text-texto"
       />
       <ul
         id={idDaLista}

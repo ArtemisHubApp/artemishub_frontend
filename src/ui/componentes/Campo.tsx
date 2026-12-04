@@ -1,7 +1,7 @@
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 
 interface PropsDoCampo extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
-  rotulo: string;
+  rotulo: ReactNode;
   dica?: string;
   erro?: string;
   /** Botão dentro do campo, à direita; o texto digitado não passa por baixo dele. */
