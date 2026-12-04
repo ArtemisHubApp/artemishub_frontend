@@ -9,7 +9,7 @@ interface PropsDaAreaDeTexto extends Omit<ComponentProps<'textarea'>, 'id'> {
 }
 
 /** Texto de várias linhas com rótulo visível, do mesmo estilo do Campo; fonte de 16 px para o iPhone. */
-export function AreaDeTexto({ rotulo, dica, erro, contador, ...resto }: PropsDaAreaDeTexto) {
+export function AreaDeTexto({ rotulo, dica, erro, contador, className, ...resto }: PropsDaAreaDeTexto) {
   const id = useId();
   const idDaDescricao = `${id}-descricao`;
   const idDoContador = `${id}-contador`;
@@ -28,7 +28,8 @@ export function AreaDeTexto({ rotulo, dica, erro, contador, ...resto }: PropsDaA
         aria-describedby={descritoPor || undefined}
         className={
           'w-full rounded-campo border bg-superficie px-4 py-3 text-base leading-relaxed text-texto disabled:bg-fundo-alternativo ' +
-          (erro ? 'border-2 border-acao' : 'border-borda-campo')
+          (erro ? 'border-2 border-acao' : 'border-borda-campo') +
+          (className ? ` ${className}` : '')
         }
       />
       {descricao && (

@@ -21,4 +21,11 @@ describe('AreaDeTexto', () => {
     expect(screen.getByRole('textbox').getAttribute('aria-invalid')).toBe('true');
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
   });
+
+  it('aceita classes extras sem perder as do componente', () => {
+    render(<AreaDeTexto rotulo="Texto" className="h-40" />);
+    const classes = screen.getByRole('textbox').className;
+    expect(classes).toContain('h-40');
+    expect(classes).toContain('rounded-campo');
+  });
 });

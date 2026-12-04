@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import {
   opcional, prepararParaGuardar, semRepetir, TEXTO_MAXIMO, textoInvalido, type CurriculoConferido, type Leitura,
 } from '../../dominio/curriculo';
+import { AreaDeTexto } from '../componentes/AreaDeTexto';
 import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
 
@@ -82,15 +83,13 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
           Confira o texto
         </h2>
         <p>Corrija o que foi lido errado. Nada foi guardado ainda.</p>
-        <label className="flex flex-col gap-1.5 text-sm font-bold text-marca">
-          Texto do currículo
-          <textarea
-            value={texto}
-            readOnly={guardando}
-            onChange={(evento) => setTexto(evento.target.value)}
-            className="h-[45dvh] min-h-40 w-full rounded-campo border border-borda-campo p-3 text-base font-normal text-texto"
-          />
-        </label>
+        <AreaDeTexto
+          rotulo="Texto do currículo"
+          value={texto}
+          readOnly={guardando}
+          onChange={(evento) => setTexto(evento.target.value)}
+          className="h-[45dvh] min-h-40"
+        />
         {longo && <Aviso variante="erro">O texto passa de 30.000 caracteres.</Aviso>}
         <fieldset disabled={guardando} className="flex min-w-0 flex-col gap-1">
           <legend className="font-bold text-marca">Retirar antes de guardar</legend>

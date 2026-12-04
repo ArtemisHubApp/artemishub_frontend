@@ -1,7 +1,7 @@
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 
 interface PropsDoCampo extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
-  rotulo: string;
+  rotulo: ReactNode;
   /** O rótulo continua para o leitor de tela, só não aparece (campo que já tem placeholder e botão ao lado). */
   ocultarRotulo?: boolean;
   dica?: string;
