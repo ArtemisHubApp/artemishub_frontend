@@ -79,7 +79,7 @@ describe('onboarding: fluxo', () => {
   it('alvo anuncia a escolha; Quase lá leva ao extra; pular leva ao resumo; concluir grava e vai ao Início', async () => {
     const { servidor } = await abrir('/boas-vindas', { ...CHEIO, alvo: null, onboarding: 'dispensado' });
     await pergunta('Qual é o seu alvo agora?');
-    await userEvent.click(screen.getByRole('radio', { name: /Ganhar o que eu valho/ }));
+    await userEvent.click(screen.getByRole('radio', { name: /Receber um salário justo/ }));
     expect(await screen.findByText('Alvo definido. O início vai abrir com o seu lugar no mercado.')).toBeTruthy();
     await clicar('Quase lá');
     await pergunta('Quer ajudar a medir a desigualdade em STEM?');

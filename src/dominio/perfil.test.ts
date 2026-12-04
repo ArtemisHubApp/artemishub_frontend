@@ -81,7 +81,7 @@ describe('perfil', () => {
     expect(rotuloDe({ ...CHEIO, areas: [] }, 3)).toBe('Analista de dados');
     expect(rotuloDe(CHEIO, 5)).toBe('Bahia');
     expect(rotuloDe({ ...CHEIO, uf: 'EX' }, 5)).toBe('Fora do Brasil');
-    expect(rotuloDe(CHEIO, 6)).toBe('Ganhar o que eu valho');
+    expect(rotuloDe(CHEIO, 6)).toBe('Receber um salário justo');
     expect(rotuloDe(PERFIL_VAZIO, 2)).toBeNull();
   });
 });

@@ -245,6 +245,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/mercado/faixa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Faixa
+         * @description P25, mediana e P75 da RAIS por sexo. O salário dela não vem: a comparação é no app.
+         */
+        get: operations["faixa_v1_mercado_faixa_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mercado/ocupacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ocupacoes
+         * @description Até 5 ocupações da CBO parecidas com o termo, com a família usada na faixa.
+         */
+        get: operations["ocupacoes_v1_mercado_ocupacoes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/perfil": {
         parameters: {
             query?: never;
@@ -434,6 +474,31 @@ export interface components {
             /** Detail */
             detail: components["schemas"]["DetalheDeValidacao"][];
         };
+        /** FaixaSaida */
+        FaixaSaida: {
+            /** Ano */
+            ano: number;
+            /** Avisos */
+            avisos: string[];
+            /** Cbo Familia */
+            cbo_familia: string;
+            /** Cbo Familia Nome */
+            cbo_familia_nome: string | null;
+            /** Diferenca Bruta Mediana Pct */
+            diferenca_bruta_mediana_pct: number | null;
+            /** Fonte */
+            fonte: string;
+            por_sexo: components["schemas"]["PorSexo"];
+            /** Suficiente */
+            suficiente: boolean;
+            /**
+             * Uf Pedida
+             * @enum {string}
+             */
+            uf_pedida: "AC" | "AL" | "AM" | "AP" | "BA" | "CE" | "DF" | "ES" | "GO" | "MA" | "MG" | "MS" | "MT" | "PA" | "PB" | "PE" | "PI" | "PR" | "RJ" | "RN" | "RO" | "RR" | "RS" | "SC" | "SE" | "SP" | "TO" | "BR";
+            /** Uf Usada */
+            uf_usada: ("AC" | "AL" | "AM" | "AP" | "BA" | "CE" | "DF" | "ES" | "GO" | "MA" | "MG" | "MS" | "MT" | "PA" | "PB" | "PE" | "PI" | "PR" | "RJ" | "RN" | "RO" | "RR" | "RS" | "SC" | "SE" | "SP" | "TO" | "BR") | null;
+        };
         /** LeituraSaida */
         LeituraSaida: {
             /** Modelo */
@@ -483,6 +548,22 @@ export interface components {
             pergunta_id: string | null;
             /** Texto */
             texto: string;
+        };
+        /** Ocupacao */
+        Ocupacao: {
+            /** Cbo */
+            cbo: string;
+            /** Cbo Familia */
+            cbo_familia: string;
+            /** Cbo Familia Nome */
+            cbo_familia_nome: string;
+            /** Cbo Nome */
+            cbo_nome: string;
+        };
+        /** OcupacoesSaida */
+        OcupacoesSaida: {
+            /** Ocupacoes */
+            ocupacoes: components["schemas"]["Ocupacao"][];
         };
         /** PaginaDeConversasSaida */
         PaginaDeConversasSaida: {
@@ -602,6 +683,28 @@ export interface components {
         PerguntaRespondidaSaida: {
             pergunta: components["schemas"]["MensagemSaida"];
             resposta: components["schemas"]["MensagemSaida"];
+        };
+        /**
+         * PorSexo
+         * @description Recorte ausente: menos de 30 vínculos.
+         */
+        PorSexo: {
+            feminino?: components["schemas"]["Recorte"] | null;
+            masculino?: components["schemas"]["Recorte"] | null;
+            todos?: components["schemas"]["Recorte"] | null;
+        };
+        /** Recorte */
+        Recorte: {
+            /** N */
+            n: number;
+            /** P25 */
+            p25: number;
+            /** P50 */
+            p50: number;
+            /** P50 Tempo Integral */
+            p50_tempo_integral: number | null;
+            /** P75 */
+            p75: number;
         };
         /** Saude */
         Saude: {
@@ -1766,6 +1869,105 @@ export interface operations {
                 };
             };
             /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    faixa_v1_mercado_faixa_get: {
+        parameters: {
+            query: {
+                cbo_familia: string;
+                uf: "AC" | "AL" | "AM" | "AP" | "BA" | "CE" | "DF" | "ES" | "GO" | "MA" | "MG" | "MS" | "MT" | "PA" | "PB" | "PE" | "PI" | "PR" | "RJ" | "RN" | "RO" | "RR" | "RS" | "SC" | "SE" | "SP" | "TO" | "BR";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaixaSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Consulta salarial indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    ocupacoes_v1_mercado_ocupacoes_get: {
+        parameters: {
+            query: {
+                termo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OcupacoesSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Consulta salarial indisponível */
             503: {
                 headers: {
                     [name: string]: unknown;

@@ -161,6 +161,19 @@ export function criarApi() {
 
     apagarDadosDeImpacto: () => naSessao(() => pedir('/v1/dados-de-impacto', { metodo: 'DELETE', semCorpo: true })),
 
+    ocupacoes: (termo: string, signal?: AbortSignal) =>
+      naSessao(() =>
+        pedir<Esquemas['OcupacoesSaida']>(`/v1/mercado/ocupacoes?${new URLSearchParams({ termo })}`, { signal }),
+      ),
+
+    /** Só cargo e estado: o salário dela nunca vai para a API. */
+    faixa: (cboFamilia: string, uf: string, signal?: AbortSignal) =>
+      naSessao(() =>
+        pedir<Esquemas['FaixaSaida']>(`/v1/mercado/faixa?${new URLSearchParams({ cbo_familia: cboFamilia, uf })}`, {
+          signal,
+        }),
+      ),
+
     aoPerderSessao(ouvinte: () => void): () => void {
       aoPerder.add(ouvinte);
       return () => {

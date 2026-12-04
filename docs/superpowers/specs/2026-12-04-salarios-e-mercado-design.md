@@ -1,7 +1,7 @@
 # Design: tela Salários & Mercado
 
 **Issue:** artemishub_frontend#25 (S2, risco R2: contrato novo entre três repositórios). Backend: artemishub_backend#44. Agents: artemishub_agents#103. Experiência por faixa depende de artemishub_agents#53.
-**Data:** 04/12/2026. **Estado:** proposta visual aprovada pela Amanda em 04/12 (quadro 14 do canvas [Artemis: telas mínimas](https://claude.ai/artifact/WziZHCMtrVnno3iBK41LoU), link privado); desenho técnico aguardando aprovação.
+**Data:** 04/12/2026. **Estado:** proposta visual aprovada pela Amanda em 04/12 (quadro 14 do canvas [Artemis: telas mínimas](https://claude.ai/artifact/WziZHCMtrVnno3iBK41LoU), link privado); abordagem A aprovada pela Amanda em 04/12 ("pode ir implementando").
 
 ## Por que
 
@@ -12,7 +12,7 @@ A aba Salários & Mercado é "em breve" desde o frontend mínimo. O alvo II do o
 1. A usuária escolhe o cargo (família da CBO, com busca tolerante a erro de digitação) e o estado, e vê a faixa de mercado: 25º percentil, mediana e 75º percentil, com a fonte.
 2. Ela pode informar o salário bruto mensal (opcional). A flecha mostra onde ele cai na faixa e a frase do resultado diz a distância até a mediana, com o "X% abaixo/acima" destacado. **O salário nunca sai do navegador.**
 3. Mulheres e homens no mesmo recorte, com a diferença bruta e o aviso de que ela não controla outros fatores.
-4. A barra "Transforme esses dados em pedido" leva ao Oráculo para treinar a negociação.
+4. A barra "Negocie com dados" leva ao Oráculo para treinar a negociação.
 5. Celular primeiro: funciona a partir de 320 px, com fonte ampliada e por teclado e leitor de tela.
 
 ## Fora do escopo
@@ -55,10 +55,10 @@ Quando a UF não tem mulheres e homens suficientes, a `consultar` já cai para o
 Rota `/mercado`, com sessão, na `Estrutura` de sempre (menu lateral no computador, navegação inferior no celular). A aba deixa de ser `emBreve`.
 
 1. **Cabeçalho**: eyebrow "Inteligência salarial", título "Seu valor, com dados", subtítulo "Descubra quanto o mercado paga por cargo, estado e experiência e vá para qualquer negociação sabendo o seu valor." Enquanto a experiência não entra, o subtítulo fica "por cargo e estado".
-2. **O que comparar**: campo Cargo com sugestões (combobox, até 5 famílias da CBO; a escolha fica com o código) e select Estado (27 UFs). Os dois vêm preenchidos pelo perfil do onboarding quando existem: a UF direto; o cargo como texto de busca, e a primeira sugestão só é escolhida se ela tocar nela.
+2. **O que comparar**: campo Cargo com sugestões (combobox, até 5 famílias da CBO; a escolha fica com o código) e select Estado (27 UFs). Os dois vêm preenchidos pelo perfil do onboarding quando existem: a UF direto; o cargo como texto de busca, e a primeira ocupação encontrada já vem escolhida, para a faixa aparecer ao abrir (o nome da ocupação aparece no campo e na frase, e ela troca se não for a dela).
 3. **Faixa de mercado**: a frase "{Cargo} {na/no/em} {estado}: a mediana é {R$}. Metade ganha entre {P25} e {P75} de salário bruto. Fonte: {fonte}." O gráfico é decorativo (`aria-hidden`), porque a frase já diz tudo: barra com gradiente do rosa claro ao vermelho escuro, tracinhos brancos nos percentis, bolinha roxa na mediana e os rótulos "25º percentil", "Mediana", "75º percentil" com os valores.
 4. **Seu salário**: campo "Seu salário bruto mensal (opcional)", com máscara de reais enquanto digita, e a dica "Não guardamos esse número: ele serve só para esta comparação." Com valor, a flecha cai sobre a barra com a etiqueta "Você · R$ X", e a frase do resultado aparece numa região `aria-live="polite"`.
-5. **Barra "Transforme esses dados em pedido"**: três passos (Use a mediana como referência; Mostre suas entregas em números; Ensaie com o Oráculo antes da conversa real) e o botão "Treinar a negociação", que abre o Oráculo.
+5. **Barra "Negocie com dados"**: três passos (Use a mediana como referência; Mostre suas entregas em números; Ensaie com o Oráculo antes da conversa real) e o botão "Treinar a negociação", que abre o Oráculo.
 6. **Mulheres e homens neste recorte**: as duas medianas em barras horizontais e a frase "Mulheres ganham {X}% menos que homens neste recorte." com o aviso da diferença bruta. Sem um dos dois recortes, o bloco some.
 7. **Rodapé**: fonte e as limitações da RAIS (só emprego formal do setor privado; PJ, autônomas e servidoras ficam de fora).
 
@@ -75,7 +75,7 @@ Espaço de 24 px entre os blocos, e 40 px do cabeçalho ao primeiro bloco.
   - entre o P25 e a mediana: "A mediana é uma boa meta para a próxima conversa."
   - entre a mediana e o P75: "Você está na metade de cima da faixa."
   - acima do P75: "Seu salário está entre os mais altos deste recorte."
-- **Rótulos que se encostam**: se a distância entre dois rótulos for menor que 14% da largura, o da mediana some do gráfico (o valor continua na frase).
+- **Rótulos que se encostam**: se a distância entre dois rótulos for menor que 14% da largura, o da mediana some do gráfico (o valor continua na frase). No celular (abaixo de 640 px), os três rótulos saem de baixo dos pontos e viram uma linha de três colunas, porque não cabem lado a lado.
 
 ## Estados
 
