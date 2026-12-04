@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
@@ -88,6 +88,19 @@ describe('Salários & Mercado', () => {
     servidor.rotas['GET /v1/mercado/faixa?cbo_familia=2124&uf=BA'] = responder(200, faixaNaApi());
     await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     await faixaMostra(/a mediana é R\$ 4\.800/);
+  });
+
+  it('cargo que a busca não acha ou que falha: avisa em vez de ficar em silêncio', async () => {
+    const { servidor } = await abrir({
+      'GET /v1/mercado/ocupacoes?termo=xyzw': responder(200, { ocupacoes: [] }),
+      'GET /v1/mercado/ocupacoes?termo=falha': responder(503, { detail: 'x' }),
+    });
+    const campo = screen.getByRole<HTMLInputElement>('combobox', { name: 'Cargo' });
+    fireEvent.change(campo, { target: { value: 'xyzw' } });
+    expect((await screen.findByText(/Não encontramos esse cargo/)).closest('[role="status"]')).toBeTruthy();
+    fireEvent.change(campo, { target: { value: 'falha' } });
+    expect(await screen.findByText('Não deu para buscar agora. Tente de novo em instantes.')).toBeTruthy();
+    expect(servidor.quantos('GET /v1/mercado/ocupacoes?termo=falha')).toBe(1);
   });
 
   it('mulheres e homens: a diferença bruta, com o aviso; sem um dos recortes, o bloco some', async () => {

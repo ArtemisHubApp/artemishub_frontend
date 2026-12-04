@@ -13,7 +13,8 @@ export function CampoDeCargo({ escolhida, aoEscolher }: PropsDoCampoDeCargo) {
   const idDaLista = `${id}-lista`;
   const [digitado, setDigitado] = useState<string | null>(null);
   const [ativa, setAtiva] = useState(-1);
-  const sugestoes = useOcupacoes(digitado);
+  const { ocupacoes: sugestoes, situacao } = useOcupacoes(digitado);
+  const semResultado = digitado !== null && (situacao === 'nada' || situacao === 'falhou');
   const aberta = digitado !== null && sugestoes.length > 0;
 
   function escolher(ocupacao: Ocupacao) {
@@ -62,6 +63,16 @@ export function CampoDeCargo({ escolhida, aoEscolher }: PropsDoCampoDeCargo) {
         onBlur={() => setDigitado(null)}
         className="min-h-12 w-full rounded-campo border border-borda-campo bg-superficie px-4 text-base text-texto"
       />
+      {semResultado && (
+        <p
+          role="status"
+          className="absolute top-full right-0 left-0 z-10 mt-1 rounded-campo border border-borda bg-superficie px-4 py-3 text-texto-suave shadow-flutuante"
+        >
+          {situacao === 'falhou'
+            ? 'Não deu para buscar agora. Tente de novo em instantes.'
+            : 'Não encontramos esse cargo. Tente outra palavra, como o nome da função.'}
+        </p>
+      )}
       <ul
         id={idDaLista}
         role="listbox"
