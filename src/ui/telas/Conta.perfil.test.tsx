@@ -17,19 +17,21 @@ const bloco = (nome: string) =>
   screen.findByRole('heading', { level: 2, name: nome }).then((h) => h.parentElement as HTMLElement);
 
 describe('Minha conta: perfil e dados de impacto', () => {
-  it('mostra cada resposta, ou "Você pulou", e "Alterar" abre a pergunta com volta à conta', async () => {
+  it('mostra cada resposta com "Alterar"; a sem resposta mostra "Sem resposta" e "Responder", com volta à conta', async () => {
     await abrir('/conta', { ...CHEIO, formacao: null });
     const perfil = await bloco('Seu perfil');
     await within(perfil).findByText('Dados e IA · Analista de dados');
-    expect(within(perfil).getByText('Você pulou')).toBeTruthy();
-    expect(within(perfil).getByRole('link', { name: 'Alterar formação' }).getAttribute('href')).toBe(
+    expect(within(perfil).getByText('Sem resposta')).toBeTruthy();
+    expect(within(perfil).queryByRole('link', { name: 'Alterar formação' })).toBeNull();
+    expect(within(perfil).getByRole('link', { name: 'Alterar estado' })).toBeTruthy();
+    expect(within(perfil).getByRole('link', { name: 'Responder formação' }).getAttribute('href')).toBe(
       '/boas-vindas?pergunta=2&voltar=conta',
     );
-    await userEvent.click(within(perfil).getByRole('link', { name: 'Alterar formação' }));
+    await userEvent.click(within(perfil).getByRole('link', { name: 'Responder formação' }));
     await pergunta('Qual é a sua formação?');
   });
 
-  it('apagar respostas pede confirmação, envia DELETE e mostra tudo pulado', async () => {
+  it('apagar respostas pede confirmação, envia DELETE e mostra tudo sem resposta', async () => {
     const { servidor } = await abrir('/conta', CHEIO);
     const perfil = await bloco('Seu perfil');
     await within(perfil).findByText('Bahia');
@@ -40,7 +42,7 @@ describe('Minha conta: perfil e dados de impacto', () => {
       ),
     ).toBeTruthy();
     await userEvent.click(within(perfil).getByRole('button', { name: 'Apagar' }));
-    await waitFor(() => expect(within(perfil).getAllByText('Você pulou')).toHaveLength(6));
+    await waitFor(() => expect(within(perfil).getAllByText('Sem resposta')).toHaveLength(6));
     expect(servidor.quantos(APAGAR_PERFIL)).toBe(1);
   });
 

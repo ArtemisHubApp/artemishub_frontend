@@ -74,12 +74,14 @@ export function SeuPerfil() {
         <>
           {[1, 2, 3, 4, 5, 6].map((numero) => {
             const rotulo = ROTULOS_DO_RESUMO[numero] ?? '';
+            const valor = rotuloDe(estado.perfil, numero);
+            // Sem resposta, o convite é responder: "Alterar" sugeriria que já há algo ali.
             return (
               <Dado
                 key={numero}
                 rotulo={rotulo}
-                valor={rotuloDe(estado.perfil, numero) ?? 'Você pulou'}
-                acao={<LinkDeAlterar numero={numero} rotulo={rotulo} />}
+                valor={valor ?? 'Sem resposta'}
+                acao={<LinkDeAlterar numero={numero} rotulo={rotulo} texto={valor ? 'Alterar' : 'Responder'} />}
               />
             );
           })}

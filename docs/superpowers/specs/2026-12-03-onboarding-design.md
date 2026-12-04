@@ -69,7 +69,7 @@ Cada pergunta mostra o número grande (decorativo), a pergunta como `h1` e a lin
 
 **Gravar:** "Continuar" grava a pergunta da tela (`PUT /v1/perfil` com o perfil inteiro de agora) e só então avança. Sem resposta, o botão vira "Pular esta pergunta" e avança sem gravar. No resumo, "Ir para Meus Alvos" grava `onboarding: "concluido"`.
 
-**Parar e retomar:** "Agora não" (passo 0) e "Terminar depois" (passos 1 a 7) levam ao Início. Como abrir o fluxo já grava `dispensado` (abaixo), fechar a aba ou voltar pelo navegador no meio dá no mesmo, e o fluxo nunca reabre sozinho. No Início, com `onboarding: "dispensado"` e alguma pergunta de 1 a 6 sem resposta, um cartão "Complete seu perfil · faltam N perguntas" leva a `/boas-vindas`, que abre na primeira pergunta sem resposta, já com as respostas dadas (com as 6 respondidas, abre no resumo).
+**Parar e retomar:** "Agora não" (passo 0) e "Terminar depois" (passos 1 a 7) levam ao Início. Como abrir o fluxo já grava `dispensado` (abaixo), fechar a aba ou voltar pelo navegador no meio dá no mesmo, e o fluxo nunca reabre sozinho. No Início, com `onboarding: "dispensado"` e alguma pergunta de 1 a 6 sem resposta, um cartão "Complete seu perfil · faltam N perguntas", com uma barra das respondidas (decorativa: o texto já diz quantas faltam), leva a `/boas-vindas`, que abre na primeira pergunta sem resposta, já com as respostas dadas (com as 6 respondidas, abre no resumo).
 
 **Quando abre sozinho:** ao entrar numa tela logada, se `GET /v1/perfil` diz `onboarding: null`, o app leva a `/boas-vindas` (contas antigas também) e, ao abrir, grava `onboarding: "dispensado"` ("já foi oferecido"); o fim do fluxo troca para `concluido`. Se essa gravação falhar, o `PerfilDaConta` lembra, só na memória, que já ofereceu nesta sessão, e não redireciona de novo (decisão minha, depois da revisão: sem um estado assim, quem fechasse a aba no meio seria levada de volta a cada visita). Falha ao ler o perfil **não bloqueia**: o app segue normal, sem redirecionar, e tenta de novo na próxima abertura. Um destino guardado do login (`voltarPara`) vence o onboarding: ela chega aonde pediu, e o fluxo aparece na próxima tela logada que ela abrir sem destino.
 
@@ -79,7 +79,7 @@ Cada pergunta mostra o número grande (decorativo), a pergunta como `h1` e a lin
 
 ## Minha conta e Início
 
-- **Minha conta, bloco "Seu perfil":** uma linha `Dado` por pergunta, com o texto da resposta ou "Você pulou", e "Alterar". Embaixo, "Apagar respostas" com confirmação (`DELETE /v1/perfil`: apaga as respostas e grava `onboarding: "concluido"`, para nem o fluxo nem o cartão do Início voltarem; ela ainda pode responder pelo "Alterar").
+- **Minha conta, bloco "Seu perfil":** uma linha `Dado` por pergunta, com o texto da resposta e "Alterar" ou, sem resposta, "Sem resposta" e "Responder". Embaixo, "Apagar respostas" com confirmação (`DELETE /v1/perfil`: apaga as respostas e grava `onboarding: "concluido"`, para nem o fluxo nem o cartão do Início voltarem; ela ainda pode responder pelo "Responder").
 - **Minha conta, bloco "Dados de impacto":** "Compartilhados, sem seu nome, em {data}" com o que ela marcou e "Apagar e retirar autorização" (com confirmação, `DELETE /v1/dados-de-impacto`), ou "Não compartilhados" e "Responder" (abre o passo 7 com `voltar=conta`).
 - **Início:** o cartão de retomar descrito acima. O alvo escolhido ainda não muda o Início; isso vem com as telas de cada alvo.
 

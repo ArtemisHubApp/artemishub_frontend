@@ -63,6 +63,10 @@ describe('Início: retomar o onboarding', () => {
     await abrirOnboarding('/alvos', { ...CHEIO, onboarding: 'dispensado', uf: null, alvo: null });
     const cartao = await screen.findByRole('link', { name: /Complete seu perfil/ });
     expect(cartao.textContent).toContain('faltam 2 perguntas');
+    // A barra repete o texto para quem vê; quem usa leitor de tela já ouviu "faltam 2".
+    const barra = cartao.querySelector<HTMLElement>('[data-progresso]');
+    expect(barra?.closest('[aria-hidden="true"]')).toBeTruthy();
+    expect(parseFloat(barra?.style.width ?? '')).toBeCloseTo((4 / 6) * 100, 2);
     await userEvent.click(cartao);
     expect(await screen.findByRole('heading', { level: 1, name: 'Em que estado você mora?' })).toBeTruthy();
   });

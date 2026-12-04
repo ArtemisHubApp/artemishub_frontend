@@ -69,14 +69,14 @@ describe('onboarding: correções da revisão final', () => {
     expect(guardado().situacao).toEqual(['estudo']);
   });
 
-  it('apagar respostas mostra tudo pulado mesmo se a releitura falhar', async () => {
+  it('apagar respostas mostra tudo sem resposta mesmo se a releitura falhar', async () => {
     const { servidor } = await abrir('/conta', CHEIO);
     const perfil = (await screen.findByRole('heading', { level: 2, name: 'Seu perfil' })).parentElement as HTMLElement;
     await within(perfil).findByText('Bahia');
     servidor.rotas['GET /v1/perfil'] = responder(503, { detail: 'x' });
     await clicar('Apagar respostas');
     await userEvent.click(within(perfil).getByRole('button', { name: 'Apagar' }));
-    await waitFor(() => expect(within(perfil).getAllByText('Você pulou')).toHaveLength(6));
+    await waitFor(() => expect(within(perfil).getAllByText('Sem resposta')).toHaveLength(6));
   });
 
   it('retirar os dados de impacto mostra "Não compartilhados" mesmo se a releitura falhar', async () => {
