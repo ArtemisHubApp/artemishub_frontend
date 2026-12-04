@@ -82,6 +82,10 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   mostrar de quem é; só o "Verificar de novo" abre o que o cookie diz.
 - Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. A pergunta à Artemis tem prazo próprio de
   75 s (o backend desiste dos agentes em 60 s) e a leitura do currículo, de 120 s (o backend desiste do leitor em 90 s).
+- Perfil (`aplicacao/perfil`): o `PerfilDaConta` guarda só o perfil, na memória (nunca os dados de impacto); a guarda
+  `ComOnboardingResolvido` redireciona a `/boas-vindas` uma vez por sessão e nunca segura a tela (carregando ou com falha,
+  segue). Os dados de impacto só existem na tela extra e no bloco de Minha conta (`useDadosDeImpacto`), e um teste varre os
+  pedidos para garantir que não vão a outra rota; o texto da autorização vem do backend, nunca do app.
 - Currículo (dado pessoal, R3): arquivo e texto só na memória (`aplicacao/curriculo`), nunca em storage, URL, log ou console;
   sair da tela ou trocar de conversa os descarta. O arquivo vai sem o nome original.
 - Conversa com `usa_curriculo` leva o currículo em toda pergunta, e a nova nasce ligada quando há um guardado. Nenhuma

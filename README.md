@@ -62,6 +62,12 @@ A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda
 
 O clipe do Oráculo envia um PDF, JPEG ou PNG (até 10 MB; PDF até 5 páginas) para o backend ler (até 120 s), mostra o texto para conferir e só então o guarda e liga à conversa atual. Em Minha conta, "Meu currículo" mostra, troca e apaga. Com o currículo ligado, um aviso junto do campo permite desligar; conversas novas nascem ligadas quando há um guardado. A Artemis analisa o currículo quando a pergunta é sobre ele; se a análise falhar, o chat oferece "Tentar de novo". Para ler de verdade, o backend precisa do serviço `leitor` (veja o README do backend); os testes usam respostas simuladas.
 
+### Onboarding (`/boas-vindas`)
+
+Na primeira entrada, o app leva a `/boas-vindas`: boas-vindas, 6 perguntas de um passo cada (situação, formação, área e cargo, experiência, estado e alvo), uma tela extra opcional e o resumo. Cada "Continuar" grava o perfil inteiro em `PUT /v1/perfil`; sem resposta, o botão vira "Pular esta pergunta". Abrir o fluxo já grava `onboarding: "dispensado"`, para ele nunca reabrir sozinho; "Ir para Meus Alvos" grava `concluido`. "Terminar depois" volta ao Início, que mostra "Complete seu perfil · faltam N perguntas" para retomar.
+
+A tela extra (faixa de idade, cor ou raça, gênero) grava em `PUT /v1/dados-de-impacto`, separada do perfil, só com a autorização marcada; o texto da autorização vem do backend. Em Minha conta, "Seu perfil" mostra e altera cada resposta (`/boas-vindas?pergunta=N&voltar=conta`) e apaga tudo (`DELETE /v1/perfil`); "Dados de impacto" mostra o que foi compartilhado e retira a autorização (`DELETE /v1/dados-de-impacto`). Decisão em [ADR-016](https://artemishubapp.github.io/artemishub_docs/adr/016-perfil-e-dados-de-impacto/); desenho em `docs/superpowers/specs/2026-12-03-onboarding-design.md`.
+
 ### Oráculo de Carreira
 
 A conversa é criada no primeiro envio. A pergunta (até 1.000 caracteres) espera até 75 s; se a conexão falhar, o app relê a conversa antes de oferecer novo envio, para não duplicar a pergunta. Antes de enviar e depois de ler, confere se o cookie ainda é da conta da tela (outra aba pode ter trocado). O texto digitado fica só na memória e volta se a sessão vencer e a mesma conta entrar de novo. Para testar as falhas com os agentes simulados, ponha `#lento` ou `#erro` na pergunta.

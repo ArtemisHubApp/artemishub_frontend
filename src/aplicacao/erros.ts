@@ -27,3 +27,6 @@ export class SaidaEmAndamento extends Error {}
 
 /** A troca de nome ficou sem resposta e a conferência também: pode ter sido salva ou não. */
 export class NomeNaoConfirmado extends Error {}
+
+/** O texto da autorização dos dados de impacto mudou: ela precisa ler de novo antes de compartilhar. */
+export class ConsentimentoDesatualizado extends Error {}

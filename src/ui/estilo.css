@@ -50,6 +50,32 @@
   --spacing-navegacao: 6rem;
 
   --breakpoint-lg: 64rem;
+
+  /* Movimento: saída suave; estado (cor, marcação), elemento (entrada de um passo) e a flecha. */
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --duracao-estado: 180ms;
+  --duracao-elemento: 400ms;
+  --duracao-flecha: 900ms;
+}
+
+/* Entrada de um passo do onboarding: sobe 24 px com opacidade, em grupo. */
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* O anel que se abre quando a flecha acerta o alvo. */
+@keyframes anel {
+  from {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
 }
 
 @layer base {
@@ -130,5 +156,19 @@
     @media (width >= 64rem) {
       bottom: 0;
     }
+  }
+}
+
+/*
+ * Botões do onboarding ao alcance do polegar, acima da área segura. Em tela baixa (celular deitado,
+ * fonte muito ampliada) o rodapé rola com a página, como o do chat.
+ */
+@utility rodape-do-onboarding {
+  padding-bottom: max(--spacing(4), env(safe-area-inset-bottom));
+
+  @media (height >= 32rem) and (width < 64rem) {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
   }
 }

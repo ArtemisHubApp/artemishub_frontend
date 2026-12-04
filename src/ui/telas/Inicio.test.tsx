@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { definirLargura } from '../../testes/largura';
 import { montar } from '../../testes/montar';
+import { abrir as abrirOnboarding } from '../../testes/onboarding';
+import { CHEIO } from '../../testes/perfil';
 import { conta, servidorFalso, USUARIA } from '../../testes/servidorFalso';
 
 async function abrirAs(hora: number, minuto = 0, nome = USUARIA.nome) {
@@ -16,6 +18,12 @@ async function abrirAs(hora: number, minuto = 0, nome = USUARIA.nome) {
 }
 
 describe('Início', () => {
+  it('saúda com a inicial maiúscula mesmo se ela cadastrou em minúsculas', async () => {
+    await abrirAs(20, 0, 'teste');
+    expect(screen.getByText('Boa noite, Teste')).toBeTruthy();
+    vi.useRealTimers();
+  });
+
   it.each([
     [4, 59, 'Boa noite'],
     [5, 0, 'Bom dia'],
@@ -30,7 +38,7 @@ describe('Início', () => {
 
   it('o nome é texto, nunca HTML', async () => {
     await abrirAs(9, 0, '<img src=x>');
-    expect(screen.getByText('Bom dia, <img src=x>')).toBeTruthy();
+    expect(screen.getByText('Bom dia, <img Src=x>')).toBeTruthy();
     expect(screen.getByRole('main').querySelector('img')).toBeNull();
   });
 
@@ -53,5 +61,30 @@ describe('Início', () => {
     expect(screen.getByRole('link', { name: aba }).getAttribute('aria-current')).toBe('page');
     expect(screen.getAllByRole('link', { name: /em breve/ }).map((link) => link.textContent)).toHaveLength(3);
     for (const nome of emBreve) expect(screen.getByRole('link', { name: nome })).toBeTruthy();
+  });
+});
+
+describe('Início: retomar o onboarding', () => {
+  it('dispensado com 4 respondidas mostra "faltam 2 perguntas" e leva às boas-vindas', async () => {
+    await abrirOnboarding('/alvos', { ...CHEIO, onboarding: 'dispensado', uf: null, alvo: null });
+    const cartao = await screen.findByRole('link', { name: /Complete seu perfil/ });
+    expect(cartao.textContent).toContain('faltam 2 perguntas');
+    // A barra repete o texto para quem vê; quem usa leitor de tela já ouviu "faltam 2".
+    const barra = cartao.querySelector<HTMLElement>('[data-progresso]');
+    expect(barra?.closest('[aria-hidden="true"]')).toBeTruthy();
+    expect(parseFloat(barra?.style.width ?? '')).toBeCloseTo((4 / 6) * 100, 2);
+    await userEvent.click(cartao);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Em que estado você mora?' })).toBeTruthy();
+  });
+
+  it.each([
+    ['concluído', { ...CHEIO, onboarding: 'concluido' as const, uf: null }],
+    ['com as 6 respondidas', { ...CHEIO, onboarding: 'dispensado' as const }],
+  ])('%s, não aparece', async (_, perfil) => {
+    const { tela } = await abrirOnboarding('/alvos', perfil);
+    await screen.findByRole('heading', { level: 1, name: 'Qual é o seu próximo alvo hoje?' });
+    await new Promise((pronto) => setTimeout(pronto, 50));
+    expect(screen.queryByRole('link', { name: /Complete seu perfil/ })).toBeNull();
+    expect(await violacoesDeAcessibilidade(tela.container)).toEqual([]);
   });
 });
