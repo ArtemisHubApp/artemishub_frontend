@@ -98,7 +98,7 @@ describe('Estrutura', () => {
     expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Meus Alvos' }));
     await usuaria.tab();
     await usuaria.tab();
-    const rede = screen.getByRole('link', { name: 'Rede Artemis, em breve' });
+    const rede = screen.getByRole('link', { name: 'Rede Artemis' });
     expect(document.activeElement).toBe(rede);
     await usuaria.keyboard('{Enter}');
     expect(rede.getAttribute('aria-current')).toBe('page');
