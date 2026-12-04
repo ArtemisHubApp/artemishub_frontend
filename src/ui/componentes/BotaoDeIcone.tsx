@@ -3,11 +3,17 @@ import { Icone, type NomeDoIcone } from './Icone';
 
 const VARIANTES = {
   discreto: 'rounded-campo text-marca hover:bg-fundo',
+  /** Redondo, com borda: as setas de um carrossel. */
+  contorno: 'rounded-pilula border border-borda-acao bg-superficie text-marca hover:bg-superficie-suave',
   /** A ação principal ao lado de um campo: envia o formulário. */
-  enviar: 'rounded-pilula bg-acao text-texto-sobre-acao enabled:hover:bg-marca disabled:cursor-not-allowed disabled:opacity-60',
+  enviar:
+    'rounded-pilula bg-acao text-texto-sobre-acao enabled:hover:bg-marca disabled:cursor-not-allowed disabled:opacity-60',
 } as const;
 
-type PropsDoBotaoDeIcone = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'aria-label' | 'className' | 'children'> & {
+type PropsDoBotaoDeIcone = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'type' | 'aria-label' | 'className' | 'children'
+> & {
   /** Nome acessível: o ícone é decorativo. */
   rotulo: string;
   icone: NomeDoIcone;
@@ -20,7 +26,15 @@ type PropsDoBotaoDeIcone = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' 
 };
 
 /** Botão de ícone, de 44 px. */
-export function BotaoDeIcone({ rotulo, icone, variante = 'discreto', carregando, disabled, texto, ...resto }: PropsDoBotaoDeIcone) {
+export function BotaoDeIcone({
+  rotulo,
+  icone,
+  variante = 'discreto',
+  carregando,
+  disabled,
+  texto,
+  ...resto
+}: PropsDoBotaoDeIcone) {
   return (
     <button
       {...resto}
@@ -31,7 +45,10 @@ export function BotaoDeIcone({ rotulo, icone, variante = 'discreto', carregando,
       className={`flex shrink-0 items-center justify-center gap-2 ${texto ? 'h-11 min-w-11' : 'size-11'} ${VARIANTES[variante]}`}
     >
       {carregando ? (
-        <span aria-hidden="true" className="size-4 rounded-pilula border-2 border-current border-t-transparent motion-safe:animate-spin" />
+        <span
+          aria-hidden="true"
+          className="size-4 rounded-pilula border-2 border-current border-t-transparent motion-safe:animate-spin"
+        />
       ) : (
         <Icone nome={icone} />
       )}
