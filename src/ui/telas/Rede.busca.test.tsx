@@ -81,11 +81,11 @@ describe('Rede Artemis: busca e criar no celular', () => {
     expect(document.activeElement).toBe(publicar);
   });
 
-  it('no computador, o botão tem texto e o formulário fica na página', async () => {
+  it('no computador, o botão tem texto e o formulário abre num modal', async () => {
     definirLargura(1440);
     await abrir();
     await userEvent.click(screen.getByRole('button', { name: 'Criar publicação' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Nova publicação' })).toBeTruthy();
     expect(screen.getByRole('form', { name: 'Nova publicação' })).toBeTruthy();
   });
 });

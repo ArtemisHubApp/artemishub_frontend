@@ -1,9 +1,20 @@
 import { useState, type FormEvent } from 'react';
+import { ErroApi } from '../../aplicacao/erros';
 import { useComentarios } from '../../aplicacao/rede/useComentarios';
 import { quando, TAMANHO_DO_COMENTARIO } from '../../dominio/rede';
 import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
+import { Campo } from '../componentes/Campo';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
+
+const TEXTO_DE_FALHA = 'Não deu para salvar. Tente de novo.';
+
+/** 422 é o texto (vazio, só espaços invisíveis ou longo demais) ou a publicação já cheia de comentários. */
+function textoDaFalha(erro: unknown): string {
+  if (!(erro instanceof ErroApi) || erro.status !== 422) return TEXTO_DE_FALHA;
+  if (erro.tipos.includes('limite_de_comentarios')) return 'Esta publicação chegou ao limite de comentários.';
+  return 'O comentário não foi aceito. Confira se ele não ficou vazio ou longo demais.';
+}
 
 interface Props {
   publicacaoId: string;
@@ -17,20 +28,19 @@ export function Comentarios({ publicacaoId, apelidoDaAutora, aoMudarTotal, aoSum
   const { estado, comentar, excluir, tentarDeNovo } = useComentarios(publicacaoId, { aoMudarTotal, aoSumir });
   const [rascunho, setRascunho] = useState('');
   const [enviando, setEnviando] = useState(false);
-  const [falhou, setFalhou] = useState(false);
-  const campo = `comentario-${publicacaoId}`;
+  const [falha, setFalha] = useState<string | null>(null);
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault();
     const texto = rascunho.trim();
     if (!texto || enviando) return;
     setEnviando(true);
-    setFalhou(false);
+    setFalha(null);
     try {
       await comentar(texto);
       setRascunho('');
-    } catch {
-      setFalhou(true);
+    } catch (erro) {
+      setFalha(textoDaFalha(erro));
     } finally {
       setEnviando(false);
     }
@@ -54,7 +64,7 @@ export function Comentarios({ publicacaoId, apelidoDaAutora, aoMudarTotal, aoSum
                 {c.meu && (
                   <button
                     type="button"
-                    onClick={() => void excluir(c.id).catch(() => setFalhou(true))}
+                    onClick={() => void excluir(c.id).catch(() => setFalha(TEXTO_DE_FALHA))}
                     aria-label="Excluir meu comentário"
                     className="ml-auto min-h-9 px-2 text-sm font-bold text-acao"
                   >
@@ -68,23 +78,21 @@ export function Comentarios({ publicacaoId, apelidoDaAutora, aoMudarTotal, aoSum
         </ol>
       )}
       <form onSubmit={enviar} className="flex flex-wrap gap-2.5">
-        <label htmlFor={campo} className="sr-only">
-          Escreva um comentário
-        </label>
-        <input
-          id={campo}
-          type="text"
-          value={rascunho}
-          maxLength={TAMANHO_DO_COMENTARIO}
-          placeholder="Escreva um comentário"
-          onChange={(evento) => setRascunho(evento.target.value)}
-          className="min-h-12 min-w-0 flex-[1_1_15rem] rounded-pilula border border-borda-campo bg-superficie px-4 text-base text-texto"
-        />
+        <div className="min-w-0 flex-[1_1_15rem]">
+          <Campo
+            ocultarRotulo
+            rotulo="Escreva um comentário"
+            placeholder="Escreva um comentário"
+            value={rascunho}
+            maxLength={TAMANHO_DO_COMENTARIO}
+            onChange={(evento) => setRascunho(evento.target.value)}
+          />
+        </div>
         <Botao type="submit" variante="contorno" carregando={enviando}>
           Comentar
         </Botao>
       </form>
-      {falhou && <Aviso variante="erro">Não deu para salvar. Tente de novo.</Aviso>}
+      {falha && <Aviso variante="erro">{falha}</Aviso>}
     </section>
   );
 }

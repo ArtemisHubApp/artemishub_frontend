@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { ImagemRecusada } from '../../aplicacao/erros';
+import { ErroApi, ImagemRecusada } from '../../aplicacao/erros';
 import type { NovaPublicacao as Nova } from '../../aplicacao/rede/PortaRede';
 import {
   oQueFalta,
@@ -10,16 +10,18 @@ import {
   TEXTO_DO_PROBLEMA,
   type Tema,
 } from '../../dominio/rede';
+import { AreaDeTexto } from '../componentes/AreaDeTexto';
 import { Botao } from '../componentes/Botao';
+import { Campo } from '../componentes/Campo';
 import { Icone } from '../componentes/Icone';
 
 interface Props {
   apelido: string;
   area: string | null;
+  /** O tema do filtro aberto na Rede, para ela não precisar escolher de novo; sem filtro de tema, nenhum. */
+  temaInicial?: Tema | null;
   aoPublicar: (nova: Nova) => Promise<void>;
   aoCancelar: () => void;
-  /** No celular: folha que cobre a tela, com Publicar preso embaixo; Esc cancela. */
-  emFolha?: boolean;
 }
 
 const FOCAVEIS =
@@ -39,12 +41,21 @@ function prenderFoco(evento: KeyboardEvent<HTMLElement>) {
   destino.focus();
 }
 
-const CAMPO = 'w-full rounded-campo border border-borda-campo bg-fundo px-4 text-base text-texto';
+/** A imagem recusada diz o motivo; um 422 sem imagem é o texto (vazio, só espaços invisíveis ou longo demais). */
+function textoDaFalha(erro: unknown): string {
+  if (erro instanceof ImagemRecusada) return TEXTO_DO_PROBLEMA[erro.motivo];
+  if (erro instanceof ErroApi && erro.status === 422) return 'O texto não foi aceito. Confira se ele não ficou vazio ou longo demais.';
+  return 'Não deu para publicar. Tente de novo.';
+}
 
-/** Texto, tema (obrigatório) e uma imagem opcional; publicar espera a resposta. */
-export function NovaPublicacao({ apelido, area, aoPublicar, aoCancelar, emFolha = false }: Props) {
+/**
+ * Texto, tema (obrigatório) e uma imagem opcional; publicar espera a resposta. É sempre um diálogo: no celular,
+ * uma folha que cobre a tela; no computador, um modal no centro com o feed ao fundo.
+ */
+export function NovaPublicacao({ apelido, area, temaInicial = null, aoPublicar, aoCancelar }: Props) {
+  const [descartando, setDescartando] = useState(false);
   const [texto, setTexto] = useState('');
-  const [tema, setTema] = useState<Tema | null>(null);
+  const [tema, setTema] = useState<Tema | null>(temaInicial);
   const [imagem, setImagem] = useState<File | null>(null);
   const [previa, setPrevia] = useState<string | null>(null);
   const [descricao, setDescricao] = useState('');
@@ -54,15 +65,14 @@ export function NovaPublicacao({ apelido, area, aoPublicar, aoCancelar, emFolha 
   const seletor = useRef<HTMLInputElement>(null);
 
   useEffect(() => campoDeTexto.current?.focus(), []);
-  // Com a folha aberta, a página de trás não rola.
+  // Com o diálogo aberto, a página de trás não rola.
   useEffect(() => {
-    if (!emFolha) return;
     const antes = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = antes;
     };
-  }, [emFolha]);
+  }, []);
   // A prévia é um endereço local: solto ao trocar de imagem e ao fechar.
   useEffect(() => {
     if (!previa) return;
@@ -88,6 +98,13 @@ export function NovaPublicacao({ apelido, area, aoPublicar, aoCancelar, emFolha 
     setDescricao('');
   }
 
+  /** Esc e clique no fundo: com texto ou imagem, pergunta antes de jogar fora; o "Cancelar" é decisão dela. */
+  function pedirParaFechar() {
+    if (publicando) return;
+    if (texto.trim() || imagem) setDescartando(true);
+    else aoCancelar();
+  }
+
   async function publicar(evento: FormEvent) {
     evento.preventDefault();
     const falta = oQueFalta(texto, tema);
@@ -100,9 +117,7 @@ export function NovaPublicacao({ apelido, area, aoPublicar, aoCancelar, emFolha 
     try {
       await aoPublicar({ texto: texto.trim(), tema, imagem, descricao });
     } catch (erro) {
-      setAviso(
-        erro instanceof ImagemRecusada ? TEXTO_DO_PROBLEMA[erro.motivo] : 'Não deu para publicar. Tente de novo.',
-      );
+      setAviso(textoDaFalha(erro));
       setPublicando(false);
     }
   }
@@ -112,38 +127,24 @@ export function NovaPublicacao({ apelido, area, aoPublicar, aoCancelar, emFolha 
       onSubmit={publicar}
       aria-labelledby="titulo-nova-publicacao"
       noValidate
-      className={
-        emFolha
-          ? 'fixed inset-x-0 top-8 bottom-0 z-30 flex flex-col rounded-t-cartao bg-superficie shadow-flutuante'
-          : 'flex flex-col gap-4.5 rounded-cartao bg-superficie p-5 shadow-cartao sm:p-7'
-      }
+      className="fixed inset-x-0 top-8 bottom-0 z-30 flex flex-col rounded-t-cartao bg-superficie shadow-flutuante lg:inset-x-auto lg:top-1/2 lg:bottom-auto lg:left-1/2 lg:max-h-[90vh] lg:w-[40rem] lg:max-w-[calc(100%-2rem)] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-cartao"
     >
-      {emFolha && <span aria-hidden="true" className="mx-auto mt-2.5 h-1 w-10 rounded-pilula bg-borda-acao" />}
+      <span aria-hidden="true" className="mx-auto mt-2.5 h-1 w-10 rounded-pilula bg-borda-acao lg:hidden" />
       <h2
         id="titulo-nova-publicacao"
-        className={`font-titulo text-2xl text-marca ${emFolha ? 'border-b border-borda px-5 pt-2 pb-3' : ''}`}
+        className="border-b border-borda px-5 pt-2 pb-3 font-titulo text-2xl text-marca lg:px-7 lg:pt-5"
       >
         Nova publicação
       </h2>
-      <div className={emFolha ? 'flex flex-1 flex-col gap-4.5 overflow-y-auto px-5 py-4' : 'contents'}>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="texto-da-publicacao" className="font-bold text-marca">
-            O que você quer compartilhar?
-          </label>
-          <textarea
-            id="texto-da-publicacao"
-            ref={campoDeTexto}
-            value={texto}
-            maxLength={TAMANHO_DA_PUBLICACAO}
-            rows={5}
-            aria-describedby="conta-texto"
-            onChange={(evento) => setTexto(evento.target.value)}
-            className={`${CAMPO} py-3 leading-relaxed`}
-          />
-          <span id="conta-texto" className="self-end text-sm text-texto-suave">
-            {texto.length} de {TAMANHO_DA_PUBLICACAO} caracteres
-          </span>
-        </div>
+      <div className="flex flex-1 flex-col gap-4.5 overflow-y-auto px-5 py-4 lg:px-7">
+        <AreaDeTexto
+          ref={campoDeTexto}
+          rotulo="O que você quer compartilhar?"
+          value={texto}
+          maxLength={TAMANHO_DA_PUBLICACAO}
+          contador={`${texto.length} de ${TAMANHO_DA_PUBLICACAO} caracteres`}
+          onChange={(evento) => setTexto(evento.target.value)}
+        />
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 font-bold text-marca">
             Tema <span className="font-normal text-texto-suave">(obrigatório, é por ele que as outras filtram)</span>
@@ -198,16 +199,12 @@ export function NovaPublicacao({ apelido, area, aoPublicar, aoCancelar, emFolha 
                 Remover imagem
               </button>
             </div>
-            <label htmlFor="descricao-da-imagem" className="font-bold text-marca">
-              Descreva a imagem <span className="font-normal text-texto-suave">(para quem usa leitor de tela)</span>
-            </label>
-            <input
-              id="descricao-da-imagem"
-              type="text"
+            <Campo
+              rotulo="Descreva a imagem"
+              dica="Opcional, para quem usa leitor de tela."
               value={descricao}
               maxLength={TAMANHO_DA_DESCRICAO}
               onChange={(evento) => setDescricao(evento.target.value)}
-              className={`${CAMPO} min-h-11`}
             />
           </div>
         )}
@@ -220,42 +217,41 @@ export function NovaPublicacao({ apelido, area, aoPublicar, aoCancelar, emFolha 
           {aviso}
         </p>
       </div>
-      <div
-        className={
-          emFolha
-            ? 'grid grid-cols-[2fr_3fr] gap-3 border-t border-borda px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] *:w-full'
-            : 'flex flex-wrap items-center gap-3'
-        }
-      >
-        {emFolha && (
-          <Botao variante="contorno" disabled={publicando} onClick={aoCancelar}>
-            Cancelar
+      {descartando && (
+        <div
+          role="alertdialog"
+          aria-label="Descartar publicação"
+          className="mx-5 mb-3 flex flex-wrap items-center gap-3 rounded-campo bg-superficie-suave px-4 py-3 lg:mx-7"
+        >
+          <p className="flex-[1_1_12rem] font-bold text-marca">Descartar esta publicação? O que você escreveu se perde.</p>
+          <Botao onClick={aoCancelar}>Descartar</Botao>
+          <Botao variante="contorno" onClick={() => setDescartando(false)}>
+            Continuar escrevendo
           </Botao>
-        )}
+        </div>
+      )}
+      <div className="grid grid-cols-[2fr_3fr] gap-3 border-t border-borda px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] *:w-full lg:flex lg:justify-end lg:px-7 lg:pb-5 lg:*:w-auto">
+        <Botao variante="contorno" disabled={publicando} onClick={aoCancelar}>
+          Cancelar
+        </Botao>
         <Botao type="submit" carregando={publicando}>
           Publicar
         </Botao>
-        {!emFolha && (
-          <Botao variante="contorno" disabled={publicando} onClick={aoCancelar}>
-            Cancelar
-          </Botao>
-        )}
       </div>
     </form>
   );
 
-  if (!emFolha) return formulario;
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="titulo-nova-publicacao"
       onKeyDown={(evento) => {
-        if (evento.key === 'Escape' && !publicando) aoCancelar();
+        if (evento.key === 'Escape') pedirParaFechar();
         if (evento.key === 'Tab') prenderFoco(evento);
       }}
     >
-      <div aria-hidden="true" className="fixed inset-0 z-30 bg-texto/45" />
+      <div aria-hidden="true" onClick={pedirParaFechar} className="fixed inset-0 z-30 bg-texto/45" />
       {formulario}
     </div>
   );

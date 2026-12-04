@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { montar } from '../../testes/montar';
 import { CHEIO, naApi } from '../../testes/perfil';
-import { DA_BIA, PUBLICAR, pagina, publicacaoNaApi, ROTAS_DA_REDE } from '../../testes/rede';
+import { DA_ANA, DA_BIA, PUBLICAR, pagina, publicacaoNaApi, ROTAS_DA_REDE } from '../../testes/rede';
 import { conta, responder, servidorFalso } from '../../testes/servidorFalso';
 
 const NOVA = publicacaoNaApi({
@@ -22,14 +22,14 @@ beforeEach(() => {
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:previa'), revokeObjectURL: vi.fn() }));
 });
 
-async function abrirCriacao(rotas = {}, perfil = naApi(CHEIO)) {
+async function abrirCriacao(rotas = {}, perfil = naApi(CHEIO), caminho = '/rede') {
   const servidor = servidorFalso({
     'GET /v1/conta': conta(),
     'GET /v1/perfil': responder(200, perfil),
     ...ROTAS_DA_REDE,
     ...rotas,
   });
-  const tela = montar('/rede');
+  const tela = montar(caminho);
   await screen.findByRole('article', { name: 'Ana' });
   await userEvent.click(screen.getByRole('button', { name: 'Criar publicação' }));
   const formulario = screen.getByRole('form', { name: 'Nova publicação' });
@@ -46,6 +46,41 @@ describe('Rede Artemis: nova publicação', () => {
     await abrirCriacao();
     expect(document.activeElement).toBe(campoDeTexto());
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('form', { name: 'Nova publicação' })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Criar publicação' }));
+  });
+
+  it('abre com o tema do filtro já marcado', async () => {
+    await abrirCriacao(
+      { 'GET /v1/rede/publicacoes?tema=carreira': responder(200, pagina([DA_ANA])) },
+      naApi(CHEIO),
+      '/rede?tema=carreira',
+    );
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Carreira' }).checked).toBe(true);
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Trocas' }).checked).toBe(false);
+  });
+
+  it('sem filtro de tema, nenhum tema vem marcado', async () => {
+    await abrirCriacao();
+    expect(screen.getAllByRole<HTMLInputElement>('radio').some((r) => r.checked)).toBe(false);
+  });
+
+  it('Esc e o fundo fecham na hora se nada foi escrito; com texto, perguntam antes de descartar', async () => {
+    await abrirCriacao();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('form', { name: 'Nova publicação' })).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Criar publicação' }));
+    await userEvent.type(campoDeTexto(), 'Rascunho');
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('alertdialog', { name: 'Descartar publicação' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar escrevendo' }));
+    expect(campoDeTexto().value).toBe('Rascunho');
+
+    const fundo = document.querySelector<HTMLElement>('[aria-hidden="true"].fixed');
+    if (!fundo) throw new Error('fundo do modal não encontrado');
+    await userEvent.click(fundo);
+    await userEvent.click(screen.getByRole('button', { name: 'Descartar' }));
     expect(screen.queryByRole('form', { name: 'Nova publicação' })).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Criar publicação' }));
   });
@@ -132,6 +167,16 @@ describe('Rede Artemis: nova publicação', () => {
     expect(await screen.findByText('Use PNG, JPG ou WebP.')).toBeTruthy();
     expect(campoDeTexto().value).toBe('Meu primeiro dashboard');
     expect(screen.getByText('dashboard.png')).toBeTruthy();
+  });
+
+  it('texto recusado pelo backend (422 sem imagem): avisa do texto, não pede só para tentar de novo', async () => {
+    const detalhe = { loc: ['body', 'texto'], msg: 'texto: vazio', type: 'value_error' };
+    await abrirCriacao({ [PUBLICAR]: responder(422, { detail: [detalhe] }) });
+    await userEvent.type(campoDeTexto(), 'Meu primeiro dashboard');
+    await userEvent.click(screen.getByRole('radio', { name: 'Carreira' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Publicar' }));
+    expect(await screen.findByText(/O texto não foi aceito/)).toBeTruthy();
+    expect(campoDeTexto().value).toBe('Meu primeiro dashboard');
   });
 
   it('axe sem violações com o formulário aberto', async () => {

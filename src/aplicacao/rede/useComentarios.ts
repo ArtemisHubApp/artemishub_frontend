@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Comentario } from '../../dominio/rede';
 import { deOutraSessao } from '../oraculo/naContaDaTela';
 import { usePortaRede } from './RedeProvider';
@@ -23,6 +23,14 @@ export function useComentarios(id: string, { aoMudarTotal, aoSumir }: Avisos) {
     carga: 'carregando',
   });
   const [tentativa, setTentativa] = useState(0);
+  // O total sobe para a publicação depois que a lista muda, nunca de dentro do atualizador do estado.
+  const totalMudou = useRef(false);
+
+  useEffect(() => {
+    if (!totalMudou.current || estado.carga !== 'pronta') return;
+    totalMudou.current = false;
+    aoMudarTotal(estado.comentarios.length);
+  }, [estado, aoMudarTotal]);
 
   useEffect(() => {
     let valendo = true;
@@ -52,16 +60,15 @@ export function useComentarios(id: string, { aoMudarTotal, aoSumir }: Avisos) {
         const novo = await porta.comentar(id, texto);
         setEstado((atual) => {
           if (atual.carga !== 'pronta') return atual;
-          const comentarios = [...atual.comentarios, novo];
-          aoMudarTotal(comentarios.length);
-          return { carga: 'pronta', comentarios };
+          totalMudou.current = true;
+          return { carga: 'pronta', comentarios: [...atual.comentarios, novo] };
         });
       } catch (erro) {
         if (naoExisteMais(erro)) aoSumir();
         throw erro;
       }
     },
-    [aoMudarTotal, aoSumir, id, porta],
+    [aoSumir, id, porta],
   );
 
   const excluir = useCallback(
@@ -73,12 +80,11 @@ export function useComentarios(id: string, { aoMudarTotal, aoSumir }: Avisos) {
       }
       setEstado((atual) => {
         if (atual.carga !== 'pronta') return atual;
-        const comentarios = atual.comentarios.filter((c) => c.id !== comentarioId);
-        aoMudarTotal(comentarios.length);
-        return { carga: 'pronta', comentarios };
+        totalMudou.current = true;
+        return { carga: 'pronta', comentarios: atual.comentarios.filter((c) => c.id !== comentarioId) };
       });
     },
-    [aoMudarTotal, porta],
+    [porta],
   );
 
   const tentarDeNovo = useCallback(() => setTentativa((n) => n + 1), []);

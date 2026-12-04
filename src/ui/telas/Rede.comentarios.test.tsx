@@ -90,6 +90,26 @@ describe('Rede Artemis: comentários', () => {
     expect(botaoDeComentarios(artigo).getAttribute('aria-label')).toBe('1 comentários na publicação de Ana');
   });
 
+  it('comentário recusado (422): diz que o texto não foi aceito e mantém o rascunho', async () => {
+    const { artigo } = await abrir({ [COMENTAR]: responder(422, { detail: [{ loc: ['body', 'texto'], msg: 'x', type: 'value_error' }] }) });
+    await userEvent.click(botaoDeComentarios(artigo));
+    await screen.findByText(TEXTO_DA_BIA);
+    await userEvent.type(campo(), 'Que bom!');
+    await userEvent.click(screen.getByRole('button', { name: 'Comentar' }));
+    expect(await screen.findByText(/O comentário não foi aceito/)).toBeTruthy();
+    expect(campo().value).toBe('Que bom!');
+  });
+
+  it('publicação cheia (422 de limite): diz que chegou ao limite', async () => {
+    const detalhe = { loc: ['body', 'texto'], msg: 'x', type: 'limite_de_comentarios' };
+    const { artigo } = await abrir({ [COMENTAR]: responder(422, { detail: [detalhe] }) });
+    await userEvent.click(botaoDeComentarios(artigo));
+    await screen.findByText(TEXTO_DA_BIA);
+    await userEvent.type(campo(), 'Que bom!');
+    await userEvent.click(screen.getByRole('button', { name: 'Comentar' }));
+    expect(await screen.findByText('Esta publicação chegou ao limite de comentários.')).toBeTruthy();
+  });
+
   it('publicação excluída por quem publicou (404 ao comentar): avisa e some do feed', async () => {
     const { artigo } = await abrir({ [COMENTAR]: responder(404, { detail: 'Publicação não encontrada' }) });
     await userEvent.click(botaoDeComentarios(artigo));

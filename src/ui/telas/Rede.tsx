@@ -8,6 +8,7 @@ import { AREAS } from '../../dominio/perfil';
 import { filtroDaUrl, rotuloDoTema, urlDoFiltro, type Filtro } from '../../dominio/rede';
 import { Botao } from '../componentes/Botao';
 import { Icone } from '../componentes/Icone';
+import { Toast } from '../componentes/Toast';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
@@ -87,13 +88,14 @@ export function Rede() {
 
   async function publicar(nova: Nova) {
     await feed.publicar(nova);
+    devolverFoco.current = true;
     setCriando(false);
     setAviso('Publicação feita.');
     // Vai para o tema dela, sem busca, para a publicação aparecer no topo.
     navegar(urlDoFiltro({ tipo: 'tema', tema: nova.tema }));
   }
 
-  const avisoDoFeed = feed.erroAoSalvar ? 'Não deu para salvar. Tente de novo.' : aviso;
+  const fecharAviso = useCallback(() => setAviso(''), []);
   const estado = feed.estado;
   // Em Salvas, a que ela tirou das salvas sai da lista na hora (e volta se a chamada falhar).
   const visiveis =
@@ -132,14 +134,15 @@ export function Rede() {
           <NovaPublicacao
             apelido={usuaria.nome}
             area={area}
+            temaInicial={filtro.tipo === 'tema' ? filtro.tema : null}
             aoPublicar={publicar}
             aoCancelar={fecharCriacao}
-            emFolha={!telaLarga}
           />
         )}
-        <p role="status" className="font-bold text-marca empty:sr-only">
-          {avisoDoFeed}
+        <p role="status" className="font-bold text-acao empty:sr-only">
+          {feed.erroAoSalvar ? 'Não deu para salvar. Tente de novo.' : ''}
         </p>
+        <Toast mensagem={aviso} aoFechar={fecharAviso} />
         {estado.carga === 'carregando' && <Esqueleto />}
         {estado.carga === 'falha' && (
           <FalhaDeConexao mensagem="Não deu para carregar a Rede." aoTentar={feed.tentarDeNovo} />
