@@ -5,7 +5,7 @@ import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { abrir } from '../../testes/onboarding';
 import { CHEIO, PERFIL_RESOLVIDO, SALVAR_PERFIL } from '../../testes/perfil';
 import { etapaNaApi, gravarEtapa, plano, VER_PLANO } from '../../testes/plano';
-import { adiado, responder, semSessao } from '../../testes/servidorFalso';
+import { adiado, responder, semSessao, USUARIA } from '../../testes/servidorFalso';
 
 const AVISO = 'Não deu para salvar. Tente de novo.';
 const COM_ALVO = { ...CHEIO, onboarding: 'concluido' as const, alvo: 'valor' as const };
@@ -179,5 +179,26 @@ describe('Início com alvo', () => {
     await abrir('/alvos', PERFIL_RESOLVIDO);
     await h1('Qual é o seu próximo alvo hoje?');
     expect(screen.queryByRole('list', { name: 'Etapas do roadmap' })).toBeNull();
+  });
+
+  it('conta trocada em outra aba: "Concluí" não grava na conta errada', async () => {
+    let doCookie = USUARIA;
+    const { servidor } = await abrir('/alvos', COM_ALVO, { 'GET /v1/conta': () => ({ status: 200, corpo: doCookie }) });
+    await h1('Receber um salário justo');
+    doCookie = { ...USUARIA, id: '22222222-2222-4222-8222-222222222222', nome: 'Outra' };
+    await concluir('Ver sua faixa salarial');
+    await new Promise((pronto) => setTimeout(pronto, 50));
+    expect(servidor.pedidos.some((p) => p.rota.startsWith('PUT /v1/plano'))).toBe(false);
+  });
+
+  it('o foco vai ao título ao trocar de alvo e ao escolher um', async () => {
+    await abrir('/alvos', COM_ALVO);
+    await h1('Receber um salário justo');
+    await userEvent.click(screen.getByRole('button', { name: 'Trocar alvo' }));
+    const escolha = await h1('Qual é o seu próximo alvo hoje?');
+    await waitFor(() => expect(document.activeElement).toBe(escolha));
+    await userEvent.click(screen.getByRole('button', { name: /Encontrar uma oportunidade/ }));
+    const novo = await h1('Encontrar uma oportunidade');
+    await waitFor(() => expect(document.activeElement).toBe(novo));
   });
 });

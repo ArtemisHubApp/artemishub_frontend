@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Alvo } from '../../dominio/perfil';
 import type { CodigoDeEtapa, EstadoDaEtapa, EtapaGuardada } from '../../dominio/plano';
 import { deOutraSessao } from '../oraculo/naContaDaTela';
+import { useSessao } from '../sessao/Sessao';
 import { usePortaPlano } from './PlanoProvider';
 
 export type EstadoDoPlano = { carga: 'carregando' } | { carga: 'falha' } | { carga: 'pronta'; etapas: EtapaGuardada[] };
@@ -29,6 +30,8 @@ function com(etapas: EtapaGuardada[], nova: EtapaGuardada): EtapaGuardada[] {
  */
 export function PlanoDaConta({ children }: { children: ReactNode }) {
   const porta = usePortaPlano();
+  const { usuaria, conferirConta } = useSessao();
+  const conta = usuaria?.id ?? '';
   const [estado, setEstado] = useState<EstadoDoPlano>({ carga: 'carregando' });
   const [erroAoSalvar, setErroAoSalvar] = useState(false);
   const leitura = useRef(0);
@@ -68,24 +71,27 @@ export function PlanoDaConta({ children }: { children: ReactNode }) {
       setEstado((atual) =>
         atual.carga === 'pronta' ? { ...atual, etapas: com(atual.etapas, { alvo, etapa, estado: novo }) } : atual,
       );
-      porta.mudar(alvo, etapa, novo).then(
-        () => {
-          confirmados.current.set(chave, novo);
-        },
-        (erro: unknown) => {
-          // Só o último pedido da etapa decide, e só ela volta; as outras etapas ficam como estão.
-          if (ultimos.current.get(chave) !== meu || deOutraSessao(erro)) return;
-          const anterior = confirmados.current.get(chave) ?? 'nao_iniciada';
-          setEstado((atual) =>
-            atual.carga === 'pronta'
-              ? { ...atual, etapas: com(atual.etapas, { alvo, etapa, estado: anterior }) }
-              : atual,
-          );
-          setErroAoSalvar(true);
-        },
-      );
+      // Com o cookie de outra conta (outra aba), nada é gravado: `ContaTrocada` cai em `deOutraSessao`.
+      conferirConta(conta)
+        .then(() => porta.mudar(alvo, etapa, novo))
+        .then(
+          () => {
+            confirmados.current.set(chave, novo);
+          },
+          (erro: unknown) => {
+            // Só o último pedido da etapa decide, e só ela volta; as outras etapas ficam como estão.
+            if (ultimos.current.get(chave) !== meu || deOutraSessao(erro)) return;
+            const anterior = confirmados.current.get(chave) ?? 'nao_iniciada';
+            setEstado((atual) =>
+              atual.carga === 'pronta'
+                ? { ...atual, etapas: com(atual.etapas, { alvo, etapa, estado: anterior }) }
+                : atual,
+            );
+            setErroAoSalvar(true);
+          },
+        );
     },
-    [porta],
+    [porta, conta, conferirConta],
   );
 
   const valor = useMemo(() => ({ estado, mudar, erroAoSalvar, recarregar }), [estado, mudar, erroAoSalvar, recarregar]);

@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { ALVOS } from '../../dominio/perfil';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { definirLargura } from '../../testes/largura';
 import { montar } from '../../testes/montar';
@@ -45,12 +46,11 @@ describe('Início', () => {
   it('sem alvo: a saudação, o título, os três alvos e só o convite a recomeçar (perfil vazio): sem data', async () => {
     const { container } = await abrirAs(14);
     await screen.findByRole('link', { name: /Quer recomeçar o seu perfil\?/ });
-    const texto = screen.getByRole('main').textContent ?? '';
-    expect(texto.startsWith(`Boa tarde, ${USUARIA.nome}Qual é o seu próximo alvo hoje?`)).toBe(true);
-    for (const alvo of ['Encontrar uma oportunidade', 'Receber um salário justo', 'Planejar meu próximo passo']) {
-      expect(screen.getByRole('button', { name: new RegExp(alvo) })).toBeTruthy();
-    }
-    expect(texto.endsWith('Responda de novo e a Artemis volta a recomendar com o seu momento em mente.')).toBe(true);
+    const cartoes = ALVOS.map((alvo) => `${alvo.numeral}${alvo.rotulo}${alvo.descricao}`).join('');
+    expect(screen.getByRole('main').textContent).toBe(
+      `Boa tarde, ${USUARIA.nome}Qual é o seu próximo alvo hoje?${cartoes}` +
+        'Quer recomeçar o seu perfil?Responda de novo e a Artemis volta a recomendar com o seu momento em mente.',
+    );
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
   });
 

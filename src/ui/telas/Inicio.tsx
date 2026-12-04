@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePerfilDaConta } from '../../aplicacao/perfil/PerfilDaConta';
 import { usePlano } from '../../aplicacao/plano/PlanoDaConta';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
@@ -27,6 +27,15 @@ export function Inicio() {
   useEffect(() => {
     if (pronto && document.activeElement === document.querySelector('main')) focarTela();
   }, [pronto]);
+  // Trocar de alvo ou escolher um tira da tela o botão focado: o foco volta ao título novo.
+  const alvoDoPerfil = perfil.estado.carga === 'pronta' ? perfil.estado.perfil.alvo : null;
+  const tela = !alvoDoPerfil || trocando ? 'escolha' : alvoDoPerfil;
+  const telaAnterior = useRef<string | null>(null);
+  useEffect(() => {
+    if (!pronto) return;
+    if (telaAnterior.current !== null && telaAnterior.current !== tela) focarTela();
+    telaAnterior.current = tela;
+  }, [pronto, tela]);
   if (!usuaria) return null;
   const ola = `${saudacao(new Date().getHours())}, ${comoChamar(usuaria.nome)}`;
 

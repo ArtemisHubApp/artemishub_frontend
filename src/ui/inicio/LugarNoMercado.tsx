@@ -51,7 +51,9 @@ export function LugarNoMercado({ alvo, perfil }: { alvo: Alvo; perfil: Perfil })
     );
   }
   const uf = ufDaRais(perfil.uf);
-  if (perfil.cargo && uf) return <LugarDoValor cargo={perfil.cargo} uf={uf} />;
+  // A busca só começa com 2 letras: cargo menor ou só de espaços fica como se não existisse.
+  const cargo = perfil.cargo?.trim() ?? '';
+  if (cargo.length >= 2 && uf) return <LugarDoValor cargo={cargo} uf={uf} />;
   return (
     <BlocoEscuro
       secao={dica.secao}

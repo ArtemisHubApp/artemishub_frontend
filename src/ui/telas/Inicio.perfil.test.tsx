@@ -45,6 +45,13 @@ describe('Início: seu lugar no mercado', () => {
     expect(within(secao).getByRole('link', { name: 'Escolher cargo e estado' }).getAttribute('href')).toBe('/mercado');
   });
 
+  it.each(['A', '   '])('cargo curto ou só de espaços (%j): o convite, sem esqueleto eterno', async (cargo) => {
+    await abrir('/alvos', { ...COMPLETO, cargo });
+    await h1('Receber um salário justo');
+    expect(screen.getByRole('link', { name: 'Escolher cargo e estado' })).toBeTruthy();
+    expect(document.querySelector('#titulo-bloco-escuro')?.closest('[aria-busy="true"]')).toBeNull();
+  });
+
   it('sem estado: o mesmo convite', async () => {
     await abrir('/alvos', { ...COMPLETO, uf: null });
     await h1('Receber um salário justo');
