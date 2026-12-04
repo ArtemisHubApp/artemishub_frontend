@@ -5,29 +5,44 @@ import { usePortaMercado } from './MercadoProvider';
 const ESPERA_AO_DIGITAR_MS = 300;
 const MINIMO_DE_LETRAS = 2;
 
-/** Sugestões da CBO para o que ela digitou; vazio enquanto o termo for curto ou a busca falhar. */
+/** O que a busca sabe agora: nada a buscar, esperando a resposta, achou, não achou ou falhou. */
+export type SituacaoDaBusca = 'ociosa' | 'buscando' | 'achou' | 'nada' | 'falhou';
+
+interface Resposta {
+  termo: string;
+  ocupacoes: Ocupacao[];
+  falhou: boolean;
+}
+
+/** Sugestões da CBO para o que ela digitou. Vazio enquanto o termo for curto; `situacao` diz se a busca falhou. */
 export function useOcupacoes(termo: string | null) {
   const porta = usePortaMercado();
-  const [ocupacoes, setOcupacoes] = useState<Ocupacao[]>([]);
+  const [resposta, setResposta] = useState<Resposta | null>(null);
   const limpo = termo?.trim() ?? '';
+  const curto = limpo.length < MINIMO_DE_LETRAS;
 
   useEffect(() => {
-    if (limpo.length < MINIMO_DE_LETRAS) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- termo curto: sem sugestão
-      setOcupacoes([]);
-      return;
-    }
+    if (curto) return;
     const controle = new AbortController();
     const espera = setTimeout(() => {
-      porta.buscarOcupacoes(limpo, controle.signal).then(setOcupacoes, () => {
-        if (!controle.signal.aborted) setOcupacoes([]);
-      });
+      porta.buscarOcupacoes(limpo, controle.signal).then(
+        (ocupacoes) => setResposta({ termo: limpo, ocupacoes, falhou: false }),
+        () => {
+          if (!controle.signal.aborted) setResposta({ termo: limpo, ocupacoes: [], falhou: true });
+        },
+      );
     }, ESPERA_AO_DIGITAR_MS);
     return () => {
       clearTimeout(espera);
       controle.abort();
     };
-  }, [porta, limpo]);
+  }, [porta, limpo, curto]);
 
-  return ocupacoes;
+  let situacao: SituacaoDaBusca = 'ociosa';
+  if (!curto) {
+    if (resposta?.termo !== limpo) situacao = 'buscando';
+    else if (resposta.falhou) situacao = 'falhou';
+    else situacao = resposta.ocupacoes.length > 0 ? 'achou' : 'nada';
+  }
+  return { ocupacoes: curto ? [] : (resposta?.ocupacoes ?? []), situacao };
 }
