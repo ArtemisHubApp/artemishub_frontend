@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { quando, rotuloDoTema, textoAlternativo, type Publicacao as DadosDaPublicacao } from '../../dominio/rede';
 import { Botao } from '../componentes/Botao';
+import { BotaoSalvar } from '../componentes/BotaoSalvar';
 import { Icone } from '../componentes/Icone';
 import { Comentarios } from './Comentarios';
 
@@ -92,16 +93,7 @@ export function Publicacao({ publicacao: p, aoCurtir, aoSalvar, aoExcluir, aoMud
           <Icone nome="conversas" />
           {p.comentarios}
         </button>
-        <button
-          type="button"
-          aria-pressed={p.salva}
-          aria-label={`${p.salva ? 'Tirar das salvas' : 'Salvar'} a publicação de ${apelido}`}
-          onClick={aoSalvar}
-          className={ACAO}
-        >
-          <Icone nome="marcador" preenchido={p.salva} />
-          {p.salva ? 'Salva' : 'Salvar'}
-        </button>
+        <BotaoSalvar salvo={p.salva} nome={`a publicação de ${apelido}`} aoClicar={aoSalvar} />
         {p.minha && !confirmando && (
           <button type="button" onClick={() => setConfirmando(true)} className={`${ACAO} ml-auto text-acao`}>
             Excluir

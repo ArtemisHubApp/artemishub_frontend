@@ -12,6 +12,8 @@ export interface Aba {
 export const CAMINHO_DO_INICIO = '/alvos';
 export const CAMINHO_DO_ORACULO = '/oraculo';
 export const CAMINHO_DO_MERCADO = '/mercado';
+/** Vagas é uma aba dentro de Salários & Mercado, não um item do menu. */
+export const CAMINHO_DAS_VAGAS = `${CAMINHO_DO_MERCADO}/vagas`;
 export { CAMINHO_DA_REDE };
 
 export const ABAS: readonly Aba[] = [
