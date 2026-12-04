@@ -21,6 +21,7 @@ import {
   UFS,
   type Perfil,
 } from '../../dominio/perfil';
+import { comoChamar } from '../../dominio/saudacao';
 import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { Campo } from '../componentes/Campo';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
@@ -207,7 +208,7 @@ function Fluxo({ perfil }: { perfil: Perfil }) {
     focarTela();
   }, [passo]);
 
-  const nome = usuaria?.nome ?? '';
+  const nome = comoChamar(usuaria?.nome ?? '');
   const sair = inicio.voltarParaConta ? undefined : () => void fluxo.terminarDepois();
 
   if (passo === 0) {

@@ -1,5 +1,5 @@
 import { useSessao } from '../../aplicacao/sessao/Sessao';
-import { saudacao } from '../../dominio/saudacao';
+import { comoChamar, saudacao } from '../../dominio/saudacao';
 import { BotaoLink } from '../componentes/Botao';
 import { Saudacao } from '../componentes/Saudacao';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
@@ -12,7 +12,7 @@ export function Inicio() {
   if (!usuaria) return null;
   return (
     <div className="flex flex-col items-start gap-5">
-      <Saudacao texto={`${saudacao(new Date().getHours())}, ${usuaria.nome}`} />
+      <Saudacao texto={`${saudacao(new Date().getHours())}, ${comoChamar(usuaria.nome)}`} />
       <TituloDeSecao titulo="Qual é o seu próximo alvo hoje?" />
       <BotaoLink para={CAMINHO_DO_ORACULO}>Conversar no Oráculo</BotaoLink>
       <CartaoDeRetomar />

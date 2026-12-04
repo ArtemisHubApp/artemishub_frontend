@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { saudacao } from './saudacao';
+import { comoChamar, saudacao } from './saudacao';
 
 describe('saudacao', () => {
   it.each([
@@ -13,5 +13,18 @@ describe('saudacao', () => {
     [23, 'Boa noite'],
   ])('às %i h é "%s"', (hora, esperada) => {
     expect(saudacao(hora)).toBe(esperada);
+  });
+});
+
+describe('comoChamar', () => {
+  it.each([
+    ['teste', 'Teste'],
+    ['ísis', 'Ísis'],
+    ['maria clara', 'Maria Clara'],
+    ['McKenzie', 'McKenzie'],
+    ['JULI', 'JULI'],
+    ['🌷 bia', '🌷 Bia'],
+  ])('"%s" vira "%s"', (nome, esperado) => {
+    expect(comoChamar(nome)).toBe(esperado);
   });
 });
