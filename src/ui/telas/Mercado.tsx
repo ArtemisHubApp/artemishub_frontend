@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { usePortaMercado } from '../../aplicacao/mercado/MercadoProvider';
 import { useFaixaDeMercado } from '../../aplicacao/mercado/useFaixaDeMercado';
 import { usePerfilDaConta } from '../../aplicacao/perfil/PerfilDaConta';
 import {
+  cargoDaUrl,
   comArtigo,
   comPreposicao,
   formatarReais,
@@ -10,6 +12,7 @@ import {
   mascararReais,
   type FaixaDeMercado,
   type Ocupacao,
+  UF_PADRAO,
 } from '../../dominio/mercado';
 import { UFS } from '../../dominio/perfil';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
@@ -23,7 +26,6 @@ import { MulheresEHomens } from '../mercado/MulheresEHomens';
 import { SeuSalario } from '../mercado/SeuSalario';
 
 const ESTADOS = UFS.filter((uf) => uf.codigo !== 'EX');
-const UF_PADRAO = 'SP';
 
 /** Com o cargo do perfil, a primeira ocupação da CBO parecida já vem escolhida; ela troca se quiser. */
 function useOcupacaoDoPerfil(cargo: string | null, aoAchar: (ocupacao: Ocupacao) => void) {
@@ -47,11 +49,14 @@ function useOcupacaoDoPerfil(cargo: string | null, aoAchar: (ocupacao: Ocupacao)
 export function Mercado() {
   const { estado: perfil } = usePerfilDaConta();
   const dados = perfil.carga === 'pronta' ? perfil.perfil : null;
-  const [ocupacao, setOcupacao] = useState<Ocupacao | null>(null);
-  const [ufEscolhida, setUf] = useState<string | null>(null);
+  // Vindo do card de uma vaga, o cargo e o estado dela valem mais que os do perfil.
+  const [parametros] = useSearchParams();
+  const [daVaga] = useState(() => cargoDaUrl(parametros));
+  const [ocupacao, setOcupacao] = useState<Ocupacao | null>(daVaga?.ocupacao ?? null);
+  const [ufEscolhida, setUf] = useState<string | null>(daVaga?.uf ?? null);
   const uf = ufEscolhida ?? (dados?.uf && dados.uf !== 'EX' ? dados.uf : UF_PADRAO);
   const [salarioDigitado, setSalarioDigitado] = useState('');
-  useOcupacaoDoPerfil(dados?.cargo ?? null, (achada) => setOcupacao((atual) => atual ?? achada));
+  useOcupacaoDoPerfil(daVaga ? null : (dados?.cargo ?? null), (achada) => setOcupacao((atual) => atual ?? achada));
   const { estado, tentarDeNovo } = useFaixaDeMercado(ocupacao?.familia ?? null, uf);
 
   return (
@@ -129,7 +134,7 @@ function Faixa({ faixa, ocupacao, salarioDigitado, aoDigitar }: PropsDaFaixa) {
       </p>
     );
   }
-  const nome = ocupacao?.nome ?? faixa.nomeDaFamilia ?? 'Este cargo';
+  const nome = ocupacao?.nome || faixa.nomeDaFamilia || 'Este cargo';
   const caiuParaOBrasil = faixa.ufUsada !== faixa.ufPedida;
   return (
     <>

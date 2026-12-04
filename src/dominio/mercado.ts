@@ -146,3 +146,32 @@ export function comPreposicao(uf: string): string {
 export function diferencaEntreMulheresEHomens(mulheres: Percentis, homens: Percentis): number {
   return Math.round((1 - mulheres.p50 / homens.p50) * 100);
 }
+
+/** O estado da faixa quando o perfil não tem um (ou é de fora do Brasil). */
+export const UF_PADRAO = 'SP';
+
+const TAMANHO_DO_CARGO_NA_URL = 100;
+
+/**
+ * Cargo e estado que o card de uma vaga manda pela URL (`?cbo=212405&uf=BA&cargo=...`). A faixa é da família da
+ * CBO; o nome mostrado é o cargo da vaga. CBO inválida: nada; estado inválido: só o cargo.
+ */
+export function cargoDaUrl(params: URLSearchParams): { ocupacao: Ocupacao; uf: string | null } | null {
+  const cbo = params.get('cbo') ?? '';
+  if (!/^\d{6}$/.test(cbo)) return null;
+  const uf = params.get('uf') ?? '';
+  return {
+    ocupacao: {
+      cbo,
+      familia: cbo.slice(0, 4),
+      nome: (params.get('cargo') ?? '').trim().slice(0, TAMANHO_DO_CARGO_NA_URL),
+      nomeDaFamilia: '',
+    },
+    uf: UFS.some((opcao) => opcao.codigo === uf && uf !== 'EX') ? uf : null,
+  };
+}
+
+/** O endereço da tela de Salários com o cargo e o estado de uma vaga. */
+export function urlDaFaixaDoCargo(cbo: string, uf: string, cargo: string): string {
+  return `/mercado?${new URLSearchParams({ cbo, uf, cargo }).toString()}`;
+}
