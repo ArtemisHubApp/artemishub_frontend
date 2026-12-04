@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  consultaDaAcademiaDaUrl,
   consultaDaUrl,
+  fechandoEmBreve,
+  gratuitoDaConsulta,
+  rotuloDoFormato,
+  rotuloDoTipo,
+  tiposDaAcademia,
+  urlDaConsultaDaAcademia,
   local,
   ordenar,
   prazo,
@@ -24,7 +31,7 @@ function oportunidade(campos: Partial<Oportunidade> = {}): Oportunidade {
     nivel: 'junior',
     afirmativa: true,
     gratuito: true,
-    online: false,
+    formato: null,
     inscricoesAte: null,
     publicadaEm: null,
     vistaEm: '2026-12-02',
@@ -158,5 +165,50 @@ describe('textos', () => {
       'salvas',
     );
     expect(resumoDosFiltros({ modelos: [], niveis: [], afirmativas: false, salvas: false, ordem: 'prazo' })).toBe('');
+  });
+});
+
+describe('Academia', () => {
+  it('a consulta vai e volta pela URL; o que é padrão não entra', () => {
+    expect(consultaDaAcademiaDaUrl(new URLSearchParams(''))).toEqual({ tipo: 'tudo', precos: [], formatos: [] });
+    const consulta = consultaDaAcademiaDaUrl(new URLSearchParams('tipo=evento&preco=gratuito&formato=online,hibrido'));
+    expect(consulta).toEqual({ tipo: 'evento', precos: ['gratuito'], formatos: ['online', 'hibrido'] });
+    expect(urlDaConsultaDaAcademia(consulta)).toBe('tipo=evento&preco=gratuito&formato=online%2Chibrido');
+    expect(urlDaConsultaDaAcademia({ tipo: 'tudo', precos: [], formatos: [] })).toBe('');
+    expect(consultaDaAcademiaDaUrl(new URLSearchParams('tipo=vaga&preco=caro&formato=lua'))).toEqual({
+      tipo: 'tudo',
+      precos: [],
+      formatos: [],
+    });
+  });
+
+  it('"Tudo" e "Salvos" pedem os quatro tipos; um tipo pede só ele', () => {
+    expect(tiposDaAcademia('tudo')).toEqual(['curso', 'programa', 'projeto', 'evento']);
+    expect(tiposDaAcademia('salvos')).toEqual(['curso', 'programa', 'projeto', 'evento']);
+    expect(tiposDaAcademia('curso')).toEqual(['curso']);
+  });
+
+  it('o preço vai à API só quando um dos dois está escolhido', () => {
+    expect(gratuitoDaConsulta([])).toBeUndefined();
+    expect(gratuitoDaConsulta(['gratuito'])).toBe(true);
+    expect(gratuitoDaConsulta(['pago'])).toBe(false);
+    expect(gratuitoDaConsulta(['gratuito', 'pago'])).toBeUndefined();
+  });
+
+  it('fechando: de hoje até 14 dias, do mais próximo ao mais distante', () => {
+    const lista = [
+      oportunidade({ id: 'quinze', inscricoesAte: '2026-12-19' }),
+      oportunidade({ id: 'catorze', inscricoesAte: '2026-12-18' }),
+      oportunidade({ id: 'hoje', inscricoesAte: '2026-12-04' }),
+      oportunidade({ id: 'ontem', inscricoesAte: '2026-12-03' }),
+      oportunidade({ id: 'sem', inscricoesAte: null }),
+    ];
+    expect(fechandoEmBreve(lista, HOJE).map((o) => o.id)).toEqual(['hoje', 'catorze']);
+  });
+
+  it('o tipo e o formato são escritos por extenso', () => {
+    expect(rotuloDoTipo('curso')).toBe('Curso');
+    expect(rotuloDoTipo('evento')).toBe('Evento');
+    expect(rotuloDoFormato('hibrido')).toBe('Híbrido');
   });
 });

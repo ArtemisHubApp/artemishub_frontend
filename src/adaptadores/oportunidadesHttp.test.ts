@@ -20,7 +20,7 @@ describe('Oportunidades por HTTP', () => {
       nivel: 'junior',
       afirmativa: true,
       gratuito: true,
-      online: false,
+      formato: 'presencial',
       inscricoesAte: '2026-12-07',
       publicadaEm: '2026-12-01',
       vistaEm: '2026-12-02',
@@ -53,17 +53,21 @@ describe('Oportunidades por HTTP', () => {
     expect(servidor.quantos(consulta)).toBe(1);
   });
 
-  it('gratuito e online só vão quando ligados', async () => {
-    const consulta = 'GET /v1/oportunidades?tipo=curso&tipo=evento&gratuito=true&online=true&ordem=prazo';
-    const servidor = servidorFalso({ [consulta]: responder(200, pagina([])) });
+  it('gratuito vai como true ou false só quando escolhido, e o formato se repete', async () => {
+    const gratis =
+      'GET /v1/oportunidades?tipo=curso&tipo=evento&gratuito=true&formato=online&formato=hibrido&ordem=prazo';
+    const pagos = 'GET /v1/oportunidades?tipo=curso&gratuito=false&ordem=prazo';
+    const servidor = servidorFalso({ [gratis]: responder(200, pagina([])), [pagos]: responder(200, pagina([])) });
     await criarOportunidadesHttp().listar({
       tipos: ['curso', 'evento'],
       gratuito: true,
-      online: true,
+      formatos: ['online', 'hibrido'],
       afirmativa: false,
       ordem: 'prazo',
     });
-    expect(servidor.quantos(consulta)).toBe(1);
+    await criarOportunidadesHttp().listar({ tipos: ['curso'], gratuito: false, ordem: 'prazo' });
+    expect(servidor.quantos(gratis)).toBe(1);
+    expect(servidor.quantos(pagos)).toBe(1);
   });
 
   it('salvar é PUT e tirar das salvas é DELETE', async () => {
