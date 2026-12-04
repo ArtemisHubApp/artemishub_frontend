@@ -11,11 +11,13 @@ export const TEMAS: readonly { codigo: Tema; rotulo: string }[] = [
 export const CAMINHO_DA_REDE = '/rede';
 export const TAMANHO_DA_PUBLICACAO = 1000;
 export const TAMANHO_DO_COMENTARIO = 500;
+export const TAMANHO_DA_BUSCA = 100;
 export const TAMANHO_DA_DESCRICAO = 300;
 export const LIMITE_DA_IMAGEM = 5 * 1024 * 1024;
 const TIPOS_DE_IMAGEM = ['image/png', 'image/jpeg', 'image/webp'];
 
-export type Filtro = { tipo: 'todos' } | { tipo: 'tema'; tema: Tema } | { tipo: 'salvas' };
+/** A tag escolhida e, se ela digitou, a busca no texto (combina com qualquer tag). */
+export type Filtro = ({ tipo: 'todos' } | { tipo: 'tema'; tema: Tema } | { tipo: 'salvas' }) & { busca?: string };
 
 export interface Autora {
   apelido: string;
@@ -54,20 +56,36 @@ function ehTema(valor: string | null): valor is Tema {
   return TEMAS.some((t) => t.codigo === valor);
 }
 
+/** Busca só com espaços não conta. */
+export function limparBusca(texto: string | null | undefined): string | undefined {
+  const limpa = texto?.trim();
+  return limpa ? limpa : undefined;
+}
+
+function comBusca(filtro: Filtro, busca: string | undefined): Filtro {
+  return busca ? { ...filtro, busca } : filtro;
+}
+
 export function filtroDaUrl(params: URLSearchParams): Filtro {
-  if (params.get('salvas') === '1') return { tipo: 'salvas' };
+  const busca = limparBusca(params.get('busca'));
+  if (params.get('salvas') === '1') return comBusca({ tipo: 'salvas' }, busca);
   const tema = params.get('tema');
-  return ehTema(tema) ? { tipo: 'tema', tema } : { tipo: 'todos' };
+  return comBusca(ehTema(tema) ? { tipo: 'tema', tema } : { tipo: 'todos' }, busca);
 }
 
 export function urlDoFiltro(filtro: Filtro): string {
-  if (filtro.tipo === 'salvas') return `${CAMINHO_DA_REDE}?salvas=1`;
-  if (filtro.tipo === 'tema') return `${CAMINHO_DA_REDE}?tema=${filtro.tema}`;
-  return CAMINHO_DA_REDE;
+  const params = new URLSearchParams();
+  if (filtro.tipo === 'salvas') params.set('salvas', '1');
+  if (filtro.tipo === 'tema') params.set('tema', filtro.tema);
+  const busca = limparBusca(filtro.busca);
+  if (busca) params.set('busca', busca);
+  const consulta = params.toString();
+  return consulta ? `${CAMINHO_DA_REDE}?${consulta}` : CAMINHO_DA_REDE;
 }
 
+/** Mesma tag, com ou sem busca: é o que liga o botão do filtro. */
 export function mesmoFiltro(a: Filtro, b: Filtro): boolean {
-  return urlDoFiltro(a) === urlDoFiltro(b);
+  return urlDoFiltro({ ...a, busca: undefined }) === urlDoFiltro({ ...b, busca: undefined });
 }
 
 const MINUTO = 60_000;

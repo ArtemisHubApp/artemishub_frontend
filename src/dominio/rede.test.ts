@@ -89,3 +89,16 @@ describe('oQueFalta', () => {
     expect(oQueFalta('oi', 'trocas')).toBeNull();
   });
 });
+
+describe('busca na URL', () => {
+  it('lê ?busca= sem os espaços em volta e ignora busca vazia', () => {
+    expect(filtroDaUrl(new URLSearchParams('busca=%20est%C3%A1gio%20'))).toEqual({ tipo: 'todos', busca: 'estágio' });
+    expect(filtroDaUrl(new URLSearchParams('tema=trocas&busca=%20'))).toEqual({ tipo: 'tema', tema: 'trocas' });
+  });
+
+  it('escreve a busca junto com o tema ou as salvas', () => {
+    expect(urlDoFiltro({ tipo: 'tema', tema: 'trocas', busca: 'estágio' })).toBe('/rede?tema=trocas&busca=est%C3%A1gio');
+    expect(urlDoFiltro({ tipo: 'salvas', busca: 'a b' })).toBe('/rede?salvas=1&busca=a+b');
+    expect(urlDoFiltro({ tipo: 'todos', busca: 'x' })).toBe('/rede?busca=x');
+  });
+});

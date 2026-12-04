@@ -34,6 +34,14 @@ describe('Rede por HTTP', () => {
     expect(servidor.quantos('GET /v1/rede/publicacoes?salvas=true&cursor=abc')).toBe(1);
   });
 
+  it('a busca vai junto com o tema', async () => {
+    const servidor = servidorFalso({
+      'GET /v1/rede/publicacoes?tema=trocas&busca=est%C3%A1gio': responder(200, pagina([])),
+    });
+    await criarRedeHttp().listar({ tipo: 'tema', tema: 'trocas', busca: 'estágio' });
+    expect(servidor.quantos('GET /v1/rede/publicacoes?tema=trocas&busca=est%C3%A1gio')).toBe(1);
+  });
+
   it('publicar com imagem manda os quatro campos em multipart', async () => {
     const servidor = servidorFalso({ [PUBLICAR]: responder(201, DA_ANA) });
     const imagem = png();

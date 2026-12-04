@@ -43,6 +43,7 @@ function consulta(filtro: Filtro, cursor?: string): string {
   const parametros = new URLSearchParams();
   if (filtro.tipo === 'tema') parametros.set('tema', filtro.tema);
   if (filtro.tipo === 'salvas') parametros.set('salvas', 'true');
+  if (filtro.busca) parametros.set('busca', filtro.busca);
   if (cursor) parametros.set('cursor', cursor);
   return parametros.toString();
 }

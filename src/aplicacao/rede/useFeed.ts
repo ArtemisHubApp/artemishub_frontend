@@ -175,6 +175,8 @@ export function useFeed(filtro: Filtro) {
         curtida: criada.curtida,
         salva: criada.salva,
       });
+      // Com busca, a nova pode não bater com o termo: só entra quando a lista não tem busca.
+      if (filtro.busca) return;
       if (filtro.tipo === 'todos' || (filtro.tipo === 'tema' && filtro.tema === criada.tema)) {
         setEstado((atual) =>
           atual.carga === 'pronta'

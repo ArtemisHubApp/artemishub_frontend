@@ -7,8 +7,11 @@ import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { AREAS } from '../../dominio/perfil';
 import { filtroDaUrl, rotuloDoTema, urlDoFiltro, type Filtro } from '../../dominio/rede';
 import { Botao } from '../componentes/Botao';
+import { Icone } from '../componentes/Icone';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
+import { useTelaLarga } from '../navegacao/useTelaLarga';
+import { BuscaDaRede } from '../rede/BuscaDaRede';
 import { FiltrosDaRede } from '../rede/FiltrosDaRede';
 import { LateralDaRede } from '../rede/LateralDaRede';
 import { NovaPublicacao } from '../rede/NovaPublicacao';
@@ -34,10 +37,11 @@ function Esqueleto() {
 
 /** A aba Rede Artemis: feed com filtros, nova publicação, curtidas, comentários e salvas. */
 export function Rede() {
-  const [parametros] = useSearchParams();
+  const [parametros, mudarParametros] = useSearchParams();
   const navegar = useNavigate();
   const filtro = filtroDaUrl(parametros);
   const feed = useFeed(filtro);
+  const telaLarga = useTelaLarga();
   const { usuaria } = useSessao();
   const area = useAreaDoPerfil();
   const [criando, setCriando] = useState(false);
@@ -52,7 +56,24 @@ export function Rede() {
     botaoCriar.current?.focus();
   }, [criando]);
 
-  const escolher = useCallback((novo: Filtro) => navegar(urlDoFiltro(novo)), [navegar]);
+  // Trocar de tag mantém a busca.
+  const buscaAtual = filtro.busca;
+  const escolher = useCallback(
+    (novo: Filtro) => navegar(urlDoFiltro({ ...novo, busca: buscaAtual })),
+    [navegar, buscaAtual],
+  );
+  // A busca chega 300 ms depois: muda só ?busca= da URL daquela hora, sem mexer na tag.
+  const buscar = useCallback(
+    (busca: string) =>
+      mudarParametros(
+        (antes) => {
+          const depois = new URLSearchParams(urlDoFiltro({ ...filtroDaUrl(antes), busca }).split('?')[1] ?? '');
+          return depois;
+        },
+        { replace: true },
+      ),
+    [mudarParametros],
+  );
 
   function abrirCriacao() {
     setCriando(true);
@@ -68,7 +89,8 @@ export function Rede() {
     await feed.publicar(nova);
     setCriando(false);
     setAviso('Publicação feita.');
-    escolher({ tipo: 'tema', tema: nova.tema });
+    // Vai para o tema dela, sem busca, para a publicação aparecer no topo.
+    navegar(urlDoFiltro({ tipo: 'tema', tema: nova.tema }));
   }
 
   const avisoDoFeed = feed.erroAoSalvar ? 'Não deu para salvar. Tente de novo.' : aviso;
@@ -80,21 +102,40 @@ export function Rede() {
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex min-w-0 flex-col gap-6">
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <TituloDeSecao
-            sobretitulo="Rede Artemis"
-            titulo="Juntas, a gente vai mais longe"
-            descricao="Conte o que deu certo, pergunte o que ainda não sabe e ajude outra mulher a dar o próximo passo."
-          />
-          {!criando && (
-            <Botao ref={botaoCriar} onClick={abrirCriacao}>
-              Criar publicação
-            </Botao>
+        <TituloDeSecao
+          sobretitulo="Rede Artemis"
+          titulo="Juntas, a gente vai mais longe"
+          descricao="Conte o que deu certo, pergunte o que ainda não sabe e ajude outra mulher a dar o próximo passo."
+        />
+        <div className="flex items-center gap-3">
+          <BuscaDaRede valor={filtro.busca} aoBuscar={buscar} />
+          {telaLarga ? (
+            !criando && (
+              <Botao ref={botaoCriar} onClick={abrirCriacao}>
+                Criar publicação
+              </Botao>
+            )
+          ) : (
+            <button
+              ref={botaoCriar}
+              type="button"
+              aria-label="Criar publicação"
+              onClick={abrirCriacao}
+              className="grid size-12 shrink-0 place-items-center rounded-pilula bg-acao text-texto-sobre-acao shadow-cartao hover:bg-marca"
+            >
+              <Icone nome="mais" tamanho={24} />
+            </button>
           )}
         </div>
         <FiltrosDaRede filtro={filtro} aoEscolher={escolher} />
         {criando && usuaria && (
-          <NovaPublicacao apelido={usuaria.nome} area={area} aoPublicar={publicar} aoCancelar={fecharCriacao} />
+          <NovaPublicacao
+            apelido={usuaria.nome}
+            area={area}
+            aoPublicar={publicar}
+            aoCancelar={fecharCriacao}
+            emFolha={!telaLarga}
+          />
         )}
         <p role="status" className="font-bold text-marca empty:sr-only">
           {avisoDoFeed}
@@ -106,18 +147,24 @@ export function Rede() {
         {estado.carga === 'pronta' && visiveis.length === 0 && (
           <div className="flex flex-col items-start gap-3 rounded-cartao bg-superficie-suave p-6">
             <p className="font-titulo text-2xl text-marca">
-              {filtro.tipo === 'salvas'
-                ? 'Você ainda não salvou nenhuma publicação.'
-                : filtro.tipo === 'tema'
-                  ? `Ainda não há publicações em ${rotuloDoTema(filtro.tema)}.`
-                  : 'Ainda não há publicações.'}
+              {filtro.busca
+                ? `Nada sobre “${filtro.busca}” ainda.`
+                : filtro.tipo === 'salvas'
+                  ? 'Você ainda não salvou nenhuma publicação.'
+                  : filtro.tipo === 'tema'
+                    ? `Ainda não há publicações em ${rotuloDoTema(filtro.tema)}.`
+                    : 'Ainda não há publicações.'}
             </p>
             <p className="text-texto-suave">
-              {filtro.tipo === 'salvas'
-                ? 'Toque em Salvar numa publicação para encontrá-la aqui depois.'
-                : 'Que tal abrir a conversa?'}
+              {filtro.busca
+                ? 'Que tal perguntar?'
+                : filtro.tipo === 'salvas'
+                  ? 'Toque em Salvar numa publicação para encontrá-la aqui depois.'
+                  : 'Que tal abrir a conversa?'}
             </p>
-            {filtro.tipo !== 'salvas' && !criando && <Botao onClick={abrirCriacao}>Criar publicação</Botao>}
+            {(filtro.busca || filtro.tipo !== 'salvas') && !criando && (
+              <Botao onClick={abrirCriacao}>Criar publicação</Botao>
+            )}
           </div>
         )}
         {visiveis.length > 0 && (
