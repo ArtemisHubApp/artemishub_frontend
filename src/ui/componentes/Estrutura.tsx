@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { Aba } from '../navegacao/abas';
+import { Link } from 'react-router';
+import { CAMINHO_DO_INICIO, type Aba } from '../navegacao/abas';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
 import { AtalhoDaConta } from './AtalhoDaConta';
 import { Marca } from './Marca';
@@ -38,7 +39,9 @@ export function Estrutura({ abas, titulo, iniciais, children }: PropsDaEstrutura
           </header>
         ) : (
           <header className="flex min-h-14 items-center justify-between gap-3 border-b border-borda bg-superficie px-seguro pt-[env(safe-area-inset-top)]">
-            <Marca tamanho="pequena" />
+            <Link to={CAMINHO_DO_INICIO} aria-label="Artemis Hub, ir para o início" className="rounded-campo">
+              <Marca tamanho="pequena" />
+            </Link>
             <AtalhoDaConta iniciais={iniciais} formato="topo" />
           </header>
         )}

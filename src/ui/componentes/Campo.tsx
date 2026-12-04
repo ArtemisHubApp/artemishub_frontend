@@ -34,7 +34,7 @@ export function Campo({ rotulo, dica, erro, acessorio, ...resto }: PropsDoCampo)
         {acessorio && <div className="absolute inset-y-0 right-0.5 flex items-center">{acessorio}</div>}
       </div>
       {descricao && (
-        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-sm font-bold text-acao' : 'text-sm text-texto-suave'}>
+        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-base font-bold text-acao' : 'text-base text-texto-suave'}>
           {descricao}
         </p>
       )}

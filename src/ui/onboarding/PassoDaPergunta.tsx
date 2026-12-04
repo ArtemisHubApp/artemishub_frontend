@@ -35,10 +35,10 @@ export function PassoDaPergunta({
           <span aria-hidden="true" className="font-titulo text-7xl leading-none text-destaque lg:text-[11rem]">
             {String(pergunta.numero).padStart(2, '0')}
           </span>
-          <p className="text-xs font-bold tracking-widest text-acao uppercase">{pergunta.sobretitulo}</p>
+          <p className="text-sm font-bold tracking-widest text-acao uppercase">{pergunta.sobretitulo}</p>
           <h1
             tabIndex={-1}
-            className="font-titulo text-3xl leading-tight font-normal break-words hyphens-auto text-marca outline-none sm:text-4xl lg:text-5xl"
+            className="font-titulo text-3xl leading-tight font-normal break-words text-marca outline-none sm:text-4xl lg:text-5xl"
           >
             {pergunta.titulo}
           </h1>

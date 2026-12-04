@@ -33,6 +33,7 @@ import { focarTela, tituloDaPagina } from '../navegacao/useTrocaDeTela';
 import { BoasVindas } from '../onboarding/BoasVindas';
 import { CartaoDeAlvo } from '../onboarding/CartaoDeAlvo';
 import { EstruturaDoOnboarding } from '../onboarding/EstruturaDoOnboarding';
+import { Seletor } from '../componentes/Seletor';
 import { PassoDaPergunta } from '../onboarding/PassoDaPergunta';
 import { PassoExtra } from '../onboarding/PassoExtra';
 import { Resumo } from '../onboarding/Resumo';
@@ -99,28 +100,14 @@ function Respostas({
       );
     case 5:
       return (
-        <div className="flex flex-col gap-2">
-          <label htmlFor="uf" className="font-bold">
-            Estado
-          </label>
-          <select
-            id="uf"
-            value={rascunho.uf ?? ''}
-            onChange={(evento) => mudar({ uf: evento.target.value || null })}
-            aria-describedby="dica-uf"
-            className="min-h-14 rounded-campo border border-borda-campo bg-superficie px-4 text-base text-texto"
-          >
-            <option value="">Escolha o estado</option>
-            {UFS.map((uf) => (
-              <option key={uf.codigo} value={uf.codigo}>
-                {uf.rotulo}
-              </option>
-            ))}
-          </select>
-          <p id="dica-uf" className="text-sm text-texto-suave">
-            {pergunta?.dica}
-          </p>
-        </div>
+        <Seletor
+          rotulo="Estado"
+          dica={pergunta?.dica}
+          vazio="Escolha o estado"
+          opcoes={UFS}
+          value={rascunho.uf ?? ''}
+          onChange={(evento) => mudar({ uf: evento.target.value || null })}
+        />
       );
     case 6: {
       const escolhido = ALVOS.find((alvo) => alvo.codigo === rascunho.alvo);
