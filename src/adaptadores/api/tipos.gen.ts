@@ -313,6 +313,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/plano": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver
+         * @description Só as etapas com estado guardado; etapa ausente vale `nao_iniciada`.
+         */
+        get: operations["ver_v1_plano_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plano/{alvo}/{etapa}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mudar
+         * @description Grava o estado de uma etapa; a etapa tem de ser do alvo (senão 422).
+         */
+        put: operations["mudar_v1_plano__alvo___etapa__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/rede/comentarios/{comentario_id}": {
         parameters: {
             query?: never;
@@ -657,6 +697,29 @@ export interface components {
             /** Detail */
             detail: components["schemas"]["DetalheDeValidacao"][];
         };
+        /** EtapaSaida */
+        EtapaSaida: {
+            /**
+             * Alvo
+             * @enum {string}
+             */
+            alvo: "oportunidade" | "valor" | "proximo_passo";
+            /**
+             * Atualizado Em
+             * Format: date-time
+             */
+            atualizado_em: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "nao_iniciada" | "em_andamento" | "concluida";
+            /**
+             * Etapa
+             * @enum {string}
+             */
+            etapa: "curriculo" | "bolsas" | "candidatura" | "faixa" | "argumentos" | "treino" | "destino" | "caminhos" | "primeiro_passo";
+        };
         /** FaixaSaida */
         FaixaSaida: {
             /** Ano */
@@ -818,6 +881,14 @@ export interface components {
             /** Genero */
             genero?: ("mulher_cis" | "mulher_trans" | "nao_binaria" | "outra" | "nao_informado") | null;
         };
+        /** PedidoEtapa */
+        PedidoEtapa: {
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "nao_iniciada" | "em_andamento" | "concluida";
+        };
         /** PedidoLogin */
         PedidoLogin: {
             /** Email */
@@ -885,6 +956,14 @@ export interface components {
         PerguntaRespondidaSaida: {
             pergunta: components["schemas"]["MensagemSaida"];
             resposta: components["schemas"]["MensagemSaida"];
+        };
+        /**
+         * PlanoSaida
+         * @description Só as etapas com linha guardada; as que faltam valem `nao_iniciada`.
+         */
+        PlanoSaida: {
+            /** Etapas */
+            etapas: components["schemas"]["EtapaSaida"][];
         };
         /**
          * PorSexo
@@ -2347,6 +2426,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    ver_v1_plano_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanoSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    mudar_v1_plano__alvo___etapa__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alvo: "oportunidade" | "valor" | "proximo_passo";
+                etapa: "curriculo" | "bolsas" | "candidatura" | "faixa" | "argumentos" | "treino" | "destino" | "caminhos" | "primeiro_passo";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoEtapa"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EtapaSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
                 };
             };
             /** @description Banco indisponível */

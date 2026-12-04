@@ -12,6 +12,8 @@ interface PropsDaEstrutura {
   titulo: string;
   /** Iniciais do avatar que leva a Minha conta. */
   iniciais: string;
+  /** Vai no fim do menu lateral, acima do atalho da conta (o cartão do alvo). */
+  cartaoDoMenu?: ReactNode;
   children: ReactNode;
 }
 
@@ -20,14 +22,24 @@ const PULAR =
   'focus:bg-acao focus:px-5 focus:py-3 focus:font-bold focus:text-texto-sobre-acao';
 
 /** Moldura das telas logadas: menu lateral no computador ou navegação inferior, nunca os dois. */
-export function Estrutura({ abas, titulo, iniciais, children }: PropsDaEstrutura) {
+export function Estrutura({ abas, titulo, iniciais, cartaoDoMenu, children }: PropsDaEstrutura) {
   const telaLarga = useTelaLarga();
   return (
     <div className="flex flex-1">
       <a href="#conteudo" className={PULAR}>
         Pular para o conteúdo
       </a>
-      {telaLarga && <MenuLateral abas={abas} rodape={<AtalhoDaConta iniciais={iniciais} formato="lateral" />} />}
+      {telaLarga && (
+        <MenuLateral
+          abas={abas}
+          rodape={
+            <>
+              {cartaoDoMenu}
+              <AtalhoDaConta iniciais={iniciais} formato="lateral" />
+            </>
+          }
+        />
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
         {telaLarga ? (
           <header className="flex min-h-16 items-center border-b border-borda px-seguro">

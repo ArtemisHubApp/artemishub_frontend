@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ALVOS } from '../../dominio/perfil';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { definirLargura } from '../../testes/largura';
 import { montar } from '../../testes/montar';
@@ -44,16 +45,15 @@ describe('Início', () => {
     expect(screen.getByRole('main').querySelector('img')).toBeNull();
   });
 
-  it('tem a saudação, o título e o botão para o Oráculo, e só o convite a recomeçar (perfil vazio): sem data', async () => {
+  it('sem alvo: a saudação, o título, os três alvos e só o convite a recomeçar (perfil vazio): sem data', async () => {
     const { container } = await abrirAs(14);
     await screen.findByRole('link', { name: /Quer recomeçar o seu perfil\?/ });
+    const cartoes = ALVOS.map((alvo) => `${alvo.numeral}${alvo.rotulo}${alvo.descricao}`).join('');
     expect(screen.getByRole('main').textContent).toBe(
-      `Boa tarde, ${USUARIA.nome}Qual é o seu próximo alvo hoje?Conversar no Oráculo` +
+      `Boa tarde, ${USUARIA.nome}Qual é o seu próximo alvo hoje?${cartoes}` +
         'Quer recomeçar o seu perfil?Responda de novo e a Artemis volta a recomendar com o seu momento em mente.',
     );
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
-    await userEvent.click(screen.getByRole('link', { name: 'Conversar no Oráculo' }));
-    expect(screen.getByRole('heading', { level: 1, name: 'Oráculo de Carreira' })).toBeTruthy();
   });
 
   it.each([
@@ -115,7 +115,7 @@ describe('Início: retomar o onboarding', () => {
     ['com as 6 respondidas', { ...CHEIO, onboarding: 'dispensado' as const }],
   ])('%s, não aparece', async (_, perfil) => {
     const { tela } = await abrirOnboarding('/alvos', perfil);
-    await screen.findByRole('heading', { level: 1, name: 'Qual é o seu próximo alvo hoje?' });
+    await screen.findByRole('heading', { level: 1, name: 'Receber um salário justo' });
     await new Promise((pronto) => setTimeout(pronto, 50));
     expect(screen.queryByRole('link', { name: /Complete seu perfil/ })).toBeNull();
     expect(await violacoesDeAcessibilidade(tela.container)).toEqual([]);

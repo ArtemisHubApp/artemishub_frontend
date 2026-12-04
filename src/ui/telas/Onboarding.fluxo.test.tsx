@@ -91,7 +91,7 @@ describe('onboarding: fluxo', () => {
     await clicar('Salvar e voltar ao resumo');
     await pergunta('Seu ponto de partida, Juliana.');
     await clicar('Ir para Meus Alvos');
-    await inicio();
+    await pergunta('Receber um salário justo');
     expect(corpos(servidor).at(-1)?.onboarding).toBe('concluido');
   });
 

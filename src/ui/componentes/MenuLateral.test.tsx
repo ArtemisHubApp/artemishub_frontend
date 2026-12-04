@@ -11,7 +11,7 @@ describe('MenuLateral', () => {
     // A logo (início) mais as cinco abas.
     expect(menu.getAllByRole('link')).toHaveLength(6);
     expect(menu.getByRole('link', { name: 'Academia Artemis, em breve' })).toBeTruthy();
-    expect(menu.getByRole('link', { name: 'Rede Artemis' })).toBeTruthy();
+    expect(menu.getByRole('link', { name: 'Rede Artemis' }).getAttribute('href')).toBe('/rede');
     expect(menu.getByRole('link', { name: 'Meus Alvos' })).toBeTruthy();
     expect(menu.getByRole('link', { name: 'Salários & Mercado' })).toBeTruthy();
     const oraculo = menu.getByRole('link', { name: 'Oráculo de Carreira' });

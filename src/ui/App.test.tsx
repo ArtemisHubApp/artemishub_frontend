@@ -202,6 +202,6 @@ describe('telas logadas', () => {
 
   it('caminho desconhecido vai para o Início', async () => {
     await abrirLogada('/nao-existe');
-    expect(h1(TITULO_DO_INICIO)).toBeTruthy();
+    expect(await acharH1(TITULO_DO_INICIO)).toBeTruthy();
   });
 });

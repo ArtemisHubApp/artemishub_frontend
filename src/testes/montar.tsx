@@ -6,11 +6,13 @@ import { criarConversasHttp } from '../adaptadores/conversasHttp';
 import { criarCurriculoHttp } from '../adaptadores/curriculoHttp';
 import { criarMercadoHttp } from '../adaptadores/mercadoHttp';
 import { criarPerfilHttp } from '../adaptadores/perfilHttp';
+import { criarPlanoHttp } from '../adaptadores/planoHttp';
 import { criarRedeHttp } from '../adaptadores/redeHttp';
 import { criarSessaoHttp } from '../adaptadores/sessaoHttp';
 import { MercadoProvider } from '../aplicacao/mercado/MercadoProvider';
 import { OraculoProvider } from '../aplicacao/oraculo/OraculoProvider';
 import { PerfilProvider } from '../aplicacao/perfil/PerfilProvider';
+import { PlanoProvider } from '../aplicacao/plano/PlanoProvider';
 import { RedeProvider } from '../aplicacao/rede/RedeProvider';
 import { SessaoProvider, useSessao } from '../aplicacao/sessao/Sessao';
 import { App } from '../ui/App';
@@ -59,14 +61,16 @@ export function montar(caminho: string, estado?: unknown) {
             <PerfilProvider porta={criarPerfilHttp(api)}>
               <MercadoProvider porta={criarMercadoHttp(api)}>
                 <RedeProvider porta={criarRedeHttp(api)}>
-              <App />
-              <Sonda
-                aoRender={(observado) => {
-                  sessao = observado.sessao;
-                  navegar = observado.navegar;
-                  estadosDeRota.add(observado.estadoDaRota);
-                }}
-              />
+                  <PlanoProvider porta={criarPlanoHttp(api)}>
+                    <App />
+                    <Sonda
+                      aoRender={(observado) => {
+                        sessao = observado.sessao;
+                        navegar = observado.navegar;
+                        estadosDeRota.add(observado.estadoDaRota);
+                      }}
+                    />
+                  </PlanoProvider>
                 </RedeProvider>
               </MercadoProvider>
             </PerfilProvider>
