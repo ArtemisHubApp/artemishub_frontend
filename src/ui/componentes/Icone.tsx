@@ -18,6 +18,8 @@ const TRACOS = {
   mais: 'M12 5v14M5 12h14',
   lupa: 'M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20.5 20.5 16 16',
   imagem: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M16 9a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0',
+  externo: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  filtros: 'M4 7h10M18 7h2M4 17h4M12 17h8M18 7a2 2 0 1 1-4 0a2 2 0 1 1 4 0M12 17a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
 } as const;
 
 export type NomeDoIcone = keyof typeof TRACOS;
