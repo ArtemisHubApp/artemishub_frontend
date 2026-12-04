@@ -36,7 +36,8 @@ describe('guarda do onboarding', () => {
   it('falha ao ler o perfil não bloqueia o app', async () => {
     servidorFalso({ 'GET /v1/conta': conta(), [VER_PERFIL]: responder(503, { detail: 'x' }) });
     montar('/alvos');
-    expect(await inicio()).toBeTruthy();
+    expect(await screen.findByText('Não foi possível carregar o seu início.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy();
     await new Promise((pronto) => setTimeout(pronto, 50));
     expect(screen.queryByRole('heading', { name: /Boas-vindas|Oi, Juliana/ })).toBeNull();
   });
