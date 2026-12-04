@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { usePerfilDaConta } from '../../aplicacao/perfil/PerfilDaConta';
 import type { NovaPublicacao as Nova } from '../../aplicacao/rede/PortaRede';
@@ -43,6 +43,14 @@ export function Rede() {
   const [criando, setCriando] = useState(false);
   const [aviso, setAviso] = useState('');
   const botaoCriar = useRef<HTMLButtonElement>(null);
+  const devolverFoco = useRef(false);
+
+  // O botão só volta à tela depois que o formulário fecha: o foco vai para ele em seguida.
+  useEffect(() => {
+    if (criando || !devolverFoco.current) return;
+    devolverFoco.current = false;
+    botaoCriar.current?.focus();
+  }, [criando]);
 
   const escolher = useCallback((novo: Filtro) => navegar(urlDoFiltro(novo)), [navegar]);
 
@@ -52,8 +60,8 @@ export function Rede() {
   }
 
   function fecharCriacao() {
+    devolverFoco.current = true;
     setCriando(false);
-    botaoCriar.current?.focus();
   }
 
   async function publicar(nova: Nova) {
