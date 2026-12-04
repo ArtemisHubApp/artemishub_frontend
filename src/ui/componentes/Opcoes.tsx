@@ -71,7 +71,7 @@ export function Opcoes<T extends string>({
     <fieldset className="min-w-0" aria-describedby={dica ? idDaDica : undefined}>
       <legend className={legendaEscondida ? 'sr-only' : 'mb-1 font-bold text-texto'}>{legenda}</legend>
       {dica && (
-        <p id={idDaDica} className="mb-4 text-sm text-texto-suave">
+        <p id={idDaDica} className="mb-4 text-base text-texto-suave">
           {dica}
         </p>
       )}

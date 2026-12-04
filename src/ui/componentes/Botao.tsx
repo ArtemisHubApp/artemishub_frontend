@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { Link } from 'react-router';
 
 export type VarianteDoBotao = 'primario' | 'contorno' | 'suave';
@@ -20,6 +20,8 @@ function classesDoBotao(variante: VarianteDoBotao): string {
 interface PropsDoBotao extends ButtonHTMLAttributes<HTMLButtonElement> {
   variante?: VarianteDoBotao;
   carregando?: boolean;
+  /** Para devolver o foco ao botão por programa. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 export function Botao({ variante = 'primario', carregando = false, disabled, type = 'button', children, ...resto }: PropsDoBotao) {
