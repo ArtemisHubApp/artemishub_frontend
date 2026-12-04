@@ -12,6 +12,7 @@ import { CadastroProvider } from './formularios/Cadastro';
 import { LoginProvider } from './formularios/Login';
 import {
   ABAS,
+  CAMINHO_DA_ACADEMIA,
   CAMINHO_DA_REDE,
   CAMINHO_DAS_VAGAS,
   CAMINHO_DO_INICIO,
@@ -32,6 +33,7 @@ import { useContaDaAba } from './navegacao/useContaDaAba';
 import { useTrocaDeTela } from './navegacao/useTrocaDeTela';
 import { Conta } from './telas/Conta';
 import { CriarConta } from './telas/CriarConta';
+import { Academia } from './telas/Academia';
 import { EmBreve } from './telas/EmBreve';
 import { Mercado } from './telas/Mercado';
 import { Entrar } from './telas/Entrar';
@@ -136,6 +138,7 @@ export function App() {
                   <Route path={CAMINHO_DA_CONTA} element={<Conta />} />
                   <Route path={CAMINHO_DO_MERCADO} element={<Mercado />} />
                   <Route path={CAMINHO_DAS_VAGAS} element={<Vagas />} />
+                  <Route path={CAMINHO_DA_ACADEMIA} element={<Academia />} />
                   <Route path={CAMINHO_DA_REDE} element={<Rede />} />
                   {ABAS.filter((aba) => aba.emBreve).map((aba) => (
                     <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />

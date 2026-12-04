@@ -34,8 +34,11 @@
 
 ## Entrega 3: Academia (#48)
 
-- [ ] Tela `Academia.tsx`: faixa da semana com o anel, filtros, cards, selo do evento, "Em breve". Testes antes, em 375 px e larga.
-- [ ] Aba "Academia Artemis" sem "em breve" no menu e na barra de baixo.
+- [x] Domínio: `formato` no lugar de `online`, preço e formato na URL, `fechandoEmBreve` (até 14 dias). Adaptador com `gratuito` e `formato`.
+- [x] Componentes: `BotaoFiltros` (extraído de Vagas), `FolhaDeFiltros` genérica, `BotaoDoSite`, seções e alinhamento no `FiltroSuspenso`, `sobreCor` na `EtiquetaDoPrazo`. Todos no catálogo.
+- [x] Tela `Academia.tsx` (complemento ao handoff): carrossel "Inscrições fechando", pílulas de tipo, Filtros (suspenso no computador, folha no celular), cards, selo do evento, "Em breve: mentoria". Testes antes, em 375 px e larga.
+- [x] Aba "Academia Artemis" sem "em breve" no menu e na barra de baixo.
+- [x] Comentário no artemishub_backend#4 com `formato` e `gratuito`.
 
 ## Em todas
 

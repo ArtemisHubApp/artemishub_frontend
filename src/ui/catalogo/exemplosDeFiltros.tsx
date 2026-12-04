@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { BotaoDoSite } from '../componentes/BotaoDoSite';
+import { BotaoFiltros } from '../componentes/BotaoFiltros';
 import { BotaoSalvar } from '../componentes/BotaoSalvar';
 import { CampoDeBusca } from '../componentes/CampoDeBusca';
 import { EtiquetaDoPrazo } from '../componentes/EtiquetaDoPrazo';
 import { FiltroSuspenso } from '../componentes/FiltroSuspenso';
+import { FolhaDeFiltros } from '../componentes/FolhaDeFiltros';
 import { Pilula } from '../componentes/Pilula';
 import type { ExemploDoCatalogo } from './tipos';
 
@@ -34,6 +37,7 @@ function SalvarDeExemplo() {
 function FiltroDeExemplo() {
   const [modelos, setModelos] = useState(['remoto']);
   const [estado, setEstado] = useState<string[]>([]);
+  const [secoes, setSecoes] = useState(['gratuito']);
   return (
     <div className="flex min-h-56 flex-wrap items-start gap-2.5">
       <FiltroSuspenso
@@ -56,6 +60,68 @@ function FiltroDeExemplo() {
         escolhidos={estado}
         aoMudar={setEstado}
       />
+      <FiltroSuspenso
+        rotulo="Filtros"
+        secoes={[
+          {
+            rotulo: 'Preço',
+            opcoes: [
+              { valor: 'gratuito', rotulo: 'Gratuito' },
+              { valor: 'pago', rotulo: 'Pago' },
+            ],
+          },
+          {
+            rotulo: 'Formato',
+            opcoes: [
+              { valor: 'online', rotulo: 'Online' },
+              { valor: 'presencial', rotulo: 'Presencial' },
+            ],
+          },
+        ]}
+        escolhidos={secoes}
+        aoMudar={setSecoes}
+      />
+    </div>
+  );
+}
+
+function BotoesDeFiltrosDeExemplo() {
+  return (
+    <div className="flex gap-2.5">
+      <BotaoFiltros ligados={0} aoAbrir={() => {}} />
+      <BotaoFiltros ligados={2} aoAbrir={() => {}} />
+    </div>
+  );
+}
+
+function FolhaDeExemplo() {
+  const [aberta, setAberta] = useState(false);
+  const [gratuito, setGratuito] = useState(false);
+  return (
+    <>
+      <BotaoFiltros ligados={gratuito ? 1 : 0} aoAbrir={() => setAberta(true)} />
+      {aberta && (
+        <FolhaDeFiltros
+          rotuloDoBotao="Ver 3 itens"
+          aoLimpar={() => setGratuito(false)}
+          aoFechar={() => setAberta(false)}
+        >
+          <Pilula ligada={gratuito} aoClicar={() => setGratuito(!gratuito)}>
+            Gratuito
+          </Pilula>
+        </FolhaDeFiltros>
+      )}
+    </>
+  );
+}
+
+function BotoesDoSiteDeExemplo() {
+  const url = new URL('https://example.com/item');
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      <BotaoDoSite url={url} rotulo="Ver no site" />
+      <BotaoDoSite url={url} rotulo="Candidatar-se no site" forma="compacto" />
+      <BotaoDoSite url={url} rotulo="Ver no site" complemento="o item de exemplo" forma="redondo" />
     </div>
   );
 }
@@ -95,7 +161,7 @@ export const EXEMPLOS_DE_FILTROS: ExemploDoCatalogo[] = [
   {
     nome: 'FiltroSuspenso',
     descricao:
-      'Pílula que abre as opções; mostra quantas estão escolhidas. Escolha múltipla (Modelo) ou única (Estado).',
+      'Pílula que abre as opções; mostra quantas estão escolhidas. Escolha múltipla (Modelo), única (Estado) ou em seções (Filtros da Academia, alinhado à direita).',
     exemplo: <FiltroDeExemplo />,
   },
   {
@@ -107,5 +173,22 @@ export const EXEMPLOS_DE_FILTROS: ExemploDoCatalogo[] = [
     nome: 'EtiquetaDoPrazo',
     descricao: 'O prazo sempre em texto; até 7 dias fica em vermelho (urgente), o resto neutro.',
     exemplo: <PrazosDeExemplo />,
+  },
+  {
+    nome: 'BotaoFiltros',
+    descricao:
+      'No celular, abre a folha de filtros; a bolinha e o nome acessível dizem quantos estão ligados. Vagas e Academia.',
+    exemplo: <BotoesDeFiltrosDeExemplo />,
+  },
+  {
+    nome: 'FolhaDeFiltros',
+    descricao: 'A folha de filtros do celular: diálogo modal, Esc fecha, foco preso, Limpar e o botão com o total.',
+    exemplo: <FolhaDeExemplo />,
+  },
+  {
+    nome: 'BotaoDoSite',
+    descricao:
+      'Abre o site de quem oferece em nova aba, e diz isso ao leitor de tela. Formas texto, compacto e redondo.',
+    exemplo: <BotoesDoSiteDeExemplo />,
   },
 ];

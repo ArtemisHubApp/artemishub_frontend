@@ -1,4 +1,4 @@
-import type { Modelo, Nivel, Oportunidade, Ordem, TipoDeOportunidade } from '../../dominio/oportunidades';
+import type { Formato, Modelo, Nivel, Oportunidade, Ordem, TipoDeOportunidade } from '../../dominio/oportunidades';
 
 /** O que a API filtra; o que fica de fora não restringe. */
 export interface ConsultaDeOportunidades {
@@ -8,8 +8,9 @@ export interface ConsultaDeOportunidades {
   modelos?: Modelo[];
   niveis?: Nivel[];
   afirmativa?: boolean;
+  /** true: só gratuitos; false: só pagos; sem: os dois. */
   gratuito?: boolean;
-  online?: boolean;
+  formatos?: Formato[];
   salvas?: boolean;
   ordem: Ordem;
 }

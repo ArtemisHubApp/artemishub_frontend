@@ -135,7 +135,7 @@ describe('Entrar', () => {
     loginQueFunciona();
     montar('/academia');
     await preencherEEntrar();
-    expect(await screen.findByRole('heading', { level: 1, name: 'Academia Artemis' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Aprenda para avançar' })).toBeTruthy();
   });
 
   it.each(['//outro.site', 'https://outro.site/oraculo'])('destino %s é ignorado', async (voltarPara) => {
@@ -214,7 +214,8 @@ describe('Entrar', () => {
   });
 
   describe('sem saber se há sessão depois do login', () => {
-    const NAO_CONFIRMADO = 'Não foi possível falar com a Artemis. Confira sua conexão e tente de novo. Não deu para confirmar se você entrou.';
+    const NAO_CONFIRMADO =
+      'Não foi possível falar com a Artemis. Confira sua conexão e tente de novo. Não deu para confirmar se você entrou.';
     const AINDA_NAO = 'Você ainda não entrou. Pode tentar de novo.';
     const verificar = () => screen.getByRole('button', { name: 'Verificar de novo' });
     const noLogin = () => screen.getByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' });
@@ -394,7 +395,7 @@ describe('Entrar', () => {
       expect(screen.getByRole('alert').textContent).toBe(NAO_CONFIRMADO);
       servidor.rotas['GET /v1/conta'] = conta();
       await usuaria.click(verificar());
-      expect(await screen.findByRole('heading', { level: 1, name: 'Academia Artemis' })).toBeTruthy();
+      expect(await screen.findByRole('heading', { level: 1, name: 'Aprenda para avançar' })).toBeTruthy();
     });
 
     it('nova tentativa sem resposta, mas conferida sem sessão, deixa só o erro de conexão', async () => {

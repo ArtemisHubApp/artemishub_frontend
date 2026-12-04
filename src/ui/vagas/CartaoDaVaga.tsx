@@ -4,7 +4,7 @@ import { urlSegura } from '../../dominio/links';
 import { diaCurto, local, prazo, rotuloDoModelo, rotuloDoNivel, type Oportunidade } from '../../dominio/oportunidades';
 import { BotaoSalvar } from '../componentes/BotaoSalvar';
 import { EtiquetaDoPrazo } from '../componentes/EtiquetaDoPrazo';
-import { Icone } from '../componentes/Icone';
+import { BotaoDoSite } from '../componentes/BotaoDoSite';
 import { FaixaDaVaga } from './FaixaDaVaga';
 
 interface Props {
@@ -49,18 +49,7 @@ export function CartaoDaVaga({ vaga, agora, ufDaFaixa, faixa, aoSalvar }: Props)
         {/* Salvar e candidatar andam juntos: se faltar espaço, descem lado a lado. */}
         <div className="ml-auto flex items-center gap-2">
           <BotaoSalvar salvo={vaga.salva} nome={`a vaga ${vaga.titulo}`} aoClicar={aoSalvar} />
-          {endereco && (
-            <a
-              href={endereco.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-pilula bg-acao px-3 font-bold text-texto-sobre-acao hover:bg-marca sm:px-5"
-            >
-              <span className="sr-only sm:not-sr-only">Candidatar-se no site</span>
-              <span className="sr-only"> (abre em nova aba)</span>
-              <Icone nome="externo" tamanho={16} />
-            </a>
-          )}
+          {endereco && <BotaoDoSite url={endereco} rotulo="Candidatar-se no site" forma="compacto" />}
         </div>
       </div>
     </article>

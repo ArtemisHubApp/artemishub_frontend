@@ -6,6 +6,9 @@ import { UFS } from './perfil';
 
 export type TipoDeOportunidade = 'vaga' | 'curso' | 'programa' | 'projeto' | 'evento';
 export type Modelo = 'remoto' | 'hibrido' | 'presencial';
+/** Como cursos, programas, projetos e eventos acontecem (nas vagas, o modelo de trabalho). */
+export type Formato = 'online' | 'presencial' | 'hibrido';
+export type Preco = 'gratuito' | 'pago';
 export type Nivel = 'estagio' | 'junior' | 'pleno' | 'senior';
 export type Ordem = 'prazo' | 'recentes';
 
@@ -23,7 +26,7 @@ export interface Oportunidade {
   nivel: Nivel | null;
   afirmativa: boolean;
   gratuito: boolean;
-  online: boolean;
+  formato: Formato | null;
   inscricoesAte: Dia | null;
   publicadaEm: Dia | null;
   /** Sempre presente: a coleta preenche quando viu a oportunidade pela primeira vez. */
@@ -49,6 +52,17 @@ export const NIVEIS: readonly { codigo: Nivel; rotulo: string }[] = [
   { codigo: 'senior', rotulo: 'Sênior' },
 ];
 
+export const FORMATOS: readonly { codigo: Formato; rotulo: string }[] = [
+  { codigo: 'online', rotulo: 'Online' },
+  { codigo: 'presencial', rotulo: 'Presencial' },
+  { codigo: 'hibrido', rotulo: 'Híbrido' },
+];
+
+export const PRECOS: readonly { codigo: Preco; rotulo: string }[] = [
+  { codigo: 'gratuito', rotulo: 'Gratuito' },
+  { codigo: 'pago', rotulo: 'Pago' },
+];
+
 export const ORDENS: readonly { codigo: Ordem; rotulo: string }[] = [
   { codigo: 'prazo', rotulo: 'Prazo mais próximo' },
   { codigo: 'recentes', rotulo: 'Mais recentes' },
@@ -60,8 +74,10 @@ export const ESTADOS = UFS.filter((uf) => uf.codigo !== 'EX');
 export const ORDEM_PADRAO: Ordem = 'prazo';
 /** "Só afirmativas" ao abrir. Depende de a coleta trazer todas as vagas de STEM ou só as afirmativas. */
 export const SO_AFIRMATIVAS_PADRAO = false;
-/** Até quantos dias o prazo é urgente: pílula vermelha na lista e a faixa da semana na Academia. */
+/** Até quantos dias o prazo é urgente: a pílula do prazo fica em destaque. */
 export const PRAZO_URGENTE_DIAS = 7;
+/** Até quantos dias uma oportunidade entra em "Inscrições fechando", no topo da Academia. */
+export const PRAZO_FECHANDO_DIAS = 14;
 
 const DIA_EM_MS = 86_400_000;
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -141,6 +157,7 @@ export function local(o: Oportunidade): string {
 }
 
 export const rotuloDoModelo = (modelo: Modelo) => MODELOS.find((m) => m.codigo === modelo)?.rotulo ?? modelo;
+export const rotuloDoFormato = (formato: Formato) => FORMATOS.find((f) => f.codigo === formato)?.rotulo ?? formato;
 export const rotuloDoNivel = (nivel: Nivel) => NIVEIS.find((n) => n.codigo === nivel)?.rotulo ?? nivel;
 export const nomeDoEstado = (uf: string) => ESTADOS.find((e) => e.codigo === uf)?.rotulo ?? uf;
 
@@ -224,4 +241,77 @@ export function semFiltros(consulta: ConsultaDeVagas): ConsultaDeVagas {
     salvas: false,
     ordem: consulta.ordem,
   };
+}
+
+const TIPOS: readonly { codigo: TipoDeOportunidade; rotulo: string }[] = [
+  { codigo: 'vaga', rotulo: 'Vaga' },
+  { codigo: 'curso', rotulo: 'Curso' },
+  { codigo: 'programa', rotulo: 'Programa' },
+  { codigo: 'projeto', rotulo: 'Projeto' },
+  { codigo: 'evento', rotulo: 'Evento' },
+];
+
+export const rotuloDoTipo = (tipo: TipoDeOportunidade) => TIPOS.find((t) => t.codigo === tipo)?.rotulo ?? tipo;
+
+/** Os tipos da Academia: tudo menos vagas, que ficam em Salários & Mercado. */
+export type TipoDaAcademia = Exclude<TipoDeOportunidade, 'vaga'>;
+export type FiltroDeTipo = 'tudo' | TipoDaAcademia | 'salvos';
+
+const TIPOS_DA_ACADEMIA: readonly TipoDaAcademia[] = ['curso', 'programa', 'projeto', 'evento'];
+
+export const FILTROS_DE_TIPO: readonly { codigo: FiltroDeTipo; rotulo: string }[] = [
+  { codigo: 'tudo', rotulo: 'Tudo' },
+  { codigo: 'curso', rotulo: 'Cursos' },
+  { codigo: 'programa', rotulo: 'Programas' },
+  { codigo: 'projeto', rotulo: 'Projetos' },
+  { codigo: 'evento', rotulo: 'Eventos' },
+  { codigo: 'salvos', rotulo: 'Salvos' },
+];
+
+/** O que a Academia filtra; vai inteiro para a URL. */
+export interface ConsultaDaAcademia {
+  tipo: FiltroDeTipo;
+  precos: Preco[];
+  formatos: Formato[];
+}
+
+export function consultaDaAcademiaDaUrl(params: URLSearchParams): ConsultaDaAcademia {
+  const tipo = params.get('tipo');
+  return {
+    tipo: FILTROS_DE_TIPO.find((f) => f.codigo === tipo)?.codigo ?? 'tudo',
+    precos: lista(params.get('preco'), PRECOS),
+    formatos: lista(params.get('formato'), FORMATOS),
+  };
+}
+
+/** Só o que difere do padrão entra na URL. */
+export function urlDaConsultaDaAcademia(consulta: ConsultaDaAcademia): string {
+  const params = new URLSearchParams();
+  if (consulta.tipo !== 'tudo') params.set('tipo', consulta.tipo);
+  if (consulta.precos.length) params.set('preco', consulta.precos.join(','));
+  if (consulta.formatos.length) params.set('formato', consulta.formatos.join(','));
+  return params.toString();
+}
+
+/** Os tipos que a API recebe: "Tudo" e "Salvos" pedem os quatro. */
+export function tiposDaAcademia(tipo: FiltroDeTipo): TipoDaAcademia[] {
+  return tipo === 'tudo' || tipo === 'salvos' ? [...TIPOS_DA_ACADEMIA] : [tipo];
+}
+
+/** O preço só filtra com um dos dois escolhido; com os dois (ou nenhum), vem tudo. */
+export function gratuitoDaConsulta(precos: readonly Preco[]): boolean | undefined {
+  return precos.length === 1 ? precos[0] === 'gratuito' : undefined;
+}
+
+/** O que fecha de hoje até `PRAZO_FECHANDO_DIAS`, do mais próximo ao mais distante. */
+export function fechandoEmBreve(lista: readonly Oportunidade[], agora: Date): Oportunidade[] {
+  return ordenar(
+    lista.filter((o) => {
+      if (!o.inscricoesAte) return false;
+      const dias = diasAte(o.inscricoesAte, agora);
+      return dias >= 0 && dias <= PRAZO_FECHANDO_DIAS;
+    }),
+    'prazo',
+    agora,
+  );
 }
