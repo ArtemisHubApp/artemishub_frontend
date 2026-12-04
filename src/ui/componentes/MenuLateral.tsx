@@ -33,7 +33,7 @@ export function MenuLateral({ abas, rotulo = 'Navegação principal', rodape }: 
               {aba.emBreve && (
                 <>
                   <span className="sr-only">,</span>{' '}
-                  <span className="rounded-pilula bg-fundo px-2 py-1 text-xs font-bold text-marca">em breve</span>
+                  <span className="rounded-pilula bg-fundo px-2 py-1 text-sm font-bold text-marca">em breve</span>
                 </>
               )}
             </NavLink>

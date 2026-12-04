@@ -105,23 +105,23 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
                 <span className="min-w-0">{`${CATEGORIAS[trecho.categoria]}: ${trecho.texto}`}</span>
               </label>
               {marcados.has(trecho.texto) && !texto.includes(trecho.texto) && (
-                <p className="text-sm font-bold wrap-anywhere text-acao">
+                <p className="font-bold wrap-anywhere text-acao">
                   {`"${trecho.texto}" não está mais no texto como foi lido. Se mudou esse trecho, apague-o à mão.`}
                 </p>
               )}
             </div>
           ))}
-          <p className="text-sm">
+          <p>
             E-mail, telefone, CPF e CEP são retirados quando reconhecidos. Confira se não sobrou nenhum no texto.
           </p>
           {sempre.length > 0 && (
-            <p className="text-sm wrap-anywhere text-texto-suave">{`Encontrados: ${sempre.map((t) => t.texto).join(', ')}`}</p>
+            <p className="wrap-anywhere text-texto-suave">{`Encontrados: ${sempre.map((t) => t.texto).join(', ')}`}</p>
           )}
           {/* A retirada é por trecho exato: corrigido em parte, sobraria um pedaço do dado. */}
           {sempre
             .filter((trecho) => !texto.includes(trecho.texto))
             .map((trecho) => (
-              <p key={trecho.texto} className="text-sm font-bold wrap-anywhere text-acao">
+              <p key={trecho.texto} className="font-bold wrap-anywhere text-acao">
                 {`"${trecho.texto}" não está mais no texto como foi lido. Se você mudou esse dado, apague-o à mão antes de guardar.`}
               </p>
             ))}

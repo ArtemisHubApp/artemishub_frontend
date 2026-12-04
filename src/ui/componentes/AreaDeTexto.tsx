@@ -33,7 +33,7 @@ export function AreaDeTexto({ rotulo, dica, erro, contador, className, ...resto 
         }
       />
       {descricao && (
-        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-sm font-bold text-acao' : 'text-sm text-texto-suave'}>
+        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-base font-bold text-acao' : 'text-base text-texto-suave'}>
           {descricao}
         </p>
       )}

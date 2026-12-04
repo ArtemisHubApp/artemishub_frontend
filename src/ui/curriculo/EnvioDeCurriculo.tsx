@@ -67,8 +67,8 @@ export function EnvioDeCurriculo({ envio, passo, mensagemDeGuardado, vincular, b
         return (
           <>
             <h3 className="text-lg font-bold">Enviar currículo</h3>
-            <p className="text-sm">{LIMITES}</p>
-            <p className="text-sm text-texto-suave">{FINALIDADE}</p>
+            <p>{LIMITES}</p>
+            <p className="text-texto-suave">{FINALIDADE}</p>
             {passo.erro && <Aviso variante="erro">{RECUSAS[passo.erro]}</Aviso>}
             <Botoes>
               {escolher('Escolher arquivo')}
