@@ -1,8 +1,9 @@
 import { EXEMPLOS_BASICOS } from './exemplosBasicos';
+import { EXEMPLOS_DE_FILTROS } from './exemplosDeFiltros';
 import { EXEMPLOS_DE_NAVEGACAO } from './exemplosDeNavegacao';
 import { Tokens } from './Tokens';
 
-const EXEMPLOS = [...EXEMPLOS_BASICOS, ...EXEMPLOS_DE_NAVEGACAO];
+const EXEMPLOS = [...EXEMPLOS_BASICOS, ...EXEMPLOS_DE_FILTROS, ...EXEMPLOS_DE_NAVEGACAO];
 
 /** Catálogo do design system em /catalogo, só no desenvolvimento. Peça nova entra aqui primeiro. */
 export function Catalogo() {
