@@ -7,6 +7,7 @@ import { comoChamar, saudacao } from '../../dominio/saudacao';
 import { Aviso } from '../componentes/Aviso';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Saudacao } from '../componentes/Saudacao';
+import { BlocoDaRede } from '../inicio/BlocoDaRede';
 import { EscolhaDeAlvo, AVISO_DE_FALHA } from '../inicio/EscolhaDeAlvo';
 import { LugarNoMercado } from '../inicio/LugarNoMercado';
 import { PontoDePartida } from '../inicio/PontoDePartida';
@@ -86,6 +87,7 @@ export function Inicio() {
       <Roadmap alvo={alvo} estados={estados} aoAbrirEtapa={abrir} aoMudar={mudar} />
       <div className="grid w-full gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))]">
         <LugarNoMercado alvo={alvo} perfil={dados} />
+        <BlocoDaRede alvo={alvo} />
         <PontoDePartida perfil={dados} />
       </div>
       <CartaoDeRetomar />
