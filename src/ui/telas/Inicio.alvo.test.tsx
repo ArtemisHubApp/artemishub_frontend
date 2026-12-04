@@ -48,7 +48,7 @@ describe('Início com alvo', () => {
     await h1('Receber um salário justo');
     expect(screen.getByText('1 de 3 etapas feitas')).toBeTruthy();
     const itens = within(roadmap()).getAllByRole('listitem');
-    expect(within(itens[0]).getByText('Concluído')).toBeTruthy();
+    expect(within(itens[0] as HTMLElement).getByText('Concluído')).toBeTruthy();
     expect(screen.getAllByRole('link', { name: 'Juntar argumentos' }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('link', { name: 'Ver minha faixa' })).toBeNull();
   });
@@ -73,7 +73,7 @@ describe('Início com alvo', () => {
       [gravarEtapa('valor', 'faixa')]: responder(200, etapaNaApi('valor', 'faixa', 'em_andamento')),
     });
     await h1('Receber um salário justo');
-    await userEvent.click(screen.getAllByRole('link', { name: 'Ver minha faixa' })[0]);
+    await userEvent.click(screen.getAllByRole('link', { name: 'Ver minha faixa' })[0] as HTMLElement);
     await screen.findByRole('heading', { level: 1, name: 'Seu valor, com dados' });
     expect(servidor.pedidos.filter((p) => p.rota === gravarEtapa('valor', 'faixa'))).toEqual([
       { rota: gravarEtapa('valor', 'faixa'), corpo: { estado: 'em_andamento' } },
@@ -85,7 +85,7 @@ describe('Início com alvo', () => {
       [VER_PLANO]: responder(200, plano(etapaNaApi('valor', 'faixa', 'em_andamento'))),
     });
     await h1('Receber um salário justo');
-    await userEvent.click(screen.getAllByRole('link', { name: 'Ver minha faixa' })[0]);
+    await userEvent.click(screen.getAllByRole('link', { name: 'Ver minha faixa' })[0] as HTMLElement);
     await screen.findByRole('heading', { level: 1, name: 'Seu valor, com dados' });
     expect(servidor.pedidos.some((p) => p.rota.startsWith('PUT /v1/plano'))).toBe(false);
   });
@@ -170,8 +170,8 @@ describe('Início com alvo', () => {
     });
     await h1('Receber um salário justo');
     const itens = within(roadmap()).getAllByRole('listitem');
-    expect(itens[0].textContent).toContain('Concluído');
-    expect(itens[1].textContent).toContain('Em andamento');
+    expect(itens[0]?.textContent).toContain('Concluído');
+    expect(itens[1]?.textContent).toContain('Em andamento');
     expect(await violacoesDeAcessibilidade(tela.container)).toEqual([]);
   });
 

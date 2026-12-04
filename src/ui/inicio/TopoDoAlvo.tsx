@@ -18,17 +18,18 @@ interface Props {
 export function TopoDoAlvo({ saudacao, alvo, estados, aoAbrirEtapa, aoTrocar }: Props) {
   const textos = TEXTOS_DOS_ALVOS[alvo];
   const atual = etapaAtual(estados);
+  const textoAtual = atual === null ? undefined : textos.etapas[atual];
   const rotulo = ALVOS.find((a) => a.codigo === alvo)?.rotulo ?? '';
   return (
     <>
       <Saudacao texto={`${saudacao} · seu alvo`} />
       <TituloDeSecao titulo={rotulo} descricao={textos.frase} />
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        {atual === null ? (
+        {atual === null || !textoAtual ? (
           <p className="font-bold text-marca">Roadmap concluído. Hora de um alvo novo?</p>
         ) : (
-          <BotaoLink para={textos.etapas[atual].destino} aoClicar={() => aoAbrirEtapa(atual)}>
-            {textos.etapas[atual].acao}
+          <BotaoLink para={textoAtual.destino} aoClicar={() => aoAbrirEtapa(atual)}>
+            {textoAtual.acao}
           </BotaoLink>
         )}
         <Botao variante="suave" onClick={aoTrocar}>

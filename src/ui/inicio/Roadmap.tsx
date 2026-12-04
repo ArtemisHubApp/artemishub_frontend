@@ -58,7 +58,7 @@ export function Roadmap({ alvo, estados, aoAbrirEtapa, aoMudar }: Props) {
       </div>
       <ol aria-label="Etapas do roadmap" className="flex flex-col gap-3">
         {textos.etapas.map((etapa, i) => {
-          const estado = estados[i];
+          const estado = estados[i] ?? 'nao_iniciada';
           const concluida = estado === 'concluida';
           return (
             <li key={etapa.titulo} className="flex flex-wrap items-start gap-4 rounded-campo border border-borda p-4">

@@ -77,10 +77,14 @@ export function Inicio() {
   }
 
   const estados = estadosDoAlvo(alvo, etapas);
-  const mudar = (indice: number, estado: EstadoDaEtapa) => plano.mudar(alvo, ETAPAS[alvo][indice], estado);
+  const mudar = (indice: number, estado: EstadoDaEtapa) => {
+    const etapa = ETAPAS[alvo][indice];
+    if (etapa) plano.mudar(alvo, etapa, estado);
+  };
   const abrir = (indice: number) => {
-    const novo = aoAbrir(estados[indice]);
-    if (novo !== estados[indice]) mudar(indice, novo);
+    const atual = estados[indice] ?? 'nao_iniciada';
+    const novo = aoAbrir(atual);
+    if (novo !== atual) mudar(indice, novo);
   };
 
   return (
