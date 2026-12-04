@@ -6,6 +6,7 @@ import { PlanoDaConta } from '../aplicacao/plano/PlanoDaConta';
 import { useSessao } from '../aplicacao/sessao/Sessao';
 import { iniciais } from '../dominio/iniciais';
 import { Estrutura } from './componentes/Estrutura';
+import { CartaoDoAlvo } from './inicio/CartaoDoAlvo';
 import { EstruturaPublica } from './componentes/EstruturaPublica';
 import { CadastroProvider } from './formularios/Cadastro';
 import { LoginProvider } from './formularios/Login';
@@ -59,7 +60,12 @@ function TelasComAbas() {
   return (
     <ConversasDaConta conta={conta}>
       <PlanoDaConta>
-        <Estrutura abas={ABAS} titulo={tituloDe(pathname)} iniciais={iniciais(usuaria?.nome ?? '')}>
+        <Estrutura
+          abas={ABAS}
+          titulo={tituloDe(pathname)}
+          iniciais={iniciais(usuaria?.nome ?? '')}
+          cartaoDoMenu={<CartaoDoAlvo />}
+        >
           <AvisoDeContaTrocada />
           <Outlet />
         </Estrutura>
