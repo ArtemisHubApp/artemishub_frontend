@@ -8,7 +8,8 @@ describe('MenuLateral', () => {
   it('menu mostra as cinco abas e marca só a Academia como em breve', () => {
     render(<MemoryRouter initialEntries={['/oraculo']}><MenuLateral abas={ABAS} /></MemoryRouter>);
     const menu = within(screen.getByRole('navigation', { name: 'Navegação principal' }));
-    expect(menu.getAllByRole('link')).toHaveLength(5);
+    // A logo (início) mais as cinco abas.
+    expect(menu.getAllByRole('link')).toHaveLength(6);
     expect(menu.getByRole('link', { name: 'Academia Artemis, em breve' })).toBeTruthy();
     expect(menu.getByRole('link', { name: 'Rede Artemis' })).toBeTruthy();
     expect(menu.getByRole('link', { name: 'Meus Alvos' })).toBeTruthy();

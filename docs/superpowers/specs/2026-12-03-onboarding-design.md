@@ -55,7 +55,7 @@ Rota nova `/boas-vindas`, só com sessão, em moldura própria (`EstruturaDoOnbo
 
 | Passo | Tela | Pergunta e opções (códigos no desenho do backend) |
 |---|---|---|
-| 0 | Boas-vindas | "Oi, {nome}." (com a inicial de cada palavra em maiúscula, como no Início) · "6 perguntas · uns 2 minutos · pule o que quiser" · **Começar** e "Agora não" |
+| 0 | Boas-vindas | "Oi, {nome}." (com a inicial de cada palavra em maiúscula, como no Início) · "Para te ajudar a acertar o primeiro alvo, preciso entender onde você está hoje. Assim, a gente ajusta o caminho ao seu ritmo desde o início." · "6 perguntas · cerca de 2 minutos · pule o que quiser" · **Começar** e "Agora não" |
 | 1 | Seu momento | "O que você está fazendo hoje?" · várias: Estudo; Trabalho com carteira assinada; Trabalho como autônoma ou PJ; Faço estágio ou sou aprendiz; Estou procurando trabalho; Sou empreendedora; Estou mudando de área |
 | 2 | Formação | "Qual é a sua formação?" · uma: Ensino médio; Curso técnico; Graduação em andamento; Graduação concluída; Especialização ou MBA; Mestrado; Doutorado |
 | 3 | Sua área | "Em que parte de STEM você está, ou quer estar?" · até três: Desenvolvimento de software; Dados e IA; Infraestrutura e segurança; Produto e design; Engenharias; Ciências exatas e da natureza; Saúde e biotecnologia; Ainda estou descobrindo · campo "Cargo atual ou que você busca" (opcional, até 80 caracteres, com sugestões de uma lista fixa de umas 30 ocupações comuns em STEM, no domínio do app; só ajuda a digitar, e o backend recebe texto) |

@@ -22,6 +22,7 @@ import { Mensagem } from '../componentes/Mensagem';
 import { Opcoes } from '../componentes/Opcoes';
 import { ExemploDePainel } from './ExemploDePainel';
 import { Saudacao } from '../componentes/Saudacao';
+import { Seletor } from '../componentes/Seletor';
 import { TextoFormatado } from '../componentes/TextoFormatado';
 import { Toast } from '../componentes/Toast';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
@@ -71,6 +72,16 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <Campo rotulo="E-mail" type="email" dica="O mesmo do cadastro." />
         <Campo rotulo="E-mail" type="email" erro="Informe um e-mail válido." />
         <Campo rotulo="Desabilitado" disabled />
+      </div>
+    ),
+  },
+  {
+    nome: 'Seletor',
+    descricao: 'Lista de escolha com rótulo visível, do tamanho do Campo, com seta própria, dica, erro e opção vazia opcional.',
+    exemplo: (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Seletor rotulo="Estado" vazio="Escolha o estado" dica="Só o estado." opcoes={[{ codigo: 'SP', rotulo: 'São Paulo' }, { codigo: 'RJ', rotulo: 'Rio de Janeiro' }]} defaultValue="" />
+        <Seletor rotulo="Estado" erro="Escolha um estado." vazio="Escolha o estado" opcoes={[{ codigo: 'SP', rotulo: 'São Paulo' }]} defaultValue="" />
       </div>
     ),
   },

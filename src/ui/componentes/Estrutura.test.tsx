@@ -56,6 +56,17 @@ describe('Estrutura', () => {
     expect(menus().inferior).toBeNull();
   });
 
+  it('a logo leva ao início, no menu do computador e no topo do celular', async () => {
+    definirLargura(1440);
+    const { unmount } = renderizar('/oraculo');
+    const nome = 'Artemis Hub, ir para o início';
+    expect(within(screen.getByRole('navigation')).getByRole('link', { name: nome }).getAttribute('href')).toBe('/alvos');
+    unmount();
+    definirLargura(375);
+    renderizar('/oraculo');
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: nome }).getAttribute('href')).toBe('/alvos');
+  });
+
   it('troca de menu ao redimensionar, nunca mostrando os dois', () => {
     renderizar();
     act(() => definirLargura(1024));
@@ -94,6 +105,8 @@ describe('Estrutura', () => {
     renderizar('/oraculo');
     await usuaria.tab();
     expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Pular para o conteúdo' }));
+    await usuaria.tab();
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Artemis Hub, ir para o início' }));
     await usuaria.tab();
     expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Meus Alvos' }));
     await usuaria.tab();
