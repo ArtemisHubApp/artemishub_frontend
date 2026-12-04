@@ -3,8 +3,24 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import {
-  abrirOraculo, ABRIR, BOAS_VINDAS, botaoEnviar, campo, CONVERSA, detalhe, ESPERA, gravando, historico, mensagens, pagina, pergunta, PERGUNTAR,
-  respondida, respostaDaArtemis, SEGUNDA, caminhoDa,
+  abrirOraculo,
+  ABRIR,
+  BOAS_VINDAS,
+  botaoEnviar,
+  campo,
+  CONVERSA,
+  detalhe,
+  ESPERA,
+  gravando,
+  historico,
+  mensagens,
+  pagina,
+  pergunta,
+  PERGUNTAR,
+  respondida,
+  respostaDaArtemis,
+  SEGUNDA,
+  caminhoDa,
 } from '../../testes/conversas';
 import { definirLargura } from '../../testes/largura';
 import { adiado, responder } from '../../testes/servidorFalso';
@@ -28,7 +44,8 @@ describe('Oráculo: enviar', () => {
   });
 
   /** O topo (sobretítulo, título e descrição) está só para o leitor de tela? */
-  const topoEscondido = () => screen.getByRole('heading', { level: 1, name: 'Oráculo de Carreira' }).closest('.sr-only') !== null;
+  const topoEscondido = () =>
+    screen.getByRole('heading', { level: 1, name: 'Oráculo de Carreira' }).closest('.sr-only') !== null;
   const comMensagens = { [ABRIR]: detalhe([pergunta('Oi'), respostaDaArtemis('Olá')]) };
 
   it.each([
@@ -166,7 +183,7 @@ describe('Oráculo: enviar', () => {
     await act(async () => ir('/academia'));
     await act(async () => criacao.resolver({ status: 201, corpo: CONVERSA }));
     await waitFor(() => expect(servidor.quantos(PERGUNTAR)).toBe(1));
-    expect(screen.getByRole('heading', { level: 1, name: 'Academia Artemis' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Aprenda para avançar' })).toBeTruthy();
   });
 
   it('1.000 caracteres e contador sempre visível: 1.001 não envia', async () => {
