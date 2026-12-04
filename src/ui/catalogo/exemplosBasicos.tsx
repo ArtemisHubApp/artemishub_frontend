@@ -1,3 +1,4 @@
+import { AreaDeTexto } from '../componentes/AreaDeTexto';
 import { Aviso } from '../componentes/Aviso';
 import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { AvisoDeNovaVersao } from '../componentes/AvisoDeNovaVersao';
@@ -22,6 +23,7 @@ import { Opcoes } from '../componentes/Opcoes';
 import { ExemploDePainel } from './ExemploDePainel';
 import { Saudacao } from '../componentes/Saudacao';
 import { TextoFormatado } from '../componentes/TextoFormatado';
+import { Toast } from '../componentes/Toast';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import type { ExemploDoCatalogo } from './tipos';
 
@@ -69,6 +71,16 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <Campo rotulo="E-mail" type="email" dica="O mesmo do cadastro." />
         <Campo rotulo="E-mail" type="email" erro="Informe um e-mail válido." />
         <Campo rotulo="Desabilitado" disabled />
+      </div>
+    ),
+  },
+  {
+    nome: 'AreaDeTexto',
+    descricao: 'Texto de várias linhas, irmã do Campo: rótulo visível, dica, erro e um contador de caracteres opcional.',
+    exemplo: (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <AreaDeTexto rotulo="O que você quer compartilhar?" contador="0 de 1000 caracteres" maxLength={1000} />
+        <AreaDeTexto rotulo="Texto" erro="Escreva o texto." rows={3} />
       </div>
     ),
   },
@@ -130,6 +142,16 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     nome: 'AvisoAnunciado',
     descricao: 'Informação que é anunciada mesmo quando a tela já abre com ela, sem mover o foco.',
     exemplo: <AvisoAnunciado texto="Conta criada. Entre para continuar." />,
+  },
+  {
+    nome: 'Toast',
+    descricao: 'Aviso passageiro de ação que deu certo, sobre a página: anunciado como status, some em 8 s ou no ✕.',
+    // O transform prende o `fixed` do toast a esta caixa, em vez de a tela inteira.
+    exemplo: (
+      <div className="relative h-24 transform-gpu overflow-hidden rounded-campo bg-superficie-suave">
+        <Toast mensagem="Publicação feita." aoFechar={() => {}} />
+      </div>
+    ),
   },
   {
     nome: 'AvisoDeNovaVersao',

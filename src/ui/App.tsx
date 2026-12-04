@@ -8,7 +8,7 @@ import { Estrutura } from './componentes/Estrutura';
 import { EstruturaPublica } from './componentes/EstruturaPublica';
 import { CadastroProvider } from './formularios/Cadastro';
 import { LoginProvider } from './formularios/Login';
-import { ABAS, CAMINHO_DO_INICIO, CAMINHO_DO_MERCADO, CAMINHO_DO_ORACULO } from './navegacao/abas';
+import { ABAS, CAMINHO_DA_REDE, CAMINHO_DO_INICIO, CAMINHO_DO_MERCADO, CAMINHO_DO_ORACULO } from './navegacao/abas';
 import { AvisoDeContaTrocada } from './navegacao/AvisoDeContaTrocada';
 import {
   CAMINHO_DA_CONTA,
@@ -30,6 +30,7 @@ import { Inicio } from './telas/Inicio';
 import { Onboarding } from './telas/Onboarding';
 import { Oraculo } from './telas/Oraculo';
 import { Privacidade } from './telas/Privacidade';
+import { Rede } from './telas/Rede';
 
 /** Só no desenvolvimento: no build de produção o import some e o catálogo não é gerado. */
 const Catalogo = import.meta.env.DEV
@@ -117,6 +118,7 @@ export function App() {
                   <Route path={`${CAMINHO_DO_ORACULO}/:id?`} element={<Oraculo />} />
                   <Route path={CAMINHO_DA_CONTA} element={<Conta />} />
                   <Route path={CAMINHO_DO_MERCADO} element={<Mercado />} />
+                  <Route path={CAMINHO_DA_REDE} element={<Rede />} />
                   {ABAS.filter((aba) => aba.emBreve).map((aba) => (
                     <Route key={aba.caminho} path={aba.caminho} element={<EmBreve nome={aba.nome} />} />
                   ))}

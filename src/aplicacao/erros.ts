@@ -7,6 +7,8 @@ export class ErroApi extends Error {
     readonly rede = false,
     /** Campos recusados num 422. */
     readonly campos: readonly string[] = [],
+    /** O `type` de cada recusa num 422, na ordem dos campos (por exemplo `imagem_tamanho`). */
+    readonly tipos: readonly string[] = [],
   ) {
     super(`Falha na API (${status})`);
     this.name = 'ErroApi';
@@ -30,3 +32,11 @@ export class NomeNaoConfirmado extends Error {}
 
 /** O texto da autorização dos dados de impacto mudou: ela precisa ler de novo antes de compartilhar. */
 export class ConsentimentoDesatualizado extends Error {}
+
+/** O backend recusou a imagem da Rede: grande demais ou que não é PNG, JPG ou WebP. */
+export class ImagemRecusada extends Error {
+  constructor(readonly motivo: 'formato' | 'tamanho') {
+    super(`Imagem recusada (${motivo})`);
+    this.name = 'ImagemRecusada';
+  }
+}

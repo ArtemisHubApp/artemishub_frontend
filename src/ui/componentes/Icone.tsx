@@ -11,6 +11,11 @@ const TRACOS = {
   aviao: 'm22 2-7 20-4-9-9-4 20-7ZM11 13 22 2',
   clipe: 'M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6L15.5 6.6',
   conversas: 'M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z',
+  coracao: 'M12 20s-7-4.4-9.2-8.6A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5.4C19 15.6 12 20 12 20Z',
+  marcador: 'M6 3h12v18l-6-4-6 4Z',
+  mais: 'M12 5v14M5 12h14',
+  lupa: 'M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20.5 20.5 16 16',
+  imagem: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M16 9a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0',
 } as const;
 
 export type NomeDoIcone = keyof typeof TRACOS;
@@ -20,10 +25,12 @@ export const NOMES_DOS_ICONES = Object.keys(TRACOS) as NomeDoIcone[];
 interface PropsDoIcone {
   nome: NomeDoIcone;
   tamanho?: number;
+  /** Cheio, para estados ligados (curtida, salva). */
+  preenchido?: boolean;
 }
 
 /** Ícone decorativo: quem usa dá o nome acessível no texto ao lado. */
-export function Icone({ nome, tamanho = 20 }: PropsDoIcone) {
+export function Icone({ nome, tamanho = 20, preenchido = false }: PropsDoIcone) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -31,7 +38,7 @@ export function Icone({ nome, tamanho = 20 }: PropsDoIcone) {
       height={tamanho}
       aria-hidden="true"
       focusable="false"
-      fill="none"
+      fill={preenchido ? 'currentColor' : 'none'}
       stroke="currentColor"
       strokeWidth={1.8}
       strokeLinecap="round"
