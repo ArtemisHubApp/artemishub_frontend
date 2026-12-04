@@ -6,11 +6,13 @@ import { criarAtualizacaoPwa } from './adaptadores/atualizacaoPwa';
 import { criarConversasHttp } from './adaptadores/conversasHttp';
 import { criarCurriculoHttp } from './adaptadores/curriculoHttp';
 import { criarMercadoHttp } from './adaptadores/mercadoHttp';
+import { criarOportunidadesHttp } from './adaptadores/oportunidadesHttp';
 import { criarPerfilHttp } from './adaptadores/perfilHttp';
 import { criarPlanoHttp } from './adaptadores/planoHttp';
 import { criarRedeHttp } from './adaptadores/redeHttp';
 import { criarSessaoHttp } from './adaptadores/sessaoHttp';
 import { MercadoProvider } from './aplicacao/mercado/MercadoProvider';
+import { OportunidadesProvider } from './aplicacao/oportunidades/OportunidadesProvider';
 import { OraculoProvider } from './aplicacao/oraculo/OraculoProvider';
 import { PerfilProvider } from './aplicacao/perfil/PerfilProvider';
 import { PlanoProvider } from './aplicacao/plano/PlanoProvider';
@@ -40,7 +42,9 @@ createRoot(raiz).render(
             <MercadoProvider porta={criarMercadoHttp(api)}>
               <RedeProvider porta={criarRedeHttp(api)}>
                 <PlanoProvider porta={criarPlanoHttp(api)}>
-                  <App />
+                  <OportunidadesProvider porta={criarOportunidadesHttp(api)}>
+                    <App />
+                  </OportunidadesProvider>
                 </PlanoProvider>
               </RedeProvider>
             </MercadoProvider>
