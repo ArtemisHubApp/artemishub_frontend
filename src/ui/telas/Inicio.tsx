@@ -8,6 +8,8 @@ import { Aviso } from '../componentes/Aviso';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Saudacao } from '../componentes/Saudacao';
 import { EscolhaDeAlvo, AVISO_DE_FALHA } from '../inicio/EscolhaDeAlvo';
+import { LugarNoMercado } from '../inicio/LugarNoMercado';
+import { PontoDePartida } from '../inicio/PontoDePartida';
 import { Roadmap } from '../inicio/Roadmap';
 import { TopoDoAlvo } from '../inicio/TopoDoAlvo';
 import { focarTela } from '../navegacao/useTrocaDeTela';
@@ -82,6 +84,10 @@ export function Inicio() {
       />
       {plano.erroAoSalvar && <Aviso variante="erro">{AVISO_DE_FALHA}</Aviso>}
       <Roadmap alvo={alvo} estados={estados} aoAbrirEtapa={abrir} aoMudar={mudar} />
+      <div className="grid w-full gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))]">
+        <LugarNoMercado alvo={alvo} perfil={dados} />
+        <PontoDePartida perfil={dados} />
+      </div>
       <CartaoDeRetomar />
     </div>
   );
