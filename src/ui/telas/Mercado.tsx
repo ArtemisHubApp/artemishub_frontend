@@ -140,7 +140,7 @@ function Faixa({ faixa, ocupacao, salarioDigitado, aoDigitar }: PropsDaFaixa) {
           {faixa.fonte}.
         </p>
         {caiuParaOBrasil && (
-          <p className="text-sm font-bold text-marca">
+          <p className="text-base font-bold text-marca">
             Números do Brasil todo: {comArtigo(faixa.ufPedida)} tem poucos vínculos neste cargo.
           </p>
         )}

@@ -33,7 +33,7 @@ export function SuasConversas({ atual, aoEscolher }: { atual?: string; aoEscolhe
         {lista.carga === 'carregando' && <Aviso variante="informacao">Carregando conversas…</Aviso>}
         {lista.carga === 'falha' && <FalhaDeConexao mensagem={mensagemDeFalha(lista.falha)} aoTentar={tentarDeNovo} />}
         {lista.carga === 'pronta' && lista.itens.length === 0 && (
-          <p className="text-sm text-texto-suave">Você ainda não tem conversas.</p>
+          <p className="text-base text-texto-suave">Você ainda não tem conversas.</p>
         )}
         {lista.falhaAoCarregarMais !== undefined && (
           <Aviso variante="erro">{mensagemDeFalha(lista.falhaAoCarregarMais)}</Aviso>

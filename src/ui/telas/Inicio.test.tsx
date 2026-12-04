@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALVOS } from '../../dominio/perfil';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { definirLargura } from '../../testes/largura';
@@ -19,6 +19,8 @@ async function abrirAs(hora: number, minuto = 0, nome = USUARIA.nome) {
 }
 
 describe('Início', () => {
+  beforeEach(() => sessionStorage.clear());
+
   it('saúda com a inicial maiúscula mesmo se ela cadastrou em minúsculas', async () => {
     await abrirAs(20, 0, 'teste');
     expect(screen.getByText('Boa noite, Teste')).toBeTruthy();
@@ -86,6 +88,26 @@ describe('Início: retomar o onboarding', () => {
     expect(cartao.querySelector('[data-progresso]')).toBeNull();
     await userEvent.click(cartao);
     expect(await screen.findByRole('heading', { level: 1, name: 'O que você está fazendo hoje?' })).toBeTruthy();
+  });
+
+  it('dispensar o convite a recomeçar o esconde, leva o foco ao conteúdo e ele não volta ao trocar de aba', async () => {
+    const { tela } = await abrirOnboarding('/alvos', PERFIL_RESOLVIDO);
+    await screen.findByRole('link', { name: /Quer recomeçar o seu perfil\?/ });
+    await userEvent.click(screen.getByRole('button', { name: 'Dispensar o convite para recomeçar o perfil' }));
+    expect(screen.queryByRole('link', { name: /Quer recomeçar/ })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+    expect(await violacoesDeAcessibilidade(tela.container)).toEqual([]);
+    await tela.ir('/oraculo');
+    await screen.findByRole('heading', { level: 1, name: 'Oráculo de Carreira' });
+    await tela.ir('/alvos');
+    await screen.findByRole('heading', { level: 1, name: 'Qual é o seu próximo alvo hoje?' });
+    expect(screen.queryByRole('link', { name: /Quer recomeçar/ })).toBeNull();
+  });
+
+  it('o cartão "Complete seu perfil" não tem botão de dispensar', async () => {
+    await abrirOnboarding('/alvos', { ...CHEIO, onboarding: 'dispensado', uf: null, alvo: null });
+    await screen.findByRole('link', { name: /Complete seu perfil/ });
+    expect(screen.queryByRole('button', { name: /Dispensar/ })).toBeNull();
   });
 
   it.each([

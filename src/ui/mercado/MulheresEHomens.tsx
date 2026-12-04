@@ -37,7 +37,7 @@ export function MulheresEHomens({ mulheres, homens }: { mulheres: Recorte; homen
         <Linha rotulo="Homens (mediana)" recorte={homens} largura={(homens.p50 / maior) * 100} />
       </div>
       <p className="font-bold text-marca">{frase}</p>
-      <p className="text-sm leading-relaxed text-texto-suave">
+      <p className="text-base leading-relaxed text-texto-suave">
         A diferença é bruta: compara medianas sem controlar escolaridade, tempo de casa, porte da empresa ou jornada. Não
         prova discriminação individual, mas mostra a desigualdade no recorte.
       </p>
