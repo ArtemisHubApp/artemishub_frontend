@@ -54,7 +54,7 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
       <form noValidate onSubmit={enviar} className="rodape-do-chat flex flex-col gap-1.5 bg-superficie px-3 pt-2 pb-1.5 sm:px-6">
         {aviso}
         {contexto}
-        <label htmlFor={id} className="text-sm font-bold text-marca">
+        <label htmlFor={id} className="text-base font-bold text-marca">
           Mensagem para a Artemis
         </label>
         <div
@@ -81,17 +81,17 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
           <BotaoDeIcone rotulo="Enviar mensagem" icone="aviao" variante="enviar" carregando={esperando} disabled={naoEnvia} />
         </div>
         {/* Na parte fixa, para ela o ver enquanto escreve; pequeno, para ocupar pouco da leitura. */}
-        <p id={`${id}-contador`} className={`self-end text-xs leading-none ${longa ? 'font-bold text-acao' : 'text-texto-suave'}`}>
+        <p id={`${id}-contador`} className={`self-end text-sm leading-none ${longa ? 'font-bold text-acao' : 'text-texto-suave'}`}>
           {caracteres}/{PERGUNTA_MAXIMA}
           <span className="sr-only"> caracteres</span>
         </p>
         {longa && (
-          <p role="alert" className="text-sm font-bold text-acao">
+          <p role="alert" className="text-base font-bold text-acao">
             A pergunta passa de 1.000 caracteres.
           </p>
         )}
       </form>
-      <p id={`${id}-privacidade`} className="px-3 pb-4 text-xs leading-relaxed text-texto-suave sm:px-6">
+      <p id={`${id}-privacidade`} className="px-3 pb-4 text-sm leading-relaxed text-texto-suave sm:px-6">
         Cuide da sua privacidade: não compartilhe nome completo, CPF, endereço ou outros dados que identifiquem você.
       </p>
     </>

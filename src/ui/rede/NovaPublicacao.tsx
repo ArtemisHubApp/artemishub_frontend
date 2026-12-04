@@ -186,7 +186,7 @@ export function NovaPublicacao({ apelido, area, temaInicial = null, aoPublicar, 
               onChange={(evento) => escolher(evento.target.files?.[0])}
               className="sr-only"
             />
-            <p id="dica-da-imagem" className="text-sm text-texto-suave">
+            <p id="dica-da-imagem" className="text-texto-suave">
               Opcional. PNG, JPG ou WebP, até 5 MB. Apagamos a localização e outros dados escondidos na foto.
             </p>
           </div>
@@ -208,7 +208,7 @@ export function NovaPublicacao({ apelido, area, temaInicial = null, aoPublicar, 
             />
           </div>
         )}
-        <p className="rounded-campo bg-superficie-suave px-4 py-3 text-sm leading-relaxed text-texto">
+        <p className="rounded-campo bg-superficie-suave px-4 py-3 leading-relaxed text-texto">
           Outras usuárias vão ver seu apelido ({apelido}){area ? ` e sua área (${area})` : ''}. Não cite nomes de
           colegas, empresa com salário nem dados pessoais, e confira se a imagem não mostra nomes, e-mails ou
           documentos.

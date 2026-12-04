@@ -2,7 +2,7 @@ const COMUM = 'flex min-h-12 rounded-campo font-bold motion-safe:transition-colo
 
 const FORMATO = {
   lateral: 'items-center gap-3 px-4 py-3 text-sm',
-  inferior: 'min-h-14 flex-col items-center justify-center gap-1 px-0.5 text-xs',
+  inferior: 'min-h-14 flex-col items-center justify-center gap-1 px-0.5 text-sm',
 } as const;
 
 /** Classes de um item de navegação (NavLink): aba ativa em vermelho, as outras em ameixa. */

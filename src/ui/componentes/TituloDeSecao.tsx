@@ -22,7 +22,7 @@ export function TituloDeSecao({ titulo, sobretitulo, descricao, nivel = 1 }: Pro
   return (
     <div className="flex flex-col gap-3">
       {sobretitulo && (
-        <p className="flex items-center gap-2 text-xs font-bold tracking-widest text-acao uppercase">
+        <p className="flex items-center gap-2 text-sm font-bold tracking-widest text-acao uppercase">
           <Icone nome="oraculo" tamanho={16} />
           {sobretitulo}
         </p>

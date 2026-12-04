@@ -12,7 +12,7 @@ interface PropsDaCaixaDeAceite {
 /** "Li e concordo com o <documento>": o link fica fora do rótulo, para abrir sem marcar a caixa. */
 export function CaixaDeAceite({ texto, documento, para, marcada, aoMudar }: PropsDaCaixaDeAceite) {
   return (
-    <div className="flex flex-wrap items-center gap-x-1 text-sm">
+    <div className="flex flex-wrap items-center gap-x-1 text-base">
       <label className="flex min-h-11 items-center gap-1.5">
         <input
           type="checkbox"
