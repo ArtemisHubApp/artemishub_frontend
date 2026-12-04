@@ -67,6 +67,20 @@ describe('Rede Artemis: busca e criar no celular', () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Criar publicação' })));
   });
 
+  it('no celular, o Tab não sai da folha', async () => {
+    definirLargura(375);
+    await abrir();
+    await userEvent.click(screen.getByRole('button', { name: 'Criar publicação' }));
+    const folha = screen.getByRole('dialog', { name: 'Nova publicação' });
+    const texto = within(folha).getByRole('textbox', { name: 'O que você quer compartilhar?' });
+    const publicar = within(folha).getByRole('button', { name: 'Publicar' });
+    publicar.focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(texto);
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(publicar);
+  });
+
   it('no computador, o botão tem texto e o formulário fica na página', async () => {
     definirLargura(1440);
     await abrir();

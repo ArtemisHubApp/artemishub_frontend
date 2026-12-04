@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ImagemRecusada } from '../../aplicacao/erros';
 import type { NovaPublicacao as Nova } from '../../aplicacao/rede/PortaRede';
 import {
@@ -20,6 +20,23 @@ interface Props {
   aoCancelar: () => void;
   /** No celular: folha que cobre a tela, com Publicar preso embaixo; Esc cancela. */
   emFolha?: boolean;
+}
+
+const FOCAVEIS =
+  'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
+/** A folha cobre a tela: o Tab dá a volta dentro dela, em vez de ir para a página escondida atrás. */
+function prenderFoco(evento: KeyboardEvent<HTMLElement>) {
+  const focaveis = Array.from(evento.currentTarget.querySelectorAll<HTMLElement>(FOCAVEIS));
+  const primeiro = focaveis[0];
+  const ultimo = focaveis[focaveis.length - 1];
+  if (!primeiro || !ultimo) return;
+  const destino = evento.shiftKey
+    ? document.activeElement === primeiro && ultimo
+    : document.activeElement === ultimo && primeiro;
+  if (!destino) return;
+  evento.preventDefault();
+  destino.focus();
 }
 
 const CAMPO = 'w-full rounded-campo border border-borda-campo bg-fundo px-4 text-base text-texto';
@@ -235,6 +252,7 @@ export function NovaPublicacao({ apelido, area, aoPublicar, aoCancelar, emFolha 
       aria-labelledby="titulo-nova-publicacao"
       onKeyDown={(evento) => {
         if (evento.key === 'Escape' && !publicando) aoCancelar();
+        if (evento.key === 'Tab') prenderFoco(evento);
       }}
     >
       <div aria-hidden="true" className="fixed inset-0 z-30 bg-texto/45" />
