@@ -16,7 +16,7 @@ describe('onboarding: fluxo', () => {
   it('abrir grava dispensado; Começar mostra a pergunta 1 com o foco no título', async () => {
     const { servidor } = await abrir();
     await pergunta('Oi, Juliana.');
-    expect(document.title).toBe('Boas-vindas · Artemis');
+    await waitFor(() => expect(document.title).toBe('Boas-vindas · Artemis'));
     await waitFor(() => expect(corpos(servidor).at(-1)?.onboarding).toBe('dispensado'));
     await clicar('Começar');
     const titulo = await pergunta('O que você está fazendo hoje?');

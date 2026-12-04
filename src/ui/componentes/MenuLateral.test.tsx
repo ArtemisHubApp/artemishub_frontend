@@ -5,13 +5,13 @@ import { ABAS } from '../navegacao/abas';
 import { MenuLateral } from './MenuLateral';
 
 describe('MenuLateral', () => {
-  it('menu mostra as cinco abas e marca duas como em breve', () => {
+  it('menu mostra as cinco abas e marca só a Academia como em breve', () => {
     render(<MemoryRouter initialEntries={['/oraculo']}><MenuLateral abas={ABAS} /></MemoryRouter>);
     const menu = within(screen.getByRole('navigation', { name: 'Navegação principal' }));
-    expect(menu.getAllByRole('link')).toHaveLength(5);
-    for (const nome of ['Rede Artemis', 'Academia Artemis']) {
-      expect(menu.getByRole('link', { name: `${nome}, em breve` })).toBeTruthy();
-    }
+    // A logo (início) mais as cinco abas.
+    expect(menu.getAllByRole('link')).toHaveLength(6);
+    expect(menu.getByRole('link', { name: 'Academia Artemis, em breve' })).toBeTruthy();
+    expect(menu.getByRole('link', { name: 'Rede Artemis' })).toBeTruthy();
     expect(menu.getByRole('link', { name: 'Meus Alvos' })).toBeTruthy();
     expect(menu.getByRole('link', { name: 'Salários & Mercado' })).toBeTruthy();
     const oraculo = menu.getByRole('link', { name: 'Oráculo de Carreira' });

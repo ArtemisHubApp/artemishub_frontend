@@ -15,6 +15,7 @@ Este repositório contém a **interface web** do Artemis: a experiência pela qu
 - 📈 **Desenvolvimento:** habilidades a aprimorar e sugestões de aprendizado.
 - 💬 **Simulação de negociação:** conversa com a IA para praticar negociação salarial.
 - 📚 **Orientação:** perguntas sobre direitos e carreira, com respostas que citam as fontes.
+- 🤝 **Rede Artemis:** espaço de troca entre as usuárias, com publicações por tema, curtidas, comentários e salvas.
 
 ## 🎨 Princípios
 
@@ -73,6 +74,10 @@ A tela extra (faixa de idade, cor ou raça, gênero) grava em `PUT /v1/dados-de-
 A conversa é criada no primeiro envio. A pergunta (até 1.000 caracteres) espera até 75 s; se a conexão falhar, o app relê a conversa antes de oferecer novo envio, para não duplicar a pergunta. Antes de enviar e depois de ler, confere se o cookie ainda é da conta da tela (outra aba pode ter trocado). O texto digitado fica só na memória e volta se a sessão vencer e a mesma conta entrar de novo. Para testar as falhas com os agentes simulados, ponha `#lento` ou `#erro` na pergunta.
 
 As respostas da Artemis mostram o Markdown formatado (negrito, itálico, listas, títulos e links `https`, com o domínio de destino à vista); o texto digitado por ela fica literal, e nada é lido como HTML.
+
+### Rede Artemis (`/rede`)
+
+Feed das publicações das usuárias, com os filtros Para você, Carreira, Trocas, Mentoria e Salvas na URL (`/rede?tema=trocas`, `/rede?salvas=1`). A publicação tem texto (até 1.000 caracteres), tema obrigatório e uma imagem opcional (PNG, JPG ou WebP até 5 MB, conferida antes de enviar; o backend recodifica sem metadados). A descrição da imagem é opcional; sem ela, o texto alternativo é "Imagem enviada por {apelido}". Curtir e salvar mudam na hora e voltam se a chamada falhar; publicar, comentar (até 500) e excluir esperam a resposta. O texto delas é sempre texto, nunca HTML. Moderação, denúncia e bloqueio ainda não existem (spec em `docs/superpowers/specs/2026-12-04-rede-artemis-design.md`).
 
 ### Comandos
 

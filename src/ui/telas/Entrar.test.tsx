@@ -133,9 +133,9 @@ describe('Entrar', () => {
 
   it('volta à rota pedida depois de entrar', async () => {
     loginQueFunciona();
-    montar('/rede');
+    montar('/academia');
     await preencherEEntrar();
-    expect(await screen.findByRole('heading', { level: 1, name: 'Rede Artemis' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Academia Artemis' })).toBeTruthy();
   });
 
   it.each(['//outro.site', 'https://outro.site/oraculo'])('destino %s é ignorado', async (voltarPara) => {
@@ -388,13 +388,13 @@ describe('Entrar', () => {
 
     it('rota protegida com a dúvida pendente: volta a Entrar, e verificar leva a ela', async () => {
       const { servidor, usuaria, ir } = await entrarSemRede();
-      await act(async () => ir('/rede'));
+      await act(async () => ir('/academia'));
       expect(noLogin()).toBeTruthy();
       expect(screen.queryByRole('navigation')).toBeNull();
       expect(screen.getByRole('alert').textContent).toBe(NAO_CONFIRMADO);
       servidor.rotas['GET /v1/conta'] = conta();
       await usuaria.click(verificar());
-      expect(await screen.findByRole('heading', { level: 1, name: 'Rede Artemis' })).toBeTruthy();
+      expect(await screen.findByRole('heading', { level: 1, name: 'Academia Artemis' })).toBeTruthy();
     });
 
     it('nova tentativa sem resposta, mas conferida sem sessão, deixa só o erro de conexão', async () => {

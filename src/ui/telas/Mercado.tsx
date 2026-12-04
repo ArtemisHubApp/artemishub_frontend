@@ -13,6 +13,7 @@ import {
 } from '../../dominio/mercado';
 import { UFS } from '../../dominio/perfil';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
+import { Seletor } from '../componentes/Seletor';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { BarraDeNegociacao } from '../mercado/BarraDeNegociacao';
 import { CampoDeCargo } from '../mercado/CampoDeCargo';
@@ -67,23 +68,7 @@ export function Mercado() {
         className="grid gap-4 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao sm:grid-cols-[2fr_1fr] sm:px-6"
       >
         <CampoDeCargo escolhida={ocupacao} aoEscolher={setOcupacao} />
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <label htmlFor="estado-do-mercado" className="font-bold text-marca">
-            Estado
-          </label>
-          <select
-            id="estado-do-mercado"
-            value={uf}
-            onChange={(evento) => setUf(evento.target.value)}
-            className="min-h-12 w-full rounded-campo border border-borda-campo bg-superficie px-3 text-base text-texto"
-          >
-            {ESTADOS.map((opcao) => (
-              <option key={opcao.codigo} value={opcao.codigo}>
-                {opcao.rotulo}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Seletor rotulo="Estado" opcoes={ESTADOS} value={uf} onChange={(evento) => setUf(evento.target.value)} />
       </form>
       <section
         aria-labelledby="titulo-faixa"

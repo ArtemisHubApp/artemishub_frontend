@@ -163,10 +163,10 @@ describe('Oráculo: enviar', () => {
     });
     await userEvent.type(campo(), 'Oi{Enter}');
     await waitFor(() => expect(servidor.quantos('POST /v1/conversas')).toBe(1));
-    await act(async () => ir('/rede'));
+    await act(async () => ir('/academia'));
     await act(async () => criacao.resolver({ status: 201, corpo: CONVERSA }));
     await waitFor(() => expect(servidor.quantos(PERGUNTAR)).toBe(1));
-    expect(screen.getByRole('heading', { level: 1, name: 'Rede Artemis' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Academia Artemis' })).toBeTruthy();
   });
 
   it('1.000 caracteres e contador sempre visível: 1.001 não envia', async () => {

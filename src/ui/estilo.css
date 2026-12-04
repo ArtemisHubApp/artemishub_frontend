@@ -81,6 +81,13 @@
   }
 }
 
+/* O anel pontilhado das boas-vindas, uma volta por minuto. */
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @layer base {
   body {
     background-color: var(--color-fundo);

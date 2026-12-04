@@ -2,6 +2,8 @@ import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 
 interface PropsDoCampo extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
   rotulo: ReactNode;
+  /** O rótulo continua para o leitor de tela, só não aparece (campo que já tem placeholder e botão ao lado). */
+  ocultarRotulo?: boolean;
   dica?: string;
   erro?: string;
   /** Botão dentro do campo, à direita; o texto digitado não passa por baixo dele. */
@@ -9,13 +11,13 @@ interface PropsDoCampo extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'>
 }
 
 /** Campo de texto com rótulo visível; fonte de 16 px para o iPhone não dar zoom. */
-export function Campo({ rotulo, dica, erro, acessorio, ...resto }: PropsDoCampo) {
+export function Campo({ rotulo, ocultarRotulo, dica, erro, acessorio, ...resto }: PropsDoCampo) {
   const id = useId();
   const idDaDescricao = `${id}-descricao`;
   const descricao = erro ?? dica;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-bold text-marca">
+      <label htmlFor={id} className={ocultarRotulo ? 'sr-only' : 'font-bold text-marca'}>
         {rotulo}
       </label>
       <div className="relative">
@@ -34,7 +36,7 @@ export function Campo({ rotulo, dica, erro, acessorio, ...resto }: PropsDoCampo)
         {acessorio && <div className="absolute inset-y-0 right-0.5 flex items-center">{acessorio}</div>}
       </div>
       {descricao && (
-        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-sm font-bold text-acao' : 'text-sm text-texto-suave'}>
+        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-base font-bold text-acao' : 'text-base text-texto-suave'}>
           {descricao}
         </p>
       )}
