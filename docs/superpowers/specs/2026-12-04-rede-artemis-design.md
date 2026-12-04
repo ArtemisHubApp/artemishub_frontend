@@ -49,7 +49,7 @@ Todas com sessão; escrita com `Origin`. Toda resposta de `/v1` sai com `Cache-C
 | Rota | Entrada | Saída |
 |---|---|---|
 | `GET /v1/rede/publicacoes?tema=&salvas=&cursor=` | `tema` ∈ `carreira`, `trocas`, `mentoria` (opcional); `salvas=true` (opcional, não combina com `tema`) | `{publicacoes: [Publicacao], proximo: cursor \| null}`, 20 por página, mais recentes primeiro |
-| `POST /v1/rede/publicacoes` | `multipart/form-data`: `texto` (1 a 1000 caracteres depois de juntar espaços), `tema`, `imagem` (opcional), `descricao_da_imagem` (até 300; obrigatória quando há imagem) | `Publicacao`, 201 |
+| `POST /v1/rede/publicacoes` | `multipart/form-data`: `texto` (1 a 1000 caracteres depois de juntar espaços), `tema`, `imagem` (opcional), `descricao_da_imagem` (opcional, até 300) | `Publicacao`, 201 |
 | `DELETE /v1/rede/publicacoes/{id}` | | 204; 404 se não existe **ou não é dela** (não revela que existe) |
 | `PUT` / `DELETE /v1/rede/publicacoes/{id}/curtida` | | `{curtidas, curtida}` |
 | `PUT` / `DELETE /v1/rede/publicacoes/{id}/salva` | | `{salva}` |
@@ -83,11 +83,11 @@ Rota `/rede`, com sessão, na `Estrutura` de sempre. A aba deixa de ser "em brev
 3. **Nova publicação** (abre acima do feed):
    - "O que você quer compartilhar?" (textarea, contador "N de 1000 caracteres");
    - tema em botões de rádio (Carreira, Trocas, Mentoria), com "(obrigatório, é por ele que as outras filtram)";
-   - "Adicionar imagem" (opcional; a dica "PNG, JPG ou WebP, até 5 MB. Apagamos a localização e outros dados escondidos na foto."); com imagem: prévia, nome, "Remover imagem" e "Descreva a imagem (para quem usa leitor de tela)", obrigatória nesse caso;
+   - "Adicionar imagem" (opcional; a dica "PNG, JPG ou WebP, até 5 MB. Apagamos a localização e outros dados escondidos na foto."); com imagem: prévia, nome, "Remover imagem" e "Descreva a imagem (para quem usa leitor de tela)", opcional;
    - o aviso "Outras usuárias vão ver seu apelido ({apelido}) e sua área ({área}). Não cite nomes de colegas, empresa com salário nem dados pessoais, e confira se a imagem não mostra nomes, e-mails ou documentos." Sem área no perfil: "…seu apelido ({apelido}). …";
-   - "Publicar" e "Cancelar". Faltando texto, tema ou descrição da imagem, "Publicar" diz o que falta, sem enviar.
+   - "Publicar" e "Cancelar". Faltando texto ou tema, "Publicar" diz o que falta, sem enviar.
    - Depois de publicar, o filtro vai para o tema escolhido e a publicação aparece no topo.
-4. **Publicação:** inicial, apelido, área · quando ("há 2 horas", "ontem", "há 3 dias"), o tema numa pílula, o texto (quebras de linha mantidas, nunca HTML), a imagem com a descrição como texto alternativo. Ações: curtir (com o total), comentários (abre a lista e o campo "Escreva um comentário"), salvar ("Salvar"/"Salva") e, só nas dela, "Excluir" com a confirmação "Excluir esta publicação? Ela e os comentários somem para todas." (Excluir / Manter).
+4. **Publicação:** inicial, apelido, área · quando ("há 2 horas", "ontem", "há 3 dias"), o tema numa pílula, o texto (quebras de linha mantidas, nunca HTML), a imagem com a descrição como texto alternativo (sem descrição: "Imagem enviada por {apelido}"). Ações: curtir (com o total), comentários (abre a lista e o campo "Escreva um comentário"), salvar ("Salvar"/"Salva") e, só nas dela, "Excluir" com a confirmação "Excluir esta publicação? Ela e os comentários somem para todas." (Excluir / Manter).
 5. **Lateral:** "Combinados da Rede" (os quatro do quadro) e "Em breve: mentoras e círculos".
 6. **Vazio:** "Ainda não há publicações em {tema}." e "Criar publicação"; em Salvas, "Você ainda não salvou nenhuma publicação." e "Toque em Salvar numa publicação para encontrá-la aqui depois."
 7. **Mais publicações:** botão "Carregar mais" no fim quando há `proximo`.
@@ -111,7 +111,7 @@ Curtir e salvar são otimistas: mudam na hora e voltam se a chamada falhar, com 
 ## Testes
 
 - **Backend:** texto vazio, só espaços ou acima do limite: 422; tema fora da lista: 422; imagem acima de 5 MB, GIF renomeado para `.png`, bytes que não são imagem e imagem gigante em pixels: 422; a imagem servida não tem EXIF nem GPS (foto de teste com GPS); excluir publicação de outra: 404 e nada some; feed paginado e filtrado; `salvas=true` só traz as dela; curtir duas vezes conta uma; apagar a conta apaga publicações, comentários (inclusive em publicações de outras), curtidas, salvas e imagens; o feed de uma não mostra `curtida`/`salva` da outra.
-- **Frontend:** publicar sem tema ou sem descrição da imagem mostra o que falta e não envia; publicar com imagem manda `multipart` e mostra a publicação no topo do tema; curtir e salvar otimistas com reversão; comentar e excluir comentário; excluir publicação com confirmação; filtro Salvas e o vazio de Salvas; filtro na URL; texto com `<script>` aparece como texto; axe sem violações nos estados; 320 px sem rolagem lateral.
+- **Frontend:** publicar sem texto ou sem tema mostra o que falta e não envia; imagem sem descrição usa "Imagem enviada por {apelido}" como texto alternativo; publicar com imagem manda `multipart` e mostra a publicação no topo do tema; curtir e salvar otimistas com reversão; comentar e excluir comentário; excluir publicação com confirmação; filtro Salvas e o vazio de Salvas; filtro na URL; texto com `<script>` aparece como texto; axe sem violações nos estados; 320 px sem rolagem lateral.
 
 ## Docs (no mesmo ciclo)
 
