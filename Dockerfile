@@ -18,4 +18,4 @@ ENV PORT=80 \
     BACKEND_URL=http://backend:8000
 
 EXPOSE 80
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:80/healthz || exit 1
+HEALTHCHECK --interval=30s --timeout=3s CMD sh -c 'wget -qO- "http://127.0.0.1:${PORT:-80}/healthz" || exit 1'

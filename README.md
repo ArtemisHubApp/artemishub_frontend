@@ -124,14 +124,14 @@ O service worker guarda só o shell e os arquivos estáticos. Nada de `/api` é 
 
 ### Imagem Docker (gateway Caddy)
 
-O [Dockerfile](Dockerfile) gera o bundle em `node:26-alpine` e serve os arquivos estáticos via Caddy usando o [Caddyfile](Caddyfile), que encaminha `/api/*` para `BACKEND_URL` (removendo o prefixo `/api`), responde `/healthz` e aplica `Cache-Control: no-cache` em `/index.html` e `/sw.js`:
+O [Dockerfile](Dockerfile) gera o bundle em `node:26-alpine` e serve os arquivos estáticos via Caddy usando o [Caddyfile](Caddyfile), que encaminha `/api/*` para `BACKEND_URL` (removendo o prefixo `/api`), responde `/healthz`, aplica cabeçalhos básicos de segurança (`X-Content-Type-Options` e `Referrer-Policy`), `Cache-Control: no-cache` em `/index.html` e `/sw.js` e cache longo imutável em `/assets/*`:
 
 ```bash
 docker build -t artemis-gateway .
 docker run --rm -e BACKEND_URL=http://host.docker.internal:8000 -p 8080:80 artemis-gateway
 ```
 
-No `push` para `main` (ou por `workflow_dispatch`), [.github/workflows/image.yml](.github/workflows/image.yml) publica `ghcr.io/artemishubapp/artemis-gateway` (`linux/amd64`).
+No `push` para `main`, pelo workflow `Release` (com tags `X.Y.Z` e `X.Y`) ou por `workflow_dispatch`, [.github/workflows/image.yml](.github/workflows/image.yml) publica `ghcr.io/artemishubapp/artemis-gateway` (`linux/amd64`). Em `pull_request`, o workflow apenas valida o build sem publicar.
 
 ## 📋 Contribuindo
 
