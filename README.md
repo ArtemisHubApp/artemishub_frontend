@@ -93,8 +93,21 @@ Feed das publicações das usuárias, com os filtros Para você, Carreira, Troca
 | `npm run build` | confere os tipos e gera o `dist/` |
 | `npm run tipos` | gera `src/adaptadores/api/tipos.gen.ts` de `contratos/openapi.json` |
 | `npm run tipos:conferir` | falha se os tipos gerados estiverem desatualizados |
+| `npm run a11y` | acessibilidade em navegador real (veja abaixo); na primeira vez, rode antes `npx playwright install chromium` |
 
 O `contratos/openapi.json` é cópia do arquivo de mesmo nome no backend, que é a fonte da verdade. Mudou lá? Copie, rode `npm run tipos` e commite os dois.
+
+### Acessibilidade na CI
+
+O job `acessibilidade` do CI (e `npm run a11y`) faz o build, serve com `vite preview` e abre cada tela no Chromium, em celular (390×844) e desktop (1280×800), com a API simulada (`e2e/api.ts`; não precisa de backend). Reprova o PR se:
+
+- o axe achar violação `critical` ou `serious` das regras WCAG 2.0, 2.1 e 2.2, níveis A e AA, **inclusive contraste** (o axe dos testes de unidade roda no jsdom e não mede cor). `moderate` e `minor` aparecem como anotação no relatório;
+- a nota de acessibilidade do Lighthouse ficar abaixo de 90;
+- o primeiro Tab não cair em "Pular para o conteúdo" (exceto nas telas listadas com motivo em `e2e/wcag22.spec.ts`), o foco do teclado não aparecer, ou a tela rolar para o lado a 320 px.
+
+**Tela nova** precisa de uma linha em `e2e/telas.ts` (e das rotas que ela pede em `e2e/api.ts`); `testes/telas-e2e.test.ts` falha se uma rota do `App.tsx` ficar de fora. Violação que não dá para corrigir já vai para `EXCECOES_DO_AXE` (`e2e/axe.ts`) com regra, tela e motivo, citando a issue. Os relatórios (HTML do Playwright e um HTML do Lighthouse por tela e tamanho) ficam em `e2e/relatorios/` e, na CI, no artefato `relatorios-de-acessibilidade`.
+
+O Chromium não substitui Safari, Firefox nem aparelho real: esses testes são manuais (matriz de compatibilidade no `artemishub_docs`).
 
 ### Organização
 
