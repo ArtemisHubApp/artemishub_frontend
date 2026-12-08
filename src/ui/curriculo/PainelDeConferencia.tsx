@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import {
   opcional, prepararParaGuardar, semRepetir, TEXTO_MAXIMO, textoInvalido, type CurriculoConferido, type Leitura,
 } from '../../dominio/curriculo';
+import { AreaDeTexto } from '../componentes/AreaDeTexto';
 import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
 
@@ -82,15 +83,13 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
           Confira o texto
         </h2>
         <p>Corrija o que foi lido errado. Nada foi guardado ainda.</p>
-        <label className="flex flex-col gap-1.5 text-sm font-bold text-marca">
-          Texto do currículo
-          <textarea
-            value={texto}
-            readOnly={guardando}
-            onChange={(evento) => setTexto(evento.target.value)}
-            className="h-[45dvh] min-h-40 w-full rounded-campo border border-borda-campo p-3 text-base font-normal text-texto"
-          />
-        </label>
+        <AreaDeTexto
+          rotulo="Texto do currículo"
+          value={texto}
+          readOnly={guardando}
+          onChange={(evento) => setTexto(evento.target.value)}
+          className="h-[45dvh] min-h-40"
+        />
         {longo && <Aviso variante="erro">O texto passa de 30.000 caracteres.</Aviso>}
         <fieldset disabled={guardando} className="flex min-w-0 flex-col gap-1">
           <legend className="font-bold text-marca">Retirar antes de guardar</legend>
@@ -106,23 +105,23 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
                 <span className="min-w-0">{`${CATEGORIAS[trecho.categoria]}: ${trecho.texto}`}</span>
               </label>
               {marcados.has(trecho.texto) && !texto.includes(trecho.texto) && (
-                <p className="text-sm font-bold wrap-anywhere text-acao">
+                <p className="font-bold wrap-anywhere text-acao">
                   {`"${trecho.texto}" não está mais no texto como foi lido. Se mudou esse trecho, apague-o à mão.`}
                 </p>
               )}
             </div>
           ))}
-          <p className="text-sm">
+          <p>
             E-mail, telefone, CPF e CEP são retirados quando reconhecidos. Confira se não sobrou nenhum no texto.
           </p>
           {sempre.length > 0 && (
-            <p className="text-sm wrap-anywhere text-texto-suave">{`Encontrados: ${sempre.map((t) => t.texto).join(', ')}`}</p>
+            <p className="wrap-anywhere text-texto-suave">{`Encontrados: ${sempre.map((t) => t.texto).join(', ')}`}</p>
           )}
           {/* A retirada é por trecho exato: corrigido em parte, sobraria um pedaço do dado. */}
           {sempre
             .filter((trecho) => !texto.includes(trecho.texto))
             .map((trecho) => (
-              <p key={trecho.texto} className="text-sm font-bold wrap-anywhere text-acao">
+              <p key={trecho.texto} className="font-bold wrap-anywhere text-acao">
                 {`"${trecho.texto}" não está mais no texto como foi lido. Se você mudou esse dado, apague-o à mão antes de guardar.`}
               </p>
             ))}

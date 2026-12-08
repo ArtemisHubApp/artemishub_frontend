@@ -35,12 +35,15 @@ npm run lint
 npm run tipos:conferir
 npm test -- --run
 npm run build
+npm run a11y   # axe, WCAG 2.2 e Lighthouse em Chromium e WebKit (precisa de `npx playwright install chromium webkit` na primeira vez)
 ```
 
 Tudo isso roda no CI (`.github/workflows/ci.yml`), além do título do PR, do gitleaks e da checagem de skills locais.
 Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run tipos` gera de novo.
 
 ## Cuidados
+
+- **Acessibilidade na CI (`e2e/`).** Tela nova entra em `e2e/telas.ts` e as rotas que ela pede, em `e2e/api.ts` (rota sem resposta simulada derruba o teste). O Playwright não pode importar de `src/testes` os arquivos que usam o Vitest (`servidorFalso` e quem o importa); `perfil.ts` e `plano.ts` são puros e podem. Não importe `src/ui` (o `tsc` do `e2e/` não compila `.tsx`). Exceção do axe só com regra, tela e motivo em `e2e/axe.ts`. O `Dockerfile` copia os `tsconfig*.json` e o `e2e/` à mão: arquivo de configuração novo que o `tsc -b` leia precisa entrar nele, senão o build da imagem quebra.
 
 - O app chama a API por `/api/v1/...`. O prefixo mora só em `src/adaptadores/api/prefixo.ts` (cliente e proxy do Vite
   importam dele); o proxy o tira antes do backend, que segue em `/v1`, como o `contratos/openapi.json`. Rota nova no
@@ -82,6 +85,10 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   mostrar de quem é; só o "Verificar de novo" abre o que o cookie diz.
 - Todo pedido tem prazo de 15 s (`cliente.ts`), tratado como falta de resposta. A pergunta à Artemis tem prazo próprio de
   75 s (o backend desiste dos agentes em 60 s) e a leitura do currículo, de 120 s (o backend desiste do leitor em 90 s).
+- Perfil (`aplicacao/perfil`): o `PerfilDaConta` guarda só o perfil, na memória (nunca os dados de impacto); a guarda
+  `ComOnboardingResolvido` redireciona a `/boas-vindas` uma vez por sessão e nunca segura a tela (carregando ou com falha,
+  segue). Os dados de impacto só existem na tela extra e no bloco de Minha conta (`useDadosDeImpacto`), e um teste varre os
+  pedidos para garantir que não vão a outra rota; o texto da autorização vem do backend, nunca do app.
 - Currículo (dado pessoal, R3): arquivo e texto só na memória (`aplicacao/curriculo`), nunca em storage, URL, log ou console;
   sair da tela ou trocar de conversa os descarta. O arquivo vai sem o nome original.
 - Conversa com `usa_curriculo` leva o currículo em toda pergunta, e a nova nasce ligada quando há um guardado. Nenhuma

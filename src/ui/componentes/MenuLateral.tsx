@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router';
-import type { Aba } from '../navegacao/abas';
+import { Link, NavLink } from 'react-router';
+import { CAMINHO_DO_INICIO, type Aba } from '../navegacao/abas';
 import { classesDoItem } from '../navegacao/classesDoItem';
 import { Icone } from './Icone';
 import { Marca } from './Marca';
@@ -21,9 +21,9 @@ export function MenuLateral({ abas, rotulo = 'Navegação principal', rodape }: 
       aria-label={rotulo}
       className="sticky top-0 flex max-h-dvh w-72 shrink-0 flex-col gap-9 overflow-y-auto border-r border-borda bg-superficie py-6 pr-5 pl-[max(1.25rem,env(safe-area-inset-left))]"
     >
-      <div className="px-2">
+      <Link to={CAMINHO_DO_INICIO} aria-label="Artemis Hub, ir para o início" className="w-fit rounded-campo px-2">
         <Marca />
-      </div>
+      </Link>
       <ul className="flex flex-col gap-1.5">
         {abas.map((aba) => (
           <li key={aba.caminho}>
@@ -33,7 +33,7 @@ export function MenuLateral({ abas, rotulo = 'Navegação principal', rodape }: 
               {aba.emBreve && (
                 <>
                   <span className="sr-only">,</span>{' '}
-                  <span className="rounded-pilula bg-fundo px-2 py-1 text-xs font-bold text-marca">em breve</span>
+                  <span className="rounded-pilula bg-fundo px-2 py-1 text-sm font-bold text-marca">em breve</span>
                 </>
               )}
             </NavLink>

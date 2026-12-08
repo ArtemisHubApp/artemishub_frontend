@@ -8,12 +8,11 @@ describe('NavegacaoInferior', () => {
   it('mostra os nomes curtos e anuncia as abas em construção como em breve', () => {
     render(<MemoryRouter initialEntries={['/rede']}><NavegacaoInferior abas={ABAS} /></MemoryRouter>);
     expect(screen.getAllByRole('link')).toHaveLength(5);
-    for (const nome of ['Rede', 'Academia', 'Mercado']) {
-      expect(screen.getByRole('link', { name: `${nome}, em breve` })).toBeTruthy();
-    }
+    expect(screen.getByRole('link', { name: 'Academia, em breve' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Oráculo' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Mercado' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Início' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Rede, em breve' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('link', { name: 'Rede' }).getAttribute('aria-current')).toBe('page');
   });
 
   it('aceita outro rótulo, para não repetir o da navegação principal', () => {

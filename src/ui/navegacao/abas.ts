@@ -1,3 +1,4 @@
+import { CAMINHO_DA_REDE } from '../../dominio/rede';
 import type { NomeDoIcone } from '../componentes/Icone';
 
 export interface Aba {
@@ -10,11 +11,13 @@ export interface Aba {
 
 export const CAMINHO_DO_INICIO = '/alvos';
 export const CAMINHO_DO_ORACULO = '/oraculo';
+export const CAMINHO_DO_MERCADO = '/mercado';
+export { CAMINHO_DA_REDE };
 
 export const ABAS: readonly Aba[] = [
   { caminho: CAMINHO_DO_INICIO, nome: 'Meus Alvos', nomeCurto: 'Início', icone: 'alvos', emBreve: false },
   { caminho: CAMINHO_DO_ORACULO, nome: 'Oráculo de Carreira', nomeCurto: 'Oráculo', icone: 'oraculo', emBreve: false },
-  { caminho: '/rede', nome: 'Rede Artemis', nomeCurto: 'Rede', icone: 'rede', emBreve: true },
+  { caminho: CAMINHO_DA_REDE, nome: 'Rede Artemis', nomeCurto: 'Rede', icone: 'rede', emBreve: false },
   { caminho: '/academia', nome: 'Academia Artemis', nomeCurto: 'Academia', icone: 'academia', emBreve: true },
-  { caminho: '/mercado', nome: 'Salários & Mercado', nomeCurto: 'Mercado', icone: 'mercado', emBreve: true },
+  { caminho: CAMINHO_DO_MERCADO, nome: 'Salários & Mercado', nomeCurto: 'Mercado', icone: 'mercado', emBreve: false },
 ];

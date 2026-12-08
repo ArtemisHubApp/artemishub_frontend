@@ -21,13 +21,15 @@ const PRAZO_DA_PERGUNTA_EM_MS = 75_000;
 const PRAZO_DA_LEITURA_EM_MS = 120_000;
 
 const daConversa = (id: string) => `/v1/conversas/${encodeURIComponent(id)}`;
+const daPublicacao = (id: string) => `/v1/rede/publicacoes/${encodeURIComponent(id)}`;
 
 async function erroDaResposta(resposta: Response): Promise<ErroApi> {
   // Um proxy no caminho pode responder sem JSON; o status basta.
   const corpo = (await resposta.json().catch(() => null)) as { codigo?: string; detail?: unknown } | null;
   const detalhes = Array.isArray(corpo?.detail) ? (corpo.detail as Esquemas['DetalheDeValidacao'][]) : [];
   const campos = detalhes.map((detalhe) => String(detalhe.loc[1]));
-  return new ErroApi(resposta.status, corpo?.codigo, false, campos);
+  const tipos = detalhes.map((detalhe) => String(detalhe.type));
+  return new ErroApi(resposta.status, corpo?.codigo, false, campos, tipos);
 }
 
 /**
@@ -146,6 +148,71 @@ export function criarApi() {
       naSessao(() => pedir<Esquemas['CurriculoSaida']>('/v1/curriculo', { metodo: 'PUT', corpo })),
 
     apagarCurriculo: () => naSessao(() => pedir('/v1/curriculo', { metodo: 'DELETE', semCorpo: true })),
+
+    perfil: () => naSessao(() => pedir<Esquemas['PerfilSaida']>('/v1/perfil')),
+
+    salvarPerfil: (corpo: Esquemas['PedidoPerfil']) =>
+      naSessao(() => pedir<Esquemas['PerfilSaida']>('/v1/perfil', { metodo: 'PUT', corpo })),
+
+    apagarPerfil: () => naSessao(() => pedir('/v1/perfil', { metodo: 'DELETE', semCorpo: true })),
+
+    dadosDeImpacto: () => naSessao(() => pedir<Esquemas['DadosDeImpactoSaida']>('/v1/dados-de-impacto')),
+
+    salvarDadosDeImpacto: (corpo: Esquemas['PedidoDadosDeImpacto']) =>
+      naSessao(() => pedir<Esquemas['DadosDeImpactoSaida']>('/v1/dados-de-impacto', { metodo: 'PUT', corpo })),
+
+    apagarDadosDeImpacto: () => naSessao(() => pedir('/v1/dados-de-impacto', { metodo: 'DELETE', semCorpo: true })),
+
+    ocupacoes: (termo: string, signal?: AbortSignal) =>
+      naSessao(() =>
+        pedir<Esquemas['OcupacoesSaida']>(`/v1/mercado/ocupacoes?${new URLSearchParams({ termo })}`, { signal }),
+      ),
+
+    /** Só cargo e estado: o salário dela nunca vai para a API. */
+    faixa: (cboFamilia: string, uf: string, signal?: AbortSignal) =>
+      naSessao(() =>
+        pedir<Esquemas['FaixaSaida']>(`/v1/mercado/faixa?${new URLSearchParams({ cbo_familia: cboFamilia, uf })}`, {
+          signal,
+        }),
+      ),
+
+    /** `consulta` já montada (tema, salvas, cursor), sem o `?`. */
+    plano: () => naSessao(() => pedir<Esquemas['PlanoSaida']>('/v1/plano')),
+
+    mudarEtapa: (alvo: string, etapa: string, corpo: Esquemas['PedidoEtapa']) =>
+      naSessao(() =>
+        pedir<Esquemas['EtapaSaida']>(`/v1/plano/${encodeURIComponent(alvo)}/${encodeURIComponent(etapa)}`, {
+          metodo: 'PUT',
+          corpo,
+        }),
+      ),
+
+    publicacoes: (consulta: string) =>
+      naSessao(() =>
+        pedir<Esquemas['PaginaDePublicacoesSaida']>(`/v1/rede/publicacoes${consulta ? `?${consulta}` : ''}`),
+      ),
+
+    publicar: (corpo: FormData) =>
+      naSessao(() => pedir<Esquemas['PublicacaoSaida']>('/v1/rede/publicacoes', { metodo: 'POST', corpo })),
+
+    excluirPublicacao: (id: string) => naSessao(() => pedir(daPublicacao(id), { metodo: 'DELETE', semCorpo: true })),
+
+    curtida: (id: string, ligar: boolean) =>
+      naSessao(() =>
+        pedir<Esquemas['CurtidaSaida']>(`${daPublicacao(id)}/curtida`, { metodo: ligar ? 'PUT' : 'DELETE' }),
+      ),
+
+    salva: (id: string, ligar: boolean) =>
+      naSessao(() => pedir<Esquemas['SalvaSaida']>(`${daPublicacao(id)}/salva`, { metodo: ligar ? 'PUT' : 'DELETE' })),
+
+    comentarios: (id: string) =>
+      naSessao(() => pedir<Esquemas['ComentariosSaida']>(`${daPublicacao(id)}/comentarios`)),
+
+    comentar: (id: string, corpo: Esquemas['PedidoComentario']) =>
+      naSessao(() => pedir<Esquemas['ComentarioSaida']>(`${daPublicacao(id)}/comentarios`, { metodo: 'POST', corpo })),
+
+    excluirComentario: (id: string) =>
+      naSessao(() => pedir(`/v1/rede/comentarios/${encodeURIComponent(id)}`, { metodo: 'DELETE', semCorpo: true })),
 
     aoPerderSessao(ouvinte: () => void): () => void {
       aoPerder.add(ouvinte);

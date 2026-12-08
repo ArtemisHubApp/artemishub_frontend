@@ -1,8 +1,11 @@
+import { AreaDeTexto } from '../componentes/AreaDeTexto';
 import { Aviso } from '../componentes/Aviso';
 import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { AvisoDeNovaVersao } from '../componentes/AvisoDeNovaVersao';
 import { Botao, BotaoLink } from '../componentes/Botao';
 import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
+import { AREAS } from '../../dominio/perfil';
+import { BarraDaFlecha } from '../componentes/BarraDaFlecha';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
 import { CampoDePergunta } from '../componentes/CampoDePergunta';
 import { CampoDeSenha } from '../componentes/CampoDeSenha';
@@ -16,9 +19,12 @@ import { LinkExterno } from '../componentes/LinkExterno';
 import { ListaDeConversas } from '../componentes/ListaDeConversas';
 import { Marca } from '../componentes/Marca';
 import { Mensagem } from '../componentes/Mensagem';
+import { Opcoes } from '../componentes/Opcoes';
 import { ExemploDePainel } from './ExemploDePainel';
 import { Saudacao } from '../componentes/Saudacao';
+import { Seletor } from '../componentes/Seletor';
 import { TextoFormatado } from '../componentes/TextoFormatado';
+import { Toast } from '../componentes/Toast';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import type { ExemploDoCatalogo } from './tipos';
 
@@ -66,6 +72,26 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <Campo rotulo="E-mail" type="email" dica="O mesmo do cadastro." />
         <Campo rotulo="E-mail" type="email" erro="Informe um e-mail válido." />
         <Campo rotulo="Desabilitado" disabled />
+      </div>
+    ),
+  },
+  {
+    nome: 'Seletor',
+    descricao: 'Lista de escolha com rótulo visível, do tamanho do Campo, com seta própria, dica, erro e opção vazia opcional.',
+    exemplo: (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Seletor rotulo="Estado" vazio="Escolha o estado" dica="Só o estado." opcoes={[{ codigo: 'SP', rotulo: 'São Paulo' }, { codigo: 'RJ', rotulo: 'Rio de Janeiro' }]} defaultValue="" />
+        <Seletor rotulo="Estado" erro="Escolha um estado." vazio="Escolha o estado" opcoes={[{ codigo: 'SP', rotulo: 'São Paulo' }]} defaultValue="" />
+      </div>
+    ),
+  },
+  {
+    nome: 'AreaDeTexto',
+    descricao: 'Texto de várias linhas, irmã do Campo: rótulo visível, dica, erro e um contador de caracteres opcional.',
+    exemplo: (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <AreaDeTexto rotulo="O que você quer compartilhar?" contador="0 de 1000 caracteres" maxLength={1000} />
+        <AreaDeTexto rotulo="Texto" erro="Escreva o texto." rows={3} />
       </div>
     ),
   },
@@ -127,6 +153,16 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     nome: 'AvisoAnunciado',
     descricao: 'Informação que é anunciada mesmo quando a tela já abre com ela, sem mover o foco.',
     exemplo: <AvisoAnunciado texto="Conta criada. Entre para continuar." />,
+  },
+  {
+    nome: 'Toast',
+    descricao: 'Aviso passageiro de ação que deu certo, sobre a página: anunciado como status, some em 8 s ou no ✕.',
+    // O transform prende o `fixed` do toast a esta caixa, em vez de a tela inteira.
+    exemplo: (
+      <div className="relative h-24 transform-gpu overflow-hidden rounded-campo bg-superficie-suave">
+        <Toast mensagem="Publicação feita." aoFechar={() => {}} />
+      </div>
+    ),
   },
   {
     nome: 'AvisoDeNovaVersao',
@@ -223,5 +259,26 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     nome: 'PainelLateral',
     descricao: 'Painel modal à direita: fecha no botão, com Esc ou no fundo, e devolve o foco.',
     exemplo: <ExemploDePainel />,
+  },
+  {
+    nome: 'Opcoes',
+    descricao: 'Rádios ou caixas nativos num fieldset, com o círculo desenhado; com máximo, as outras desabilitam.',
+    exemplo: (
+      <Opcoes
+        legenda="Em que parte de STEM você está?"
+        dica="Até três."
+        opcoes={AREAS.slice(0, 4)}
+        selecionadas={['dados_ia']}
+        multipla
+        maximo={3}
+        nome="catalogo-areas"
+        aoMudar={() => {}}
+      />
+    ),
+  },
+  {
+    nome: 'BarraDaFlecha',
+    descricao: 'Progresso do onboarding: texto lido e flecha decorativa que acerta o alvo no fim.',
+    exemplo: <BarraDaFlecha atual={3} total={6} acertou={false} />,
   },
 ];

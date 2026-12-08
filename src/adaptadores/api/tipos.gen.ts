@@ -217,10 +217,302 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/dados-de-impacto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver
+         * @description O que ela compartilhou (ou nada) e o texto vigente da autorização.
+         */
+        get: operations["ver_v1_dados_de_impacto_get"];
+        /**
+         * Compartilhar
+         * @description Grava com o consentimento; fica fora do perfil e nunca vai aos agents.
+         */
+        put: operations["compartilhar_v1_dados_de_impacto_put"];
+        post?: never;
+        /**
+         * Apagar
+         * @description Apagar é retirar o consentimento.
+         */
+        delete: operations["apagar_v1_dados_de_impacto_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mercado/faixa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Faixa
+         * @description P25, mediana e P75 da RAIS por sexo. O salário dela não vem: a comparação é no app.
+         */
+        get: operations["faixa_v1_mercado_faixa_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mercado/ocupacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ocupacoes
+         * @description Até 5 ocupações da CBO parecidas com o termo, com a família usada na faixa.
+         */
+        get: operations["ocupacoes_v1_mercado_ocupacoes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/perfil": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver
+         * @description Sem perfil guardado, tudo vazio e `onboarding` nulo: ela ainda não viu o onboarding.
+         */
+        get: operations["ver_v1_perfil_get"];
+        /**
+         * Salvar
+         * @description Substitui as respostas. `onboarding` só avança (nulo, dispensado, concluído).
+         */
+        put: operations["salvar_v1_perfil_put"];
+        post?: never;
+        /**
+         * Apagar
+         * @description Apaga as respostas e marca o onboarding como concluído, para ele não voltar.
+         */
+        delete: operations["apagar_v1_perfil_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plano": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver
+         * @description Só as etapas com estado guardado; etapa ausente vale `nao_iniciada`.
+         */
+        get: operations["ver_v1_plano_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plano/{alvo}/{etapa}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mudar
+         * @description Grava o estado de uma etapa; a etapa tem de ser do alvo (senão 422).
+         */
+        put: operations["mudar_v1_plano__alvo___etapa__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rede/comentarios/{comentario_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Excluir Comentario
+         * @description Só a autora exclui; o de outra responde 404.
+         */
+        delete: operations["excluir_comentario_v1_rede_comentarios__comentario_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rede/imagens/{publicacao_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Imagem
+         * @description Sempre WebP recodificado, servido como imagem e nunca como página.
+         */
+        get: operations["imagem_v1_rede_imagens__publicacao_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rede/publicacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar
+         * @description 20 por página, mais recentes primeiro. `salvas` traz só as salvas por ela; sem `tema`.
+         *
+         *     `busca` procura no texto, sem diferenciar maiúsculas, e combina com `tema` ou `salvas`.
+         */
+        get: operations["listar_v1_rede_publicacoes_get"];
+        put?: never;
+        /**
+         * Publicar
+         * @description Texto, tema e uma imagem opcional, guardada só recodificada em WebP sem metadados.
+         */
+        post: operations["publicar_v1_rede_publicacoes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rede/publicacoes/{publicacao_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Excluir
+         * @description Só a dona exclui; a de outra responde 404, igual a não existir.
+         */
+        delete: operations["excluir_v1_rede_publicacoes__publicacao_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rede/publicacoes/{publicacao_id}/comentarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Comentarios
+         * @description Mais antigos primeiro, até 200.
+         */
+        get: operations["comentarios_v1_rede_publicacoes__publicacao_id__comentarios_get"];
+        put?: never;
+        /** Comentar */
+        post: operations["comentar_v1_rede_publicacoes__publicacao_id__comentarios_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rede/publicacoes/{publicacao_id}/curtida": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Curtir
+         * @description Curtir de novo não conta duas vezes.
+         */
+        put: operations["curtir_v1_rede_publicacoes__publicacao_id__curtida_put"];
+        post?: never;
+        /** Descurtir */
+        delete: operations["descurtir_v1_rede_publicacoes__publicacao_id__curtida_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rede/publicacoes/{publicacao_id}/salva": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Salvar */
+        put: operations["salvar_v1_rede_publicacoes__publicacao_id__salva_put"];
+        post?: never;
+        /** Tirar Das Salvas */
+        delete: operations["tirar_das_salvas_v1_rede_publicacoes__publicacao_id__salva_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AutoraSaida
+         * @description Só o apelido (o nome da conta) e a área do perfil: nunca e-mail, cargo nem UF.
+         */
+        AutoraSaida: {
+            /** Apelido */
+            apelido: string;
+            /** Area */
+            area: string | null;
+        };
         /** CadastroSaida */
         CadastroSaida: {
             /**
@@ -228,6 +520,33 @@ export interface components {
              * Format: uuid
              */
             id: string;
+        };
+        /** ComentarioSaida */
+        ComentarioSaida: {
+            autora: components["schemas"]["AutoraSaida"];
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** Id */
+            id: string;
+            /** Meu */
+            meu: boolean;
+            /** Texto */
+            texto: string;
+        };
+        /** ComentariosSaida */
+        ComentariosSaida: {
+            /** Comentarios */
+            comentarios: components["schemas"]["ComentarioSaida"][];
+        };
+        /** ConsentimentoDeImpacto */
+        ConsentimentoDeImpacto: {
+            /** Texto */
+            texto: string;
+            /** Versao */
+            versao: string;
         };
         /** ConsentimentoSaida */
         ConsentimentoSaida: {
@@ -309,6 +628,27 @@ export interface components {
             /** Texto */
             texto: string;
         };
+        /** CurtidaSaida */
+        CurtidaSaida: {
+            /** Curtida */
+            curtida: boolean;
+            /** Curtidas */
+            curtidas: number;
+        };
+        /** DadosDeImpactoSaida */
+        DadosDeImpactoSaida: {
+            /** Compartilhado */
+            compartilhado: boolean;
+            consentimento: components["schemas"]["ConsentimentoDeImpacto"];
+            /** Consentiu Em */
+            consentiu_em: string | null;
+            /** Cor Raca */
+            cor_raca: ("branca" | "preta" | "parda" | "amarela" | "indigena" | "nao_informado") | null;
+            /** Faixa Idade */
+            faixa_idade: ("menos_de_18" | "de_18_a_24" | "de_25_a_34" | "de_35_a_44" | "de_45_a_54" | "55_ou_mais" | "nao_informado") | null;
+            /** Genero */
+            genero: ("mulher_cis" | "mulher_trans" | "nao_binaria" | "outra" | "nao_informado") | null;
+        };
         /**
          * DetalheDeValidacao
          * @description Sem o valor enviado: o 422 não repete senha, e-mail nem pergunta.
@@ -339,10 +679,78 @@ export interface components {
             /** Detail */
             detail: string;
         };
+        /**
+         * ErroDeConsentimento
+         * @description 409: o texto da autorização mudou; a tela relê e pede a autorização de novo.
+         */
+        ErroDeConsentimento: {
+            /**
+             * Codigo
+             * @constant
+             */
+            codigo: "consentimento_desatualizado";
+            /** Detail */
+            detail: string;
+        };
         /** ErroDeValidacao */
         ErroDeValidacao: {
             /** Detail */
             detail: components["schemas"]["DetalheDeValidacao"][];
+        };
+        /** EtapaSaida */
+        EtapaSaida: {
+            /**
+             * Alvo
+             * @enum {string}
+             */
+            alvo: "oportunidade" | "valor" | "proximo_passo";
+            /**
+             * Atualizado Em
+             * Format: date-time
+             */
+            atualizado_em: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "nao_iniciada" | "em_andamento" | "concluida";
+            /**
+             * Etapa
+             * @enum {string}
+             */
+            etapa: "curriculo" | "bolsas" | "candidatura" | "faixa" | "argumentos" | "treino" | "destino" | "caminhos" | "primeiro_passo";
+        };
+        /** FaixaSaida */
+        FaixaSaida: {
+            /** Ano */
+            ano: number;
+            /** Avisos */
+            avisos: string[];
+            /** Cbo Familia */
+            cbo_familia: string;
+            /** Cbo Familia Nome */
+            cbo_familia_nome: string | null;
+            /** Diferenca Bruta Mediana Pct */
+            diferenca_bruta_mediana_pct: number | null;
+            /** Fonte */
+            fonte: string;
+            por_sexo: components["schemas"]["PorSexo"];
+            /** Suficiente */
+            suficiente: boolean;
+            /**
+             * Uf Pedida
+             * @enum {string}
+             */
+            uf_pedida: "AC" | "AL" | "AM" | "AP" | "BA" | "CE" | "DF" | "ES" | "GO" | "MA" | "MG" | "MS" | "MT" | "PA" | "PB" | "PE" | "PI" | "PR" | "RJ" | "RN" | "RO" | "RR" | "RS" | "SC" | "SE" | "SP" | "TO" | "BR";
+            /** Uf Usada */
+            uf_usada: ("AC" | "AL" | "AM" | "AP" | "BA" | "CE" | "DF" | "ES" | "GO" | "MA" | "MG" | "MS" | "MT" | "PA" | "PB" | "PE" | "PI" | "PR" | "RJ" | "RN" | "RO" | "RR" | "RS" | "SC" | "SE" | "SP" | "TO" | "BR") | null;
+        };
+        /** ImagemSaida */
+        ImagemSaida: {
+            /** Descricao */
+            descricao: string | null;
+            /** Url */
+            url: string;
         };
         /** LeituraSaida */
         LeituraSaida: {
@@ -394,12 +802,35 @@ export interface components {
             /** Texto */
             texto: string;
         };
+        /** Ocupacao */
+        Ocupacao: {
+            /** Cbo */
+            cbo: string;
+            /** Cbo Familia */
+            cbo_familia: string;
+            /** Cbo Familia Nome */
+            cbo_familia_nome: string;
+            /** Cbo Nome */
+            cbo_nome: string;
+        };
+        /** OcupacoesSaida */
+        OcupacoesSaida: {
+            /** Ocupacoes */
+            ocupacoes: components["schemas"]["Ocupacao"][];
+        };
         /** PaginaDeConversasSaida */
         PaginaDeConversasSaida: {
             /** Itens */
             itens: components["schemas"]["ConversaSaida"][];
             /** Proximo */
             proximo: string | null;
+        };
+        /** PaginaDePublicacoesSaida */
+        PaginaDePublicacoesSaida: {
+            /** Proximo */
+            proximo: string | null;
+            /** Publicacoes */
+            publicacoes: components["schemas"]["PublicacaoSaida"][];
         };
         /** PedidoCadastro */
         PedidoCadastro: {
@@ -414,6 +845,11 @@ export interface components {
             nome: string;
             /** Senha */
             senha: string;
+        };
+        /** PedidoComentario */
+        PedidoComentario: {
+            /** Texto */
+            texto: string;
         };
         /** PedidoCurriculo */
         PedidoCurriculo: {
@@ -434,6 +870,25 @@ export interface components {
             /** Usa Curriculo */
             usa_curriculo: boolean;
         };
+        /** PedidoDadosDeImpacto */
+        PedidoDadosDeImpacto: {
+            /** Consentimento Versao */
+            consentimento_versao: string;
+            /** Cor Raca */
+            cor_raca?: ("branca" | "preta" | "parda" | "amarela" | "indigena" | "nao_informado") | null;
+            /** Faixa Idade */
+            faixa_idade?: ("menos_de_18" | "de_18_a_24" | "de_25_a_34" | "de_35_a_44" | "de_45_a_54" | "55_ou_mais" | "nao_informado") | null;
+            /** Genero */
+            genero?: ("mulher_cis" | "mulher_trans" | "nao_binaria" | "outra" | "nao_informado") | null;
+        };
+        /** PedidoEtapa */
+        PedidoEtapa: {
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "nao_iniciada" | "em_andamento" | "concluida";
+        };
         /** PedidoLogin */
         PedidoLogin: {
             /** Email */
@@ -449,15 +904,125 @@ export interface components {
              */
             nome: string;
         };
+        /**
+         * PedidoPerfil
+         * @description O perfil inteiro; campo ausente vira vazio. `onboarding` nulo mantém o guardado.
+         */
+        PedidoPerfil: {
+            /** Alvo */
+            alvo?: ("oportunidade" | "valor" | "proximo_passo") | null;
+            /** Areas */
+            areas?: ("software" | "dados_ia" | "infra_seguranca" | "produto_design" | "engenharias" | "ciencias" | "saude_bio" | "descobrindo")[];
+            /** Cargo */
+            cargo?: string | null;
+            /** Experiencia */
+            experiencia?: ("nenhuma" | "menos_de_1" | "de_1_a_3" | "de_3_a_6" | "de_6_a_10" | "mais_de_10") | null;
+            /** Formacao */
+            formacao?: ("medio" | "tecnico" | "graduacao_andamento" | "graduacao" | "especializacao" | "mestrado" | "doutorado") | null;
+            /** Onboarding */
+            onboarding?: ("dispensado" | "concluido") | null;
+            /** Situacao */
+            situacao?: ("estudo" | "clt" | "autonoma_pj" | "estagio" | "procurando" | "empreendedora" | "transicao")[];
+            /** Uf */
+            uf?: ("AC" | "AL" | "AP" | "AM" | "BA" | "CE" | "DF" | "ES" | "GO" | "MA" | "MT" | "MS" | "MG" | "PA" | "PB" | "PR" | "PE" | "PI" | "RJ" | "RN" | "RS" | "RO" | "RR" | "SC" | "SP" | "SE" | "TO" | "EX") | null;
+        };
         /** PedidoPergunta */
         PedidoPergunta: {
             /** Pergunta */
             pergunta: string;
         };
+        /** PerfilSaida */
+        PerfilSaida: {
+            /** Alvo */
+            alvo: ("oportunidade" | "valor" | "proximo_passo") | null;
+            /** Areas */
+            areas: ("software" | "dados_ia" | "infra_seguranca" | "produto_design" | "engenharias" | "ciencias" | "saude_bio" | "descobrindo")[];
+            /** Atualizado Em */
+            atualizado_em: string | null;
+            /** Cargo */
+            cargo: string | null;
+            /** Experiencia */
+            experiencia: ("nenhuma" | "menos_de_1" | "de_1_a_3" | "de_3_a_6" | "de_6_a_10" | "mais_de_10") | null;
+            /** Formacao */
+            formacao: ("medio" | "tecnico" | "graduacao_andamento" | "graduacao" | "especializacao" | "mestrado" | "doutorado") | null;
+            /** Onboarding */
+            onboarding: ("dispensado" | "concluido") | null;
+            /** Situacao */
+            situacao: ("estudo" | "clt" | "autonoma_pj" | "estagio" | "procurando" | "empreendedora" | "transicao")[];
+            /** Uf */
+            uf: ("AC" | "AL" | "AP" | "AM" | "BA" | "CE" | "DF" | "ES" | "GO" | "MA" | "MT" | "MS" | "MG" | "PA" | "PB" | "PR" | "PE" | "PI" | "RJ" | "RN" | "RS" | "RO" | "RR" | "SC" | "SP" | "SE" | "TO" | "EX") | null;
+        };
         /** PerguntaRespondidaSaida */
         PerguntaRespondidaSaida: {
             pergunta: components["schemas"]["MensagemSaida"];
             resposta: components["schemas"]["MensagemSaida"];
+        };
+        /**
+         * PlanoSaida
+         * @description Só as etapas com linha guardada; as que faltam valem `nao_iniciada`.
+         */
+        PlanoSaida: {
+            /** Etapas */
+            etapas: components["schemas"]["EtapaSaida"][];
+        };
+        /**
+         * PorSexo
+         * @description Recorte ausente: menos de 30 vínculos.
+         */
+        PorSexo: {
+            feminino?: components["schemas"]["Recorte"] | null;
+            masculino?: components["schemas"]["Recorte"] | null;
+            todos?: components["schemas"]["Recorte"] | null;
+        };
+        /** PublicacaoSaida */
+        PublicacaoSaida: {
+            autora: components["schemas"]["AutoraSaida"];
+            /** Comentarios */
+            comentarios: number;
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
+            /** Curtida */
+            curtida: boolean;
+            /** Curtidas */
+            curtidas: number;
+            /** Id */
+            id: string;
+            imagem: components["schemas"]["ImagemSaida"] | null;
+            /** Minha */
+            minha: boolean;
+            /** Salva */
+            salva: boolean;
+            /**
+             * Tema
+             * @enum {string}
+             */
+            tema: "carreira" | "trocas" | "mentoria";
+            /**
+             * Texto
+             * @description Texto puro: quem mostra escapa o HTML.
+             */
+            texto: string;
+        };
+        /** Recorte */
+        Recorte: {
+            /** N */
+            n: number;
+            /** P25 */
+            p25: number;
+            /** P50 */
+            p50: number;
+            /** P50 Tempo Integral */
+            p50_tempo_integral: number | null;
+            /** P75 */
+            p75: number;
+        };
+        /** SalvaSaida */
+        SalvaSaida: {
+            /** Salva */
+            salva: boolean;
         };
         /** Saude */
         Saude: {
@@ -1470,6 +2035,1209 @@ export interface operations {
                 };
             };
             /** @description Leitor de currículo ou banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    ver_v1_dados_de_impacto_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DadosDeImpactoSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    compartilhar_v1_dados_de_impacto_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDadosDeImpacto"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DadosDeImpactoSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description O texto da autorização mudou */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeConsentimento"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    apagar_v1_dados_de_impacto_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    faixa_v1_mercado_faixa_get: {
+        parameters: {
+            query: {
+                cbo_familia: string;
+                uf: "AC" | "AL" | "AM" | "AP" | "BA" | "CE" | "DF" | "ES" | "GO" | "MA" | "MG" | "MS" | "MT" | "PA" | "PB" | "PE" | "PI" | "PR" | "RJ" | "RN" | "RO" | "RR" | "RS" | "SC" | "SE" | "SP" | "TO" | "BR";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaixaSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Consulta salarial indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    ocupacoes_v1_mercado_ocupacoes_get: {
+        parameters: {
+            query: {
+                termo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OcupacoesSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Consulta salarial indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    ver_v1_perfil_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerfilSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    salvar_v1_perfil_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoPerfil"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerfilSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    apagar_v1_perfil_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    ver_v1_plano_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanoSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    mudar_v1_plano__alvo___etapa__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alvo: "oportunidade" | "valor" | "proximo_passo";
+                etapa: "curriculo" | "bolsas" | "candidatura" | "faixa" | "argumentos" | "treino" | "destino" | "caminhos" | "primeiro_passo";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoEtapa"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EtapaSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    excluir_comentario_v1_rede_comentarios__comentario_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comentario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conversa não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    imagem_v1_rede_imagens__publicacao_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": string;
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conversa não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    listar_v1_rede_publicacoes_get: {
+        parameters: {
+            query?: {
+                tema?: ("carreira" | "trocas" | "mentoria") | null;
+                salvas?: boolean;
+                busca?: string | null;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDePublicacoesSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    publicar_v1_rede_publicacoes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @description Opcional; vazia vira nula. */
+                    descricao_da_imagem?: string;
+                    /**
+                     * Format: binary
+                     * @description PNG, JPEG ou WebP até 5 MB. Opcional.
+                     */
+                    imagem?: string;
+                    /** @enum {string} */
+                    tema: "carreira" | "trocas" | "mentoria";
+                    texto: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicacaoSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    excluir_v1_rede_publicacoes__publicacao_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conversa não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    comentarios_v1_rede_publicacoes__publicacao_id__comentarios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComentariosSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conversa não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    comentar_v1_rede_publicacoes__publicacao_id__comentarios_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoComentario"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComentarioSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conversa não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    curtir_v1_rede_publicacoes__publicacao_id__curtida_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurtidaSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conversa não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    descurtir_v1_rede_publicacoes__publicacao_id__curtida_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurtidaSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conversa não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    salvar_v1_rede_publicacoes__publicacao_id__salva_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalvaSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conversa não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    tirar_das_salvas_v1_rede_publicacoes__publicacao_id__salva_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalvaSaida"];
+                };
+            };
+            /** @description Sem sessão válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Origem não permitida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conversa não encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Pedido inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeValidacao"];
+                };
+            };
+            /** @description Banco indisponível */
             503: {
                 headers: {
                     [name: string]: unknown;

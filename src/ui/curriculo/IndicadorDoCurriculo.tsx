@@ -36,7 +36,7 @@ function situacao({ nova, ligado, incerto, pedido, desligando, desligouAqui }: P
 export function IndicadorDoCurriculo(props: PropsDoIndicador) {
   const atual = situacao(props);
   return (
-    <div className={atual ? 'flex items-center justify-between gap-2 text-xs text-texto-suave' : 'sr-only'}>
+    <div className={atual ? 'flex items-center justify-between gap-2 text-sm text-texto-suave' : 'sr-only'}>
       <p role="status" data-testid="indicador-do-curriculo" className="min-w-0">
         {atual?.texto}
       </p>

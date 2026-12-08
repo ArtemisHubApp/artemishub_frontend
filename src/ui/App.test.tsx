@@ -96,7 +96,7 @@ describe('sessão e rotas', () => {
   });
 
   it('sair apaga tudo da memória e ignora respostas atrasadas', async () => {
-    const { servidor, sessao } = await abrirLogada('/rede');
+    const { servidor, sessao } = await abrirLogada('/academia');
     await act(() => sessao().sair(USUARIA.id));
     expect(h1('Mire mais alto na sua carreira')).toBeTruthy();
     expect(servidor.quantos('POST /v1/auth/sair')).toBe(1);
@@ -147,7 +147,7 @@ describe('sessão e rotas', () => {
   });
 
   it('sessão que acaba no meio volta a Entrar com o aviso, e a mesma tela depois', async () => {
-    const { servidor, porta } = await abrirLogada('/rede');
+    const { servidor, porta } = await abrirLogada('/academia');
     // Qualquer 401 de rota protegida encerra a sessão; aqui, uma conferência da conta pela porta.
     servidor.rotas['GET /v1/conta'] = semSessao;
     await act(async () => {
@@ -162,16 +162,12 @@ describe('sessão e rotas', () => {
       return { status: 200, corpo: {} };
     };
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-    expect(await acharH1('Rede Artemis')).toBeTruthy();
+    expect(await acharH1('Academia Artemis')).toBeTruthy();
   });
 });
 
 describe('telas logadas', () => {
-  it.each([
-    ['/rede', 'Rede Artemis'],
-    ['/academia', 'Academia Artemis'],
-    ['/mercado', 'Salários & Mercado'],
-  ])('aba em breve %s leva ao aviso e ao botão do Oráculo', async (caminho, nome) => {
+  it.each([['/academia', 'Academia Artemis']])('aba em breve %s leva ao aviso e ao botão do Oráculo', async (caminho, nome) => {
     await abrirLogada(caminho);
     expect(h1(nome)).toBeTruthy();
     expect(screen.getByText('Esta área ainda está em construção.')).toBeTruthy();
@@ -188,8 +184,8 @@ describe('telas logadas', () => {
   it('o título da página acompanha a aba', async () => {
     await abrirLogada('/oraculo');
     expect(document.title).toBe('Oráculo de Carreira · Artemis');
-    await userEvent.click(screen.getByRole('link', { name: 'Rede, em breve' }));
-    expect(document.title).toBe('Rede Artemis');
+    await userEvent.click(screen.getByRole('link', { name: 'Academia, em breve' }));
+    expect(document.title).toBe('Academia Artemis');
   });
 
   it('ao trocar de aba o foco vai para o título da tela; ao abrir, fica onde estava', async () => {
@@ -206,6 +202,6 @@ describe('telas logadas', () => {
 
   it('caminho desconhecido vai para o Início', async () => {
     await abrirLogada('/nao-existe');
-    expect(h1(TITULO_DO_INICIO)).toBeTruthy();
+    expect(await acharH1(TITULO_DO_INICIO)).toBeTruthy();
   });
 });

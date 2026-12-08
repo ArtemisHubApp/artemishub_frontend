@@ -46,7 +46,7 @@ export function HistoricoDaConversa({ chat, aoAtualizar, aoRepetir }: PropsDoHis
               <Mensagem autora={mensagem.autora} texto={mensagem.texto} />
               {ficouSemResposta(mensagens, mensagem) && (
                 <div className="flex flex-col items-end gap-2">
-                  <p className="text-sm font-bold text-marca">Esta pergunta ficou sem resposta.</p>
+                  <p className="text-base font-bold text-marca">Esta pergunta ficou sem resposta.</p>
                   {/* A última ainda pode estar sendo respondida (outra aba, ou a conexão caiu). */}
                   {indice === mensagens.length - 1 && !pendente && (
                     <Botao variante="contorno" onClick={aoAtualizar}>

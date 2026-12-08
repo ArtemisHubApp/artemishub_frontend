@@ -35,7 +35,7 @@ export function Mensagem({ autora, texto }: PropsDaMensagem) {
   const Conteudo = autora === 'artemis' ? TextoFormatado : TextoLiteral;
   return (
     <div className={`flex flex-col gap-1 ${lado}`}>
-      <span className="text-xs font-bold text-texto-suave">{nome}</span>
+      <span className="text-sm font-bold text-texto-suave">{nome}</span>
       <div className={`rounded-campo p-4 text-[0.9375rem] leading-relaxed wrap-anywhere ${balao}`}>
         <Conteudo texto={texto} />
       </div>
