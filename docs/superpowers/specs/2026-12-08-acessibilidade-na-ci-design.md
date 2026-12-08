@@ -1,5 +1,7 @@
 # Acessibilidade na CI: axe e Lighthouse em navegador real
 
+> **Atualização (frontend#54):** a CI também roda o axe e o reflow no WebKit (projetos `safari-celular` e `safari-desktop`). O teclado e o Lighthouse ficam só no Chromium. Safari real, Firefox e aparelho real seguem manuais. Este documento registra o que foi decidido em 08/12/2026.
+
 Issue: [frontend#3](https://github.com/ArtemisHubApp/artemishub_frontend/issues/3). Tamanho S2, risco R1 (CI e testes; nenhum
 comportamento do produto muda). Requisitos: RNF-04 (WCAG 2.2 A e AA) e RNF-05 (compatibilidade), métricas de WCAG no PDR.
 

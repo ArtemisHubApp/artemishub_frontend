@@ -30,7 +30,7 @@ O frontend consome exclusivamente a API do [artemishub_backend](https://github.c
 
 ## 🧰 Stack
 
-React 19, Vite, TypeScript estrito, Tailwind 4 e React Router. Testes com Vitest, Testing Library e axe-core. Os tipos da API são gerados do OpenAPI do backend com openapi-typescript. Fontes DM Sans e DM Serif Display servidas pelo próprio app.
+React 19, Vite, TypeScript estrito, Tailwind 4 e React Router. Testes com Vitest, Testing Library e axe-core; acessibilidade em navegador real com Playwright, axe e Lighthouse. Os tipos da API são gerados do OpenAPI do backend com openapi-typescript. Fontes DM Sans e DM Serif Display servidas pelo próprio app.
 
 ## ▶️ Como executar
 
@@ -107,7 +107,7 @@ O job `acessibilidade` do CI (e `npm run a11y`) faz o build, serve com `vite pre
 
 **Tela nova** precisa de uma linha em `e2e/telas.ts` (e das rotas que ela pede em `e2e/api.ts`); `testes/telas-e2e.test.ts` falha se uma rota do `App.tsx` ficar de fora. Violação que não dá para corrigir já vai para `EXCECOES_DO_AXE` (`e2e/axe.ts`) com regra, tela e motivo, citando a issue. Os relatórios (HTML do Playwright e um HTML do Lighthouse por tela e tamanho) ficam em `e2e/relatorios/` e, na CI, no artefato `relatorios-de-acessibilidade`.
 
-O WebKit do Playwright não é o Safari de verdade, e Firefox e aparelho real não rodam na CI: esses testes são manuais (matriz de compatibilidade no `artemishub_docs`). Na primeira vez, `npx playwright install chromium webkit`.
+O WebKit do Playwright não é o Safari de verdade, e Firefox e aparelho real não rodam na CI: esses testes são manuais (veja a [matriz de compatibilidade](https://github.com/ArtemisHubApp/artemishub_docs/blob/staging/docs/produto/compatibilidade.md)). Na primeira vez, `npx playwright install chromium webkit`.
 
 ### Organização
 
