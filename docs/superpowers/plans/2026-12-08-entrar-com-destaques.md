@@ -134,10 +134,10 @@ Cada linha tem o teste na tarefa dona.
 
 **Interfaces:**
 - Consome: `CarrosselDeslizante` (T2), `PainelDeDestaques` (T5, `compacto`), `FormularioDeEntrar` (T5).
-- Produz: `BoasVindas({ aoEntrar }: { aoEntrar: () => void })` (marca, carrossel, `BotaoLink` primário "Criar conta" e `Botao` `contorno` "Já tenho conta"); em `Entrar.tsx`, `type Vista = 'inicial' | 'formulario' | 'boasVindas'`.
+- Produz: `BoasVindas({ aoEntrar, botaoRef })` (bloco centralizado com `TituloDeSecao` — o `h1` visível e a frase —, o carrossel com cartões `marca` de `min-h-85`, e no rodapé `BotaoLink` primário "Criar conta" e `Botao` `contorno` "Já tenho conta"; 40 px da marca e 28 px entre a frase e o carrossel); em `Entrar.tsx`, `type Vista = 'inicial' | 'formulario' | 'boasVindas'`.
 
 - [ ] **Passo 1: testes que falham** (`definirLargura(390)`):
-  - `it('abre nas boas-vindas, sem formulário')`: há "Já tenho conta" e o link "Criar conta"; não há o campo E-mail.
+  - `it('abre nas boas-vindas, sem formulário')`: há "Já tenho conta" e o link "Criar conta"; não há o campo E-mail; o `h1` e a frase são visíveis e vêm antes do carrossel, e os botões depois dele; os cartões têm fundo `marca` e `min-h-85`.
   - `it('"Já tenho conta" mostra o formulário e leva o foco ao h1')`, com a mesma frase do computador e o botão "Voltar".
   - `it('"Voltar" mostra as boas-vindas e leva o foco a "Já tenho conta"')`.
   - `it.each` das condições que abrem direto o formulário: sessão terminou (`expirou`), conta criada, cadastro por ver, erro de login, envio em andamento (de outra tela), dúvida da sessão (`SessaoNaoConfirmada` visível). Reaproveitar as montagens dos testes de computador para cada uma.
@@ -157,8 +157,8 @@ Cada linha tem o teste na tarefa dona.
 **Interfaces:**
 - Produz: `Tela` ganha `estados?: EstadoDaTela[]`, com `EstadoDaTela { nome: string; projetos?: readonly ('celular' | 'desktop' | 'safari-celular' | 'safari-desktop')[]; preparar?: (page: Page) => Promise<void>; titulo: string | RegExp }`; a fixture `abrir(tela, estado?)`.
 
-- [ ] **Passo 1: testes que falham:** em `testes/telas-e2e.test.ts`, `it('todo estado de tela tem nome único e título')` e que `Entrar` tem os estados "boas-vindas (celular)" e "formulário (celular)". Rodar `npx vitest run testes/telas-e2e.test.ts`. Esperado: FAIL.
-- [ ] **Passo 2: implementar** em `telas.ts`: `titulo` de Entrar continua "Mire mais alto na sua carreira" (computador e formulário do celular); estado "boas-vindas (celular)", só nos projetos de celular, com título do carrossel (`h2` do destaque 1, "Saiba quanto o mercado paga") e estado "formulário (celular)", que toca em "Já tenho conta" e espera o `h1`. A fixture e os specs percorrem os estados; o `desktop` não roda os de celular.
+- [ ] **Passo 1: testes que falham:** em `testes/telas-e2e.test.ts`, `it('todo estado de tela tem nome único e título')` e que `Entrar` tem o estado "formulário (celular)". Rodar `npx vitest run testes/telas-e2e.test.ts`. Esperado: FAIL.
+- [ ] **Passo 2: implementar** em `telas.ts`: `titulo` de Entrar continua "Mire mais alto na sua carreira" (computador e formulário do celular); as boas-vindas do celular já têm o mesmo `h1` visível, então a linha **Entrar** as cobre nos projetos de celular; o estado novo é só "formulário (celular)", que toca em "Já tenho conta" e espera o `h1`. A fixture e os specs percorrem os estados; o `desktop` não roda os de celular.
 - [ ] **Passo 3: rodar** `npx vitest run testes/telas-e2e.test.ts` (passa) e depois `npm run a11y` (precisa de `npx playwright install chromium webkit` na primeira vez). Esperado: axe, WCAG 2.2 (alvos de 24 px, reflow a 320 px) e Lighthouse sem violação grave nas duas vistas (atenção 4). Se o reflow a 320 px ou o zoom a 200% falhar, corrigir o CSS do componente e voltar ao passo 1 da tarefa dona.
 - [ ] **Passo 4: commit** `test: estados de Entrar no celular na acessibilidade da CI`.
 

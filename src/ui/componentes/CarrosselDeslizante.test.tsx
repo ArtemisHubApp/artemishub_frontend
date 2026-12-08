@@ -57,6 +57,16 @@ describe('CarrosselDeslizante', () => {
     expect(screen.getByText('1 de 4')).toBeTruthy();
   });
 
+  it('com o próximo cartão à mostra, o passo da rolagem é a distância entre os itens, não a largura do trilho', () => {
+    montar();
+    const trilho = screen.getByRole('list', { name: NOME_DO_TRILHO });
+    screen.getAllByRole('listitem').forEach((item, posicao) => {
+      Object.defineProperty(item, 'offsetLeft', { configurable: true, value: posicao * 300 });
+    });
+    rolar(trilho, { largura: 400, para: 450 });
+    expect(screen.getByText('3 de 4')).toBeTruthy();
+  });
+
   it('com largura 0 (antes do layout) o contador continua em "1 de 4"', () => {
     montar();
     rolar(screen.getByRole('list', { name: NOME_DO_TRILHO }), { largura: 0, para: 300 });

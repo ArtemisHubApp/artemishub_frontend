@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
+import { Botao } from '../componentes/Botao';
 import { EstruturaComPainel } from '../componentes/EstruturaComPainel';
 import { EstruturaPublica } from '../componentes/EstruturaPublica';
+import { BoasVindas } from '../entrada/BoasVindas';
 import { FormularioDeEntrar } from '../entrada/FormularioDeEntrar';
 import { PainelDeDestaques } from '../entrada/PainelDeDestaques';
+import { FRASE_DE_ENTRAR } from '../entrada/textos';
 import { useCadastro } from '../formularios/Cadastro';
 import { useLogin } from '../formularios/Login';
+import { focarTela } from '../navegacao/useTrocaDeTela';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
-
-const DESCRICAO = 'Você escolhe o alvo. A Artemis te ajuda a acertar.';
 
 /** O que aconteceu antes de ela chegar aqui, ou enquanto estava aqui. */
 function useNoticia(): string | undefined {
@@ -19,8 +21,15 @@ function useNoticia(): string | undefined {
   return expirou ? 'Sua sessão terminou. Entre de novo.' : undefined;
 }
 
+/**
+ * Só no celular. `inicial` são as boas-vindas, a menos que haja o que ela precisa ver no formulário; nesse caso a vista
+ * passa a `formulario` e fica (sem isso, o erro que some no começo de um novo envio devolveria a tela às boas-vindas).
+ * `boasVindas` é a escolha dela de voltar: aviso nenhum a puxa de novo até ela tocar em "Já tenho conta".
+ */
+type Vista = 'inicial' | 'formulario' | 'boasVindas';
+
 export function Entrar() {
-  const { enviando } = useSessao();
+  const { enviando, duvida } = useSessao();
   const telaLarga = useTelaLarga();
   const noticia = useNoticia();
   const { erro, entrar } = useLogin();
@@ -29,8 +38,25 @@ export function Entrar() {
   const aviso = useRef<HTMLParagraphElement>(null);
   /** Com o envio feito aqui, o botão carregando já diz; o texto é para quem chegou com um pendente. */
   const [enviouDaqui, setEnviouDaqui] = useState(false);
+  const [vista, setVista] = useState<Vista>('inicial');
+  const botaoDeEntrar = useRef<HTMLButtonElement>(null);
+  /** O que focar depois da próxima troca de vista (não no primeiro render). */
+  const focoDaTroca = useRef<'titulo' | 'botao' | null>(null);
+  const precisaDoFormulario = Boolean(noticia || erro || enviando || duvida);
+  if (vista === 'inicial' && precisaDoFormulario) setVista('formulario');
 
   useEffect(() => aviso.current?.focus(), [erro]);
+
+  useEffect(() => {
+    if (focoDaTroca.current === 'titulo') focarTela();
+    if (focoDaTroca.current === 'botao') botaoDeEntrar.current?.focus();
+    focoDaTroca.current = null;
+  }, [vista]);
+
+  function mostrar(proxima: Vista, foco: 'titulo' | 'botao') {
+    focoDaTroca.current = foco;
+    setVista(proxima);
+  }
 
   function aoEnviar(evento: FormEvent) {
     evento.preventDefault();
@@ -41,7 +67,7 @@ export function Entrar() {
 
   const formulario = (
     <FormularioDeEntrar
-      descricao={DESCRICAO}
+      descricao={FRASE_DE_ENTRAR}
       noticia={noticia}
       enviando={enviando}
       enviouDaqui={enviouDaqui}
@@ -57,5 +83,21 @@ export function Entrar() {
 
   if (telaLarga)
     return <EstruturaComPainel painel={<PainelDeDestaques compacto={false} />}>{formulario}</EstruturaComPainel>;
-  return <EstruturaPublica>{formulario}</EstruturaPublica>;
+  if (vista === 'formulario') {
+    return (
+      <EstruturaPublica>
+        <div className="self-start">
+          <Botao variante="contorno" onClick={() => mostrar('boasVindas', 'botao')}>
+            Voltar
+          </Botao>
+        </div>
+        {formulario}
+      </EstruturaPublica>
+    );
+  }
+  return (
+    <EstruturaPublica>
+      <BoasVindas aoEntrar={() => mostrar('formulario', 'titulo')} botaoRef={botaoDeEntrar} />
+    </EstruturaPublica>
+  );
 }

@@ -8,6 +8,7 @@ import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { ENVIO_EM_ANDAMENTO } from '../formularios/mensagens';
 import { SessaoNaoConfirmada } from '../formularios/SessaoNaoConfirmada';
+import { TITULO_DE_ENTRAR } from './textos';
 import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA } from '../navegacao/caminhos';
 
 interface PropsDoFormularioDeEntrar {
@@ -31,7 +32,7 @@ export function FormularioDeEntrar(props: PropsDoFormularioDeEntrar) {
   const { descricao, noticia, enviando, enviouDaqui, erro, avisoRef, email, senha } = props;
   return (
     <div className="flex w-full flex-col gap-6">
-      <TituloDeSecao titulo="Mire mais alto na sua carreira" descricao={descricao} />
+      <TituloDeSecao titulo={TITULO_DE_ENTRAR} descricao={descricao} />
       <AvisoAnunciado texto={noticia} />
       <AvisoAnunciado texto={enviando && !enviouDaqui ? ENVIO_EM_ANDAMENTO : undefined} />
       <SessaoNaoConfirmada />

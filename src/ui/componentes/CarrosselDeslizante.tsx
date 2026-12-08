@@ -6,10 +6,18 @@ interface PropsDoCarrosselDeslizante {
   itens: ItemDoCarrossel[];
 }
 
-/** Item da vez a partir da rolagem; sem layout (largura 0) fica no primeiro. */
+/** Distância de um item ao próximo (largura mais vão); sem dois itens medidos, a largura do trilho. */
+function passoDoTrilho(trilho: HTMLElement): number {
+  const [primeiro, segundo] = Array.from(trilho.children) as HTMLElement[];
+  const entreItens = primeiro && segundo ? segundo.offsetLeft - primeiro.offsetLeft : 0;
+  return entreItens > 0 ? entreItens : trilho.clientWidth;
+}
+
+/** Item da vez a partir da rolagem; sem layout (passo 0) fica no primeiro. */
 function indiceDaRolagem(trilho: HTMLElement, total: number): number {
-  if (trilho.clientWidth <= 0) return 0;
-  return Math.max(0, Math.min(total - 1, Math.round(trilho.scrollLeft / trilho.clientWidth)));
+  const passo = passoDoTrilho(trilho);
+  if (passo <= 0) return 0;
+  return Math.max(0, Math.min(total - 1, Math.round(trilho.scrollLeft / passo)));
 }
 
 /**
@@ -26,10 +34,10 @@ export function CarrosselDeslizante({ rotulo, itens }: PropsDoCarrosselDeslizant
         tabIndex={0}
         aria-label="Destaques. Deslize para o lado para ver os outros."
         onScroll={(evento: UIEvent<HTMLUListElement>) => setIndice(indiceDaRolagem(evento.currentTarget, total))}
-        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {itens.map((item, posicao) => (
-          <li key={item.chave} className="w-full shrink-0 snap-center">
+          <li key={item.chave} className="w-[calc(100%-2rem)] shrink-0 snap-start">
             <div role="group" aria-roledescription="destaque" aria-label={`${posicao + 1} de ${total}: ${item.titulo}`}>
               {item.conteudo}
             </div>

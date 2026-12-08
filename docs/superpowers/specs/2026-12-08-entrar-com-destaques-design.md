@@ -72,7 +72,8 @@ Duas colunas. À esquerda, na ordem de leitura e de Tab: marca, formulário, rod
 
 Três vistas, só na memória da tela (`useState`, nada em storage, URL ou histórico):
 
-- **boas-vindas** (inicial): marca, o `CarrosselDeslizante`, `BotaoLink` primário "Criar conta" e `Botao` `contorno` "Já tenho conta".
+- **boas-vindas** (inicial), de cima para baixo: a marca; um bloco com o `h1` "Mire mais alto na sua carreira" (visível), a frase "Você escolhe o alvo. A Artemis te ajuda a acertar." e o `CarrosselDeslizante`; no rodapé, `BotaoLink` primário "Criar conta" e `Botao` `contorno` "Já tenho conta".
+  O bloco (título, frase e carrossel) fica centralizado na altura livre entre a marca e os botões, a cerca de 40 px da marca, com 28 px entre a frase e o carrossel. Os cartões do carrossel são escuros (fundo `marca`, como o painel do computador), quase quadrados (cerca de 330 × 340 px, `min-h` de 340 px) em vez de ocuparem a altura livre, e o seguinte aparece um pouco à direita para mostrar que dá para deslizar. Os pontos e o contador ficam abaixo dos cartões, sobre o fundo claro.
 - **formulário**: `Botao` "Voltar" no topo e o mesmo `FormularioDeEntrar`, com a mesma frase do computador.
 - A vista inicial é a de boas-vindas, **exceto** quando há notícia, erro, envio em andamento ou dúvida da sessão: aí abre direto o formulário.
 
@@ -141,10 +142,8 @@ Vitest e Testing Library, com `definirLargura` de `src/testes/largura.ts`:
   passam a fixar a largura (computador) onde procuram o formulário; os de Criar conta, que levam ao Entrar, não podem quebrar.
 - **Catálogo e contraste**: o teste do catálogo e `contraste.test.ts` cobrem o que for novo.
 
-**e2e (`e2e/telas.ts`)**: o projeto `celular` abriria Entrar nas boas-vindas, onde não há o `h1` que a fixture espera. Proposta: `Tela` ganha
-`estados?: { nome; projetos?: ('celular'|'desktop'|…); preparar?(page); titulo }[]`, e a fixture `abrir` aceita um estado. Linhas novas: **Entrar (boas-vindas)**
-só nos projetos de celular e **Entrar (formulário no celular)**, que toca em "Já tenho conta" antes de checar o `h1`; **Entrar** (desktop) fica como está, com o
-título novo. `testes/telas-e2e.test.ts` continua exigindo uma linha por rota; ele precisa aceitar `estados`. O `a11y` roda axe, WCAG 2.2 (alvos de 24 px,
+**e2e (`e2e/telas.ts`)**: o projeto `celular` abre Entrar nas boas-vindas, que têm o mesmo `h1` visível, então a linha **Entrar** (com o título de hoje) já cobre o computador e as boas-vindas. Falta o formulário no celular. Proposta: `Tela` ganha
+`estados?: { nome; projetos?: ('celular'|'desktop'|…); preparar?(page); titulo }[]`, e a fixture `abrir` aceita um estado. Linha nova: **Entrar (formulário no celular)**, só nos projetos de celular, que toca em "Já tenho conta" antes de checar o `h1`. `testes/telas-e2e.test.ts` continua exigindo uma linha por rota; ele precisa aceitar `estados`. O `a11y` roda axe, WCAG 2.2 (alvos de 24 px,
 reflow) e Lighthouse nas duas vistas; "Pular para o conteúdo" segue na lista `SEM_PULAR` de `/entrar`.
 
 ## Docs
