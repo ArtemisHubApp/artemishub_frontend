@@ -8,6 +8,7 @@ const PASTA = join(import.meta.dirname, 'relatorios', 'lighthouse');
 
 for (const tela of TELAS) {
   test(`${tela.nome}: Lighthouse de acessibilidade ≥ ${NOTA_MINIMA}`, async ({ baseURL }, testInfo) => {
+    test.skip(testInfo.project.name.startsWith('safari'), 'O Lighthouse só roda em Chromium.');
     const tamanho = testInfo.project.name === 'celular' ? 'celular' : 'desktop';
     const medicao = await medirAcessibilidade(tela, tamanho, baseURL ?? '', testInfo.parallelIndex);
     mkdirSync(PASTA, { recursive: true });

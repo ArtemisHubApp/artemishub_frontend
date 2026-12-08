@@ -31,5 +31,8 @@ export default defineConfig({
   projects: [
     { name: 'celular', use: { ...devices['Pixel 7'], viewport: TAMANHOS.celular } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: TAMANHOS.desktop } },
+    // WebKit é o motor do Safari (não o Safari de verdade): roda o axe e o reflow; teclado e Lighthouse ficam só no Chromium.
+    { name: 'safari-celular', use: { ...devices['iPhone 14'], viewport: TAMANHOS.celular } },
+    { name: 'safari-desktop', use: { ...devices['Desktop Safari'], viewport: TAMANHOS.desktop } },
   ],
 });

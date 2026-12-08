@@ -10,9 +10,13 @@ const SEM_PULAR: Record<string, string> = {
   '/boas-vindas': TELA_CURTA,
 };
 
+/** No Safari (e no WebKit do macOS) o Tab não foca links, só campos; links vão com Option+Tab. O teste de teclado só vale no Chromium. */
+const SO_CHROMIUM = 'No WebKit o Tab não foca links (comportamento do Safari, depende do sistema): o teste de teclado só roda no Chromium.';
+
 for (const tela of TELAS) {
   test.describe(tela.nome, () => {
     test('o primeiro Tab foca "Pular para o conteúdo"', async ({ page, abrir }) => {
+      test.skip(test.info().project.name.startsWith('safari'), SO_CHROMIUM);
       test.skip(tela.caminho in SEM_PULAR, SEM_PULAR[tela.caminho]);
       await abrir(tela);
       await page.keyboard.press('Tab');
@@ -22,6 +26,7 @@ for (const tela of TELAS) {
     });
 
     test('o foco do teclado é visível', async ({ page, abrir }) => {
+      test.skip(test.info().project.name.startsWith('safari'), SO_CHROMIUM);
       await abrir(tela);
       await page.keyboard.press('Tab');
       if (!(tela.caminho in SEM_PULAR)) await page.keyboard.press('Tab');
