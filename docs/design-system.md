@@ -40,6 +40,10 @@ não `min-h-dvh`, para o aviso de versão nova não criar rolagem.
 
 Movimento: `--ease-saida` (`cubic-bezier(.16, 1, .3, 1)`), `--duracao-estado` (180 ms, cor e marcação), `--duracao-elemento` (400 ms, entrada de um passo, `@keyframes entrar`: sobe 24 px com opacidade, em grupo) e `--duracao-flecha` (900 ms, a flecha do progresso e o `@keyframes anel`). Com `prefers-reduced-motion`, a regra global zera tudo.
 
+Carrossel: nenhum troca sozinho (sem `setInterval`, sem autoplay, sem botão de pausa). O `Carrossel` anima a entrada do destaque com `@keyframes entrar` sob `motion-safe:`, então com movimento reduzido nem começa; o `CarrosselDeslizante` só rola, e a regra global já põe `scroll-behavior: auto`.
+
+Foco no painel `marca`: o contorno padrão tem a cor `foco`, igual ao fundo `marca`, e some. Os controles dentro do painel usam `outline-texto-sobre-acao`; é regra de quem fica sobre o painel, não um token novo.
+
 Utilitários: `rodape-do-onboarding` (botões do onboarding fixos no rodapé abaixo de 64rem, acima da área segura; rolam com a página em tela baixa), `rodape-do-chat` (o campo de pergunta fica fixo acima da navegação em telas com 32rem de altura ou mais),
 `px-seguro` (margem lateral de 16 px, 32 px a partir de `sm`, ou a área segura, se maior) e `inset-x-seguro` (a navegação inferior longe do recorte com o celular deitado).
 
@@ -56,6 +60,9 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `AvisoAnunciado` | `Aviso` de informação cuja região viva entra vazia e recebe o texto em seguida, para ser anunciado sem mover o foco ("Sua sessão terminou", "Conta criada") |
 | `FalhaDeConexao` | `Aviso` de erro e botão "Tentar de novo" (ou outro `rotulo`, como "Verificar de novo"); `carregando` (com giro) ou `desabilitado` bloqueiam o botão e `ref` leva o foco ao aviso |
 | `EstruturaPublica` | moldura sem menu (entrar, criar conta, aviso, espera pela sessão): marca e `main` centrados |
+| `EstruturaComPainel` | moldura de duas colunas das telas públicas com painel (Entrar no computador): à esquerda a marca e o `main` (primeiro na leitura), à direita o `painel` num `aside` `marca` com cantos de 32 px. Não troca de layout sozinha: abaixo de `lg` quem usa devolve a `EstruturaPublica` |
+| `Carrossel` | um destaque por vez para fundo `marca` (computador): grupo "N de 4: título" numa região `polite`, pontos de 44 px ("Mostrar destaque N: título", `aria-current`), contador e setas de 48 px que dão a volta, fora da região viva; `rotuloVisivel` mostra o `rotulo` no topo e nomeia a região por `aria-labelledby`. Os controles quebram linha com o texto ampliado |
+| `CarrosselDeslizante` | destaques lado a lado para deslizar (celular): trilho `ul` focável com `scroll-snap`, o seguinte à mostra, pontos `aria-hidden` e contador que acompanha a rolagem sem ser região viva. Em Entrar, os cartões são `marca` com `min-h-85` (cerca de 330 × 340 px) |
 | `CampoDeSenha` | `Campo` com o olho ("Mostrar senha", `aria-pressed`), botão de 44 px dentro do campo; começa oculta, volta a ocultar no envio, sem correção do teclado; passe o `autocomplete` |
 | `AvisoDeNovaVersao` | versão nova do app instalado: `AvisoAnunciado` e o botão "Atualizar" (`contorno`), no topo da página, numa região "Atualização do app", sem caixa; não move o foco nem recarrega sozinho |
 | `Saudacao` | linha acima do título do Início, 18 px em peso médio (500), cor `marca` |

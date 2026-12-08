@@ -74,6 +74,12 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   `julgarLink` (`dominio/nomeDoLink`). Regra nova nesses leitores precisa de
   teste com entrada longa e hostil, para não travar a tela.
 - Largura das telas logadas: uma regra só, na `Estrutura`. Tela não define largura máxima própria.
+- Entrar escolhe a moldura pela largura em JS (`useTelaLarga`): `EstruturaComPainel` no computador, `EstruturaPublica` no
+  celular, por isso a rota fica fora do layout `TelasPublicas` (senão haveria dois `main`). Teste que abre `/entrar` precisa de
+  `definirLargura` (`src/testes/largura.ts`) ou de `abrirFormularioDeEntrar()` (`src/testes/entrada.ts`): na largura padrão
+  (375) a tela abre nas boas-vindas, sem formulário.
+- A vista do celular (boas-vindas ou formulário) é só memória da tela, nunca storage, URL ou histórico, e trava no formulário
+  quando há notícia, erro, envio ou dúvida da sessão, para o erro que some no começo do novo envio não devolver às boas-vindas.
 - Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
   Se a resposta vier de outra conta (cookie trocado em outra aba), a sessão é relida, a tela mostra a conta de agora e avisa.
 - A tela mostra o que o cookie diz: sem resposta no login (ou se desfazer o login falhar), confere `GET /v1/conta`.
