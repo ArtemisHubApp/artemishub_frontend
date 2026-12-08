@@ -8,8 +8,7 @@ import { useCadastro } from '../formularios/Cadastro';
 import { useLogin } from '../formularios/Login';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
 
-const DESCRICAO_COMPLETA = 'Que bom te ver de novo. Seu alvo e suas conversas estão te esperando.';
-const DESCRICAO_CURTA = 'Que bom te ver de novo.';
+const DESCRICAO = 'Você escolhe o alvo. A Artemis te ajuda a acertar.';
 
 /** O que aconteceu antes de ela chegar aqui, ou enquanto estava aqui. */
 function useNoticia(): string | undefined {
@@ -42,7 +41,7 @@ export function Entrar() {
 
   const formulario = (
     <FormularioDeEntrar
-      descricao={telaLarga ? DESCRICAO_COMPLETA : DESCRICAO_CURTA}
+      descricao={DESCRICAO}
       noticia={noticia}
       enviando={enviando}
       enviouDaqui={enviouDaqui}

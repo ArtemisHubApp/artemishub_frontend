@@ -38,5 +38,9 @@ function itemDe(destaque: Destaque, compacto: boolean): ItemDoCarrossel {
 /** Os quatro destaques da Artemis no carrossel que cabe na tela: o de setas (computador) ou o de deslizar (celular). */
 export function PainelDeDestaques({ compacto }: PropsDoPainelDeDestaques) {
   const itens = DESTAQUES.map((destaque) => itemDe(destaque, compacto));
-  return compacto ? <CarrosselDeslizante rotulo={ROTULO} itens={itens} /> : <Carrossel rotulo={ROTULO} itens={itens} />;
+  return compacto ? (
+    <CarrosselDeslizante rotulo={ROTULO} itens={itens} />
+  ) : (
+    <Carrossel rotulo={ROTULO} rotuloVisivel itens={itens} />
+  );
 }

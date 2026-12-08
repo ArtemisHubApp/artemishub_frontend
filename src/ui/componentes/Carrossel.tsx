@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Icone } from './Icone';
 
 export interface ItemDoCarrossel {
@@ -9,6 +9,8 @@ export interface ItemDoCarrossel {
 
 interface PropsDoCarrossel {
   rotulo: string;
+  /** Mostra o rótulo no topo e nomeia a região por ele (`aria-labelledby`), em vez de só `aria-label`. */
+  rotuloVisivel?: boolean;
   itens: ItemDoCarrossel[];
 }
 
@@ -20,7 +22,8 @@ const CONTROLE =
  * Um destaque por vez, sem troca automática. Os controles ficam fora da região viva e do grupo que é
  * remontado a cada troca, então o foco continua no botão clicado. Pensado para fundo `marca`.
  */
-export function Carrossel({ rotulo, itens }: PropsDoCarrossel) {
+export function Carrossel({ rotulo, rotuloVisivel = false, itens }: PropsDoCarrossel) {
+  const idDoRotulo = useId();
   const [indice, setIndice] = useState(0);
   const total = itens.length;
   const item = itens[indice];
@@ -28,7 +31,17 @@ export function Carrossel({ rotulo, itens }: PropsDoCarrossel) {
 
   if (!item) return null;
   return (
-    <section aria-roledescription="carrossel" aria-label={rotulo} className="flex flex-col gap-8 text-texto-sobre-acao">
+    <section
+      aria-roledescription="carrossel"
+      aria-label={rotuloVisivel ? undefined : rotulo}
+      aria-labelledby={rotuloVisivel ? idDoRotulo : undefined}
+      className="flex flex-col gap-8 text-texto-sobre-acao"
+    >
+      {rotuloVisivel && (
+        <p id={idDoRotulo} className="text-sm font-bold tracking-widest text-destaque uppercase">
+          {rotulo}
+        </p>
+      )}
       <div aria-live="polite">
         <div
           key={item.chave}

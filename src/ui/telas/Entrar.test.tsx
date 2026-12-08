@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
@@ -38,13 +38,15 @@ describe('Entrar', () => {
     servidorFalso({ 'GET /v1/conta': semSessao });
     const { container } = montar('/entrar');
     expect(await screen.findByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' })).toBeTruthy();
-    expect(
-      screen.getByText('Que bom te ver de novo. Seu alvo e suas conversas estão te esperando.'),
-    ).toBeTruthy();
+    expect(screen.getByText('Você escolhe o alvo. A Artemis te ajuda a acertar.')).toBeTruthy();
+    expect(screen.queryByText(/Que bom te ver de novo/)).toBeNull();
     expect(screen.getByText(/Primeira vez por aqui\?/)).toBeTruthy();
     expect(screen.queryByText(/Ainda não tem conta/)).toBeNull();
     expect(screen.getByRole('link', { name: 'Criar conta' }).getAttribute('href')).toBe('/criar-conta');
-    expect(screen.queryByRole('link', { name: 'Criar conta grátis' })).toBeNull();
+    expect(screen.queryByText(/grátis/)).toBeNull();
+    expect(container.querySelector('hr')).toBeNull();
+    const formulario = container.querySelector('form');
+    expect(formulario?.nextElementSibling?.textContent).toBe('Primeira vez por aqui? Criar conta');
     expect(screen.getByRole('link', { name: 'Aviso de Privacidade' }).getAttribute('href')).toBe('/privacidade');
     expect(screen.getByRole('main').textContent).toContain('Ao entrar, você segue o Aviso de Privacidade.');
     expect(screen.queryByText(/Sua sessão terminou/)).toBeNull();
@@ -62,6 +64,9 @@ describe('Entrar', () => {
     expect(painel.contains(screen.getByRole('region', { name: 'O que você encontra na Artemis' }))).toBe(true);
     expect(screen.getAllByRole('region', { name: 'O que você encontra na Artemis' })).toHaveLength(1);
     expect(screen.getByRole('group', { name: '1 de 4: Saiba quanto o mercado paga' })).toBeTruthy();
+    const sobretitulo = within(painel).getByText('O que você encontra na Artemis');
+    expect(sobretitulo.tagName).toBe('P');
+    expect(sobretitulo.className).not.toContain('sr-only');
   });
 
   it('login certo leva ao Início', async () => {
@@ -237,7 +242,8 @@ describe('Entrar', () => {
   });
 
   describe('sem saber se há sessão depois do login', () => {
-    const NAO_CONFIRMADO = 'Não foi possível falar com a Artemis. Confira sua conexão e tente de novo. Não deu para confirmar se você entrou.';
+    const NAO_CONFIRMADO =
+      'Não foi possível falar com a Artemis. Confira sua conexão e tente de novo. Não deu para confirmar se você entrou.';
     const AINDA_NAO = 'Você ainda não entrou. Pode tentar de novo.';
     const verificar = () => screen.getByRole('button', { name: 'Verificar de novo' });
     const noLogin = () => screen.getByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' });

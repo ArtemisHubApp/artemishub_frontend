@@ -94,6 +94,16 @@ describe('Carrossel', () => {
     expect(grupo('1 de 4: Título Um')).toBeTruthy();
   });
 
+  it('com rotuloVisivel, o rótulo aparece no topo e é ele que nomeia a região', () => {
+    render(<Carrossel rotulo="O que você encontra na Artemis" rotuloVisivel itens={ITENS} />);
+    const texto = screen.getByText('O que você encontra na Artemis');
+    expect(texto.tagName).toBe('P');
+    expect(screen.getByRole('region', { name: 'O que você encontra na Artemis' }).getAttribute('aria-labelledby')).toBe(
+      texto.id,
+    );
+    expect(screen.getByRole('region').getAttribute('aria-label')).toBeNull();
+  });
+
   it('o axe passa', async () => {
     const { container } = montar();
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);

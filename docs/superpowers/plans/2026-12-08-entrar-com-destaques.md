@@ -17,7 +17,7 @@
 - Cores só por tokens de `src/ui/estilo.css` (nada de hexadecimal, `rgb()` etc. em `src/ui`). Par novo de texto e fundo entra em `src/ui/contraste.test.ts`. Sem token novo.
 - Peça nova entra primeiro no `/catalogo` (`src/ui/catalogo/`); o teste do catálogo exige todo arquivo de `componentes/`.
 - Movimento: `--duracao-elemento` e `@keyframes entrar`, sob `motion-safe:`. Nenhum `setInterval`, nenhum autoplay.
-- Textos aprovados (copiar literalmente do spec): título "Mire mais alto na sua carreira" (o de hoje, mantido); descrição "Que bom te ver de novo. Seu alvo e suas conversas estão te esperando." (celular: "Que bom te ver de novo."); "Primeira vez por aqui?"; "Criar conta grátis" (só nas boas-vindas do celular); link do formulário "Criar conta" com o texto "Primeira vez por aqui?"; "Já tenho conta"; "Voltar"; "Ao entrar, você segue o Aviso de Privacidade."; carrossel "O que você encontra na Artemis"; rótulos "Destaque anterior", "Próximo destaque", "Mostrar destaque N: título", "N de 4: título"; trilho "Destaques. Deslize para o lado para ver os outros."; etiqueta "Exemplo"; fonte "RAIS" (sem ano); garantia 2 "Dados sensíveis só com seu consentimento" nos dois tamanhos.
+- Textos aprovados (copiar literalmente do spec): título "Mire mais alto na sua carreira" (o de hoje, mantido); frase abaixo do título "Você escolhe o alvo. A Artemis te ajuda a acertar." (computador e celular, a mesma); "Primeira vez por aqui?"; botão principal "Criar conta" (só nas boas-vindas do celular); no formulário, logo abaixo do "Entrar" e sem separador, "Primeira vez por aqui?" + `LinkDeTexto` "Criar conta"; sobretítulo visível no topo do painel do computador: "O que você encontra na Artemis" (o mesmo texto que nomeia o carrossel); "Já tenho conta"; "Voltar"; "Ao entrar, você segue o Aviso de Privacidade."; carrossel "O que você encontra na Artemis"; rótulos "Destaque anterior", "Próximo destaque", "Mostrar destaque N: título", "N de 4: título"; trilho "Destaques. Deslize para o lado para ver os outros."; etiqueta "Exemplo"; fonte "RAIS" (sem ano); garantia 2 "Dados sensíveis só com seu consentimento" nos dois tamanhos.
 - O comportamento da sessão não muda: `useNoticia`, erro com foco no aviso, `SessaoNaoConfirmada`, `enviouDaqui` e `ENVIO_EM_ANDAMENTO` ficam como estão. `Login.tsx`, `Cadastro.tsx` e a sessão não são tocados.
 - Testes de tela fixam a largura com `definirLargura` (`src/testes/largura.ts`): 1280 computador, 390 celular.
 - Sem dado pessoal real: só `@example.com`.
@@ -118,12 +118,12 @@ Cada linha tem o teste na tarefa dona.
 - Produz: `FormularioDeEntrar({ descricao, email, senha, aoMudarEmail, aoMudarSenha, aoEnviar, erro, avisoRef, enviando, noticia, enviandoDeOutro })` (props com os nomes que `Entrar.tsx` já usa hoje: não renomear estado; o componente só desenha); `PainelDeDestaques({ compacto }: { compacto: boolean })`.
 
 - [ ] **Passo 1: ajustar e escrever testes que falham** em `Entrar.test.tsx` (com `definirLargura(1280)` no `beforeEach` de Entrar):
-  - Trocar o primeiro teste: `h1` "Mire mais alto na sua carreira" (já é o do teste atual), descrição completa; `link` "Aviso de Privacidade" com `href="/privacidade"`; `link` "Criar conta" com `href="/criar-conta"` (continua) e o texto "Primeira vez por aqui?" no lugar de "Ainda não tem conta?"; axe passa; só há um carrossel (`getAllByRole('region', { name: 'O que você encontra na Artemis' })` tem 1).
+  - Trocar o primeiro teste: `h1` "Mire mais alto na sua carreira" (já é o do teste atual), a frase "Você escolhe o alvo. A Artemis te ajuda a acertar."; `link` "Aviso de Privacidade" com `href="/privacidade"`; `link` "Criar conta" com `href="/criar-conta"` (continua) e o texto "Primeira vez por aqui?" no lugar de "Ainda não tem conta?"; axe passa; só há um carrossel (`getAllByRole('region', { name: 'O que você encontra na Artemis' })` tem 1).
   - `it('o formulário vem antes do painel na ordem do DOM')`.
   - Conferir que **nenhum** outro teste de Entrar precisou mudar além de título, descrição, link e a largura. Se algum precisar, parar e avisar (o comportamento da sessão não muda).
   - Teste de `CriarConta.test.tsx` que navega para Entrar: ajustar só o título esperado, se existir.
 - [ ] **Passo 2: ver falhar.**
-- [ ] **Passo 3: implementar.** Extrair o JSX do formulário de `Entrar.tsx` para `FormularioDeEntrar` sem mudar a lógica; `Entrar.tsx` mantém `useNoticia`, `useLogin`, o estado e o `useEffect` do foco no aviso. No computador, `Entrar` devolve `EstruturaComPainel` com `FormularioDeEntrar` e `PainelDeDestaques`. Sai o `Cartao`. Separador inline e, como antes, `<p>Primeira vez por aqui? <LinkDeTexto>Criar conta</LinkDeTexto></p>`. Rodapé com `LinkDeTexto`. `TELA_LARGA` decide pelo `useTelaLarga()`; o celular, nesta tarefa, segue com o formulário atual (a T6 troca).
+- [ ] **Passo 3: implementar.** Extrair o JSX do formulário de `Entrar.tsx` para `FormularioDeEntrar` sem mudar a lógica; `Entrar.tsx` mantém `useNoticia`, `useLogin`, o estado e o `useEffect` do foco no aviso. No computador, `Entrar` devolve `EstruturaComPainel` com `FormularioDeEntrar` e `PainelDeDestaques`. Sai o `Cartao`. Sem separador: logo abaixo do botão, `<p>Primeira vez por aqui? <LinkDeTexto>Criar conta</LinkDeTexto></p>`. `PainelDeDestaques` mostra o sobretítulo visível "O que você encontra na Artemis" (o `Carrossel` ganha `rotuloVisivel`, que nomeia a região por `aria-labelledby`). Rodapé com `LinkDeTexto`. `TELA_LARGA` decide pelo `useTelaLarga()`; o celular, nesta tarefa, segue com o formulário atual (a T6 troca).
 - [ ] **Passo 4: ver passar** (`npx vitest run src/ui/telas src/ui/App.test.tsx`). **Passo 5: portões e commit** `feat: tela Entrar com formulário e destaques no computador`.
 
 ### Task 6: Entrar no celular (boas-vindas, formulário, travas)
@@ -134,11 +134,11 @@ Cada linha tem o teste na tarefa dona.
 
 **Interfaces:**
 - Consome: `CarrosselDeslizante` (T2), `PainelDeDestaques` (T5, `compacto`), `FormularioDeEntrar` (T5).
-- Produz: `BoasVindas({ aoEntrar }: { aoEntrar: () => void })` (marca, carrossel, `BotaoLink` primário "Criar conta grátis" e `Botao` `contorno` "Já tenho conta"); em `Entrar.tsx`, `type Vista = 'inicial' | 'formulario' | 'boasVindas'`.
+- Produz: `BoasVindas({ aoEntrar }: { aoEntrar: () => void })` (marca, carrossel, `BotaoLink` primário "Criar conta" e `Botao` `contorno` "Já tenho conta"); em `Entrar.tsx`, `type Vista = 'inicial' | 'formulario' | 'boasVindas'`.
 
 - [ ] **Passo 1: testes que falham** (`definirLargura(390)`):
-  - `it('abre nas boas-vindas, sem formulário')`: há "Já tenho conta" e "Criar conta grátis"; não há o campo E-mail.
-  - `it('"Já tenho conta" mostra o formulário e leva o foco ao h1')`, com a descrição "Que bom te ver de novo." e o botão "Voltar".
+  - `it('abre nas boas-vindas, sem formulário')`: há "Já tenho conta" e o link "Criar conta"; não há o campo E-mail.
+  - `it('"Já tenho conta" mostra o formulário e leva o foco ao h1')`, com a mesma frase do computador e o botão "Voltar".
   - `it('"Voltar" mostra as boas-vindas e leva o foco a "Já tenho conta"')`.
   - `it.each` das condições que abrem direto o formulário: sessão terminou (`expirou`), conta criada, cadastro por ver, erro de login, envio em andamento (de outra tela), dúvida da sessão (`SessaoNaoConfirmada` visível). Reaproveitar as montagens dos testes de computador para cada uma.
   - `it('o erro que some no começo do novo envio não devolve às boas-vindas')` (atenção 3).

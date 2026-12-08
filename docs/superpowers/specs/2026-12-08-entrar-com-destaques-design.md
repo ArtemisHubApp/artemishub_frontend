@@ -33,14 +33,12 @@ arriscar as outras telas.
 | `src/ui/entrada/destaques.ts` | Os quatro destaques: seção, título, texto longo e texto curto. Só dados. |
 | `src/ui/entrada/MiniTelas.tsx` | As quatro mini telas decorativas (`aria-hidden`), com a etiqueta "Exemplo". |
 | `src/ui/entrada/PainelDeDestaques.tsx` | Liga `destaques.ts` e `MiniTelas` ao `Carrossel` (computador) ou ao `CarrosselDeslizante` (celular). |
-| `src/ui/entrada/FormularioDeEntrar.tsx` | O formulário e o que vai em volta dele (avisos, campos, botão, separador, "Primeira vez", rodapé). Sai de `Entrar.tsx` sem mudar a lógica. |
+| `src/ui/entrada/FormularioDeEntrar.tsx` | O formulário e o que vai em volta dele (avisos, campos, botão, "Primeira vez por aqui? Criar conta", rodapé). Sai de `Entrar.tsx` sem mudar a lógica. |
 | `src/ui/entrada/BoasVindas.tsx` | A tela de boas-vindas do celular. |
 | `src/ui/telas/Entrar.tsx` | Fica com a lógica da sessão (`useNoticia`, `useLogin`, estado dos campos), a escolha entre as vistas e `useTelaLarga()`. |
 
 Quem decide computador ou celular é o `useTelaLarga()` (o mesmo `64rem` do `--breakpoint-lg`), e **só uma versão do carrossel entra na árvore**. Esconder
 uma delas com CSS deixaria dois landmarks e dois conjuntos de controles no DOM, e os ids do formulário dobrariam.
-
-`Separador` é só uma linha fina com texto no meio; entra inline em `FormularioDeEntrar` (não vira componente enquanto só Entrar o usa).
 
 Entram no `/catalogo`: `EstruturaComPainel`, `Carrossel` e `CarrosselDeslizante` (o teste do catálogo exige todo arquivo de `componentes/`), e as `MiniTelas`
 numa seção de exemplos. O catálogo vem antes da tela, no plano.
@@ -51,13 +49,13 @@ Duas colunas. À esquerda, na ordem de leitura e de Tab: marca, formulário, rod
 
 **Formulário:**
 
-- `h1` "Mire mais alto na sua carreira" (o de hoje, mantido por decisão da Amanda em 08/12) e descrição "Que bom te ver de novo. Seu alvo e suas conversas estão te esperando." (`TituloDeSecao`).
+- `h1` "Mire mais alto na sua carreira" (o de hoje, mantido por decisão da Amanda em 08/12) e a frase "Você escolhe o alvo. A Artemis te ajuda a acertar." abaixo dele, igual no computador e no celular (`TituloDeSecao`). Ela substitui "Entre para conversar com a Artemis." e qualquer outra versão.
 - `AvisoAnunciado` (notícia e envio em andamento), `SessaoNaoConfirmada`, `Campo` "E-mail", `CampoDeSenha` "Senha", `Aviso` de erro, `Botao` "Entrar", como hoje.
-- Separador e, como antes, uma linha de texto com o `LinkDeTexto` "Criar conta" para `CAMINHO_DE_CRIAR_CONTA`, agora com o texto "Primeira vez por aqui?" no lugar de "Ainda não tem conta?" (decisão da Amanda em 08/12; sem botão de contorno). O "Criar conta grátis" continua só nas boas-vindas do celular.
+- Logo abaixo do botão "Entrar", sem separador, uma linha de texto: "Primeira vez por aqui?" e o `LinkDeTexto` "Criar conta" para `CAMINHO_DE_CRIAR_CONTA`, como hoje, com o texto trocado de "Ainda não tem conta?". Sem botão de contorno. O botão principal "Criar conta" existe só nas boas-vindas do celular.
 - Rodapé: "Ao entrar, você segue o " + `LinkDeTexto` "Aviso de Privacidade" (`CAMINHO_DA_PRIVACIDADE`) + ".".
 - O `Cartao` sai: no quadro 21 o formulário fica direto sobre o fundo creme.
 
-**Carrossel** (`section aria-roledescription="carrossel" aria-label="O que você encontra na Artemis"`):
+**Carrossel** (`section aria-roledescription="carrossel"`, nomeada pelo sobretítulo visível "O que você encontra na Artemis", no topo do painel; `aria-labelledby`, para o leitor não ouvir o mesmo texto duas vezes):
 
 - Só o destaque atual está na árvore, num `div role="group" aria-roledescription="destaque" aria-label="N de 4: título"`, dentro de uma região
   `aria-live="polite"`. Um destaque novo entra com `key` diferente, o que remonta o grupo e dispara a animação.
@@ -74,8 +72,8 @@ Duas colunas. À esquerda, na ordem de leitura e de Tab: marca, formulário, rod
 
 Três vistas, só na memória da tela (`useState`, nada em storage, URL ou histórico):
 
-- **boas-vindas** (inicial): marca, o `CarrosselDeslizante`, `BotaoLink` primário "Criar conta grátis" e `Botao` `contorno` "Já tenho conta".
-- **formulário**: `Botao` "Voltar" no topo e o mesmo `FormularioDeEntrar`, com a descrição curta "Que bom te ver de novo.".
+- **boas-vindas** (inicial): marca, o `CarrosselDeslizante`, `BotaoLink` primário "Criar conta" e `Botao` `contorno` "Já tenho conta".
+- **formulário**: `Botao` "Voltar" no topo e o mesmo `FormularioDeEntrar`, com a mesma frase do computador.
 - A vista inicial é a de boas-vindas, **exceto** quando há notícia, erro, envio em andamento ou dúvida da sessão: aí abre direto o formulário.
 
 Regras da troca:
@@ -139,7 +137,7 @@ Vitest e Testing Library, com `definirLargura` de `src/testes/largura.ts`:
   Aviso de Privacidade, só um carrossel; axe passa.
 - **Entrar no celular** (390): boas-vindas primeiro; "Já tenho conta" mostra o formulário e foca o `h1`; "Voltar" volta e foca o botão; abre direto o formulário
   com notícia (cada uma das três), erro, envio em andamento e dúvida da sessão; a vista não volta sozinha às boas-vindas quando o erro some; axe nas duas vistas.
-- **Os de hoje**: os que falam de sessão, erro, foco do aviso, envio único e `SessaoNaoConfirmada` seguem **sem mudar**. Mudam só a descrição e o texto antes do link "Criar conta" (agora "Primeira vez por aqui?"), e os testes de Entrar
+- **Os de hoje**: os que falam de sessão, erro, foco do aviso, envio único e `SessaoNaoConfirmada` seguem **sem mudar**. Mudam só a frase abaixo do título e o texto antes do link "Criar conta" (agora "Primeira vez por aqui?"), e os testes de Entrar
   passam a fixar a largura (computador) onde procuram o formulário; os de Criar conta, que levam ao Entrar, não podem quebrar.
 - **Catálogo e contraste**: o teste do catálogo e `contraste.test.ts` cobrem o que for novo.
 

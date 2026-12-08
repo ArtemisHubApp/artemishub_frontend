@@ -58,7 +58,6 @@ export function FormularioDeEntrar(props: PropsDoFormularioDeEntrar) {
           Entrar
         </Botao>
       </form>
-      <hr aria-hidden="true" className="border-borda" />
       <p className="flex flex-wrap items-center gap-x-1.5">
         Primeira vez por aqui? <LinkDeTexto para={CAMINHO_DE_CRIAR_CONTA}>Criar conta</LinkDeTexto>
       </p>
