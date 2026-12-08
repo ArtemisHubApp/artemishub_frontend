@@ -43,7 +43,7 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 
 ## Cuidados
 
-- **Acessibilidade na CI (`e2e/`).** Tela nova entra em `e2e/telas.ts` e as rotas que ela pede, em `e2e/api.ts` (rota sem resposta simulada derruba o teste). O Playwright não pode importar de `src/testes` os arquivos que usam o Vitest (`servidorFalso` e quem o importa); `perfil.ts` e `plano.ts` são puros e podem. Não importe `src/ui` (o `tsc` do `e2e/` não compila `.tsx`). Exceção do axe só com regra, tela e motivo em `e2e/axe.ts`.
+- **Acessibilidade na CI (`e2e/`).** Tela nova entra em `e2e/telas.ts` e as rotas que ela pede, em `e2e/api.ts` (rota sem resposta simulada derruba o teste). O Playwright não pode importar de `src/testes` os arquivos que usam o Vitest (`servidorFalso` e quem o importa); `perfil.ts` e `plano.ts` são puros e podem. Não importe `src/ui` (o `tsc` do `e2e/` não compila `.tsx`). Exceção do axe só com regra, tela e motivo em `e2e/axe.ts`. O `Dockerfile` copia os `tsconfig*.json` e o `e2e/` à mão: arquivo de configuração novo que o `tsc -b` leia precisa entrar nele, senão o build da imagem quebra.
 
 - O app chama a API por `/api/v1/...`. O prefixo mora só em `src/adaptadores/api/prefixo.ts` (cliente e proxy do Vite
   importam dele); o proxy o tira antes do backend, que segue em `/v1`, como o `contratos/openapi.json`. Rota nova no
