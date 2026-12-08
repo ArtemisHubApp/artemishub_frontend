@@ -4,9 +4,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-COPY index.html pwa.ts tsconfig.json tsconfig.app.json tsconfig.node.json vite.config.ts ./
+COPY index.html pwa.ts tsconfig.json tsconfig.app.json tsconfig.node.json tsconfig.e2e.json vite.config.ts ./
 COPY public ./public
 COPY src ./src
+# O `tsc -b` do build também confere o `e2e/` (referenciado em tsconfig.json).
+COPY e2e ./e2e
 RUN npm run build
 
 FROM caddy:2-alpine
