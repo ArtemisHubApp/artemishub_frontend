@@ -21,6 +21,14 @@ describe('AtalhoDaConta', () => {
     expect(renderizar('lateral').textContent).toBe('ACMinha conta');
   });
 
+  it('o lateral tem o nome pelo texto visível (WCAG 2.5.3), sem aria-label', () => {
+    expect(renderizar('lateral').getAttribute('aria-label')).toBeNull();
+  });
+
+  it('o topo, sem texto visível, usa aria-label', () => {
+    expect(renderizar('topo').getAttribute('aria-label')).toBe('Minha conta');
+  });
+
   it.each(['lateral', 'topo'] as const)('em /conta o formato %s fica ativo', (formato) => {
     expect(renderizar(formato, '/conta').getAttribute('aria-current')).toBe('page');
   });

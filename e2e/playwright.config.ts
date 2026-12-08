@@ -18,6 +18,8 @@ export default defineConfig({
     // O service worker do PWA (só existe no build) passaria por cima da simulação de rede.
     serviceWorkers: 'block',
     locale: 'pt-BR',
+    // O app respeita a preferência; sem animação a medição de contraste não pega cor em transição.
+    reducedMotion: 'reduce',
   },
   webServer: {
     command: `npm run build && npx vite preview --host 127.0.0.1 --port ${PORTA} --strictPort`,
