@@ -53,7 +53,7 @@ Duas colunas. À esquerda, na ordem de leitura e de Tab: marca, formulário, rod
 
 - `h1` "Mire mais alto na sua carreira" (o de hoje, mantido por decisão da Amanda em 08/12) e descrição "Que bom te ver de novo. Seu alvo e suas conversas estão te esperando." (`TituloDeSecao`).
 - `AvisoAnunciado` (notícia e envio em andamento), `SessaoNaoConfirmada`, `Campo` "E-mail", `CampoDeSenha` "Senha", `Aviso` de erro, `Botao` "Entrar", como hoje.
-- Separador, "Primeira vez por aqui?" e `BotaoLink` `contorno` "Criar conta grátis" para `CAMINHO_DE_CRIAR_CONTA`.
+- Separador e, como antes, uma linha de texto com o `LinkDeTexto` "Criar conta" para `CAMINHO_DE_CRIAR_CONTA`, agora com o texto "Primeira vez por aqui?" no lugar de "Ainda não tem conta?" (decisão da Amanda em 08/12; sem botão de contorno). O "Criar conta grátis" continua só nas boas-vindas do celular.
 - Rodapé: "Ao entrar, você segue o " + `LinkDeTexto` "Aviso de Privacidade" (`CAMINHO_DA_PRIVACIDADE`) + ".".
 - O `Cartao` sai: no quadro 21 o formulário fica direto sobre o fundo creme.
 
@@ -135,11 +135,11 @@ Vitest e Testing Library, com `definirLargura` de `src/testes/largura.ts`:
   continua no botão clicado; a região viva muda de texto; sem `setInterval` (fake timers avançados não trocam nada); grupo com `aria-roledescription`
   e rótulo "N de 4: título".
 - **CarrosselDeslizante**: o `ul` é focável e tem o rótulo; `fireEvent.scroll` com `scrollLeft` simulado muda o contador; pontos `aria-hidden`.
-- **Entrar no computador** (1280): `h1` "Mire mais alto na sua carreira", ordem do DOM (formulário antes do `aside`), botão "Criar conta grátis" com `href` certo, link do
+- **Entrar no computador** (1280): `h1` "Mire mais alto na sua carreira", ordem do DOM (formulário antes do `aside`), link "Criar conta" com `href` certo e o texto "Primeira vez por aqui?", link do
   Aviso de Privacidade, só um carrossel; axe passa.
 - **Entrar no celular** (390): boas-vindas primeiro; "Já tenho conta" mostra o formulário e foca o `h1`; "Voltar" volta e foca o botão; abre direto o formulário
   com notícia (cada uma das três), erro, envio em andamento e dúvida da sessão; a vista não volta sozinha às boas-vindas quando o erro some; axe nas duas vistas.
-- **Os de hoje**: os que falam de sessão, erro, foco do aviso, envio único e `SessaoNaoConfirmada` seguem **sem mudar**. Mudam só a descrição e o link "Criar conta" (agora o botão "Criar conta grátis"), e os testes de Entrar
+- **Os de hoje**: os que falam de sessão, erro, foco do aviso, envio único e `SessaoNaoConfirmada` seguem **sem mudar**. Mudam só a descrição e o texto antes do link "Criar conta" (agora "Primeira vez por aqui?"), e os testes de Entrar
   passam a fixar a largura (computador) onde procuram o formulário; os de Criar conta, que levam ao Entrar, não podem quebrar.
 - **Catálogo e contraste**: o teste do catálogo e `contraste.test.ts` cobrem o que for novo.
 

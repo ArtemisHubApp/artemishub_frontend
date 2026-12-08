@@ -23,6 +23,8 @@ import { Marca } from '../componentes/Marca';
 import { Mensagem } from '../componentes/Mensagem';
 import { Opcoes } from '../componentes/Opcoes';
 import { ExemploDePainel } from './ExemploDePainel';
+import { DESTAQUES } from '../entrada/destaques';
+import { MiniTela } from '../entrada/MiniTelas';
 import { Saudacao } from '../componentes/Saudacao';
 import { Seletor } from '../componentes/Seletor';
 import { TextoFormatado } from '../componentes/TextoFormatado';
@@ -295,6 +297,22 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     nome: 'PainelLateral',
     descricao: 'Painel modal à direita: fecha no botão, com Esc ou no fundo, e devolve o foco.',
     exemplo: <ExemploDePainel />,
+  },
+  {
+    nome: 'MiniTelas',
+    descricao:
+      'As quatro mini telas decorativas dos destaques de Entrar (src/ui/entrada): HTML e tokens, escondidas do leitor de tela, cada uma com a etiqueta "Exemplo" porque os valores não são reais. Em cima a versão do computador, embaixo a do celular.',
+    exemplo: (
+      <div className="flex flex-col gap-8">
+        {[false, true].map((compacta) => (
+          <div key={String(compacta)} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {DESTAQUES.map(({ chave }) => (
+              <MiniTela key={chave} chave={chave} compacta={compacta} />
+            ))}
+          </div>
+        ))}
+      </div>
+    ),
   },
   {
     nome: 'Opcoes',
