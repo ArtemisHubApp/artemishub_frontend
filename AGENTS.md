@@ -35,12 +35,15 @@ npm run lint
 npm run tipos:conferir
 npm test -- --run
 npm run build
+npm run a11y   # axe, WCAG 2.2 e Lighthouse em Chromium real (precisa de `npx playwright install chromium` na primeira vez)
 ```
 
 Tudo isso roda no CI (`.github/workflows/ci.yml`), além do título do PR, do gitleaks e da checagem de skills locais.
 Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run tipos` gera de novo.
 
 ## Cuidados
+
+- **Acessibilidade na CI (`e2e/`).** Tela nova entra em `e2e/telas.ts` e as rotas que ela pede, em `e2e/api.ts` (rota sem resposta simulada derruba o teste). O Playwright não pode importar de `src/testes` os arquivos que usam o Vitest (`servidorFalso` e quem o importa); `perfil.ts` e `plano.ts` são puros e podem. Não importe `src/ui` (o `tsc` do `e2e/` não compila `.tsx`). Exceção do axe só com regra, tela e motivo em `e2e/axe.ts`.
 
 - O app chama a API por `/api/v1/...`. O prefixo mora só em `src/adaptadores/api/prefixo.ts` (cliente e proxy do Vite
   importam dele); o proxy o tira antes do backend, que segue em `/v1`, como o `contratos/openapi.json`. Rota nova no

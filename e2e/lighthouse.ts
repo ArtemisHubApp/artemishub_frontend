@@ -47,7 +47,7 @@ export async function medirAcessibilidade(
     try {
       conexao = await puppeteer.connect({ browserURL: `http://127.0.0.1:${porta}`, defaultViewport: null });
     } catch (erro) {
-      throw new Error(`O Lighthouse não alcançou o Chromium do Playwright na porta ${porta}: ${String(erro)}`);
+      throw new Error(`O Lighthouse não alcançou o Chromium do Playwright na porta ${porta}.`, { cause: erro });
     }
     try {
       const alvo = (await conexao.pages()).find((candidata) => candidata.url() === pagina.url());
