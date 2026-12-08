@@ -4,6 +4,7 @@ import { useComentarios } from '../../aplicacao/rede/useComentarios';
 import { quando, TAMANHO_DO_COMENTARIO } from '../../dominio/rede';
 import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
+import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
 import { Campo } from '../componentes/Campo';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 
@@ -62,14 +63,13 @@ export function Comentarios({ publicacaoId, apelidoDaAutora, aoMudarTotal, aoSum
                   {[c.autora.area, quando(c.criadoEm, new Date())].filter(Boolean).join(' · ')}
                 </span>
                 {c.meu && (
-                  <button
-                    type="button"
-                    onClick={() => void excluir(c.id).catch(() => setFalha(TEXTO_DE_FALHA))}
-                    aria-label="Excluir meu comentário"
-                    className="ml-auto min-h-9 px-2 text-sm font-bold text-acao"
-                  >
-                    Excluir
-                  </button>
+                  <span className="ml-auto">
+                    <BotaoDeIcone
+                      rotulo="Excluir meu comentário"
+                      icone="lixeira"
+                      onClick={() => void excluir(c.id).catch(() => setFalha(TEXTO_DE_FALHA))}
+                    />
+                  </span>
                 )}
               </div>
               <p className="leading-relaxed break-words whitespace-pre-line">{c.texto}</p>

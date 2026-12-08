@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { quando, rotuloDoTema, textoAlternativo, type Publicacao as DadosDaPublicacao } from '../../dominio/rede';
 import { Botao } from '../componentes/Botao';
+import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
 import { Icone } from '../componentes/Icone';
 import { Comentarios } from './Comentarios';
 
@@ -103,9 +104,9 @@ export function Publicacao({ publicacao: p, aoCurtir, aoSalvar, aoExcluir, aoMud
           {p.salva ? 'Salva' : 'Salvar'}
         </button>
         {p.minha && !confirmando && (
-          <button type="button" onClick={() => setConfirmando(true)} className={`${ACAO} ml-auto text-acao`}>
-            Excluir
-          </button>
+          <span className="ml-auto">
+            <BotaoDeIcone rotulo="Excluir publicação" icone="lixeira" onClick={() => setConfirmando(true)} />
+          </span>
         )}
       </div>
       {confirmando && (

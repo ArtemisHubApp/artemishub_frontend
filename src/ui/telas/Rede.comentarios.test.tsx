@@ -84,6 +84,9 @@ describe('Rede Artemis: comentários', () => {
     expect(excluir).toHaveLength(1);
     const [meu] = excluir;
     if (!meu) throw new Error('sem botão de excluir');
+    // Lixeira, sem texto: o nome acessível vem do rótulo.
+    expect(meu.textContent).toBe('');
+    expect(meu.querySelector('svg')).not.toBeNull();
     await userEvent.click(meu);
     await waitFor(() => expect(screen.queryByText(TEXTO_DA_JULIANA)).toBeNull());
     expect(servidor.quantos('DELETE /v1/rede/comentarios/c2')).toBe(1);
@@ -128,7 +131,7 @@ describe('Rede Artemis: comentários', () => {
     const daJuliana = screen.getByRole('article', { name: 'Juliana' });
     await userEvent.click(within(daJuliana).getByRole('button', { name: /comentários na publicação de Juliana/ }));
     await userEvent.type(within(daJuliana).getByRole('textbox', { name: 'Escreva um comentário' }), 'rascunho');
-    await userEvent.click(within(daJuliana).getByRole('button', { name: 'Excluir' }));
+    await userEvent.click(within(daJuliana).getByRole('button', { name: 'Excluir publicação' }));
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Excluir' }));
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Juliana' })).toBeNull());
     expect(screen.queryByRole('alert')).toBeNull();
