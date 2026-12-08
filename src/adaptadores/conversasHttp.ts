@@ -1,5 +1,6 @@
 import type { PortaConversas } from '../aplicacao/oraculo/PortaConversas';
 import type { Conversa, Mensagem } from '../dominio/conversa';
+import { ErroApi } from '../aplicacao/erros';
 import { criarApi } from './api/cliente';
 import type { components } from './api/tipos.gen';
 
@@ -13,6 +14,8 @@ const paraMensagem = ({ id, papel, texto, pergunta_id }: Esquemas['MensagemSaida
   texto,
   perguntaId: pergunta_id,
 });
+
+const naoHa = (erro: unknown) => erro instanceof ErroApi && erro.status === 404;
 
 /** PortaConversas sobre a API HTTP; use o mesmo `api` da sessão, para o 401 encerrá-la. */
 export function criarConversasHttp(api = criarApi()): PortaConversas {
@@ -35,6 +38,14 @@ export function criarConversasHttp(api = criarApi()): PortaConversas {
     async perguntar(id, texto) {
       const { pergunta, resposta } = await api.perguntar(id, { pergunta: texto });
       return [pergunta, resposta].map(paraMensagem);
+    },
+    async apagar(id) {
+      await api.apagarConversa(id).catch((erro: unknown) => {
+        if (!naoHa(erro)) throw erro;
+      });
+    },
+    async apagarTodas() {
+      await api.apagarConversas();
     },
   };
 }

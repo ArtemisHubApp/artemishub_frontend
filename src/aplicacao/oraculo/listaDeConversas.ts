@@ -44,6 +44,12 @@ export function criarListaDeConversas(ler: (cursor?: string) => Promise<PaginaDe
     assinar: lista.assinar,
     ler: lista.ler,
     atualizar,
+    /** Apagada: sai da lista na hora, e uma leitura que estava no ar não a traz de volta. */
+    remover(id?: string): void {
+      versao += 1;
+      if (id === undefined) mudar({ itens: [], proximo: null });
+      else mudar({ itens: lista.ler().itens.filter((conversa) => conversa.id !== id) });
+    },
     /** Só relê o que já foi pedido: sem abrir a lista, nada é buscado. */
     atualizarSeAberta(): void {
       if (lista.ler().carga !== 'parada') void atualizar();

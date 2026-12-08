@@ -120,6 +120,10 @@ export function criarApi() {
 
     conversa: (id: string) => naSessao(() => pedir<Esquemas['ConversaDetalheSaida']>(daConversa(id))),
 
+    apagarConversa: (id: string) => naSessao(() => pedir(daConversa(id), { metodo: 'DELETE', semCorpo: true })),
+
+    apagarConversas: () => naSessao(() => pedir('/v1/conversas', { metodo: 'DELETE', semCorpo: true })),
+
     perguntar: (id: string, corpo: Esquemas['PedidoPergunta']) =>
       naSessao(() =>
         pedir<Esquemas['PerguntaRespondidaSaida']>(`${daConversa(id)}/mensagens`, {

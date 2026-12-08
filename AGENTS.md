@@ -63,6 +63,8 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   em outra conta (pode sobrar uma conversa vazia).
 - O estado do Oráculo vive em `src/aplicacao/oraculo`: `OraculoProvider` (acima das rotas: a porta e os rascunhos, só na
   memória) e `ConversasDaConta` (por conta: conversas abertas e a lista; a espera continua se ela for a outra tela).
+- Apagar conversa (`conversasAbertas.apagar` e `apagarTodas`): confere a conta, só esquece o estado local depois de o backend
+  confirmar e recusa enquanto a conversa espera resposta (`ConversaRespondendo`). A lista tira a apagada na hora.
 - Pergunta que saiu sem desfecho fica anotada junto do rascunho: se a sessão vencer, o histórico lido depois diz se foi
   gravada, e o texto não volta ao campo. Com ela no ar, o aviso de conta trocada diz que pode ter sido gravada.
 - Falha ao perguntar: relê a conversa antes de oferecer novo envio; sem conseguir reler, o envio fica bloqueado até

@@ -64,7 +64,7 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `TextoFormatado` | o Markdown das respostas: negrito, itálico, listas, títulos (`h3`, em tamanho de texto) e links `https` (com o domínio ao lado do nome); HTML, imagens e o resto ficam como texto |
 | `LinkExterno` | link para fora do app, sublinhado, em outra aba, com `rel="noopener noreferrer"` |
 | `CampoDePergunta` | rótulo visível, caixa com o campo e o botão redondo de enviar, `aviso` do envio, contador sempre visível abaixo da caixa, privacidade em seguida; `esperando` e `bloqueado`; `anexo` põe o clipe ("Anexar currículo") ao lado de enviar e `contexto` mostra, acima do rótulo, o que vai junto (o indicador do currículo). Renderiza dois blocos, para ficar fixo dentro do cartão |
-| `ListaDeConversas` | links das conversas (a aberta em destaque), "Carregar mais conversas", estados por `children` e "Nova conversa" abaixo |
+| `ListaDeConversas` | links das conversas (a aberta em destaque), "Carregar mais conversas", estados por `children`, "Apagar" em cada uma (com `aoApagar`, depois de confirmar) e "Nova conversa" abaixo |
 | `PainelLateral` | `dialog` modal à direita; fecha no botão, com Esc ou no fundo, e devolve o foco |
 | `Opcoes` | rádios (`multipla={false}`) ou caixas nativos num `fieldset` com `legend` (pode ficar só para o leitor com `legendaEscondida`) e `dica`; círculo desenhado que ganha o visto, 56 px na `lista` e 44 px nas `pilulas`; com `maximo`, as não marcadas desabilitam |
 | `BarraDaFlecha` | "Pergunta N de 6" (ou "Extra, opcional") em texto; barra, flecha e alvo decorativos; `acertou` enche o centro e abre o anel duas vezes |
