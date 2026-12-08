@@ -118,6 +118,9 @@ describe('Rede Artemis: feed', () => {
       'DELETE /v1/rede/publicacoes/p2/salva': responder(200, { salva: false }),
     });
     await screen.findByRole('article', { name: 'Ana' });
+    // No celular o botão mostra só o marcador; a palavra aparece a partir de sm.
+    const palavra = within(publicacao('Ana')).getByRole('button', { name: 'Salvar a publicação de Ana' }).querySelector('span');
+    expect(palavra?.className).toContain('hidden sm:inline');
     await userEvent.click(within(publicacao('Ana')).getByRole('button', { name: 'Salvar a publicação de Ana' }));
     expect(
       within(publicacao('Ana')).getByRole('button', { name: 'Tirar das salvas a publicação de Ana' }).textContent,

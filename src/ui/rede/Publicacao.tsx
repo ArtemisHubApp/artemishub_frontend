@@ -101,7 +101,8 @@ export function Publicacao({ publicacao: p, aoCurtir, aoSalvar, aoExcluir, aoMud
           className={ACAO}
         >
           <Icone nome="marcador" preenchido={p.salva} />
-          {p.salva ? 'Salva' : 'Salvar'}
+          {/* No celular fica só o ícone: o nome acessível vem do aria-label. */}
+          <span className="hidden sm:inline">{p.salva ? 'Salva' : 'Salvar'}</span>
         </button>
         {p.minha && !confirmando && (
           <span className="ml-auto">
