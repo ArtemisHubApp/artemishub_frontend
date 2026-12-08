@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ErroApi } from '../../aplicacao/erros';
+import { useAtualizacaoPeriodica } from '../../aplicacao/rede/useAtualizacaoPeriodica';
 import { useComentarios } from '../../aplicacao/rede/useComentarios';
 import { quando, TAMANHO_DO_COMENTARIO } from '../../dominio/rede';
 import { Aviso } from '../componentes/Aviso';
@@ -25,7 +26,11 @@ interface Props {
 
 /** A lista de comentários, mais antigos primeiro, e o campo para comentar. */
 export function Comentarios({ publicacaoId, apelidoDaAutora, aoMudarTotal, aoSumir }: Props) {
-  const { estado, comentar, excluir, tentarDeNovo } = useComentarios(publicacaoId, { aoMudarTotal, aoSumir });
+  const { estado, comentar, excluir, tentarDeNovo, atualizar } = useComentarios(publicacaoId, {
+    aoMudarTotal,
+    aoSumir,
+  });
+  useAtualizacaoPeriodica(atualizar, estado.carga === 'pronta');
   const [rascunho, setRascunho] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [falha, setFalha] = useState<string | null>(null);
