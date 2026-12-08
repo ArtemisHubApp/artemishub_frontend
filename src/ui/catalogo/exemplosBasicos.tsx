@@ -10,6 +10,7 @@ import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
 import { CampoDePergunta } from '../componentes/CampoDePergunta';
 import { CampoDeSenha } from '../componentes/CampoDeSenha';
 import { Campo } from '../componentes/Campo';
+import { Carrossel } from '../componentes/Carrossel';
 import { Cartao } from '../componentes/Cartao';
 import { Dado } from '../componentes/Dado';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
@@ -127,6 +128,23 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <CampoDeSenha rotulo="Senha atual" autoComplete="off" />
         <CampoDeSenha rotulo="Senha nova" autoComplete="off" erro="A senha precisa ter de 8 a 128 caracteres." />
       </form>
+    ),
+  },
+  {
+    nome: 'Carrossel',
+    descricao:
+      'Um destaque por vez, sem troca automática: setas que dão a volta, pontos de 44 px e contador. A troca é anunciada numa região viva e o foco fica no botão clicado. Para fundo marca.',
+    exemplo: (
+      <div className="max-w-lg rounded-[2rem] bg-marca p-8">
+        <Carrossel
+          rotulo="Exemplo de carrossel"
+          itens={['Um', 'Dois', 'Três'].map((nome) => ({
+            chave: nome,
+            titulo: `Destaque ${nome}`,
+            conteudo: <p className="font-titulo text-3xl">Destaque {nome}</p>,
+          }))}
+        />
+      </div>
     ),
   },
   {
