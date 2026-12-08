@@ -1,0 +1,24 @@
+:{$PORT:80} {
+	encode gzip
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	handle /api/* {
+		uri strip_prefix /api
+		reverse_proxy {$BACKEND_URL} {
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	handle {
+		root * /srv
+		route {
+			try_files {path} /index.html
+			@nocache path /index.html /sw.js
+			header @nocache Cache-Control "no-cache"
+			file_server
+		}
+	}
+}
