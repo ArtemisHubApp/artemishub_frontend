@@ -42,7 +42,8 @@ export function Entrar() {
   const botaoDeEntrar = useRef<HTMLButtonElement>(null);
   /** O que focar depois da próxima troca de vista (não no primeiro render). */
   const focoDaTroca = useRef<'titulo' | 'botao' | null>(null);
-  const precisaDoFormulario = Boolean(noticia || erro || enviando || duvida);
+  /** Campo preenchido também trava: quem começou a digitar no computador não cai nas boas-vindas se a tela estreitar. */
+  const precisaDoFormulario = Boolean(noticia || erro || enviando || duvida || email || senha);
   if (vista === 'inicial' && precisaDoFormulario) setVista('formulario');
 
   useEffect(() => aviso.current?.focus(), [erro]);

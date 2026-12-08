@@ -208,4 +208,24 @@ describe('Entrar no celular', () => {
     expect(screen.getByLabelText('Senha')).toHaveProperty('value', SENHA);
     expect(screen.queryByRole('complementary')).toBeNull();
   });
+
+  it('quem começou a digitar no computador e a tela estreitou continua no formulário, sem tocar em nada', async () => {
+    definirLargura(1280);
+    const { usuaria } = await abrirBoasVindas();
+    await usuaria.type(screen.getByLabelText('E-mail'), USUARIA.email);
+    act(() => definirLargura(390));
+    expect(campoDeEmail()).toHaveProperty('value', USUARIA.email);
+    expect(screen.queryByRole('button', { name: 'Já tenho conta' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Voltar' })).toBeTruthy();
+  });
+
+  it('a vista fica travada no formulário mesmo depois que a condição some (apagou o que digitou)', async () => {
+    definirLargura(1280);
+    const { usuaria } = await abrirBoasVindas();
+    await usuaria.type(screen.getByLabelText('E-mail'), 'a');
+    await usuaria.clear(screen.getByLabelText('E-mail'));
+    act(() => definirLargura(390));
+    expect(campoDeEmail()).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Já tenho conta' })).toBeNull();
+  });
 });

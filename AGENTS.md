@@ -79,7 +79,8 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   `definirLargura` (`src/testes/largura.ts`) ou de `abrirFormularioDeEntrar()` (`src/testes/entrada.ts`): na largura padrão
   (375) a tela abre nas boas-vindas, sem formulário.
 - A vista do celular (boas-vindas ou formulário) é só memória da tela, nunca storage, URL ou histórico, e trava no formulário
-  quando há notícia, erro, envio ou dúvida da sessão, para o erro que some no começo do novo envio não devolver às boas-vindas.
+  quando há notícia, erro, envio, dúvida da sessão ou campo preenchido, para o erro que some no começo do novo envio (ou a
+  tela que estreita no meio da digitação) não devolver às boas-vindas.
 - Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
   Se a resposta vier de outra conta (cookie trocado em outra aba), a sessão é relida, a tela mostra a conta de agora e avisa.
 - A tela mostra o que o cookie diz: sem resposta no login (ou se desfazer o login falhar), confere `GET /v1/conta`.
