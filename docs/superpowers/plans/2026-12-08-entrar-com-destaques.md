@@ -34,7 +34,7 @@ Cada linha tem o teste na tarefa dona.
 
 ---
 
-### Tarefa 1: `Carrossel` (computador), no catálogo
+### Task 1: `Carrossel` (computador), no catálogo
 
 **Arquivos:**
 - Criar: `src/ui/componentes/Carrossel.tsx`, `src/ui/componentes/Carrossel.test.tsx`
@@ -57,7 +57,7 @@ Cada linha tem o teste na tarefa dona.
 - [ ] **Passo 5: catálogo.** Exemplo de `Carrossel` num fundo `marca`, com 4 itens de texto. Rodar `npx vitest run src/ui/catalogo`. Esperado: PASS (o teste do catálogo exige o título `Carrossel`).
 - [ ] **Passo 6: portões e commit.** `git add src/ui/componentes/Carrossel* src/ui/catalogo` e `git commit -m "feat: carrossel de destaques para o computador"`.
 
-### Tarefa 2: `CarrosselDeslizante` (celular), no catálogo
+### Task 2: `CarrosselDeslizante` (celular), no catálogo
 
 **Arquivos:**
 - Criar: `src/ui/componentes/CarrosselDeslizante.tsx`, `src/ui/componentes/CarrosselDeslizante.test.tsx`
@@ -78,7 +78,7 @@ Cada linha tem o teste na tarefa dona.
 - [ ] **Passo 3: implementar.** `ul` com `tabIndex={0}`, `overflow-x-auto snap-x snap-mandatory` e barra escondida (`[scrollbar-width:none]`), item `shrink-0 snap-center basis-full`. No `onScroll`: `const largura = trilho.clientWidth; const i = largura > 0 ? Math.round(trilho.scrollLeft / largura) : 0;` limitado a `0..itens.length - 1`. Contador não é região viva. Pontos: ponto atual `marca`, os outros `destaque` (elementos gráficos).
 - [ ] **Passo 4: ver passar.** **Passo 5: catálogo** com o exemplo (fundo `fundo`). **Passo 6: portões e commit** `feat: carrossel de destaques para deslizar no celular`.
 
-### Tarefa 3: destaques e mini telas
+### Task 3: destaques e mini telas
 
 **Arquivos:**
 - Criar: `src/ui/entrada/destaques.ts`, `src/ui/entrada/MiniTelas.tsx`, `src/ui/entrada/MiniTelas.test.tsx`, `src/ui/entrada/destaques.test.ts`
@@ -95,7 +95,7 @@ Cada linha tem o teste na tarefa dona.
 - [ ] **Passo 3: implementar** `destaques.ts` (só dados) e `MiniTelas.tsx` (HTML e tokens; faixa salarial com `faixa-meio` e `faixa-fim`; valores R$ 4.800 e R$ 3.900 a R$ 6.200; o post da Ana). Os textos das mini telas: quadro 21 (completa) e quadro 22 (compacta), com "RAIS" sem o ano.
 - [ ] **Passo 4: ver passar. Passo 5: catálogo** com as 4 mini telas lado a lado. **Passo 6: portões e commit** `feat: destaques e mini telas decorativas da tela Entrar`.
 
-### Tarefa 4: `EstruturaComPainel`
+### Task 4: `EstruturaComPainel`
 
 **Arquivos:**
 - Criar: `src/ui/componentes/EstruturaComPainel.tsx`, `src/ui/componentes/EstruturaComPainel.test.tsx`
@@ -107,7 +107,7 @@ Cada linha tem o teste na tarefa dona.
 - [ ] **Passo 1: testes que falham:** o principal é o `main#conteudo` com `tabIndex={-1}` (como na `EstruturaPublica`, para o foco da troca de tela); o `aside` vem depois dele no DOM; o painel tem as classes `bg-marca` e `rounded-[2rem]` (32 px; o token `rounded-cartao` é 24 px, e o raio não é cor, então o valor arbitrário passa no lint); axe passa; a marca (`Marca`) aparece no principal.
 - [ ] **Passo 2: ver falhar.** **Passo 3: implementar** com grade de duas colunas a partir de `lg`, `px-seguro`, `safe-area-inset` como a `EstruturaPublica`, `flex-1` (nunca `min-h-dvh`, regra do design system). **Passo 4: passar. Passo 5: catálogo. Passo 6: portões e commit** `feat: moldura de duas colunas para as telas públicas com painel`.
 
-### Tarefa 5: Entrar no computador
+### Task 5: Entrar no computador
 
 **Arquivos:**
 - Criar: `src/ui/entrada/FormularioDeEntrar.tsx`, `src/ui/entrada/PainelDeDestaques.tsx`
@@ -126,7 +126,7 @@ Cada linha tem o teste na tarefa dona.
 - [ ] **Passo 3: implementar.** Extrair o JSX do formulário de `Entrar.tsx` para `FormularioDeEntrar` sem mudar a lógica; `Entrar.tsx` mantém `useNoticia`, `useLogin`, o estado e o `useEffect` do foco no aviso. No computador, `Entrar` devolve `EstruturaComPainel` com `FormularioDeEntrar` e `PainelDeDestaques`. Sai o `Cartao`. Separador inline com o texto "Primeira vez por aqui?" e `BotaoLink` `contorno`. Rodapé com `LinkDeTexto`. `TELA_LARGA` decide pelo `useTelaLarga()`; o celular, nesta tarefa, segue com o formulário atual (a T6 troca).
 - [ ] **Passo 4: ver passar** (`npx vitest run src/ui/telas src/ui/App.test.tsx`). **Passo 5: portões e commit** `feat: tela Entrar com formulário e destaques no computador`.
 
-### Tarefa 6: Entrar no celular (boas-vindas, formulário, travas)
+### Task 6: Entrar no celular (boas-vindas, formulário, travas)
 
 **Arquivos:**
 - Criar: `src/ui/entrada/BoasVindas.tsx`
@@ -149,7 +149,7 @@ Cada linha tem o teste na tarefa dona.
 - [ ] **Passo 3: implementar.** `const [vista, setVista] = useState<Vista>('inicial')`; `precisaDoFormulario = Boolean(noticia || erro || enviando || duvida)` (`duvida` vem de `useSessao()`); durante a renderização, `if (vista === 'inicial' && precisaDoFormulario) setVista('formulario')`. Vista efetiva: `'boasVindas'` quando `vista` é `'inicial'` ou `'boasVindas'`, `'formulario'` caso contrário. O foco usa `ref` do título e do botão, em `useEffect` ao mudar a vista (não no primeiro render). O estado dos campos continua em `Entrar`, para sobreviver à troca de vista e de largura.
 - [ ] **Passo 4: ver passar. Passo 5: portões e commit** `feat: boas-vindas e formulário de Entrar no celular`.
 
-### Tarefa 7: e2e, acessibilidade na CI
+### Task 7: e2e, acessibilidade na CI
 
 **Arquivos:**
 - Modificar: `e2e/telas.ts`, `e2e/fixture.ts`, `e2e/axe.spec.ts`, `e2e/wcag22.spec.ts`, `testes/telas-e2e.test.ts`; `e2e/api.ts` só se faltar rota simulada
@@ -162,7 +162,7 @@ Cada linha tem o teste na tarefa dona.
 - [ ] **Passo 3: rodar** `npx vitest run testes/telas-e2e.test.ts` (passa) e depois `npm run a11y` (precisa de `npx playwright install chromium webkit` na primeira vez). Esperado: axe, WCAG 2.2 (alvos de 24 px, reflow a 320 px) e Lighthouse sem violação grave nas duas vistas (atenção 4). Se o reflow a 320 px ou o zoom a 200% falhar, corrigir o CSS do componente e voltar ao passo 1 da tarefa dona.
 - [ ] **Passo 4: commit** `test: estados de Entrar no celular na acessibilidade da CI`.
 
-### Tarefa 8: docs, revisão e PR
+### Task 8: docs, revisão e PR
 
 **Arquivos:**
 - Modificar: `docs/design-system.md` (tabela de componentes: `EstruturaComPainel`, `Carrossel`, `CarrosselDeslizante`; regras de movimento do carrossel e o foco no painel), `AGENTS.md` do repo (a seção "Cuidados": vista do celular só em memória e travada; largura decidida em JS), `README.md` só se citar a tela
