@@ -1,7 +1,8 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
+import { definirLargura } from '../../testes/largura';
 import { montar } from '../../testes/montar';
 import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA } from '../../testes/servidorFalso';
 
@@ -31,14 +32,36 @@ async function preencherEEntrar() {
 const inicio = () => screen.findByRole('heading', { level: 1, name: 'Qual é o seu próximo alvo hoje?' });
 
 describe('Entrar', () => {
+  beforeEach(() => definirLargura(1280));
+
   it('mostra os textos aprovados e o axe passa', async () => {
     servidorFalso({ 'GET /v1/conta': semSessao });
     const { container } = montar('/entrar');
     expect(await screen.findByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' })).toBeTruthy();
-    expect(screen.getByText('Entre para conversar com a Artemis.')).toBeTruthy();
+    expect(
+      screen.getByText('Que bom te ver de novo. Seu alvo e suas conversas estão te esperando.'),
+    ).toBeTruthy();
+    expect(screen.getByText(/Primeira vez por aqui\?/)).toBeTruthy();
+    expect(screen.queryByText(/Ainda não tem conta/)).toBeNull();
     expect(screen.getByRole('link', { name: 'Criar conta' }).getAttribute('href')).toBe('/criar-conta');
+    expect(screen.queryByRole('link', { name: 'Criar conta grátis' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Aviso de Privacidade' }).getAttribute('href')).toBe('/privacidade');
+    expect(screen.getByRole('main').textContent).toContain('Ao entrar, você segue o Aviso de Privacidade.');
     expect(screen.queryByText(/Sua sessão terminou/)).toBeNull();
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
+  });
+
+  it('no computador, o formulário vem antes do painel de destaques, que tem um carrossel só', async () => {
+    servidorFalso({ 'GET /v1/conta': semSessao });
+    montar('/entrar');
+    await screen.findByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' });
+    const principal = screen.getByRole('main');
+    const painel = screen.getByRole('complementary');
+    expect(principal.compareDocumentPosition(painel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(principal.contains(screen.getByLabelText('E-mail'))).toBe(true);
+    expect(painel.contains(screen.getByRole('region', { name: 'O que você encontra na Artemis' }))).toBe(true);
+    expect(screen.getAllByRole('region', { name: 'O que você encontra na Artemis' })).toHaveLength(1);
+    expect(screen.getByRole('group', { name: '1 de 4: Saiba quanto o mercado paga' })).toBeTruthy();
   });
 
   it('login certo leva ao Início', async () => {

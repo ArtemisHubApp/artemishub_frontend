@@ -17,7 +17,7 @@ function Moldura({ children }: { children: ReactNode }) {
   );
 }
 
-const CARTAO = 'flex w-full flex-col gap-2 rounded-campo bg-superficie p-4 text-texto';
+const CARTAO = 'flex w-full flex-col gap-2 rounded-campo border border-borda bg-superficie p-4 text-texto';
 
 function Salarios({ compacta }: { compacta: boolean }) {
   return (

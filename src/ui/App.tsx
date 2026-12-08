@@ -113,8 +113,9 @@ export function App() {
             <Route path={CAMINHO_DA_PRIVACIDADE} element={<Privacidade />} />
           </Route>
           <Route element={<SoSemSessao />}>
+            {/* Entrar escolhe a própria moldura (com ou sem painel de destaques). */}
+            <Route path={CAMINHO_DE_ENTRAR} element={<Entrar />} />
             <Route element={<TelasPublicas />}>
-              <Route path={CAMINHO_DE_ENTRAR} element={<Entrar />} />
               <Route path={CAMINHO_DE_CRIAR_CONTA} element={<CriarConta />} />
             </Route>
           </Route>

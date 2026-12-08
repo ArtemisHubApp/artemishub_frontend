@@ -1,18 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
-import { Aviso } from '../componentes/Aviso';
-import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
-import { Botao } from '../componentes/Botao';
-import { Campo } from '../componentes/Campo';
-import { CampoDeSenha } from '../componentes/CampoDeSenha';
-import { Cartao } from '../componentes/Cartao';
-import { LinkDeTexto } from '../componentes/LinkDeTexto';
-import { TituloDeSecao } from '../componentes/TituloDeSecao';
+import { EstruturaComPainel } from '../componentes/EstruturaComPainel';
+import { EstruturaPublica } from '../componentes/EstruturaPublica';
+import { FormularioDeEntrar } from '../entrada/FormularioDeEntrar';
+import { PainelDeDestaques } from '../entrada/PainelDeDestaques';
 import { useCadastro } from '../formularios/Cadastro';
 import { useLogin } from '../formularios/Login';
-import { ENVIO_EM_ANDAMENTO } from '../formularios/mensagens';
-import { SessaoNaoConfirmada } from '../formularios/SessaoNaoConfirmada';
-import { CAMINHO_DE_CRIAR_CONTA } from '../navegacao/caminhos';
+import { useTelaLarga } from '../navegacao/useTelaLarga';
+
+const DESCRICAO_COMPLETA = 'Que bom te ver de novo. Seu alvo e suas conversas estão te esperando.';
+const DESCRICAO_CURTA = 'Que bom te ver de novo.';
 
 /** O que aconteceu antes de ela chegar aqui, ou enquanto estava aqui. */
 function useNoticia(): string | undefined {
@@ -25,6 +22,7 @@ function useNoticia(): string | undefined {
 
 export function Entrar() {
   const { enviando } = useSessao();
+  const telaLarga = useTelaLarga();
   const noticia = useNoticia();
   const { erro, entrar } = useLogin();
   const [email, setEmail] = useState('');
@@ -42,27 +40,23 @@ export function Entrar() {
     void entrar(email, senha);
   }
 
-  return (
-    <Cartao>
-      <TituloDeSecao titulo="Mire mais alto na sua carreira" descricao="Entre para conversar com a Artemis." />
-      <AvisoAnunciado texto={noticia} />
-      <AvisoAnunciado texto={enviando && !enviouDaqui ? ENVIO_EM_ANDAMENTO : undefined} />
-      <SessaoNaoConfirmada />
-      <form noValidate onSubmit={aoEnviar} className="flex w-full flex-col gap-5">
-        <Campo rotulo="E-mail" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <CampoDeSenha rotulo="Senha" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
-        {erro && (
-          <Aviso variante="erro" ref={aviso}>
-            {erro.mensagem}
-          </Aviso>
-        )}
-        <Botao type="submit" carregando={enviando}>
-          Entrar
-        </Botao>
-      </form>
-      <p className="flex flex-wrap items-center gap-x-1.5">
-        Ainda não tem conta? <LinkDeTexto para={CAMINHO_DE_CRIAR_CONTA}>Criar conta</LinkDeTexto>
-      </p>
-    </Cartao>
+  const formulario = (
+    <FormularioDeEntrar
+      descricao={telaLarga ? DESCRICAO_COMPLETA : DESCRICAO_CURTA}
+      noticia={noticia}
+      enviando={enviando}
+      enviouDaqui={enviouDaqui}
+      erro={erro}
+      avisoRef={aviso}
+      email={email}
+      senha={senha}
+      aoMudarEmail={setEmail}
+      aoMudarSenha={setSenha}
+      aoEnviar={aoEnviar}
+    />
   );
+
+  if (telaLarga)
+    return <EstruturaComPainel painel={<PainelDeDestaques compacto={false} />}>{formulario}</EstruturaComPainel>;
+  return <EstruturaPublica>{formulario}</EstruturaPublica>;
 }
