@@ -57,13 +57,16 @@ export function Comentarios({ publicacaoId, apelidoDaAutora, aoMudarTotal, aoSum
         <ol className="flex flex-col gap-3">
           {estado.comentarios.map((c) => (
             <li key={c.id} className="flex flex-col gap-1 rounded-campo bg-fundo px-4 py-3">
-              <div className="flex flex-wrap items-baseline gap-x-2">
-                <span className="font-bold text-marca">{c.autora.apelido}</span>
-                <span className="text-sm text-texto-suave">
-                  {[c.autora.area, quando(c.criadoEm, new Date())].filter(Boolean).join(' · ')}
-                </span>
+              <div className="flex items-center justify-between gap-x-2">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-bold text-marca">{c.autora.apelido}</span>
+                  <span className="text-sm text-texto-suave">
+                    {[c.autora.area, quando(c.criadoEm, new Date())].filter(Boolean).join(' · ')}
+                  </span>
+                </div>
                 {c.meu && (
-                  <span className="ml-auto">
+                  // Margens negativas: o alvo de 44 px não pode esticar a linha do nome.
+                  <span className="-my-2.5 -mr-2 shrink-0">
                     <BotaoDeIcone
                       rotulo="Excluir meu comentário"
                       icone="lixeira"
