@@ -14,6 +14,7 @@ import { Carrossel } from '../componentes/Carrossel';
 import { CarrosselDeslizante } from '../componentes/CarrosselDeslizante';
 import { Cartao } from '../componentes/Cartao';
 import { Dado } from '../componentes/Dado';
+import { EstruturaComPainel } from '../componentes/EstruturaComPainel';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Icone, NOMES_DOS_ICONES } from '../componentes/Icone';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
@@ -115,6 +116,18 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <LinkDeTexto para="/catalogo" variante="discreto">
           Discreto
         </LinkDeTexto>
+      </div>
+    ),
+  },
+  {
+    nome: 'EstruturaComPainel',
+    descricao:
+      'Moldura de duas colunas das telas públicas com painel: o principal (marca e conteúdo) à esquerda e o aside de fundo marca e cantos de 32 px à direita. Só para telas largas; abaixo de 64rem, Entrar usa a EstruturaPublica.',
+    exemplo: (
+      <div className="flex min-h-80 overflow-hidden rounded-cartao border border-borda">
+        <EstruturaComPainel painel={<p className="font-titulo text-3xl">Painel</p>}>
+          <p>Conteúdo principal</p>
+        </EstruturaComPainel>
       </div>
     ),
   },
