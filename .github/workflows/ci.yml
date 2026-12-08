@@ -83,7 +83,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       # Faz o build, serve com `vite preview` e roda axe, WCAG 2.2 e Lighthouse (e2e/).
       - run: npm run a11y
       - uses: actions/upload-artifact@v4

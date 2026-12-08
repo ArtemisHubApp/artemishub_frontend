@@ -35,7 +35,7 @@ npm run lint
 npm run tipos:conferir
 npm test -- --run
 npm run build
-npm run a11y   # axe, WCAG 2.2 e Lighthouse em Chromium real (precisa de `npx playwright install chromium` na primeira vez)
+npm run a11y   # axe, WCAG 2.2 e Lighthouse em Chromium e WebKit (precisa de `npx playwright install chromium webkit` na primeira vez)
 ```
 
 Tudo isso roda no CI (`.github/workflows/ci.yml`), além do título do PR, do gitleaks e da checagem de skills locais.
