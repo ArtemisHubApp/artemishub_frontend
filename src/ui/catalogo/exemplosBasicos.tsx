@@ -11,6 +11,7 @@ import { CampoDePergunta } from '../componentes/CampoDePergunta';
 import { CampoDeSenha } from '../componentes/CampoDeSenha';
 import { Campo } from '../componentes/Campo';
 import { Carrossel } from '../componentes/Carrossel';
+import { CarrosselDeslizante } from '../componentes/CarrosselDeslizante';
 import { Cartao } from '../componentes/Cartao';
 import { Dado } from '../componentes/Dado';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
@@ -142,6 +143,23 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
             chave: nome,
             titulo: `Destaque ${nome}`,
             conteudo: <p className="font-titulo text-3xl">Destaque {nome}</p>,
+          }))}
+        />
+      </div>
+    ),
+  },
+  {
+    nome: 'CarrosselDeslizante',
+    descricao:
+      'Versão do celular: destaques lado a lado com rolagem horizontal e encaixe. O trilho é focável (setas do teclado rolam), os pontos só indicam e o contador acompanha a rolagem.',
+    exemplo: (
+      <div className="max-w-sm">
+        <CarrosselDeslizante
+          rotulo="Exemplo de carrossel deslizante"
+          itens={['Um', 'Dois', 'Três'].map((nome) => ({
+            chave: nome,
+            titulo: `Destaque ${nome}`,
+            conteudo: <p className="font-titulo text-3xl text-acao">Destaque {nome}</p>,
           }))}
         />
       </div>

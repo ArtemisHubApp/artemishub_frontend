@@ -1,0 +1,52 @@
+import { useState, type UIEvent } from 'react';
+import type { ItemDoCarrossel } from './Carrossel';
+
+interface PropsDoCarrosselDeslizante {
+  rotulo: string;
+  itens: ItemDoCarrossel[];
+}
+
+/** Item da vez a partir da rolagem; sem layout (largura 0) fica no primeiro. */
+function indiceDaRolagem(trilho: HTMLElement, total: number): number {
+  if (trilho.clientWidth <= 0) return 0;
+  return Math.max(0, Math.min(total - 1, Math.round(trilho.scrollLeft / trilho.clientWidth)));
+}
+
+/**
+ * Destaques lado a lado, para deslizar no celular. O trilho é focável (a rolagem por teclado funciona), os
+ * pontos só indicam e o contador acompanha a rolagem sem ser região viva: anunciar a cada passo seria ruído.
+ */
+export function CarrosselDeslizante({ rotulo, itens }: PropsDoCarrosselDeslizante) {
+  const [indice, setIndice] = useState(0);
+  const total = itens.length;
+
+  return (
+    <section aria-roledescription="carrossel" aria-label={rotulo} className="flex flex-col gap-4">
+      <ul
+        tabIndex={0}
+        aria-label="Destaques. Deslize para o lado para ver os outros."
+        onScroll={(evento: UIEvent<HTMLUListElement>) => setIndice(indiceDaRolagem(evento.currentTarget, total))}
+        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {itens.map((item, posicao) => (
+          <li key={item.chave} className="w-full shrink-0 snap-center">
+            <div role="group" aria-roledescription="destaque" aria-label={`${posicao + 1} de ${total}: ${item.titulo}`}>
+              {item.conteudo}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-center justify-between">
+        <div aria-hidden="true" data-pontos className="flex items-center gap-2">
+          {itens.map((item, posicao) => (
+            <span
+              key={item.chave}
+              className={`h-2 rounded-pilula ${posicao === indice ? 'w-6 bg-marca' : 'w-2 bg-destaque'}`}
+            />
+          ))}
+        </div>
+        <span className="text-sm font-bold text-texto-suave">{`${indice + 1} de ${total}`}</span>
+      </div>
+    </section>
+  );
+}
