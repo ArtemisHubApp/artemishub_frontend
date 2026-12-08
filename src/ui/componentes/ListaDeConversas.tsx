@@ -6,6 +6,7 @@ import type { Conversa } from '../../dominio/conversa';
 import { mensagemDeFalha } from '../formularios/mensagens';
 import { Aviso } from './Aviso';
 import { Botao, BotaoLink } from './Botao';
+import { BotaoDeIcone } from './BotaoDeIcone';
 
 interface PropsDaLista {
   conversas: readonly Conversa[];
@@ -99,7 +100,7 @@ export function ListaDeConversas({
       {conversas.length > 0 && (
         <ul ref={lista} className="flex flex-col gap-1">
           {conversas.map((conversa) => (
-            <li key={conversa.id} className="flex flex-col gap-1">
+            <li key={conversa.id} className="flex flex-col gap-1 border-b border-borda py-1 last:border-b-0">
               <div className="flex items-center gap-1">
                 <Link
                   to={caminho(conversa.id)}
@@ -110,19 +111,16 @@ export function ListaDeConversas({
                   {nomeDa(conversa)}
                 </Link>
                 {aoApagar && (
-                  <button
-                    type="button"
+                  <BotaoDeIcone
                     data-apagar={conversa.id}
-                    aria-label={`Apagar conversa: ${nomeDa(conversa)}`}
+                    rotulo={`Apagar conversa: ${nomeDa(conversa)}`}
+                    icone="lixeira"
                     disabled={apagando}
                     onClick={() => {
                       setFalha(undefined);
                       setConfirmando(conversa.id);
                     }}
-                    className="min-h-12 rounded-campo px-3 text-sm font-medium text-acao underline hover:bg-superficie-suave disabled:opacity-60"
-                  >
-                    Apagar
-                  </button>
+                  />
                 )}
               </div>
               {confirmando === conversa.id && (
