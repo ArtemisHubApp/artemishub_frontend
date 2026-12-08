@@ -1,5 +1,5 @@
 import { expect, test } from './fixture';
-import { TELAS } from './telas';
+import { telasAuditadas } from './telas';
 
 /** Telas sem o link "Pular para o conteúdo", cada uma com o motivo. */
 const TELA_CURTA = 'Tela de uma tarefa só, com poucos controles antes do conteúdo: não há bloco repetido para pular (WCAG 2.4.1).';
@@ -13,7 +13,7 @@ const SEM_PULAR: Record<string, string> = {
 /** No Safari (e no WebKit do macOS) o Tab não foca links, só campos; links vão com Option+Tab. O teste de teclado só vale no Chromium. */
 const SO_CHROMIUM = 'No WebKit o Tab não foca links (comportamento do Safari, depende do sistema): o teste de teclado só roda no Chromium.';
 
-for (const tela of TELAS) {
+for (const tela of telasAuditadas()) {
   test.describe(tela.nome, () => {
     test('o primeiro Tab foca "Pular para o conteúdo"', async ({ page, abrir }) => {
       test.skip(test.info().project.name.startsWith('safari'), SO_CHROMIUM);
