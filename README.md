@@ -135,6 +135,17 @@ Os nomes dos menus mudam um pouco entre versões. No iOS o app instalado não ap
 
 O service worker guarda só o shell e os arquivos estáticos. Nada de `/api` é guardado nem interceptado (dado pessoal, LGPD): sem rede, o app abre e mostra "Sem conexão". Quando há versão nova, o app avisa no topo e só recarrega quando ela toca em "Atualizar"; a procura acontece ao abrir ou recarregar. No deploy, o gateway deve servir `/sw.js` e `/index.html` com `Cache-Control: no-cache`.
 
+### Imagem Docker (gateway Caddy)
+
+O [Dockerfile](Dockerfile) gera o bundle em `node:26-alpine` e serve os arquivos estáticos via Caddy usando o [Caddyfile](Caddyfile), que encaminha `/api/*` para `BACKEND_URL` (removendo o prefixo `/api`), responde `/healthz`, aplica cabeçalhos básicos de segurança (`X-Content-Type-Options` e `Referrer-Policy`), `Cache-Control: no-cache` em `/index.html` e `/sw.js` e cache longo imutável em `/assets/*`:
+
+```bash
+docker build -t artemis-gateway .
+docker run --rm -e BACKEND_URL=http://host.docker.internal:8000 -p 8080:80 artemis-gateway
+```
+
+No `push` para `main`, pelo workflow `Release` (com tags `X.Y.Z` e `X.Y`) ou por `workflow_dispatch`, [.github/workflows/image.yml](.github/workflows/image.yml) publica `ghcr.io/artemishubapp/artemis-gateway` (`linux/amd64`). Em `pull_request`, o workflow apenas valida o build sem publicar.
+
 ## 📋 Contribuindo
 
 As tarefas são acompanhadas no [kanban do projeto](https://github.com/orgs/ArtemisHubApp/projects). Ao abrir um PR, inclua `Closes #<número>` na descrição para que a issue seja movida automaticamente.
