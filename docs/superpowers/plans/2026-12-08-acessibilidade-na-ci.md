@@ -1,5 +1,7 @@
 # Acessibilidade na CI Implementation Plan
 
+> **Atualização (frontend#54):** a CI também roda o axe e o reflow no WebKit (projetos `safari-celular` e `safari-desktop`). O teclado e o Lighthouse ficam só no Chromium. Safari real, Firefox e aparelho real seguem manuais. Este documento registra o que foi decidido em 08/12/2026.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** axe e Lighthouse de acessibilidade rodando na CI, em Chromium real, em todas as telas, em celular e desktop.
