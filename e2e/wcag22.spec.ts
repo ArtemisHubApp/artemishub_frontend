@@ -10,6 +10,12 @@ const SEM_PULAR: Record<string, string> = {
   '/boas-vindas': TELA_CURTA,
 };
 
+/**
+ * Telas medidas com o texto a 200% (WCAG 1.4.4). Começou por Entrar (frontend#68); nas telas logadas a medida ainda
+ * oscila e a Rede Artemis passa da largura no computador, o que fica para issue própria antes de estender a lista.
+ */
+const COM_TEXTO_200 = new Set(['/entrar']);
+
 /** No Safari (e no WebKit do macOS) o Tab não foca links, só campos; links vão com Option+Tab. O teste de teclado só vale no Chromium. */
 const SO_CHROMIUM = 'No WebKit o Tab não foca links (comportamento do Safari, depende do sistema): o teste de teclado só roda no Chromium.';
 
@@ -41,6 +47,21 @@ for (const tela of telasAuditadas()) {
     test('sem rolagem lateral a 320 px (reflow)', async ({ page, abrir }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       await abrir(tela);
+      const { rolagem, largura } = await page.evaluate(() => ({
+        rolagem: document.documentElement.scrollWidth,
+        largura: document.documentElement.clientWidth,
+      }));
+      expect(rolagem).toBeLessThanOrEqual(largura);
+    });
+
+    test('sem rolagem lateral com o texto a 200% (WCAG 1.4.4)', async ({ page, abrir }) => {
+      test.skip(!COM_TEXTO_200.has(tela.caminho), 'Tela ainda fora da medida do texto a 200%.');
+      await abrir(tela);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+      });
+      // Com o texto maior, o navegador pode pedir pesos da fonte que ainda não baixou; a medida vale depois deles.
+      await page.evaluate(() => document.fonts.ready);
       const { rolagem, largura } = await page.evaluate(() => ({
         rolagem: document.documentElement.scrollWidth,
         largura: document.documentElement.clientWidth,

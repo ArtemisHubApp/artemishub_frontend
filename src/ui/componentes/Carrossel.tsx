@@ -53,8 +53,8 @@ export function Carrossel({ rotulo, rotuloVisivel = false, itens }: PropsDoCarro
           {item.conteudo}
         </div>
       </div>
-      <div className="flex items-center justify-between gap-4">
-        <div role="group" aria-label="Escolher destaque" className="flex">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div role="group" aria-label="Escolher destaque" className="flex flex-wrap">
           {itens.map((outro, posicao) => (
             <button
               key={outro.chave}
@@ -72,7 +72,7 @@ export function Carrossel({ rotulo, rotuloVisivel = false, itens }: PropsDoCarro
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <span className="font-bold">{`${indice + 1} de ${total}`}</span>
+          <span className="font-bold whitespace-nowrap">{`${indice + 1} de ${total}`}</span>
           <button
             type="button"
             onClick={() => ir(indice - 1)}
