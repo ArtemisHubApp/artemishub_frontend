@@ -36,30 +36,30 @@ export function Carrossel({ rotulo, rotuloVisivel = false, itens }: PropsDoCarro
       aria-roledescription="carrossel"
       aria-label={rotuloVisivel ? undefined : rotulo}
       aria-labelledby={rotuloVisivel ? idDoRotulo : undefined}
-      className="flex flex-col gap-8 text-texto-sobre-acao"
+      className="flex flex-1 flex-col gap-8 text-texto-sobre-acao"
     >
       {rotuloVisivel && (
-        <p id={idDoRotulo} className="text-sm font-bold tracking-widest text-destaque uppercase">
+        <p id={idDoRotulo} className="text-[0.8125rem] font-extrabold tracking-[0.12em] text-destaque uppercase">
           {rotulo}
         </p>
       )}
       {/* Todos na mesma célula da grade: a altura é a do maior destaque, então os controles não mudam de lugar
           a cada troca. Os outros ficam invisíveis, fora da leitura e do Tab; só o atual está na região viva. */}
-      <div className="grid">
+      <div className="grid flex-1">
         {itens.map((outro, posicao) =>
           posicao === indice ? null : (
-            <div key={outro.chave} aria-hidden="true" inert className="invisible col-start-1 row-start-1">
+            <div key={outro.chave} aria-hidden="true" inert className="invisible col-start-1 row-start-1 flex flex-col">
               {outro.conteudo}
             </div>
           ),
         )}
-        <div aria-live="polite" className="col-start-1 row-start-1">
+        <div aria-live="polite" className="col-start-1 row-start-1 flex flex-col">
           <div
             key={item.chave}
             role="group"
             aria-roledescription="destaque"
             aria-label={`${indice + 1} de ${total}: ${item.titulo}`}
-            className="motion-safe:animate-[entrar_var(--duracao-elemento)_var(--ease-saida)_both]"
+            className="flex flex-1 flex-col motion-safe:animate-[entrar_var(--duracao-elemento)_var(--ease-saida)_both]"
           >
             {item.conteudo}
           </div>
@@ -84,12 +84,12 @@ export function Carrossel({ rotulo, rotuloVisivel = false, itens }: PropsDoCarro
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <span className="font-bold whitespace-nowrap">{`${indice + 1} de ${total}`}</span>
+          <span className="mr-2 text-[0.9375rem] font-bold whitespace-nowrap text-destaque">{`${indice + 1} de ${total}`}</span>
           <button
             type="button"
             onClick={() => ir(indice - 1)}
             aria-label="Destaque anterior"
-            className={`${CONTROLE} size-12`}
+            className={`${CONTROLE} size-12 border-[1.5px] border-texto-sobre-acao/50`}
           >
             <span aria-hidden="true" className="flex rotate-180">
               <Icone nome="seta" tamanho={20} />
@@ -99,7 +99,7 @@ export function Carrossel({ rotulo, rotuloVisivel = false, itens }: PropsDoCarro
             type="button"
             onClick={() => ir(indice + 1)}
             aria-label="Próximo destaque"
-            className={`${CONTROLE} size-12`}
+            className={`${CONTROLE} size-12 border-[1.5px] border-texto-sobre-acao/50`}
           >
             <Icone nome="seta" tamanho={20} />
           </button>

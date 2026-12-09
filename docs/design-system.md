@@ -27,7 +27,7 @@ As cores padrão do Tailwind foram removidas, então só existem as do Artemis.
 | `foco` | contorno de foco (`:focus-visible`) | `#53063a` |
 
 Fontes: `font-texto` (DM Sans 400, 500 e 700) e `font-titulo` (DM Serif Display), servidas pelo app.
-Raios: `rounded-campo` (16 px), `rounded-cartao` (24 px) e `rounded-pilula`. Sombras: `shadow-cartao` e `shadow-flutuante`.
+Raios: `rounded-campo` (16 px), `rounded-cartao` (24 px) e `rounded-pilula`. Sombras: `shadow-cartao`, `shadow-flutuante` e `shadow-painel` (preta, só para as mini telas sobre o painel `marca` de Entrar, onde a sombra roxa some).
 Espaços: a escala padrão do Tailwind (múltiplos de 4 px) e `--spacing-navegacao` (6rem), o espaço que a navegação inferior ocupa; abaixo de 64rem ele vira `scroll-padding-bottom`, para o foco nunca ficar atrás dela. Quebra: `lg` = 64rem (1024 px), menu lateral daí para cima; `useTelaLarga` usa o mesmo valor.
 
 Abaixo de 390 px (`24.375rem`), o `Cartao` usa 16 px de respiro e a `EstruturaPublica` 12 px de margem, para o aceite do cadastro caber numa linha.
@@ -60,9 +60,9 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `AvisoAnunciado` | `Aviso` de informação cuja região viva entra vazia e recebe o texto em seguida, para ser anunciado sem mover o foco ("Sua sessão terminou", "Conta criada") |
 | `FalhaDeConexao` | `Aviso` de erro e botão "Tentar de novo" (ou outro `rotulo`, como "Verificar de novo"); `carregando` (com giro) ou `desabilitado` bloqueiam o botão e `ref` leva o foco ao aviso |
 | `EstruturaPublica` | moldura sem menu (entrar, criar conta, aviso, espera pela sessão): marca e `main` centrados |
-| `EstruturaComPainel` | moldura de duas colunas das telas públicas com painel (Entrar no computador): à esquerda a marca e o `main` (primeiro na leitura), à direita o `painel` num `aside` `marca` com cantos de 32 px. Não troca de layout sozinha: abaixo de `lg` quem usa devolve a `EstruturaPublica` |
+| `EstruturaComPainel` | moldura de duas colunas das telas públicas com painel (Entrar no computador, quadro 21): à esquerda o `main` (primeiro na leitura), com a marca no topo, o conteúdo centrado em até 400 px e o `rodape` opcional no pé; à direita o `painel` num `aside` `marca` com cantos de 32 px. Não troca de layout sozinha: abaixo de `lg` quem usa devolve a `EstruturaPublica` |
 | `Carrossel` | um destaque por vez para fundo `marca` (computador): grupo "N de 4: título" numa região `polite`, pontos de 44 px ("Mostrar destaque N: título", `aria-current`), contador e setas de 48 px que dão a volta, fora da região viva e sempre na mesma altura (os outros destaques ficam na mesma célula da grade, `invisible`, `aria-hidden` e `inert`, só para reservar a altura do maior); `rotuloVisivel` mostra o `rotulo` no topo e nomeia a região por `aria-labelledby`. Os controles quebram linha com o texto ampliado |
-| `CarrosselDeslizante` | destaques lado a lado para deslizar (celular): trilho `ul` focável com `scroll-snap`, o seguinte à mostra, pontos `aria-hidden` e contador que acompanha a rolagem sem ser região viva. Em Entrar, os cartões são `marca` com `min-h-85` (cerca de 330 × 340 px) e todos têm a altura do maior |
+| `CarrosselDeslizante` | destaques lado a lado para deslizar (celular): trilho `ul` focável com `scroll-snap`, o seguinte à mostra, pontos `aria-hidden` e contador que acompanha a rolagem sem ser região viva. Em Entrar (quadro 22), o trilho vai de borda a borda com 20 px de margem, e os cartões são `marca` de 330 px de largura (menos em telas estreitas), `min-h-85` e cantos de 28 px; todos têm a altura do maior |
 | `CampoDeSenha` | `Campo` com o olho ("Mostrar senha", `aria-pressed`), botão de 44 px dentro do campo; começa oculta, volta a ocultar no envio, sem correção do teclado; passe o `autocomplete` |
 | `AvisoDeNovaVersao` | versão nova do app instalado: `AvisoAnunciado` e o botão "Atualizar" (`contorno`), no topo da página, numa região "Atualização do app", sem caixa; não move o foco nem recarrega sozinho |
 | `Saudacao` | linha acima do título do Início, 18 px em peso médio (500), cor `marca` |
@@ -78,9 +78,9 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `Dado` | rótulo e valor em leitura (`dt`/`dd`), com `acao` opcional ao lado; Nome e E-mail em Minha conta |
 | `Cartao` | `superficie` e `suave`; é um bloco (`div`), sem região própria |
 | `Aviso` | `erro` (vermelho, `role="alert"`) e `informacao` (ameixa, `role="status"`). Só texto em negrito, sem caixa nem borda, para não parecer botão nem campo; `ref` leva o foco até ele (erro de formulário) |
-| `TituloDeSecao` | `nivel` 1 (padrão, recebe o foco ao trocar de tela), 2 ou 3; `sobretitulo` e `descricao` opcionais |
+| `TituloDeSecao` | `nivel` 1 (padrão, recebe o foco ao trocar de tela), 2 ou 3; `sobretitulo` e `descricao` opcionais; `tamanho` troca tamanho e entrelinha pela medida do protótipo (Entrar: 44 px no computador, 34 px nas boas-vindas, 38 px no formulário do celular) |
 | `Icone` | ícones de traço decorativos, pelo nome (abas, `olho`, `olhoCortado`, `lapis`, `fechar`, `aviao`, `conversas`, `clipe`, `lixeira`) |
-| `Marca` | logo `grande` e `pequena`; texto alternativo "Artemis Hub" |
+| `Marca` | logo `grande`, `media` (boas-vindas de Entrar) e `pequena`; texto alternativo "Artemis Hub" |
 | `AtalhoDaConta` | avatar com as iniciais (`dominio/iniciais`) que leva a `/conta`, nome acessível "Minha conta", ativo lá; `lateral` (fim do menu, com o texto) e `topo` (à direita da barra, 44 px) |
 | `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rodape` vai para o fim; `rotulo` só para o catálogo |
 | `NavegacaoInferior` | celular e tablet, nomes curtos de 12 px, cada item com a largura do nome e ao menos 44 px, flutuante sobre a área segura; `rotulo` só para o catálogo |

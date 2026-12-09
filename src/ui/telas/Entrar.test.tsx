@@ -69,6 +69,27 @@ describe('Entrar', () => {
     expect(sobretitulo.className).not.toContain('sr-only');
   });
 
+  it('no computador (quadro 21), a marca fica no topo, o formulário no meio e o Aviso de Privacidade no pé da coluna', async () => {
+    servidorFalso({ 'GET /v1/conta': semSessao });
+    montar('/entrar');
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' });
+    const principal = screen.getByRole('main');
+    expect(principal.firstElementChild?.querySelector('img[alt="Artemis Hub"]')).not.toBeNull();
+    expect(principal.firstElementChild?.contains(titulo)).toBe(false);
+    const aviso = screen.getByRole('link', { name: 'Aviso de Privacidade' }).closest('p');
+    expect(aviso?.parentElement).toBe(principal);
+    expect(principal.lastElementChild).toBe(aviso);
+    expect(titulo.className).toContain('text-[2.75rem]');
+  });
+
+  it('o destaque do painel traz a seção sem caixa alta e o título grande do quadro 21', async () => {
+    servidorFalso({ 'GET /v1/conta': semSessao });
+    montar('/entrar');
+    const destaque = await screen.findByRole('group', { name: '1 de 4: Saiba quanto o mercado paga' });
+    expect(within(destaque).getByText('Salários & Mercado').className).not.toContain('uppercase');
+    expect(within(destaque).getByRole('heading', { level: 2 }).className).toContain('text-5xl');
+  });
+
   it('login certo leva ao Início', async () => {
     loginQueFunciona();
     montar('/entrar');

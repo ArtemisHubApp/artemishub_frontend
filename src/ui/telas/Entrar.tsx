@@ -4,7 +4,7 @@ import { Botao } from '../componentes/Botao';
 import { EstruturaComPainel } from '../componentes/EstruturaComPainel';
 import { EstruturaPublica } from '../componentes/EstruturaPublica';
 import { BoasVindas } from '../entrada/BoasVindas';
-import { FormularioDeEntrar } from '../entrada/FormularioDeEntrar';
+import { FormularioDeEntrar, RodapeDePrivacidade } from '../entrada/FormularioDeEntrar';
 import { PainelDeDestaques } from '../entrada/PainelDeDestaques';
 import { FRASE_DE_ENTRAR } from '../entrada/textos';
 import { useFocoNaTrocaDeMoldura } from '../entrada/useFocoNaTrocaDeMoldura';
@@ -80,6 +80,8 @@ export function Entrar() {
     <div ref={raizDoFormulario} onFocus={aoFocar} onBlur={aoDesfocar} className="contents">
       <FormularioDeEntrar
         descricao={FRASE_DE_ENTRAR}
+        tamanhoDoTitulo={telaLarga ? 'text-[2.75rem] leading-[1.05]' : 'text-[2.375rem] leading-[1.05]'}
+        comRodape={!telaLarga}
         noticia={noticia}
         enviando={enviando}
         enviouDaqui={enviouDaqui}
@@ -94,8 +96,13 @@ export function Entrar() {
     </div>
   );
 
-  if (telaLarga)
-    return <EstruturaComPainel painel={<PainelDeDestaques compacto={false} />}>{formulario}</EstruturaComPainel>;
+  if (telaLarga) {
+    return (
+      <EstruturaComPainel painel={<PainelDeDestaques compacto={false} />} rodape={<RodapeDePrivacidade />}>
+        {formulario}
+      </EstruturaComPainel>
+    );
+  }
   if (vista === 'formulario') {
     return (
       <EstruturaPublica>
@@ -108,9 +115,5 @@ export function Entrar() {
       </EstruturaPublica>
     );
   }
-  return (
-    <EstruturaPublica>
-      <BoasVindas aoEntrar={() => mostrar('formulario', 'titulo')} botaoRef={botaoDeEntrar} />
-    </EstruturaPublica>
-  );
+  return <BoasVindas aoEntrar={() => mostrar('formulario', 'titulo')} botaoRef={botaoDeEntrar} />;
 }

@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
@@ -65,6 +65,18 @@ describe('Entrar no celular', () => {
     expect(screen.queryByText(/grátis/)).toBeNull();
     expect(jaTenhoConta()).toBeTruthy();
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
+  });
+
+  it('as boas-vindas seguem o quadro 22: marca no topo, cartões de 330 × 340 px e tudo na mesma moldura', async () => {
+    await abrirBoasVindas();
+    const principal = screen.getByRole('main');
+    expect(principal.firstElementChild?.querySelector('img[alt="Artemis Hub"]')).not.toBeNull();
+    expect(principal.contains(jaTenhoConta())).toBe(true);
+    expect(h1().className).toContain('text-[2.125rem]');
+    for (const item of screen.getAllByRole('listitem')) expect(item.className).toContain('w-[min(20.625rem');
+    const cartao = screen.getAllByRole('group', { name: /^\d de 4: / })[0]?.firstElementChild;
+    expect(cartao?.className).toContain('rounded-[1.75rem]');
+    expect(within(cartao as HTMLElement).getByText('Salários & Mercado').className).not.toContain('uppercase');
   });
 
   it('"Já tenho conta" mostra o formulário com a frase e o Voltar, e leva o foco ao título', async () => {

@@ -32,6 +32,17 @@ describe('EstruturaComPainel', () => {
     expect(principal.contains(painel)).toBe(false);
   });
 
+  it('o rodapé fica no pé do principal, depois do conteúdo', () => {
+    render(
+      <EstruturaComPainel painel={<p>Painel</p>} rodape={<p>Rodapé</p>}>
+        <h1>Principal</h1>
+      </EstruturaComPainel>,
+    );
+    const principal = screen.getByRole('main');
+    expect(principal.lastElementChild?.textContent).toBe('Rodapé');
+    expect(principal.firstElementChild?.querySelector('img[alt="Artemis Hub"]')).not.toBeNull();
+  });
+
   it('o axe passa', async () => {
     const { container } = montar();
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);

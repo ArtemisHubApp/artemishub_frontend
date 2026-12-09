@@ -20,6 +20,14 @@ describe('MiniTela', () => {
     },
   );
 
+  it.each(TAMANHOS)('com compacta %s, os cartões são creme sobre o painel, sem o cartão branco, e "Exemplo" fica no canto', (compacta) => {
+    const { container } = render(<MiniTela chave="salarios" compacta={compacta} />);
+    expect(container.querySelector('.bg-superficie')).toBeNull();
+    expect(container.querySelector('.bg-fundo')).not.toBeNull();
+    const etiqueta = [...container.querySelectorAll('span')].find((span) => span.textContent === 'Exemplo');
+    expect(etiqueta?.className).toContain('absolute');
+  });
+
   it('a de salário cita a fonte como "RAIS", sem o ano, com os valores do quadro', () => {
     const { container } = render(<MiniTela chave="salarios" compacta={false} />);
     expect(container.textContent).toContain('R$ 4.800');

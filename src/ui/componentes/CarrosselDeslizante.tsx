@@ -29,15 +29,15 @@ export function CarrosselDeslizante({ rotulo, itens }: PropsDoCarrosselDeslizant
   const total = itens.length;
 
   return (
-    <section aria-roledescription="carrossel" aria-label={rotulo} className="flex flex-col gap-4">
+    <section aria-roledescription="carrossel" aria-label={rotulo} className="flex flex-col gap-3">
       <ul
         tabIndex={0}
         aria-label="Destaques. Deslize para o lado para ver os outros."
         onScroll={(evento: UIEvent<HTMLUListElement>) => setIndice(indiceDaRolagem(evento.currentTarget, total))}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {itens.map((item, posicao) => (
-          <li key={item.chave} className="w-[calc(100%-2rem)] shrink-0 snap-start">
+          <li key={item.chave} className="w-[min(20.625rem,calc(100%-1rem))] shrink-0 snap-start">
             <div
               role="group"
               aria-roledescription="destaque"
@@ -49,7 +49,7 @@ export function CarrosselDeslizante({ rotulo, itens }: PropsDoCarrosselDeslizant
           </li>
         ))}
       </ul>
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between px-5">
         <div aria-hidden="true" data-pontos className="flex items-center gap-2">
           {itens.map((item, posicao) => (
             <span

@@ -48,6 +48,8 @@
 
   --shadow-cartao: 0 12px 38px #53063a14;
   --shadow-flutuante: 0 8px 28px #53063a29;
+  /* Mini telas sobre o painel marca de Entrar: a sombra roxa some no fundo roxo. */
+  --shadow-painel: 0 24px 60px #00000040;
 
   /* Altura da navegação inferior (68 px), a distância dela à borda (12 px) e uma folga. */
   --spacing-navegacao: 6rem;

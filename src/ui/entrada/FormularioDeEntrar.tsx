@@ -13,6 +13,10 @@ import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA } from '../navegacao/cam
 
 interface PropsDoFormularioDeEntrar {
   descricao: string;
+  /** Tamanho do título no protótipo: 44 px no computador, 38 px no celular. */
+  tamanhoDoTitulo: string;
+  /** No computador o Aviso de Privacidade vai no pé da coluna (`EstruturaComPainel`), não aqui. */
+  comRodape: boolean;
   /** O que aconteceu antes de ela chegar aqui (sessão terminou, conta criada, cadastro por ver). */
   noticia: string | undefined;
   enviando: boolean;
@@ -29,10 +33,10 @@ interface PropsDoFormularioDeEntrar {
 
 /** O formulário de Entrar e o que vai em volta dele. A lógica da sessão fica em `Entrar`. */
 export function FormularioDeEntrar(props: PropsDoFormularioDeEntrar) {
-  const { descricao, noticia, enviando, enviouDaqui, erro, avisoRef, email, senha } = props;
+  const { descricao, tamanhoDoTitulo, comRodape, noticia, enviando, enviouDaqui, erro, avisoRef, email, senha } = props;
   return (
     <div className="flex w-full flex-col gap-6">
-      <TituloDeSecao titulo={TITULO_DE_ENTRAR} descricao={descricao} />
+      <TituloDeSecao titulo={TITULO_DE_ENTRAR} descricao={descricao} tamanho={tamanhoDoTitulo} />
       <AvisoAnunciado texto={noticia} />
       <AvisoAnunciado texto={enviando && !enviouDaqui ? ENVIO_EM_ANDAMENTO : undefined} />
       <SessaoNaoConfirmada />
@@ -62,9 +66,15 @@ export function FormularioDeEntrar(props: PropsDoFormularioDeEntrar) {
       <p className="flex flex-wrap items-center gap-x-1.5">
         Primeira vez por aqui? <LinkDeTexto para={CAMINHO_DE_CRIAR_CONTA}>Criar conta</LinkDeTexto>
       </p>
-      <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-texto-suave">
-        Ao entrar, você segue o <LinkDeTexto para={CAMINHO_DA_PRIVACIDADE}>Aviso de Privacidade</LinkDeTexto>.
-      </p>
+      {comRodape && <RodapeDePrivacidade />}
     </div>
+  );
+}
+
+export function RodapeDePrivacidade() {
+  return (
+    <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-texto-suave">
+      Ao entrar, você segue o <LinkDeTexto para={CAMINHO_DA_PRIVACIDADE}>Aviso de Privacidade</LinkDeTexto>.
+    </p>
   );
 }

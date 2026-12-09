@@ -10,22 +10,33 @@ interface PropsDoPainelDeDestaques {
   compacto: boolean;
 }
 
+/**
+ * Medidas dos quadros 21 (computador) e 22 (celular). No celular cada destaque é um cartão marca de 330 × 340 px;
+ * no computador o painel já é o fundo, e a mini tela fica centrada no espaço que sobra abaixo do texto.
+ */
 function itemDe(destaque: Destaque, compacto: boolean): ItemDoCarrossel {
-  // No celular cada destaque é um cartão marca, quase quadrado; no computador o painel já é o fundo.
   const moldura = compacto
-    ? 'flex h-full min-h-85 flex-col gap-5 rounded-[2rem] bg-marca p-6 text-texto-sobre-acao'
-    : 'flex flex-col gap-6';
+    ? 'relative flex h-full min-h-85 flex-col gap-2 rounded-[1.75rem] bg-marca px-5 py-5.5 text-texto-sobre-acao [--exemplo-lado:1.25rem] [--exemplo-topo:1.25rem]'
+    : 'relative flex flex-1 flex-col gap-8 [--exemplo-lado:0px] [--exemplo-topo:0px]';
   return {
     chave: destaque.chave,
     titulo: destaque.titulo,
     conteudo: (
       <div className={moldura}>
-        <div className="flex flex-col gap-3">
-          <p className="text-sm font-bold tracking-widest text-destaque uppercase">{destaque.secao}</p>
-          <h2 className="font-titulo text-3xl leading-tight font-normal text-texto-sobre-acao">{destaque.titulo}</h2>
-          <p className="leading-relaxed text-destaque">{compacto ? destaque.textoCurto : destaque.texto}</p>
+        <div className={`flex flex-col ${compacto ? 'gap-2' : 'max-w-130 gap-3.5'}`}>
+          <p className="pr-24 text-sm font-bold text-destaque">{destaque.secao}</p>
+          <h2
+            className={`font-titulo font-normal text-balance text-texto-sobre-acao ${compacto ? 'text-[1.625rem] leading-[1.05]' : 'text-5xl leading-[1.02]'}`}
+          >
+            {destaque.titulo}
+          </h2>
+          <p className={`text-destaque ${compacto ? 'text-[0.9375rem] leading-[1.45]' : 'text-lg leading-[1.55]'}`}>
+            {compacto ? destaque.textoCurto : destaque.texto}
+          </p>
         </div>
-        <MiniTela chave={destaque.chave} compacta={compacto} />
+        <div className={compacto ? 'mt-auto' : 'flex flex-1 items-center'}>
+          <MiniTela chave={destaque.chave} compacta={compacto} />
+        </div>
       </div>
     ),
   };

@@ -124,6 +124,13 @@ de R$ 3.900 a R$ 6.200, o post da Ana). A etiqueta fica dentro do `aria-hidden`,
 nenhum deles repete número. A faixa salarial usa os tokens `faixa-meio` e `faixa-fim` que o Salários & Mercado já tem. Os textos das mini telas são os
 do quadro 21 no computador e os do quadro 22 no celular (versões mais curtas).
 
+**Medidas dos quadros** (ajuste de 09/12, depois de comparar a tela com o canvas): as mini telas são cartões creme (`fundo`) sobre o painel `marca`,
+levemente girados e sem borda, com a sombra `shadow-painel` no computador; a etiqueta "Exemplo" fica no canto superior direito do destaque, na linha da
+seção, para não somar altura ao cartão. A seção do destaque é texto normal (sem caixa alta); só o sobretítulo do painel é caixa alta. No computador, a marca
+fica no topo da coluna da esquerda, o formulário centrado em até 400 px e o Aviso de Privacidade no pé (`rodape` da `EstruturaComPainel`), com o título em
+44 px e o do destaque em 48 px; a mini tela fica centrada no espaço abaixo do texto e os controles, no pé do painel. Nas boas-vindas do celular, a marca
+(`media`) fica à esquerda, o título tem 34 px e o trilho vai de borda a borda: a 390 × 844 tudo cabe sem rolar.
+
 ## Cores e contraste
 
 Só tokens de `estilo.css`; nenhum token novo previsto. Pares novos (texto sobre fundo) a conferir em `contraste.test.ts`:

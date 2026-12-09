@@ -122,10 +122,13 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   {
     nome: 'EstruturaComPainel',
     descricao:
-      'Moldura de duas colunas das telas públicas com painel: o principal (marca e conteúdo) à esquerda e o aside de fundo marca e cantos de 32 px à direita. Só para telas largas; abaixo de 64rem, Entrar usa a EstruturaPublica.',
+      'Moldura de duas colunas das telas públicas com painel: à esquerda a marca no topo, o conteúdo centrado e o rodapé no pé; à direita o aside de fundo marca e cantos de 32 px. Só para telas largas; abaixo de 64rem, Entrar usa a EstruturaPublica.',
     exemplo: (
       <div className="flex min-h-80 overflow-hidden rounded-cartao border border-borda">
-        <EstruturaComPainel painel={<p className="font-titulo text-3xl">Painel</p>}>
+        <EstruturaComPainel
+          painel={<p className="font-titulo text-3xl">Painel</p>}
+          rodape={<p className="text-sm text-texto-suave">Rodapé</p>}
+        >
           <p>Conteúdo principal</p>
         </EstruturaComPainel>
       </div>
@@ -228,7 +231,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'TituloDeSecao',
-    descricao: 'Título com sobretítulo e descrição opcionais; nivel 1 (padrão) é o h1 da tela. Aqui, nivel 3.',
+    descricao: 'Título com sobretítulo e descrição opcionais; nivel 1 (padrão) é o h1 da tela; tamanho troca o tamanho e a entrelinha quando a tela pede a medida do protótipo. Aqui, nivel 3.',
     exemplo: <TituloDeSecao nivel={3} sobretitulo="Sobretítulo" titulo="Título" descricao="Descrição curta." />,
   },
   {
@@ -247,10 +250,11 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'Marca',
-    descricao: 'Logo do site nos tamanhos grande (menu lateral) e pequena (barra do celular).',
+    descricao: 'Logo do site nos tamanhos grande (menu lateral), media (boas-vindas de Entrar no celular) e pequena (barra do celular).',
     exemplo: (
       <div className="flex flex-col gap-4">
         <Marca />
+        <Marca tamanho="media" />
         <Marca tamanho="pequena" />
       </div>
     ),
