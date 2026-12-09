@@ -2,11 +2,15 @@ import { ErroApi } from '../../aplicacao/erros';
 import { NOME_MAXIMO, problemaNaSenha, problemaNoNome, SENHA_MAXIMA, SENHA_MINIMA } from '../../dominio/cadastro';
 
 export type CampoDoCadastro = 'nome' | 'email' | 'senha';
-export type ErrosDoCadastro = Partial<Record<CampoDoCadastro, string>>;
+/** Os campos que podem ser recusados: os de texto e a caixa do aceite. */
+export type CampoRecusavel = CampoDoCadastro | 'aceito';
+export type ErrosDoCadastro = Partial<Record<CampoRecusavel, string>>;
 
 export const ROTULO_DO_NOME = 'Como você quer ser chamada?';
 export const DICA_DO_NOME = 'Só o primeiro nome ou um apelido.';
 export const DICA_DA_SENHA = `De ${SENHA_MINIMA} a ${SENHA_MAXIMA} caracteres.`;
+
+export const ERRO_DO_ACEITE = 'Marque o aceite para criar sua conta.';
 
 const NOME = {
   vazio: 'Diga como você quer ser chamada.',

@@ -5,6 +5,7 @@ import {
   abrirOraculo, ABRIR, botaoEnviar, caminhoDa, campo, CONVERSA, detalhe, ESPERA, mensagens, OUTRA, pagina, pergunta, PERGUNTAR,
   respondida, respostaDaArtemis, SEGUNDA,
 } from '../../testes/conversas';
+import { abrirFormularioDeEntrar } from '../../testes/entrada';
 import { definirLargura } from '../../testes/largura';
 import { adiado, conta, nuncaResponde, responder, semSessao, USUARIA } from '../../testes/servidorFalso';
 
@@ -19,6 +20,7 @@ async function entrarComo(servidor: Awaited<ReturnType<typeof abrirOraculo>>['se
     servidor.rotas['GET /v1/conta'] = conta(quem);
     return { status: 200, corpo: {} };
   };
+  await abrirFormularioDeEntrar();
   await userEvent.type(screen.getByLabelText('E-mail'), quem.email);
   await userEvent.type(screen.getByLabelText('Senha'), 'senha-segura');
   await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));

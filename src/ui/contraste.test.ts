@@ -19,6 +19,8 @@ const PARES_DE_TEXTO_E_FUNDO: ReadonlyArray<readonly [string, string]> = [
   ['acao', 'superficie-suave'],
   ['texto-sobre-acao', 'acao'],
   ['texto-sobre-acao', 'marca'],
+  // Texto secundário e etiquetas do painel de destaques de Entrar.
+  ['destaque', 'marca'],
 ];
 
 function corDoToken(nome: string): string {

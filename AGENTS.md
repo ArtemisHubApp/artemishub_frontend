@@ -77,6 +77,19 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   `src/adaptadores/api/cliente.ts` está escrito à mão até o backend publicar a rota no `contratos/openapi.json`; quando
   publicar, rode `npm run tipos` e troque pelo tipo gerado. A tela só usa `servidorFalso` e fixtures fictícias.
 - Largura das telas logadas: uma regra só, na `Estrutura`. Tela não define largura máxima própria.
+- Entrar escolhe a moldura pela largura em JS (`useTelaLarga`): `EstruturaComPainel` no computador e, no
+  celular, a moldura própria das boas-vindas e a do formulário (barra com a seta "Voltar" e o aviso preso no pé), por isso a rota fica fora do layout `TelasPublicas` (senão haveria dois `main`). Teste que abre `/entrar` precisa de
+  `definirLargura` (`src/testes/largura.ts`) ou de `abrirFormularioDeEntrar()` (`src/testes/entrada.ts`): na largura padrão
+  (375) a tela abre nas boas-vindas, sem formulário. A troca de moldura remonta o formulário: `useFocoNaTrocaDeMoldura`
+  devolve o foco ao mesmo controle (o "Mostrar senha" volta a ocultar, de propósito). Criar conta faz o mesmo: no computador,
+  a `EstruturaComPainel` com o painel de destaques; no celular, a `EstruturaComBarra` (a mesma de Entrar), com a seta
+  `LinkDeIcone` para `/entrar`; nos dois, sem `Cartao`. A rota dela também fica fora de `TelasPublicas`. O botão "Criar conta"
+  nunca fica desabilitado: o aceite é conferido no `useCadastro` como mais um campo (`aceito`, depois da senha), e a
+  recusa leva o foco à caixa pelo `name`.
+- A vista do celular (boas-vindas ou formulário) é só memória da tela, nunca storage, URL ou histórico, e trava no formulário
+  quando há notícia, erro, envio, dúvida da sessão ou campo preenchido, para o erro que some no começo do novo envio (ou a
+  tela que estreita no meio da digitação) não devolver às boas-vindas. Depois de "Voltar", a notícia não a puxa de novo,
+  mas erro novo ou dúvida da sessão puxam: são a resposta ao envio dela.
 - Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
   Se a resposta vier de outra conta (cookie trocado em outra aba), a sessão é relida, a tela mostra a conta de agora e avisa.
 - A tela mostra o que o cookie diz: sem resposta no login (ou se desfazer o login falhar), confere `GET /v1/conta`.

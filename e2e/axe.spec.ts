@@ -1,8 +1,8 @@
 import { auditar, EXCECOES_DO_AXE } from './axe';
 import { expect, test } from './fixture';
-import { TELAS } from './telas';
+import { telasAuditadas } from './telas';
 
-for (const tela of TELAS) {
+for (const tela of telasAuditadas()) {
   test(`${tela.nome}: axe sem violação grave`, async ({ page, abrir }, testInfo) => {
     await abrir(tela);
     const { graves, leves } = await auditar(page, tela.caminho);
