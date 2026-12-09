@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
 import { CAMINHO_DO_INICIO, type Aba } from '../navegacao/abas';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
+import { useTeclado } from '../navegacao/useTeclado';
 import { AtalhoDaConta } from './AtalhoDaConta';
 import { Marca } from './Marca';
 import { MenuLateral } from './MenuLateral';
@@ -21,11 +22,15 @@ const PULAR =
   'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20 focus:rounded-pilula ' +
   'focus:bg-acao focus:px-5 focus:py-3 focus:font-bold focus:text-texto-sobre-acao';
 
-/** Moldura das telas logadas: menu lateral no computador ou navegação inferior, nunca os dois. */
+/** Moldura das telas logadas: menu lateral no computador ou navegação inferior (fora com o teclado aberto), nunca os dois. */
 export function Estrutura({ abas, titulo, iniciais, cartaoDoMenu, children }: PropsDaEstrutura) {
   const telaLarga = useTelaLarga();
+  const teclado = useTeclado();
+  // Com o teclado aberto, a navegação sairia no meio da conversa, e o campo de pergunta sobe até o teclado (rodape-do-chat).
+  const comTeclado = !telaLarga && teclado.aberto;
+  const fundoDoChat = comTeclado ? ({ '--fundo-do-chat': `${teclado.sobreposicao}px` } as CSSProperties) : undefined;
   return (
-    <div className="flex flex-1">
+    <div className="flex flex-1" style={fundoDoChat}>
       <a href="#conteudo" className={PULAR}>
         Pular para o conteúdo
       </a>
@@ -66,7 +71,7 @@ export function Estrutura({ abas, titulo, iniciais, cartaoDoMenu, children }: Pr
           <div className="mx-auto flex w-full max-w-400 flex-1 flex-col">{children}</div>
         </main>
       </div>
-      {!telaLarga && <NavegacaoInferior abas={abas} />}
+      {!telaLarga && !comTeclado && <NavegacaoInferior abas={abas} />}
     </div>
   );
 }

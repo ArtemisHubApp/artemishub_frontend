@@ -1,8 +1,9 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
+import { simularJanelaVisual } from '../../testes/janelaVisual';
 import { definirLargura } from '../../testes/largura';
 import { ABAS } from '../navegacao/abas';
 import { Estrutura } from './Estrutura';
@@ -115,6 +116,61 @@ describe('Estrutura', () => {
     expect(document.activeElement).toBe(rede);
     await usuaria.keyboard('{Enter}');
     expect(rede.getAttribute('aria-current')).toBe('page');
+  });
+
+  describe('com o teclado do celular aberto', () => {
+    let remover = () => {};
+    afterEach(() => remover());
+
+    function abrirTeclado() {
+      definirLargura(390);
+      const simulada = simularJanelaVisual(390, 844);
+      remover = simulada.remover;
+      const resultado = render(
+        <MemoryRouter initialEntries={['/oraculo']}>
+          <Estrutura abas={ABAS} iniciais="AC" titulo="Oráculo de Carreira">
+            <textarea aria-label="Mensagem" />
+          </Estrutura>
+        </MemoryRouter>,
+      );
+      act(() => screen.getByRole('textbox', { name: 'Mensagem' }).focus());
+      act(() => simulada.janela.mudar(544, 120));
+      return { ...resultado, janela: simulada.janela };
+    }
+
+    const fundo = (container: HTMLElement) => (container.firstElementChild as HTMLElement).style.getPropertyValue('--fundo-do-chat');
+
+    it('a navegação inferior some e o campo sobe até o teclado', () => {
+      const { container } = abrirTeclado();
+      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(fundo(container)).toBe('180px');
+    });
+
+    it('ao fechar o teclado, tudo volta', () => {
+      const { container, janela } = abrirTeclado();
+      act(() => janela.mudar(844));
+      expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeTruthy();
+      expect(fundo(container)).toBe('');
+    });
+
+    it('ao sair do campo, a navegação volta', () => {
+      abrirTeclado();
+      act(() => screen.getByRole('textbox', { name: 'Mensagem' }).blur());
+      expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeTruthy();
+    });
+
+    it('ao sair da tela, para de ouvir a janela visual', () => {
+      const { unmount, janela } = abrirTeclado();
+      const remocao = vi.spyOn(janela, 'removeEventListener');
+      unmount();
+      expect(remocao.mock.calls.map(([evento]) => evento).sort()).toEqual(['resize', 'scroll']);
+    });
+  });
+
+  it('sem janela visual (navegador antigo), a navegação inferior fica', () => {
+    definirLargura(390);
+    renderizar();
+    expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeTruthy();
   });
 
   it.each([375, 900, 1440])('com %i px, o conteúdo de toda tela fica numa coluna centralizada, sem sobra de um lado só', (largura) => {

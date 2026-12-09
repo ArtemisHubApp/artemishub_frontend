@@ -161,7 +161,8 @@
   @media (height >= 32rem) {
     position: sticky;
     z-index: 1;
-    bottom: calc(var(--spacing-navegacao) - 0.75rem + env(safe-area-inset-bottom));
+    /* Com o teclado do celular aberto, a Estrutura tira a navegação e põe aqui a altura que o teclado cobre. */
+    bottom: var(--fundo-do-chat, calc(var(--spacing-navegacao) - 0.75rem + env(safe-area-inset-bottom)));
 
     @media (width >= 64rem) {
       bottom: 0;
