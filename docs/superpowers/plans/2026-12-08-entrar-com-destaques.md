@@ -172,3 +172,15 @@ Cada linha tem o teste na tarefa dona.
 - [ ] **Passo 3: revisão da branch inteira** com `superpowers:requesting-code-review`, critério `codigo-limpo.md` do orquestrador; corrigir o que for real.
 - [ ] **Passo 4: PR rascunho** para `staging`: `git push -u origin feat/68-entrar-com-destaques`; `gh pr create --draft --base staging` com título `feat: Entrar com os destaques da Artemis` e `Closes #68`. Descrição com o risco R2, o que os testes cobrem e o resultado de `npm run a11y`.
 - [ ] **Passo 5: PR no `artemishub_docs`.** Procurar duplicata (`gh search issues --owner ArtemisHubApp "Entrar frontend arquitetura"`), criar a issue (`docs: tela Entrar com destaques na arquitetura do frontend`, labels `tipo: docs`, `semana-7`, `prioridade: média`, responsável Amanda), worktree `docs/<nº>-entrar-com-destaques`, atualizar `arquitetura/frontend.md`, PR para `staging` com `Closes #<nº>`. Os dois PRs se citam.
+
+### Task 9: topo e rodapé do formulário no celular (ajuste de 09/12)
+
+**Arquivos:**
+- Modificar: `src/ui/componentes/Icone.tsx` (ícone `voltar`), `src/ui/componentes/BotaoDeIcone.tsx` (variante `barra`: 48 px, sem fundo, hover `fundo-alternativo`), `src/ui/telas/Entrar.tsx` (moldura do formulário no celular), `src/ui/catalogo/exemplosBasicos.tsx`, `docs/design-system.md`
+- Testes: `src/ui/componentes/BotaoDeIcone.test.tsx` (se existir; senão o teste do catálogo cobre), `src/ui/telas/Entrar.celular.test.tsx`
+
+- [ ] **Passo 1: testes que falham.** Em `Entrar.celular.test.tsx`: a seta "Voltar" não tem texto visível e é o primeiro focável da tela; a marca está na mesma barra que a seta; o Aviso de Privacidade vem depois do `form`, fora dele, com `text-sm` e `text-texto-suave`; a ordem título, frase, e-mail, senha, "Entrar", "Criar conta". No `BotaoDeIcone`: a variante `barra` tem `size-12` e `hover:bg-fundo-alternativo`, sem borda.
+- [ ] **Passo 2: ver falhar.** `npm test -- --run src/ui/telas/Entrar.celular.test.tsx src/ui/componentes`.
+- [ ] **Passo 3: código.** Ícone `voltar`, variante `barra`, e no `Entrar` a vista `formulario` com a barra (seta à esquerda, `Marca` `pequena` no centro), o `FormularioDeEntrar` com `comRodape={false}` e o `RodapeDePrivacidade` preso no pé (`main` com `flex-1` e o conteúdo em `flex-1`). O computador e as boas-vindas não mudam.
+- [ ] **Passo 4: catálogo e docs.** `BotaoDeIcone` `barra` e o ícone `voltar` no `/catalogo`; `docs/design-system.md` com a variante e o ícone.
+- [ ] **Passo 5: portões e commit.** `npm run lint`, `npm run tipos:conferir`, `npm test -- --run`, `npm run build`; commit `feat: topo e rodapé do formulário de Entrar no celular`. No fim, `npm run a11y`.

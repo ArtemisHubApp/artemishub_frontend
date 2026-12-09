@@ -74,7 +74,17 @@ Três vistas, só na memória da tela (`useState`, nada em storage, URL ou hist�
 
 - **boas-vindas** (inicial), de cima para baixo: a marca; um bloco com o `h1` "Mire mais alto na sua carreira" (visível), a frase "Você escolhe o alvo. A Artemis te ajuda a acertar." e o `CarrosselDeslizante`; no rodapé, `BotaoLink` primário "Criar conta" e `Botao` `contorno` "Já tenho conta".
   O bloco (título, frase e carrossel) fica centralizado na altura livre entre a marca e os botões, a cerca de 40 px da marca, com 28 px entre a frase e o carrossel. Os cartões do carrossel são escuros (fundo `marca`, como o painel do computador), quase quadrados (cerca de 330 × 340 px, `min-h` de 340 px) em vez de ocuparem a altura livre, e o seguinte aparece um pouco à direita para mostrar que dá para deslizar. Os pontos e o contador ficam abaixo dos cartões, sobre o fundo claro.
-- **formulário**: `Botao` "Voltar" no topo e o mesmo `FormularioDeEntrar`, com a mesma frase do computador.
+- **formulário** (quadro 22 com o tweak "tela" em entrar; ajuste aprovado em 09/12), de cima para baixo:
+  - **Barra no topo**, no lugar da pílula "Voltar": à esquerda, a seta de voltar só com ícone (`BotaoDeIcone`, variante `barra`: área de toque de
+    48 px, `aria-label="Voltar"`, sem texto, sem borda e sem fundo; no hover, fundo `fundo-alternativo`); no centro da mesma linha, a `Marca`
+    no tamanho `pequena` (um pouco menor que a `media` das boas-vindas). A seta é o primeiro item na ordem do Tab e volta às boas-vindas, como antes.
+  - **Conteúdo**, nesta ordem: o `h1` "Mire mais alto na sua carreira", a frase "Você escolhe o alvo. A Artemis te ajuda a acertar.", os avisos
+    (notícia, envio em andamento, `SessaoNaoConfirmada`), "E-mail", "Senha" (`CampoDeSenha`, com "Mostrar senha"), o aviso de erro se houver, o botão
+    "Entrar" e "Primeira vez por aqui? Criar conta" (`LinkDeTexto`). É o mesmo `FormularioDeEntrar`, sem o rodapé.
+  - **Rodapé**: "Ao entrar, você segue o Aviso de Privacidade." preso embaixo da tela (o conteúdo ocupa a altura livre e o rodapé fica no pé),
+    longe do formulário, em 14 px e na cor `texto-suave`.
+  - O ícone novo `voltar` (seta para a esquerda) entra no `Icone`; a variante `barra` do `BotaoDeIcone` e o ícone entram no `/catalogo` e no
+    `docs/design-system.md`.
 - A vista inicial é a de boas-vindas, **exceto** quando há notícia, erro, envio em andamento ou dúvida da sessão: aí abre direto o formulário.
 
 Regras da troca:
@@ -136,6 +146,10 @@ Vitest e Testing Library, com `definirLargura` de `src/testes/largura.ts`:
 - **CarrosselDeslizante**: o `ul` é focável e tem o rótulo; `fireEvent.scroll` com `scrollLeft` simulado muda o contador; pontos `aria-hidden`.
 - **Entrar no computador** (1280): `h1` "Mire mais alto na sua carreira", ordem do DOM (formulário antes do `aside`), link "Criar conta" com `href` certo e o texto "Primeira vez por aqui?", link do
   Aviso de Privacidade, só um carrossel; axe passa.
+- **Formulário no celular** (ajuste de 09/12): a seta "Voltar" é um botão só de ícone (nome acessível "Voltar", sem texto visível) e o primeiro item do
+  Tab; a marca está na mesma linha da seta; a ordem do DOM é título, frase, e-mail, senha, botão "Entrar" e "Criar conta"; o Aviso de Privacidade fica
+  depois do formulário, fora dele, com `text-sm` e `text-texto-suave`; o axe passa. Os testes procuram a seta pelo nome acessível "Voltar" (já é o caso
+  em `Entrar.celular.test.tsx`; `e2e/telas.ts` não a procura).
 - **Entrar no celular** (390): boas-vindas primeiro; "Já tenho conta" mostra o formulário e foca o `h1`; "Voltar" volta e foca o botão; abre direto o formulário
   com notícia (cada uma das três), erro, envio em andamento e dúvida da sessão; a vista não volta sozinha às boas-vindas quando o erro some; axe nas duas vistas.
 - **Os de hoje**: os que falam de sessão, erro, foco do aviso, envio único e `SessaoNaoConfirmada` seguem **sem mudar**. Mudam só a frase abaixo do título e o texto antes do link "Criar conta" (agora "Primeira vez por aqui?"), e os testes de Entrar
