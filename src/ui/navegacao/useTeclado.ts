@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ehCampoEditavel, FECHADO, medirTeclado, type Referencia, type Teclado } from './teclado';
+import { ehCampoEditavel, FECHADO, medirTeclado, type EstadoDoTeclado, type Teclado } from './teclado';
 
 /** O teclado virtual do celular, pela janela visual. Sem ela (navegador antigo), fica sempre fechado. */
 export function useTeclado(): Teclado {
   const [teclado, setTeclado] = useState<Teclado>(FECHADO);
-  const referencia = useRef<Referencia | undefined>(undefined);
+  const anterior = useRef<EstadoDoTeclado | undefined>(undefined);
 
   useEffect(() => {
     const janela = window.visualViewport;
@@ -20,9 +20,9 @@ export function useTeclado(): Teclado {
           escala: janela.scale,
           editando: ehCampoEditavel(document.activeElement),
         },
-        referencia.current,
+        anterior.current,
       );
-      referencia.current = medida.referencia;
+      anterior.current = medida;
       setTeclado((antes) =>
         antes.aberto === medida.aberto && antes.sobreposicao === medida.sobreposicao
           ? antes

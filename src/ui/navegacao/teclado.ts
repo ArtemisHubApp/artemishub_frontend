@@ -28,20 +28,30 @@ export interface Teclado {
   sobreposicao: number;
 }
 
+export interface EstadoDoTeclado extends Teclado {
+  referencia: Referencia;
+}
+
 export const FECHADO: Teclado = { aberto: false, sobreposicao: 0 };
 
 /** A barra de endereço muda menos que isso; o teclado do celular passa de 200 px. */
 const QUEDA_MINIMA = 150;
 
-export function medirTeclado(medida: MedidaDaTela, referencia: Referencia | undefined): Teclado & { referencia: Referencia } {
-  const mesmaLargura = referencia?.largura === medida.largura;
-  const altura = mesmaLargura ? Math.max(referencia.altura, medida.alturaVisual) : medida.alturaVisual;
-  const novaReferencia = { largura: medida.largura, altura };
+/**
+ * Aberto: zoom 1 e a janela visual mais de 150 px abaixo da referência, com um campo em edição ou já aberto antes (ao sair
+ * do campo, o teclado ainda desce por uns 250 ms). A referência só cresce na mesma largura; sem medida anterior ou com
+ * outra largura, parte da janela de layout, que o teclado não encolhe no iOS nem no Chrome do Android.
+ */
+export function medirTeclado(medida: MedidaDaTela, antes: EstadoDoTeclado | undefined): EstadoDoTeclado {
+  const mesmaLargura = antes?.referencia.largura === medida.largura;
+  const altura = Math.max(mesmaLargura ? antes.referencia.altura : medida.alturaDaJanela, medida.alturaVisual);
+  const referencia = { largura: medida.largura, altura };
   const semZoom = Math.abs(medida.escala - 1) < 0.01;
-  const aberto = medida.editando && semZoom && altura - medida.alturaVisual > QUEDA_MINIMA;
-  if (!aberto) return { ...FECHADO, referencia: novaReferencia };
+  const encolhida = altura - medida.alturaVisual > QUEDA_MINIMA;
+  const aberto = semZoom && encolhida && (medida.editando || antes?.aberto === true);
+  if (!aberto) return { ...FECHADO, referencia };
   const sobreposicao = Math.max(0, Math.round(medida.alturaDaJanela - (medida.topoVisual + medida.alturaVisual)));
-  return { aberto, sobreposicao, referencia: novaReferencia };
+  return { aberto, sobreposicao, referencia };
 }
 
 const TIPOS_SEM_TEXTO = new Set(['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'image', 'range', 'color', 'hidden']);

@@ -22,6 +22,9 @@ const PULAR =
   'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20 focus:rounded-pilula ' +
   'focus:bg-acao focus:px-5 focus:py-3 focus:font-bold focus:text-texto-sobre-acao';
 
+/** Espaço da navegação inferior no fim do conteúdo; sem ela (teclado aberto), não sobra vão entre o campo e o teclado. */
+const RESERVA_DA_NAVEGACAO = 'pb-[calc(var(--spacing-navegacao)+env(safe-area-inset-bottom))]';
+
 /** Moldura das telas logadas: menu lateral no computador ou navegação inferior (fora com o teclado aberto), nunca os dois. */
 export function Estrutura({ abas, titulo, iniciais, cartaoDoMenu, children }: PropsDaEstrutura) {
   const telaLarga = useTelaLarga();
@@ -30,7 +33,7 @@ export function Estrutura({ abas, titulo, iniciais, cartaoDoMenu, children }: Pr
   const comTeclado = !telaLarga && teclado.aberto;
   const fundoDoChat = comTeclado ? ({ '--fundo-do-chat': `${teclado.sobreposicao}px` } as CSSProperties) : undefined;
   return (
-    <div className="flex flex-1" style={fundoDoChat}>
+    <div className="flex flex-1" style={fundoDoChat} data-teclado={comTeclado || undefined}>
       <a href="#conteudo" className={PULAR}>
         Pular para o conteúdo
       </a>
@@ -65,7 +68,7 @@ export function Estrutura({ abas, titulo, iniciais, cartaoDoMenu, children }: Pr
         <main
           id="conteudo"
           tabIndex={-1}
-          className="flex w-full flex-1 flex-col px-seguro pt-6 pb-[calc(var(--spacing-navegacao)+env(safe-area-inset-bottom))] outline-none lg:pt-9 lg:pb-12"
+          className={`flex w-full flex-1 flex-col px-seguro pt-6 outline-none lg:pt-9 lg:pb-12 ${comTeclado ? 'pb-4' : RESERVA_DA_NAVEGACAO}`}
         >
           {/* A única regra de largura das telas: uma coluna centralizada, no eixo da navegação inferior. */}
           <div className="mx-auto flex w-full max-w-400 flex-1 flex-col">{children}</div>

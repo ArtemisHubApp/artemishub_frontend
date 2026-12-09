@@ -24,10 +24,25 @@ export class JanelaVisualSimulada extends EventTarget {
   }
 }
 
-/** Instala uma janela visual do tamanho da janela de layout; devolve a função que a remove. */
+function restaurar(nome: 'visualViewport' | 'innerHeight', descritor: PropertyDescriptor | undefined): void {
+  if (descritor) Object.defineProperty(window, nome, descritor);
+  else Reflect.deleteProperty(window, nome);
+}
+
+/** Instala uma janela visual do tamanho da janela de layout; devolve a função que devolve a janela como estava. */
 export function simularJanelaVisual(largura: number, altura: number): { janela: JanelaVisualSimulada; remover: () => void } {
+  const originais = {
+    visualViewport: Object.getOwnPropertyDescriptor(window, 'visualViewport'),
+    innerHeight: Object.getOwnPropertyDescriptor(window, 'innerHeight'),
+  };
   const janela = new JanelaVisualSimulada(largura, altura);
   Object.defineProperty(window, 'visualViewport', { value: janela, configurable: true });
   Object.defineProperty(window, 'innerHeight', { value: altura, configurable: true });
-  return { janela, remover: () => Object.defineProperty(window, 'visualViewport', { value: null, configurable: true }) };
+  return {
+    janela,
+    remover: () => {
+      restaurar('visualViewport', originais.visualViewport);
+      restaurar('innerHeight', originais.innerHeight);
+    },
+  };
 }

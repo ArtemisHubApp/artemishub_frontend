@@ -61,3 +61,15 @@ fica atrás do teclado, e com ele o campo; a navegação aparece onde o navegado
 
 - Limiar de 150 px: barra de endereço muda menos que isso; teclado de celular tem mais de 200 px.
 - A navegação some em todas as telas logadas com o teclado aberto (Rede, Minha conta), não só no Oráculo.
+
+## Depois da revisão (PR #77)
+
+- `medirTeclado(medida, antes)` recebe o estado anterior inteiro. Ao sair do campo, o teclado continua aberto até a janela
+  visual voltar (ele ainda desce por uns 250 ms no iOS); sem isso, a navegação piscava atrás do teclado.
+- Sem medida anterior ou com outra largura (girar o celular), a referência parte da janela de layout (`innerHeight`), não
+  da altura visual: uma tela que abre ou gira com o teclado já aberto também o reconhece. No Firefox do Android, que
+  encolhe a janela de layout, girar com o teclado aberto só é reconhecido depois de fechá-lo uma vez.
+- Com o teclado aberto, o `main` troca a reserva da navegação por `pb-4` e a raiz ganha `data-teclado`, que zera o
+  `scroll-padding-bottom` do `html`.
+- Fica para o aparelho real: se o campo tremer ao rolar com o teclado aberto (a cada `scroll` da janela visual a variável
+  passa pelo estado do React), agrupar com `requestAnimationFrame`.

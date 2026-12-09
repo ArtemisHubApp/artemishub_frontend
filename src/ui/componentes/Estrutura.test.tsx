@@ -153,17 +153,44 @@ describe('Estrutura', () => {
       expect(fundo(container)).toBe('');
     });
 
-    it('ao sair do campo, a navegação volta', () => {
-      abrirTeclado();
+    it('ao sair do campo, a navegação só volta quando o teclado desce', () => {
+      const { janela } = abrirTeclado();
       act(() => screen.getByRole('textbox', { name: 'Mensagem' }).blur());
+      expect(screen.queryByRole('navigation')).toBeNull();
+      act(() => janela.mudar(844));
       expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeTruthy();
     });
 
-    it('ao sair da tela, para de ouvir a janela visual', () => {
+    it('o conteúdo deixa de reservar o espaço da navegação e marca a raiz para o scroll-padding', () => {
+      const { container, janela } = abrirTeclado();
+      const raiz = container.firstElementChild as HTMLElement;
+      expect(raiz.hasAttribute('data-teclado')).toBe(true);
+      expect(screen.getByRole('main').className).not.toContain('var(--spacing-navegacao)');
+      act(() => janela.mudar(844));
+      expect(raiz.hasAttribute('data-teclado')).toBe(false);
+      expect(screen.getByRole('main').className).toContain('pb-[calc(var(--spacing-navegacao)+env(safe-area-inset-bottom))]');
+    });
+
+    it('uma tela que abre com o teclado já aberto também esconde a navegação', () => {
+      definirLargura(390);
+      const simulada = simularJanelaVisual(390, 844);
+      remover = simulada.remover;
+      const campoDeFora = document.body.appendChild(document.createElement('textarea'));
+      campoDeFora.focus();
+      simulada.janela.mudar(544, 120);
+      renderizar();
+      expect(screen.queryByRole('navigation')).toBeNull();
+      campoDeFora.remove();
+    });
+
+    it('ao sair da tela, para de ouvir a janela visual e o foco', () => {
       const { unmount, janela } = abrirTeclado();
-      const remocao = vi.spyOn(janela, 'removeEventListener');
+      const daJanela = vi.spyOn(janela, 'removeEventListener');
+      const doDocumento = vi.spyOn(document, 'removeEventListener');
       unmount();
-      expect(remocao.mock.calls.map(([evento]) => evento).sort()).toEqual(['resize', 'scroll']);
+      expect(daJanela.mock.calls.map(([evento]) => evento).sort()).toEqual(['resize', 'scroll']);
+      expect(doDocumento.mock.calls.map(([evento]) => evento).filter((evento) => evento.startsWith('focus')).sort()).toEqual(['focusin', 'focusout']);
+      doDocumento.mockRestore();
     });
   });
 
