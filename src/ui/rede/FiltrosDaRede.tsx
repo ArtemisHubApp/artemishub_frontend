@@ -1,4 +1,5 @@
 import { mesmoFiltro, TEMAS, type Filtro } from '../../dominio/rede';
+import { Pilula } from '../componentes/Pilula';
 
 const FILTROS: readonly { rotulo: string; filtro: Filtro }[] = [
   { rotulo: 'Para você', filtro: { tipo: 'todos' } },
@@ -18,19 +19,9 @@ export function FiltrosDaRede({ filtro, aoEscolher }: Props) {
       {FILTROS.map(({ rotulo, filtro: deste }) => {
         const ligado = mesmoFiltro(filtro, deste);
         return (
-          <button
-            key={rotulo}
-            type="button"
-            aria-pressed={ligado}
-            onClick={() => aoEscolher(deste)}
-            className={`min-h-11 rounded-pilula border px-4.5 font-bold motion-safe:transition-colors ${
-              ligado
-                ? 'border-marca bg-marca text-texto-sobre-acao'
-                : 'border-borda-acao bg-superficie text-marca hover:bg-superficie-suave'
-            }`}
-          >
+          <Pilula key={rotulo} ligada={ligado} aoClicar={() => aoEscolher(deste)}>
             {rotulo}
-          </button>
+          </Pilula>
         );
       })}
     </div>

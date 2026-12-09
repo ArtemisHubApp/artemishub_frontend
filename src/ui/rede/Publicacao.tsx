@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { quando, rotuloDoTema, textoAlternativo, type Publicacao as DadosDaPublicacao } from '../../dominio/rede';
 import { Botao } from '../componentes/Botao';
 import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
+import { BotaoSalvar } from '../componentes/BotaoSalvar';
 import { Icone } from '../componentes/Icone';
 import { Comentarios } from './Comentarios';
 
@@ -97,17 +98,8 @@ export function Publicacao({ publicacao: p, aoCurtir, aoSalvar, aoExcluir, aoMud
           <Icone nome="conversas" />
           {p.comentarios}
         </button>
-        <button
-          type="button"
-          aria-pressed={p.salva}
-          aria-label={`${p.salva ? 'Tirar das salvas' : 'Salvar'} a publicação de ${apelido}`}
-          onClick={aoSalvar}
-          className={ACAO}
-        >
-          <Icone nome="marcador" preenchido={p.salva} />
-          {/* No celular fica só o ícone: o nome acessível vem do aria-label. */}
-          <span className="hidden sm:inline">{p.salva ? 'Salva' : 'Salvar'}</span>
-        </button>
+        {/* No celular fica só o ícone: o nome acessível vem do aria-label. */}
+        <BotaoSalvar salvo={p.salva} nome={`a publicação de ${apelido}`} aoClicar={aoSalvar} rotuloSoNaTelaLarga />
       </div>
       {confirmando && (
         <div

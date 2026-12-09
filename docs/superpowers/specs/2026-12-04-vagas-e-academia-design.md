@@ -1,0 +1,124 @@
+# Design: Vagas (em Salários & Mercado) e Academia Artemis
+
+**Issues:** #46 (componentes e abas), #47 (Vagas), #48 (Academia). S2, risco R2: cria um contrato novo entre o front e o backend.
+Backend: artemishub_backend#4 (oportunidades salvas e filtros, RF-11 e RF-13). Coleta: `dag_oportunidades` (Camila), fora desta tarefa.
+**Data:** 04/12/2026. **Estado:** telas aprovadas no canvas [Artemis: telas mínimas](https://claude.ai/artifact/WziZHCMtrVnno3iBK41LoU) (link privado): 16 Salários, 17 Vagas no computador, 18 e 18b Vagas no celular, 19 e 20 Academia, e os componentes Pílula, Botão Salvar e Filtro suspenso. O brainstorming aconteceu no canvas e no handoff; esta spec registra as decisões e o contrato proposto.
+
+## Por que
+
+A usuária precisa de dois caminhos que hoje não existem no app: achar vagas de STEM (e as afirmativas para mulheres) já com a faixa salarial do cargo ao lado, para saber quanto pedir antes de se candidatar; e achar cursos, programas, projetos e eventos com o prazo de inscrição em destaque. As duas telas mostram a mesma coisa por baixo, uma **oportunidade** coletada de fonte conferida, e por isso dividem o contrato, a regra de prazo, o botão de salvar e os filtros.
+
+## Objetivos
+
+1. Componentes compartilhados (`Pilula`, `BotaoSalvar`, `FiltroSuspenso`), usados pela Rede sem mudar a aparência dela, para nenhuma tela escrever pílula ou botão de salvar à mão.
+2. Salários & Mercado com duas abas em pílulas de navegação: Salários (`/mercado`, a tela de hoje, sem mudança) e Vagas (`/mercado/vagas`).
+3. Vagas: busca, filtros (estado, modelo, nível e só afirmativas), ordem, card com a faixa da RAIS e o prazo, salvar e candidatar-se no site de quem anunciou.
+4. Academia (`/academia`): faixa "Inscrições fechando esta semana", filtros por tipo, só gratuitos e só online, cards ordenados pelo prazo e o bloco "Em breve".
+5. Celular primeiro, WCAG 2.2 AA: alvos de 44 px, nomes acessíveis, estado em texto e não só por cor.
+
+## Fora do escopo
+
+- A coleta (`dag_oportunidades`, scraping) e as rotas no backend. O front propõe o contrato aqui e desenvolve contra o `servidorFalso`.
+- Trilhas e Mentoria da Academia: aparecem só no bloco "Em breve".
+- Candidatura dentro do app: ela sempre acontece no site da fonte.
+- Notificação de prazo.
+
+## Anti-objetivos (falha mesmo funcionando)
+
+- Dado de exemplo do canvas (empresas, valores) no app ou nas fixtures. Fixtures só com nomes fictícios claros ("Empresa Fictícia A") e URLs `example.com`.
+- Prazo dito só por cor: o texto sempre diz "Fecha em N dias", "Inscrições até …" ou "Publicada há N dias".
+- Link de fora sem `urlSegura` (`dominio/links`) ou sem `rel="noopener noreferrer"`.
+- Faixa salarial inventada: sem dado na RAIS, o card diz "sem dado na RAIS".
+- Cor solta (hexadecimal) na tela: só os tokens de `src/ui/estilo.css`.
+
+## Componentes (#46)
+
+| Componente | Comportamento | Acessibilidade |
+|---|---|---|
+| `Pilula` | Ligada: fundo `marca`, texto `texto-sobre-acao`. Desligada: fundo `superficie`, borda `borda-acao`, texto `marca`, hover `superficie-suave`. Dois modos: botão de ligar (`aoClicar`) e link de navegação (`para`). | Botão: `aria-pressed`. Link: `aria-current="page"` quando ligada. Altura mínima de 44 px. |
+| `BotaoSalvar` | Texto e marcador, sem borda: "Salvar" (marcador vazio) ou "Salva" (marcador cheio). | `aria-pressed` e `aria-label` com o nome do item ("Salvar a publicação de Ana", "Tirar das salvas a vaga Analista de dados"). |
+| `FiltroSuspenso` | Visual da Pílula, com a seta `baixo` que gira 180° aberta. Com itens escolhidos: "Rótulo (n)", fundo `superficie-suave` e borda `marca`. Abre uma caixa com as opções em `Pilula` e "Limpar". Escolha única ou múltipla. Esc e clique fora fecham; Esc devolve o foco ao botão. | `aria-haspopup="true"`, `aria-expanded`, `aria-controls`; a caixa é um `role="group"` com o nome do rótulo. A seta não gira com `prefers-reduced-motion`. |
+| `AbasDoMercado` (em `src/ui/mercado/`) | Pílulas de navegação Salários e Vagas, abaixo do título. O item do menu continua "Salários & Mercado" e fica marcado nas duas rotas. | `nav` com `aria-label="Seções de Salários & Mercado"`. |
+
+Até a entrega 2, `/mercado/vagas` mostra o título "Vagas abertas", as abas e o aviso de que a área está em construção, para o link da aba não cair na rota coringa.
+
+## Regra de prazo (Vagas e Academia, `src/dominio/oportunidades.ts`)
+
+Calculada pela data de hoje (`Date` passado como parâmetro, para o teste):
+
+| Caso | Texto | Visual |
+|---|---|---|
+| `inscricoes_ate` em até 7 dias (`PRAZO_URGENTE_DIAS`) | "Fecha hoje", "Fecha amanhã", "Fecha em N dias" | pílula `acao`, texto `texto-sobre-acao` |
+| `inscricoes_ate` mais distante | "Inscrições até 20 dez" | neutro: fundo `fundo`, texto `marca` |
+| sem `inscricoes_ate` | "Publicada há N dias" (ou "hoje", "ontem"), de `publicada_em` ou, se a fonte não informar, de `vista_pela_primeira_vez_em` | neutro |
+
+Prazo vencido (`inscricoes_ate` antes de hoje) não deveria chegar do backend; se chegar, o card diz "Inscrições encerradas", neutro, e vai para o fim da ordem.
+
+**Ordem "Prazo mais próximo":** primeiro as com `inscricoes_ate`, da data mais próxima para a mais distante; depois as sem prazo, das mais recentes (`publicada_em` ou `vista_pela_primeira_vez_em`) para as mais antigas. **"Mais recentes":** só pela data de publicação. O padrão fica numa constante única (`ORDEM_PADRAO`); se a maioria das vagas reais vier sem prazo, ele passa a ser "Mais recentes".
+
+## Vagas (#47, `/mercado/vagas`)
+
+- **Computador** (`useTelaLarga`): uma linha com a busca (padrão `BuscaDaRede`: lupa no campo, debounce de 300 ms, botão de limpar), `FiltroSuspenso` Estado (escolha única), Modelo (Remoto, Híbrido, Presencial) e Nível (Estágio, Júnior, Pleno, Sênior) e a `Pilula` "Só afirmativas". Abaixo, o total em `aria-live="polite"` e "Ordenar por" (Prazo mais próximo, Mais recentes).
+- **Celular:** busca e botão de ícone de filtros com uma bolinha mostrando quantos filtros estão ligados (`aria-label` "Filtros, N ligados"). Ele abre a folha "Filtros", no padrão da folha de `NovaPublicacao` (diálogo modal, Esc fecha, foco preso, rolagem do fundo travada, rodapé fixo), com Estado, Modelo, Nível e "Só vagas afirmativas para mulheres", e o rodapé "Limpar" / "Ver N vagas". Abaixo da busca, uma linha resume a lista ("3 vagas · afirmativas, remoto").
+- **Card:** etiquetas "Afirmativa para mulheres", nível e modelo; cargo, empresa, local; "Fonte: … · vista em …"; a caixa com a faixa do cargo pela RAIS (P25 a P75 do endpoint de salários que já existe, pela família do `cbo` e pela UF da vaga) e o link "Ver a faixa deste cargo", que leva a `/mercado?cbo=<cbo>&uf=<uf>` (a tela de Salários passa a ler esses dois parâmetros para preencher cargo e estado); o prazo; `BotaoSalvar` e "Candidatar-se no site" (nova aba, com "(abre em nova aba)" para o leitor de tela). Sem dado na RAIS: "sem dado na RAIS".
+- **Estados:** carregando (esqueleto), erro (`FalhaDeConexao`), vazio ("Nenhuma vaga com esses filtros", com a dica de tirar filtros) e Salvas.
+- **URL:** busca, filtros e ordem em `useSearchParams` com `replace`, como na Rede (`?busca=&uf=&modelo=remoto,hibrido&nivel=&afirmativas=1&ordem=recentes&salvas=1`).
+
+## Academia (#48, `/academia`)
+
+- **Topo:** "Inscrições fechando esta semana", em fundo `marca`, com um anel que enche conforme o prazo acaba (`(7 − dias) / 7` da volta, no token `detalhe`). Só entram itens com `inscricoes_ate` em até 7 dias; sem nenhum, a faixa não aparece. O anel é decorativo (o número de dias está em texto) e não anima com `prefers-reduced-motion`.
+- **Filtros:** pílulas de tipo (Tudo, Cursos, Programas, Projetos, Eventos, Salvos), "Só gratuitos" e "Só online". No celular, as pílulas de tipo ficam visíveis abaixo do título, com rolagem horizontal.
+- **Cards** ordenados pelo prazo, com a mesma regra das vagas: tipo em texto (não só pela forma do marcador), título, quem oferece, etiquetas (Online ou o modelo; Gratuito ou Pago), fonte, prazo, `BotaoSalvar` e "Ver no site". Eventos mostram um selo com a data (`data_do_evento`).
+- No fim, o bloco "Em breve" com Trilhas e Mentoria.
+- O item "Academia Artemis" deixa de ser "em breve" no menu lateral e na barra de baixo.
+
+## Contrato proposto (para o backend, artemishub_backend#4)
+
+O front não inventa o contrato: estes são os campos de que as telas precisam. O schema entra em `contratos/openapi.json` pelo PR do backend; até lá, o adaptador `oportunidadesHttp.ts` segue este formato e os testes usam o `servidorFalso`.
+
+`GET /v1/oportunidades` (sessão obrigatória). Parâmetros, todos opcionais: `tipo` (`vaga`, `curso`, `programa`, `projeto`, `evento`; pode repetir), `busca`, `uf`, `modelo` (pode repetir), `nivel` (pode repetir), `afirmativa`, `gratuito`, `online` e `salvas` (booleanos), `ordem` (`prazo` ou `recentes`), `cursor`. Resposta: `{ "oportunidades": [Oportunidade], "proximo": string | null, "total": int }`.
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `id` | string | |
+| `tipo` | `vaga` \| `curso` \| `programa` \| `projeto` \| `evento` | |
+| `titulo` | string | cargo, no caso da vaga |
+| `organizacao` | string | empresa ou quem oferece |
+| `uf` | string \| null | sigla; nulo para remoto no Brasil todo |
+| `cidade` | string \| null | |
+| `modelo` | `remoto` \| `hibrido` \| `presencial` \| null | |
+| `nivel` | `estagio` \| `junior` \| `pleno` \| `senior` \| null | só vagas |
+| `afirmativa` | bool | afirmativa para mulheres |
+| `gratuito` | bool | |
+| `online` | bool | |
+| `inscricoes_ate` | date \| null | |
+| `publicada_em` | date \| null | se a fonte informar |
+| `vista_pela_primeira_vez_em` | date | sempre presente, a coleta preenche |
+| `data_do_evento` | date \| null | só eventos |
+| `url` | string | `https`, página da fonte |
+| `fonte` | string | nome legível da fonte |
+| `cbo` | string \| null | só vagas, 6 dígitos; a faixa usa a família (4 primeiros) |
+| `salva` | bool | da usuária da sessão |
+
+`PUT /v1/oportunidades/{id}/salva` e `DELETE /v1/oportunidades/{id}/salva`: 204. Salvar é otimista no front: se falhar, o botão volta e aparece "Não deu para salvar. Tente de novo.", como na Rede.
+
+## Decisões pendentes com a Camila (registradas, não bloqueiam)
+
+- **Afirmativas:** a coleta traz todas as vagas de STEM e marca as afirmativas, ou só as afirmativas? O front funciona nos dois casos: o filtro "Só afirmativas" existe, e o padrão dele (ligado ou desligado) é a constante única `SO_AFIRMATIVAS_PADRAO`, hoje desligada.
+- **Prazos:** as fontes informam `inscricoes_ate` e `publicada_em`? A regra de prazo já cobre a falta dos dois; se a maioria vier sem prazo, `ORDEM_PADRAO` passa a "recentes".
+
+## Arquitetura no front
+
+`src/dominio/oportunidades.ts` (tipos, prazo, ordem, filtros da URL) → `src/aplicacao/oportunidades/` (`PortaOportunidades`, provider, hook da lista com salvar otimista) → `src/adaptadores/oportunidadesHttp.ts` → telas `src/ui/telas/Vagas.tsx` e `src/ui/telas/Academia.tsx`, com as peças em `src/ui/vagas/` e `src/ui/academia/`. A faixa do card reutiliza `PortaMercado.obterFaixa`.
+
+## Testes (vitest e testing-library, 375 px e largura de computador com `definirLargura`)
+
+- A pílula liga e desliga; o link marca a página atual.
+- O filtro suspenso abre, fecha com Esc e com clique fora e conta os itens.
+- A folha do celular prende o foco e fecha com Esc.
+- Os três casos de prazo (urgente, com data, sem data).
+- A ordem "Prazo mais próximo" com e sem prazo.
+- Salvar alterna (e volta se falhar).
+- O estado vazio aparece.
+- A URL guarda os filtros.
+- `axe` sem violações nas telas novas.

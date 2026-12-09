@@ -15,6 +15,7 @@ import { UFS } from '../../dominio/perfil';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Seletor } from '../componentes/Seletor';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
+import { AbasDoMercado } from '../mercado/AbasDoMercado';
 import { BarraDeNegociacao } from '../mercado/BarraDeNegociacao';
 import { CampoDeCargo } from '../mercado/CampoDeCargo';
 import { GraficoDaFaixa } from '../mercado/GraficoDaFaixa';
@@ -62,6 +63,7 @@ export function Mercado() {
           descricao="Descubra quanto o mercado paga por cargo e estado e vá para qualquer negociação sabendo o seu valor."
         />
       </div>
+      <AbasDoMercado />
       <form
         aria-label="O que comparar"
         onSubmit={(evento) => evento.preventDefault()}
