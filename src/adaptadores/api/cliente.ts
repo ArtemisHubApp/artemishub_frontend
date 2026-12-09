@@ -19,7 +19,7 @@ export interface OportunidadeSaida {
   nivel?: 'estagio' | 'junior' | 'pleno' | 'senior' | null;
   afirmativa: boolean;
   gratuito: boolean;
-  online: boolean;
+  formato?: 'online' | 'presencial' | 'hibrido' | null;
   inscricoes_ate?: string | null;
   publicada_em?: string | null;
   vista_pela_primeira_vez_em: string;

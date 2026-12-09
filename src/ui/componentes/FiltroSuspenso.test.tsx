@@ -87,4 +87,41 @@ describe('FiltroSuspenso', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Fora' }));
     expect(screen.queryByRole('group', { name: 'Modelo' })).toBeNull();
   });
+
+  it('com seções, mostra cada grupo com o nome dele, conta o total e abre alinhado à direita', async () => {
+    function ComSecoes() {
+      const [escolhidos, setEscolhidos] = useState<string[]>(['pago']);
+      return (
+        <FiltroSuspenso
+          rotulo="Filtros"
+          alinhar="direita"
+          secoes={[
+            {
+              rotulo: 'Preço',
+              opcoes: [
+                { valor: 'gratuito', rotulo: 'Gratuito' },
+                { valor: 'pago', rotulo: 'Pago' },
+              ],
+            },
+            { rotulo: 'Formato', opcoes: MODELOS },
+          ]}
+          escolhidos={escolhidos}
+          aoMudar={setEscolhidos}
+        />
+      );
+    }
+    render(<ComSecoes />);
+    await userEvent.click(screen.getByRole('button', { name: 'Filtros (1)' }));
+    const filtros = screen.getByRole('group', { name: 'Filtros' });
+    expect(filtros.className).toContain('right-0');
+    await userEvent.click(
+      within(within(filtros).getByRole('group', { name: 'Formato' })).getByRole('button', { name: 'Remoto' }),
+    );
+    expect(screen.getByRole('button', { name: 'Filtros (2)' })).toBeTruthy();
+    expect(
+      within(within(filtros).getByRole('group', { name: 'Preço' }))
+        .getByRole('button', { name: 'Pago' })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+  });
 });

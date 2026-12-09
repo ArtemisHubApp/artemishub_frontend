@@ -13,13 +13,13 @@ A usuária precisa de dois caminhos que hoje não existem no app: achar vagas de
 1. Componentes compartilhados (`Pilula`, `BotaoSalvar`, `FiltroSuspenso`), usados pela Rede sem mudar a aparência dela, para nenhuma tela escrever pílula ou botão de salvar à mão.
 2. Salários & Mercado com duas abas em pílulas de navegação: Salários (`/mercado`, a tela de hoje, sem mudança) e Vagas (`/mercado/vagas`).
 3. Vagas: busca, filtros (estado, modelo, nível e só afirmativas), ordem, card com a faixa da RAIS e o prazo, salvar e candidatar-se no site de quem anunciou.
-4. Academia (`/academia`): faixa "Inscrições fechando esta semana", filtros por tipo, só gratuitos e só online, cards ordenados pelo prazo e o bloco "Em breve".
+4. Academia (`/academia`): carrossel "Inscrições fechando", pílulas de tipo, filtros de preço e formato, cards ordenados pelo prazo e o bloco "Em breve: mentoria".
 5. Celular primeiro, WCAG 2.2 AA: alvos de 44 px, nomes acessíveis, estado em texto e não só por cor.
 
 ## Fora do escopo
 
 - A coleta (`dag_oportunidades`, scraping) e as rotas no backend. O front propõe o contrato aqui e desenvolve contra o `servidorFalso`.
-- Trilhas e Mentoria da Academia: aparecem só no bloco "Em breve".
+- Mentoria da Academia: aparece só no bloco "Em breve: mentoria". Trilhas saíram da tela.
 - Candidatura dentro do app: ela sempre acontece no site da fonte.
 - Notificação de prazo.
 
@@ -66,17 +66,23 @@ Prazo vencido (`inscricoes_ate` antes de hoje) não deveria chegar do backend; s
 
 ## Academia (#48, `/academia`)
 
-- **Topo:** "Inscrições fechando esta semana", em fundo `marca`, com um anel que enche conforme o prazo acaba (`(7 − dias) / 7` da volta, no token `detalhe`). Só entram itens com `inscricoes_ate` em até 7 dias; sem nenhum, a faixa não aparece. O anel é decorativo (o número de dias está em texto) e não anima com `prefers-reduced-motion`.
-- **Filtros:** pílulas de tipo (Tudo, Cursos, Programas, Projetos, Eventos, Salvos), "Só gratuitos" e "Só online". No celular, as pílulas de tipo ficam visíveis abaixo do título, com rolagem horizontal.
-- **Cards** ordenados pelo prazo, com a mesma regra das vagas: tipo em texto (não só pela forma do marcador), título, quem oferece, etiquetas (Online ou o modelo; Gratuito ou Pago), fonte, prazo, `BotaoSalvar` e "Ver no site". Eventos mostram um selo com a data (`data_do_evento`).
-- No fim, o bloco "Em breve" com Trilhas e Mentoria.
+O complemento ao handoff (canvas: Academia, AcademiaCelular, AcademiaConteudo e BotaoFiltros) mudou a tela e vale mais que a primeira versão desta seção: o anel da semana, as pílulas "Só gratuitos" e "Só online" e as Trilhas saíram.
+
+- **Um componente só** dentro da `Estrutura`, no computador e no celular; os títulos das seções aparecem nos dois.
+- **Topo:** sobretítulo "Academia Artemis", título "Aprenda para avançar" e o subtítulo "Cursos, programas, projetos e eventos para mulheres em STEM, reunidos toda semana para apoiar o próximo passo da sua carreira."
+- **"Não deixe passar / Inscrições fechando":** carrossel horizontal com `scroll-snap` do que fecha de hoje até 14 dias (`PRAZO_FECHANDO_DIAS`), do mais próximo ao mais distante. Cards claros que alternam `superficie-suave`, `superficie` e `destaque`; a pílula do prazo é `acao` até 7 dias e branca depois (`EtiquetaDoPrazo sobreCor`); o tipo em texto; o título; quem oferece; e o botão redondo `acao` que abre o site (`BotaoDoSite forma="redondo"`, com o nome do item no nome acessível). Setas "Anteriores" e "Próximas" só no computador (`useTelaLarga`); no celular, rola com o dedo. O `scroll-padding-inline` é a margem da página (16 px, 32 px a partir de `sm`), e a margem negativa leva o trilho até a borda. A rolagem suave vem do CSS (`scroll-smooth`), que a regra global desliga com `prefers-reduced-motion`. Sem nada fechando, a seção some.
+- **"Para você / Todas as oportunidades":** pílulas de tipo (Tudo, Cursos, Programas, Projetos, Eventos, Salvos), que no celular rolam numa linha só. Filtros: Preço (Gratuito, Pago) e Formato (Online, Presencial, Híbrido). No computador, um `FiltroSuspenso` "Filtros" à direita, com as duas seções, "Filtros (n)" e "Limpar". No celular, o `BotaoFiltros` (o mesmo de Vagas, extraído para `src/ui/componentes/`) abre a `FolhaDeFiltros` com Preço, Formato, "Limpar" e "Ver N oportunidades". O total fica num `role="status"`.
+- **Card** (`CartaoDaOportunidade`): faixa colorida no topo pelo tipo, com o tipo em texto e, nos eventos, o selo da data ("Dia 13 dez", lido como "Evento em 13 dez"); corpo branco com título, quem oferece (e o local, se não for online), etiquetas (Afirmativa, formato, Gratuito ou Pago), "Fonte: … · vista em …", o prazo (`EtiquetaDoPrazo`), `BotaoSalvar` e "Ver no site" em nova aba.
+- **Estados:** esqueleto, `FalhaDeConexao` ("Não deu para carregar as oportunidades."), vazio com filtros ("Nada com esses filtros"), sem nada aberto e Salvos vazio ("Você ainda não salvou nada aqui."). "Carregar mais" segue o cursor.
+- **URL:** `?tipo=evento&preco=gratuito&formato=online,hibrido`, com `replace`. Um preço escolhido vira `gratuito=true` ou `false` na API; os dois (ou nenhum) não filtram.
+- **Fim:** só o bloco "Em breve: mentoria" e a nota de que a lista é atualizada toda semana, de fontes aprovadas pela equipe.
 - O item "Academia Artemis" deixa de ser "em breve" no menu lateral e na barra de baixo.
 
 ## Contrato proposto (para o backend, artemishub_backend#4)
 
 O front não inventa o contrato: estes são os campos de que as telas precisam. O schema entra em `contratos/openapi.json` pelo PR do backend; até lá, o adaptador `oportunidadesHttp.ts` segue este formato e os testes usam o `servidorFalso`.
 
-`GET /v1/oportunidades` (sessão obrigatória). Parâmetros, todos opcionais: `tipo` (`vaga`, `curso`, `programa`, `projeto`, `evento`; pode repetir), `busca`, `uf`, `modelo` (pode repetir), `nivel` (pode repetir), `afirmativa`, `gratuito`, `online` e `salvas` (booleanos), `ordem` (`prazo` ou `recentes`), `cursor`. Resposta: `{ "oportunidades": [Oportunidade], "proximo": string | null, "total": int }`.
+`GET /v1/oportunidades` (sessão obrigatória). Parâmetros, todos opcionais: `tipo` (`vaga`, `curso`, `programa`, `projeto`, `evento`; pode repetir), `busca`, `uf`, `modelo` (pode repetir), `nivel` (pode repetir), `afirmativa`, `gratuito` e `salvas` (booleanos; `gratuito=true` traz só as gratuitas, `false` só as pagas), `formato` (`online`, `presencial`, `hibrido`; pode repetir), `ordem` (`prazo` ou `recentes`), `cursor`. Resposta: `{ "oportunidades": [Oportunidade], "proximo": string | null, "total": int }`.
 
 | Campo | Tipo | Observação |
 |---|---|---|
@@ -90,7 +96,7 @@ O front não inventa o contrato: estes são os campos de que as telas precisam. 
 | `nivel` | `estagio` \| `junior` \| `pleno` \| `senior` \| null | só vagas |
 | `afirmativa` | bool | afirmativa para mulheres |
 | `gratuito` | bool | |
-| `online` | bool | |
+| `formato` | `online` \| `presencial` \| `hibrido` \| null | cursos, programas, projetos e eventos; substitui o booleano `online` da primeira proposta |
 | `inscricoes_ate` | date \| null | |
 | `publicada_em` | date \| null | se a fonte informar |
 | `vista_pela_primeira_vez_em` | date | sempre presente, a coleta preenche |

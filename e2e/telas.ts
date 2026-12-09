@@ -55,7 +55,7 @@ export const TELAS: Tela[] = [
   { nome: 'Minha conta', caminho: '/conta', persona: 'usuaria', titulo: 'Minha conta' },
   { nome: 'Salários & Mercado', caminho: '/mercado', persona: 'usuaria', titulo: 'Seu valor, com dados' },
   { nome: 'Rede Artemis', caminho: '/rede', persona: 'usuaria', titulo: 'Juntas, a gente vai mais longe' },
-  { nome: 'Academia (em breve)', caminho: '/academia', persona: 'usuaria', titulo: 'Academia Artemis' },
+  { nome: 'Academia', caminho: '/academia', persona: 'usuaria', titulo: 'Aprenda para avançar' },
   { nome: 'Boas-vindas', caminho: '/boas-vindas', persona: 'recem-chegada', titulo: /^Oi, / },
 ];
 

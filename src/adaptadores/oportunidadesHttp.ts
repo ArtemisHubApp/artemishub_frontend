@@ -14,7 +14,7 @@ function oportunidadeDoBackend(saida: OportunidadeSaida): Oportunidade {
     nivel: saida.nivel ?? null,
     afirmativa: saida.afirmativa,
     gratuito: saida.gratuito,
-    online: saida.online,
+    formato: saida.formato ?? null,
     inscricoesAte: saida.inscricoes_ate ?? null,
     publicadaEm: saida.publicada_em ?? null,
     vistaEm: saida.vista_pela_primeira_vez_em,
@@ -26,7 +26,7 @@ function oportunidadeDoBackend(saida: OportunidadeSaida): Oportunidade {
   };
 }
 
-/** Listas viram o parâmetro repetido; booleanos só vão quando ligados. */
+/** Listas viram o parâmetro repetido; booleanos só vão quando ligados, menos `gratuito`, que filtra nos dois sentidos. */
 function consulta(filtros: ConsultaDeOportunidades, cursor?: string): string {
   const parametros = new URLSearchParams();
   filtros.tipos?.forEach((tipo) => parametros.append('tipo', tipo));
@@ -36,8 +36,8 @@ function consulta(filtros: ConsultaDeOportunidades, cursor?: string): string {
   filtros.modelos?.forEach((modelo) => parametros.append('modelo', modelo));
   filtros.niveis?.forEach((nivel) => parametros.append('nivel', nivel));
   if (filtros.afirmativa) parametros.set('afirmativa', 'true');
-  if (filtros.gratuito) parametros.set('gratuito', 'true');
-  if (filtros.online) parametros.set('online', 'true');
+  if (filtros.gratuito !== undefined) parametros.set('gratuito', String(filtros.gratuito));
+  filtros.formatos?.forEach((formato) => parametros.append('formato', formato));
   if (filtros.salvas) parametros.set('salvas', 'true');
   parametros.set('ordem', filtros.ordem);
   if (cursor) parametros.set('cursor', cursor);

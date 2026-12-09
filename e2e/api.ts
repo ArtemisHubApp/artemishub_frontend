@@ -73,6 +73,38 @@ const FEED = {
   proximo: null,
 };
 
+/** Academia: um curso e um evento fictícios, no formato proposto em artemishub_backend#4. */
+const oportunidade = (campos: Record<string, unknown>) => ({
+  id: 'a1',
+  tipo: 'curso',
+  titulo: 'Python para análise de dados',
+  organizacao: 'Instituição Fictícia A',
+  uf: null,
+  cidade: null,
+  modelo: 'remoto',
+  nivel: null,
+  afirmativa: false,
+  gratuito: true,
+  formato: 'online',
+  inscricoes_ate: '2027-03-01',
+  publicada_em: '2026-12-01',
+  vista_pela_primeira_vez_em: '2026-12-02',
+  data_do_evento: null,
+  url: 'https://example.com/academia/a1',
+  fonte: 'site fictício da instituição',
+  cbo: null,
+  salva: false,
+  ...campos,
+});
+const OPORTUNIDADES = {
+  oportunidades: [
+    oportunidade({}),
+    oportunidade({ id: 'a2', tipo: 'evento', titulo: 'Encontro de mulheres em tecnologia', organizacao: 'Comunidade Fictícia B', modelo: 'presencial', uf: 'BA', cidade: 'Salvador', formato: 'presencial', inscricoes_ate: '2027-03-10', data_do_evento: '2027-03-13', url: 'https://example.com/academia/a2' }),
+  ],
+  proximo: null,
+  total: 2,
+};
+
 const ok = (corpo: unknown): Resposta => ({ status: 200, corpo });
 const naoEncontrado: Resposta = { status: 404, corpo: { detail: 'x' } };
 
@@ -93,6 +125,7 @@ const COM_SESSAO: Record<string, Resposta> = {
   'GET /v1/mercado/ocupacoes?termo=Analista+de+dados': ok({ ocupacoes: [OCUPACAO] }),
   'GET /v1/mercado/faixa?cbo_familia=2124&uf=BA': ok(FAIXA),
   'GET /v1/rede/publicacoes': ok(FEED),
+  'GET /v1/oportunidades': ok(OPORTUNIDADES),
 };
 
 const ROTAS: Record<Persona, Record<string, Resposta>> = {

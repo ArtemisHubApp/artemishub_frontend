@@ -17,17 +17,18 @@ import {
   type Ordem,
 } from '../../dominio/oportunidades';
 import { TAMANHO_DA_BUSCA } from '../../dominio/rede';
-import { Botao } from '../componentes/Botao';
+import { BotaoFiltros } from '../componentes/BotaoFiltros';
 import { CampoDeBusca } from '../componentes/CampoDeBusca';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
-import { Icone } from '../componentes/Icone';
 import { Seletor } from '../componentes/Seletor';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { AbasDoMercado } from '../mercado/AbasDoMercado';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
+import { CarregarMais } from '../oportunidades/CarregarMais';
+import { EsqueletoDosCartoes } from '../oportunidades/EsqueletoDosCartoes';
 import { CartaoDaVaga } from '../vagas/CartaoDaVaga';
 import { FiltrosDasVagas } from '../vagas/FiltrosDasVagas';
-import { FolhaDeFiltros } from '../vagas/FolhaDeFiltros';
+import { FolhaDasVagas } from '../vagas/FolhaDasVagas';
 
 const vagas = (n: number) => `${n} ${n === 1 ? 'vaga' : 'vagas'}`;
 
@@ -36,16 +37,6 @@ function useUfDoPerfil(): string {
   const { estado } = usePerfilDaConta();
   const uf = estado.carga === 'pronta' ? estado.perfil.uf : null;
   return uf && uf !== 'EX' ? uf : UF_PADRAO;
-}
-
-function Esqueleto() {
-  return (
-    <div aria-hidden="true" className="flex flex-col gap-4">
-      {[0, 1, 2].map((n) => (
-        <div key={n} className="h-52 rounded-cartao bg-superficie-suave motion-safe:animate-pulse" />
-      ))}
-    </div>
-  );
 }
 
 function Vazio({ salvas }: { salvas: boolean }) {
@@ -139,26 +130,7 @@ export function Vagas() {
             aoBuscar={buscar}
             tamanhoMaximo={TAMANHO_DA_BUSCA}
           />
-          {!telaLarga && (
-            <button
-              ref={botaoDeFiltros}
-              type="button"
-              aria-haspopup="dialog"
-              aria-label={ligados ? `Filtros, ${ligados} ${ligados === 1 ? 'ligado' : 'ligados'}` : 'Filtros'}
-              onClick={() => setFiltrando(true)}
-              className="relative grid size-12 shrink-0 place-items-center rounded-campo border border-borda-campo bg-superficie text-marca"
-            >
-              <Icone nome="filtros" tamanho={22} />
-              {ligados > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-pilula bg-acao px-1 text-sm font-bold text-texto-sobre-acao"
-                >
-                  {ligados}
-                </span>
-              )}
-            </button>
-          )}
+          {!telaLarga && <BotaoFiltros ref={botaoDeFiltros} ligados={ligados} aoAbrir={() => setFiltrando(true)} />}
         </div>
         {telaLarga && <FiltrosDasVagas consulta={consulta} aoMudar={mudar} />}
       </div>
@@ -180,7 +152,7 @@ export function Vagas() {
       <p role="status" className="font-bold text-acao empty:sr-only">
         {lista.erroAoSalvar ? 'Não deu para salvar. Tente de novo.' : ''}
       </p>
-      {estado.carga === 'carregando' && <Esqueleto />}
+      {estado.carga === 'carregando' && <EsqueletoDosCartoes />}
       {estado.carga === 'falha' && (
         <FalhaDeConexao mensagem="Não deu para carregar as vagas." aoTentar={lista.tentarDeNovo} />
       )}
@@ -202,16 +174,11 @@ export function Vagas() {
         </div>
       )}
       {estado.carga === 'pronta' && estado.proximo && (
-        <div className="flex flex-col items-center gap-3">
-          <Botao variante="contorno" carregando={estado.carregandoMais} onClick={lista.carregarMais}>
-            Carregar mais
-          </Botao>
-          {estado.falhaAoCarregarMais && (
-            <p role="alert" className="font-bold text-acao">
-              Não deu para carregar mais. Tente de novo.
-            </p>
-          )}
-        </div>
+        <CarregarMais
+          carregando={estado.carregandoMais}
+          falhou={estado.falhaAoCarregarMais}
+          aoCarregar={lista.carregarMais}
+        />
       )}
       <footer className="flex flex-col gap-1.5 border-t border-borda pt-5 text-sm leading-relaxed text-texto-suave">
         <p>
@@ -220,7 +187,7 @@ export function Vagas() {
         </p>
       </footer>
       {filtrando && !telaLarga && (
-        <FolhaDeFiltros
+        <FolhaDasVagas
           consulta={consulta}
           total={total}
           aoMudar={mudar}

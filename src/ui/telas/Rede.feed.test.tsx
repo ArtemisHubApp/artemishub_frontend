@@ -183,15 +183,12 @@ describe('Rede Artemis: feed', () => {
   });
 
   it.each([
-    [375, 'Rede', 'Academia, em breve'],
-    [1440, 'Rede Artemis', 'Academia Artemis, em breve'],
-  ])('com %i px, a Rede deixa de ser "em breve" e sobra só a Academia', async (largura, aba, emBreve) => {
+    [375, 'Rede'],
+    [1440, 'Rede Artemis'],
+  ])('com %i px, a Rede é uma aba de verdade e nenhuma sobra "em breve"', async (largura, aba) => {
     definirLargura(largura);
     await abrir();
     expect(screen.getByRole('link', { name: aba }).getAttribute('aria-current')).toBe('page');
-    expect(
-      screen.getAllByRole('link', { name: /em breve/ }).map((l) => l.getAttribute('aria-label') ?? l.textContent),
-    ).toHaveLength(1);
-    expect(screen.getByRole('link', { name: emBreve })).toBeTruthy();
+    expect(screen.queryAllByRole('link', { name: /em breve/ })).toHaveLength(0);
   });
 });
