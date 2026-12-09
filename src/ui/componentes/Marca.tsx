@@ -1,9 +1,10 @@
 interface PropsDaMarca {
-  tamanho?: 'grande' | 'pequena';
+  tamanho?: 'grande' | 'media' | 'pequena';
 }
 
 const MEDIDAS = {
   grande: { emblema: 48, nome: { largura: 169, altura: 30 } },
+  media: { emblema: 40, nome: { largura: 141, altura: 25 } },
   pequena: { emblema: 32, nome: { largura: 113, altura: 20 } },
 } as const;
 

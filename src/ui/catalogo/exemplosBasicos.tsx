@@ -10,10 +10,15 @@ import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
 import { CampoDePergunta } from '../componentes/CampoDePergunta';
 import { CampoDeSenha } from '../componentes/CampoDeSenha';
 import { Campo } from '../componentes/Campo';
+import { Carrossel } from '../componentes/Carrossel';
+import { CarrosselDeslizante } from '../componentes/CarrosselDeslizante';
 import { Cartao } from '../componentes/Cartao';
 import { Dado } from '../componentes/Dado';
+import { EstruturaComBarra } from '../componentes/EstruturaComBarra';
+import { EstruturaComPainel } from '../componentes/EstruturaComPainel';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Icone, NOMES_DOS_ICONES } from '../componentes/Icone';
+import { LinkDeIcone } from '../componentes/LinkDeIcone';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { LinkExterno } from '../componentes/LinkExterno';
 import { ListaDeConversas } from '../componentes/ListaDeConversas';
@@ -21,6 +26,8 @@ import { Marca } from '../componentes/Marca';
 import { Mensagem } from '../componentes/Mensagem';
 import { Opcoes } from '../componentes/Opcoes';
 import { ExemploDePainel } from './ExemploDePainel';
+import { DESTAQUES } from '../entrada/destaques';
+import { MiniTela } from '../entrada/MiniTelas';
 import { Saudacao } from '../componentes/Saudacao';
 import { Seletor } from '../componentes/Seletor';
 import { TextoFormatado } from '../componentes/TextoFormatado';
@@ -45,11 +52,12 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'BotaoDeIcone',
-    descricao: 'Botão de ícone, de 44 px, com nome acessível. Só a variante enviar envia formulário.',
+    descricao: 'Botão de ícone, de 44 px, com nome acessível. Só a variante enviar envia formulário; a variante barra (48 px, sem fundo, hover em fundo-alternativo) é a seta de voltar do topo de Entrar no celular.',
     exemplo: (
       <div className="flex gap-3">
         <BotaoDeIcone rotulo="Editar nome" icone="lapis" />
         <BotaoDeIcone rotulo="Enviar" icone="aviao" variante="enviar" />
+        <BotaoDeIcone rotulo="Voltar" icone="voltar" variante="barra" />
       </div>
     ),
   },
@@ -97,10 +105,26 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'CaixaDeAceite',
-    descricao: 'Aceite de um documento, com o link fora do rótulo. Começa desmarcada.',
+    descricao:
+      'Aceite de um documento numa linha: a caixa de 24 px fora do texto e o link fora do rótulo, no mesmo bloco de texto. Começa desmarcada. Com erro, a mensagem embaixo é anunciada e descreve a caixa.',
     exemplo: (
-      <CaixaDeAceite texto="Li e concordo com o" documento="Aviso de Privacidade" para="/privacidade" marcada={false} aoMudar={() => {}} />
+      <div className="flex flex-col gap-4">
+        <CaixaDeAceite texto="Li e concordo com o" documento="Aviso de Privacidade" para="/privacidade" marcada={false} aoMudar={() => {}} />
+        <CaixaDeAceite
+          texto="Li e concordo com o"
+          documento="Aviso de Privacidade (com erro)"
+          para="/privacidade"
+          marcada={false}
+          aoMudar={() => {}}
+          erro="Marque o aceite para criar sua conta."
+        />
+      </div>
     ),
+  },
+  {
+    nome: 'LinkDeIcone',
+    descricao: 'Link só com ícone, de 48 px, com o visual da variante barra do BotaoDeIcone: a seta "Voltar" de Criar conta no celular, que leva a Entrar.',
+    exemplo: <LinkDeIcone rotulo="Voltar (exemplo)" icone="voltar" para="/catalogo" />,
   },
   {
     nome: 'LinkDeTexto',
@@ -111,6 +135,36 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <LinkDeTexto para="/catalogo" variante="discreto">
           Discreto
         </LinkDeTexto>
+      </div>
+    ),
+  },
+  {
+    nome: 'EstruturaComBarra',
+    descricao:
+      'Moldura dos formulários públicos no celular: a barra com a seta à esquerda (primeiro item do Tab) e a marca pequena no centro, o formulário direto no fundo e o rodapé opcional no pé. Entrar e Criar conta usam abaixo de 64rem.',
+    exemplo: (
+      <div className="flex min-h-80 max-w-sm overflow-hidden rounded-cartao border border-borda">
+        <EstruturaComBarra
+          voltar={<BotaoDeIcone rotulo="Voltar (exemplo)" icone="voltar" variante="barra" />}
+          rodape={<p className="text-sm text-texto-suave">Rodapé</p>}
+        >
+          <p>Formulário</p>
+        </EstruturaComBarra>
+      </div>
+    ),
+  },
+  {
+    nome: 'EstruturaComPainel',
+    descricao:
+      'Moldura de duas colunas das telas públicas com painel: à esquerda a marca no topo, o conteúdo centrado e o rodapé no pé; à direita o aside de fundo marca e cantos de 32 px. Entrar e Criar conta usam no computador; abaixo de 64rem, elas usam a EstruturaComBarra.',
+    exemplo: (
+      <div className="flex min-h-80 overflow-hidden rounded-cartao border border-borda">
+        <EstruturaComPainel
+          painel={<p className="font-titulo text-3xl">Painel</p>}
+          rodape={<p className="text-sm text-texto-suave">Rodapé</p>}
+        >
+          <p>Conteúdo principal</p>
+        </EstruturaComPainel>
       </div>
     ),
   },
@@ -127,6 +181,41 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <CampoDeSenha rotulo="Senha atual" autoComplete="off" />
         <CampoDeSenha rotulo="Senha nova" autoComplete="off" erro="A senha precisa ter de 8 a 128 caracteres." />
       </form>
+    ),
+  },
+  {
+    nome: 'Carrossel',
+    descricao:
+      'Um destaque por vez, sem troca automática: setas que dão a volta, pontos de 44 px e contador. A troca é anunciada numa região viva e o foco fica no botão clicado. Com `rotuloVisivel`, o rótulo vira o sobretítulo do topo e nomeia a região. Para fundo marca.',
+    exemplo: (
+      <div className="max-w-lg rounded-[2rem] bg-marca p-8">
+        <Carrossel
+          rotulo="Exemplo de carrossel"
+          rotuloVisivel
+          itens={['Um', 'Dois', 'Três'].map((nome) => ({
+            chave: nome,
+            titulo: `Destaque ${nome}`,
+            conteudo: <p className="font-titulo text-3xl">Destaque {nome}</p>,
+          }))}
+        />
+      </div>
+    ),
+  },
+  {
+    nome: 'CarrosselDeslizante',
+    descricao:
+      'Versão do celular: destaques lado a lado com rolagem horizontal e encaixe. O trilho é focável (setas do teclado rolam), os pontos só indicam e o contador acompanha a rolagem.',
+    exemplo: (
+      <div className="max-w-sm">
+        <CarrosselDeslizante
+          rotulo="Exemplo de carrossel deslizante"
+          itens={['Um', 'Dois', 'Três'].map((nome) => ({
+            chave: nome,
+            titulo: `Destaque ${nome}`,
+            conteudo: <p className="font-titulo text-3xl text-acao">Destaque {nome}</p>,
+          }))}
+        />
+      </div>
     ),
   },
   {
@@ -176,7 +265,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'TituloDeSecao',
-    descricao: 'Título com sobretítulo e descrição opcionais; nivel 1 (padrão) é o h1 da tela. Aqui, nivel 3.',
+    descricao: 'Título com sobretítulo e descrição opcionais; nivel 1 (padrão) é o h1 da tela; tamanho troca o tamanho e a entrelinha quando a tela pede a medida do protótipo. Aqui, nivel 3.',
     exemplo: <TituloDeSecao nivel={3} sobretitulo="Sobretítulo" titulo="Título" descricao="Descrição curta." />,
   },
   {
@@ -195,10 +284,11 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'Marca',
-    descricao: 'Logo do site nos tamanhos grande (menu lateral) e pequena (barra do celular).',
+    descricao: 'Logo do site nos tamanhos grande (menu lateral), media (boas-vindas de Entrar no celular) e pequena (barra do celular).',
     exemplo: (
       <div className="flex flex-col gap-4">
         <Marca />
+        <Marca tamanho="media" />
         <Marca tamanho="pequena" />
       </div>
     ),
@@ -259,6 +349,22 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     nome: 'PainelLateral',
     descricao: 'Painel modal à direita: fecha no botão, com Esc ou no fundo, e devolve o foco.',
     exemplo: <ExemploDePainel />,
+  },
+  {
+    nome: 'MiniTelas',
+    descricao:
+      'As quatro mini telas decorativas dos destaques de Entrar (src/ui/entrada): HTML e tokens, escondidas do leitor de tela, cada uma com a etiqueta "Exemplo" porque os valores não são reais. Em cima a versão do computador, embaixo a do celular.',
+    exemplo: (
+      <div className="flex flex-col gap-8">
+        {[false, true].map((compacta) => (
+          <div key={String(compacta)} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {DESTAQUES.map(({ chave }) => (
+              <MiniTela key={chave} chave={chave} compacta={compacta} />
+            ))}
+          </div>
+        ))}
+      </div>
+    ),
   },
   {
     nome: 'Opcoes',
