@@ -77,10 +77,12 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
 - Entrar escolhe a moldura pela largura em JS (`useTelaLarga`): `EstruturaComPainel` no computador, `EstruturaPublica` no
   celular, por isso a rota fica fora do layout `TelasPublicas` (senão haveria dois `main`). Teste que abre `/entrar` precisa de
   `definirLargura` (`src/testes/largura.ts`) ou de `abrirFormularioDeEntrar()` (`src/testes/entrada.ts`): na largura padrão
-  (375) a tela abre nas boas-vindas, sem formulário.
+  (375) a tela abre nas boas-vindas, sem formulário. A troca de moldura remonta o formulário: `useFocoNaTrocaDeMoldura`
+  devolve o foco ao mesmo controle (o "Mostrar senha" volta a ocultar, de propósito).
 - A vista do celular (boas-vindas ou formulário) é só memória da tela, nunca storage, URL ou histórico, e trava no formulário
   quando há notícia, erro, envio, dúvida da sessão ou campo preenchido, para o erro que some no começo do novo envio (ou a
-  tela que estreita no meio da digitação) não devolver às boas-vindas.
+  tela que estreita no meio da digitação) não devolver às boas-vindas. Depois de "Voltar", a notícia não a puxa de novo,
+  mas erro novo ou dúvida da sessão puxam: são a resposta ao envio dela.
 - Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
   Se a resposta vier de outra conta (cookie trocado em outra aba), a sessão é relida, a tela mostra a conta de agora e avisa.
 - A tela mostra o que o cookie diz: sem resposta no login (ou se desfazer o login falhar), confere `GET /v1/conta`.

@@ -7,6 +7,7 @@ import { BoasVindas } from '../entrada/BoasVindas';
 import { FormularioDeEntrar } from '../entrada/FormularioDeEntrar';
 import { PainelDeDestaques } from '../entrada/PainelDeDestaques';
 import { FRASE_DE_ENTRAR } from '../entrada/textos';
+import { useFocoNaTrocaDeMoldura } from '../entrada/useFocoNaTrocaDeMoldura';
 import { useCadastro } from '../formularios/Cadastro';
 import { useLogin } from '../formularios/Login';
 import { focarTela } from '../navegacao/useTrocaDeTela';
@@ -24,7 +25,8 @@ function useNoticia(): string | undefined {
 /**
  * Só no celular. `inicial` são as boas-vindas, a menos que haja o que ela precisa ver no formulário; nesse caso a vista
  * passa a `formulario` e fica (sem isso, o erro que some no começo de um novo envio devolveria a tela às boas-vindas).
- * `boasVindas` é a escolha dela de voltar: aviso nenhum a puxa de novo até ela tocar em "Já tenho conta".
+ * `boasVindas` é a escolha dela de voltar: a notícia não a puxa de novo até ela tocar em "Já tenho conta". Erro ou
+ * dúvida que chega depois disso puxa, porque é a resposta ao envio que ela fez.
  */
 type Vista = 'inicial' | 'formulario' | 'boasVindas';
 
@@ -45,6 +47,13 @@ export function Entrar() {
   /** Campo preenchido também trava: quem começou a digitar no computador não cai nas boas-vindas se a tela estreitar. */
   const precisaDoFormulario = Boolean(noticia || erro || enviando || duvida || email || senha);
   if (vista === 'inicial' && precisaDoFormulario) setVista('formulario');
+  /** Erro novo ou dúvida que aparece com ela nas boas-vindas: o envio dela respondeu, e o formulário volta. */
+  const [resposta, setResposta] = useState({ erro, duvida: Boolean(duvida) });
+  if (resposta.erro !== erro || resposta.duvida !== Boolean(duvida)) {
+    setResposta({ erro, duvida: Boolean(duvida) });
+    if (vista === 'boasVindas' && (erro || duvida)) setVista('formulario');
+  }
+  const { raiz: raizDoFormulario, aoFocar, aoDesfocar } = useFocoNaTrocaDeMoldura(telaLarga);
 
   useEffect(() => aviso.current?.focus(), [erro]);
 
@@ -66,20 +75,23 @@ export function Entrar() {
     void entrar(email, senha);
   }
 
+  // `contents`: o invólucro só escuta o foco, não entra no layout.
   const formulario = (
-    <FormularioDeEntrar
-      descricao={FRASE_DE_ENTRAR}
-      noticia={noticia}
-      enviando={enviando}
-      enviouDaqui={enviouDaqui}
-      erro={erro}
-      avisoRef={aviso}
-      email={email}
-      senha={senha}
-      aoMudarEmail={setEmail}
-      aoMudarSenha={setSenha}
-      aoEnviar={aoEnviar}
-    />
+    <div ref={raizDoFormulario} onFocus={aoFocar} onBlur={aoDesfocar} className="contents">
+      <FormularioDeEntrar
+        descricao={FRASE_DE_ENTRAR}
+        noticia={noticia}
+        enviando={enviando}
+        enviouDaqui={enviouDaqui}
+        erro={erro}
+        avisoRef={aviso}
+        email={email}
+        senha={senha}
+        aoMudarEmail={setEmail}
+        aoMudarSenha={setSenha}
+        aoEnviar={aoEnviar}
+      />
+    </div>
   );
 
   if (telaLarga)

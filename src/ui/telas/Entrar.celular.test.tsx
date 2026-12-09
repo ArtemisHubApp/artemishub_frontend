@@ -228,4 +228,61 @@ describe('Entrar no celular', () => {
     expect(campoDeEmail()).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Já tenho conta' })).toBeNull();
   });
+
+  it('erro de login que chega depois de "Voltar" traz o formulário de volta, com o foco no aviso', async () => {
+    const resposta = adiado();
+    servidorFalso({
+      'GET /v1/conta': semSessao,
+      'POST /v1/auth/login': () => resposta.promessa,
+    });
+    montar('/entrar');
+    const usuaria = userEvent.setup();
+    await usuaria.click(await screen.findByRole('button', { name: 'Já tenho conta' }));
+    await digitarEEntrar(usuaria);
+    await usuaria.click(screen.getByRole('button', { name: 'Voltar' }));
+    expect(campoDeEmail()).toBeNull();
+    await act(async () => resposta.resolver({ status: 401, corpo: {} }));
+    const alerta = await screen.findByRole('alert');
+    expect(alerta.textContent).toBe('E-mail ou senha incorretos.');
+    await waitFor(() => expect(document.activeElement).toBe(alerta));
+    expect(screen.getByLabelText('E-mail')).toHaveProperty('value', USUARIA.email);
+  });
+
+  it('dúvida da sessão que chega depois de "Voltar" traz o formulário de volta, com "Verificar de novo"', async () => {
+    const resposta = adiado();
+    const servidor = servidorFalso({
+      'GET /v1/conta': semSessao,
+      'POST /v1/auth/login': () => resposta.promessa,
+    });
+    montar('/entrar');
+    const usuaria = userEvent.setup();
+    await usuaria.click(await screen.findByRole('button', { name: 'Já tenho conta' }));
+    await digitarEEntrar(usuaria);
+    await usuaria.click(screen.getByRole('button', { name: 'Voltar' }));
+    servidor.rotas['GET /v1/conta'] = () => 'sem-rede';
+    await act(async () => resposta.resolver('sem-rede'));
+    expect(await screen.findByRole('button', { name: 'Verificar de novo' })).toBeTruthy();
+    expect(screen.getByLabelText('E-mail')).toBeTruthy();
+  });
+
+  it('o foco continua no mesmo campo quando a largura muda e o formulário troca de moldura', async () => {
+    const { usuaria } = await abrirBoasVindas();
+    await usuaria.click(jaTenhoConta());
+    await usuaria.type(screen.getByLabelText('Senha'), SENHA);
+    act(() => definirLargura(1280));
+    expect(document.activeElement).toBe(screen.getByLabelText('Senha'));
+    act(() => definirLargura(390));
+    expect(document.activeElement).toBe(screen.getByLabelText('Senha'));
+  });
+
+  it('sem foco no formulário, a troca de largura não puxa o foco para ele', async () => {
+    const { usuaria } = await abrirBoasVindas();
+    await usuaria.click(jaTenhoConta());
+    await usuaria.type(screen.getByLabelText('E-mail'), USUARIA.email);
+    await usuaria.click(screen.getByRole('button', { name: 'Voltar' }));
+    await usuaria.click(jaTenhoConta());
+    (document.activeElement as HTMLElement).blur();
+    act(() => definirLargura(1280));
+    expect(document.activeElement).toBe(document.body);
+  });
 });
