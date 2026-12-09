@@ -15,35 +15,39 @@ interface PropsDaCaixaDeAceite {
 }
 
 /**
- * "Li e concordo com o <documento>" numa linha: a caixa fora do texto, e o texto e o link no mesmo bloco, para o link
- * quebrar junto com as palavras. O link fica fora do rótulo, para abrir sem marcar a caixa.
+ * "Li e concordo com o <documento>": uma frase só, que quebra em linhas como texto (numa linha a 390 px). O link fica
+ * fora do rótulo, para abrir sem marcar a caixa; a caixa tem o alvo de 44 px por conta própria. O erro fica embaixo,
+ * alinhado ao texto.
  */
 export function CaixaDeAceite({ texto, documento, para, name, marcada, aoMudar, erro }: PropsDaCaixaDeAceite) {
   const id = useId();
   const idDoErro = `${id}-erro`;
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex min-h-11 items-center gap-3">
-        <input
-          id={id}
-          type="checkbox"
-          name={name}
-          aria-label={`${texto} ${documento}`}
-          aria-invalid={erro ? true : undefined}
-          aria-describedby={erro ? idDoErro : undefined}
-          checked={marcada}
-          onChange={(evento) => aoMudar(evento.target.checked)}
-          className="size-6 shrink-0 accent-acao"
-        />
-        <span className="text-[0.9375rem] leading-normal">
+      <div className="flex items-start">
+        {/* -ml-2.5: a caixa de 24 px no alvo de 44 px fica alinhada aos campos; o texto começa 10 px depois dela. */}
+        <label className="-ml-2.5 grid size-11 shrink-0 place-items-center">
+          <input
+            id={id}
+            type="checkbox"
+            name={name}
+            aria-label={`${texto} ${documento}`}
+            aria-invalid={erro ? true : undefined}
+            aria-describedby={erro ? idDoErro : undefined}
+            checked={marcada}
+            onChange={(evento) => aoMudar(evento.target.checked)}
+            className="size-6 accent-acao"
+          />
+        </label>
+        <p className="min-w-0 self-center text-[0.9375rem] leading-normal">
           <label htmlFor={id}>{texto}</label>{' '}
-          <LinkDeTexto para={para} variante="discreto">
+          <LinkDeTexto para={para} variante="discreto" naFrase>
             {documento}
           </LinkDeTexto>
-        </span>
+        </p>
       </div>
       {erro && (
-        <p id={idDoErro} role="alert" className="ml-9 text-sm font-bold text-acao">
+        <p id={idDoErro} role="alert" className="ml-8.5 text-sm font-bold text-acao">
           {erro}
         </p>
       )}

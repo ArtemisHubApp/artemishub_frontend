@@ -44,7 +44,7 @@ Carrossel: nenhum troca sozinho (sem `setInterval`, sem autoplay, sem botão de 
 
 Foco no painel `marca`: o contorno padrão tem a cor `foco`, igual ao fundo `marca`, e some. Os controles dentro do painel usam `outline-texto-sobre-acao`; é regra de quem fica sobre o painel, não um token novo.
 
-Utilitários: `rodape-do-onboarding` (botões do onboarding fixos no rodapé abaixo de 64rem, acima da área segura; rolam com a página em tela baixa), `rodape-do-chat` (o campo de pergunta fica fixo acima da navegação em telas com 32rem de altura ou mais),
+Utilitários: `rodape-do-onboarding` (botões do onboarding fixos no rodapé abaixo de 64rem, acima da área segura; rolam com a página em tela baixa), `rodape-do-chat` (o campo de pergunta fica fixo acima da navegação em telas com 32rem de altura ou mais; com o teclado do celular aberto, a `Estrutura` tira a navegação e põe em `--fundo-do-chat` a altura que o teclado cobre, medida por `useTeclado`),
 `px-seguro` (margem lateral de 16 px, 32 px a partir de `sm`, ou a área segura, se maior) e `inset-x-seguro` (a navegação inferior longe do recorte com o celular deitado).
 
 Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e fundo usados. Par novo entra lá.
@@ -55,7 +55,7 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 |---|---|
 | `Botao` e `BotaoLink` | `primario`, `contorno`, `suave`; desabilitado e `carregando`. `BotaoLink` navega |
 | `Campo` | rótulo visível, `dica`, `erro` (ligado por `aria-describedby` e anunciado com `role="alert"`), desabilitado; fonte de 16 px |
-| `CaixaDeAceite` | aceite de um documento numa linha: a caixa (24 px, alvo do WCAG 2.2) fora do texto, a 12 px; o texto (15 px) e o link discreto no mesmo bloco, para o link quebrar com as palavras e abrir sem marcar a caixa (fica fora do `label`). `name` para a tela focar a caixa recusada; `erro` mostra a mensagem embaixo, alinhada ao texto, em `acao` e negrito, com `role="alert"`, e põe `aria-invalid` e `aria-describedby` na caixa |
+| `CaixaDeAceite` | aceite de um documento como frase corrida: a caixa (24 px) num `label` de 44 px de alvo, à esquerda; o texto (15 px) e o link discreto `naFrase` num só `<p>`, que quebra como texto, com o link fora do rótulo para abrir sem marcar a caixa. A 390 px fica numa linha. `name` para a tela focar a caixa recusada; `erro` mostra a mensagem embaixo, alinhada ao texto, em `acao` e negrito, com `role="alert"`, e põe `aria-invalid` e `aria-describedby` na caixa |
 | `LinkDeTexto` | link sublinhado em textos e formulários, alvo de 44 px; `destaque` (negrito, vermelho) e `discreto` (peso normal, cor do texto), usado no aceite |
 | `AvisoAnunciado` | `Aviso` de informação cuja região viva entra vazia e recebe o texto em seguida, para ser anunciado sem mover o foco ("Sua sessão terminou", "Conta criada") |
 | `FalhaDeConexao` | `Aviso` de erro e botão "Tentar de novo" (ou outro `rotulo`, como "Verificar de novo"); `carregando` (com giro) ou `desabilitado` bloqueiam o botão e `ref` leva o foco ao aviso |
@@ -85,7 +85,7 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `Marca` | logo `grande`, `media` (boas-vindas de Entrar) e `pequena`; texto alternativo "Artemis Hub" |
 | `AtalhoDaConta` | avatar com as iniciais (`dominio/iniciais`) que leva a `/conta`, nome acessível "Minha conta", ativo lá; `lateral` (fim do menu, com o texto) e `topo` (à direita da barra, 44 px) |
 | `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rodape` vai para o fim; `rotulo` só para o catálogo |
-| `NavegacaoInferior` | celular e tablet, nomes curtos de 12 px, cada item com a largura do nome e ao menos 44 px, flutuante sobre a área segura; `rotulo` só para o catálogo |
+| `NavegacaoInferior` | celular e tablet, nomes curtos de 12 px, cada item com a largura do nome e ao menos 44 px, flutuante sobre a área segura; some com o teclado do celular aberto; `rotulo` só para o catálogo |
 | `Estrutura` | link para pular ao conteúdo, cabeçalho, menu, atalho da conta (`iniciais`) e `main`; nunca os dois menus |
 
 Todos têm foco visível (contorno ameixa de 3 px afastado 2 px, com 3:1 ou mais sobre todo fundo da paleta, conferido em `contraste.test.ts`; a cor do contorno é fixa em todo elemento, para `transition-colors` não animá-la a partir da cor do texto), alvos de 44 px ou mais e respeitam `prefers-reduced-motion`. Os itens dos dois menus usam a mesma `classesDoItem` (`src/ui/navegacao`).

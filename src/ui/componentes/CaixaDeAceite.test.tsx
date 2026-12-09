@@ -36,6 +36,22 @@ describe('CaixaDeAceite', () => {
     expect(aoMudar).not.toHaveBeenCalled();
   });
 
+  it('o link e o texto formam uma frase só, e o link não fica dentro de um rótulo', () => {
+    renderizar(false);
+    const link = screen.getByRole('link', { name: 'Aviso' });
+    const frase = link.parentElement as HTMLElement;
+    expect(frase.tagName).toBe('P');
+    expect(frase.textContent).toBe('Li e concordo com o Aviso');
+    expect(link.closest('label')).toBeNull();
+  });
+
+  it('a caixa tem alvo de 44 px por conta própria e o link acompanha o texto', () => {
+    renderizar(false);
+    const caixa = screen.getByRole('checkbox');
+    expect(caixa.closest('label')?.className).toContain('size-11');
+    expect(screen.getByRole('link', { name: 'Aviso' }).className).not.toContain('min-h-11');
+  });
+
   it('o link é discreto: peso normal, sublinhado, cor do texto, em texto de 15 px', () => {
     renderizar(false);
     const link = screen.getByRole('link', { name: 'Aviso' });
@@ -46,7 +62,7 @@ describe('CaixaDeAceite', () => {
     expect(link.parentElement?.className).toContain('text-[0.9375rem]');
   });
 
-  it('numa linha só: a caixa de 24 px fora do texto; o texto e o link no mesmo bloco, que não é flex', () => {
+  it('a caixa de 24 px fica no alvo, fora da frase, que não é flex e cujo rótulo aponta para ela', () => {
     renderizar(false);
     const caixa = screen.getByRole<HTMLInputElement>('checkbox');
     const link = screen.getByRole('link', { name: 'Aviso' });
@@ -57,7 +73,7 @@ describe('CaixaDeAceite', () => {
     expect(texto.textContent).toBe('Li e concordo com o Aviso');
     expect(texto.className).not.toMatch(/\bflex\b/);
     expect(texto.querySelector('label')?.htmlFor).toBe(caixa.id);
-    expect(caixa.parentElement).toBe(texto.parentElement);
+    expect(caixa.closest('label')?.parentElement).toBe(texto.parentElement);
   });
 
   it('sem erro, a caixa não é inválida nem descrita', () => {
