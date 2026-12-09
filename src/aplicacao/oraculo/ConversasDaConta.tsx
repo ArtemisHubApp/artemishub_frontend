@@ -19,6 +19,10 @@ function useCriarConversasDaConta(conta: string) {
       conferir,
       rascunhos,
       aoMudarALista: lista.atualizarSeAberta,
+      aoApagar: (id) => {
+        lista.remover(id);
+        lista.atualizarSeAberta();
+      },
       aoPerguntar: perguntaNoAr,
     });
     return { conta, rascunhos, lista, abertas };

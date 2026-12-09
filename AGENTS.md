@@ -35,12 +35,15 @@ npm run lint
 npm run tipos:conferir
 npm test -- --run
 npm run build
+npm run a11y   # axe, WCAG 2.2 e Lighthouse em Chromium e WebKit (precisa de `npx playwright install chromium webkit` na primeira vez)
 ```
 
 Tudo isso roda no CI (`.github/workflows/ci.yml`), além do título do PR, do gitleaks e da checagem de skills locais.
 Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run tipos` gera de novo.
 
 ## Cuidados
+
+- **Acessibilidade na CI (`e2e/`).** Tela nova entra em `e2e/telas.ts` e as rotas que ela pede, em `e2e/api.ts` (rota sem resposta simulada derruba o teste). O Playwright não pode importar de `src/testes` os arquivos que usam o Vitest (`servidorFalso` e quem o importa); `perfil.ts` e `plano.ts` são puros e podem. Não importe `src/ui` (o `tsc` do `e2e/` não compila `.tsx`). Exceção do axe só com regra, tela e motivo em `e2e/axe.ts`. O `Dockerfile` copia os `tsconfig*.json` e o `e2e/` à mão: arquivo de configuração novo que o `tsc -b` leia precisa entrar nele, senão o build da imagem quebra.
 
 - O app chama a API por `/api/v1/...`. O prefixo mora só em `src/adaptadores/api/prefixo.ts` (cliente e proxy do Vite
   importam dele); o proxy o tira antes do backend, que segue em `/v1`, como o `contratos/openapi.json`. Rota nova no
@@ -60,6 +63,8 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   em outra conta (pode sobrar uma conversa vazia).
 - O estado do Oráculo vive em `src/aplicacao/oraculo`: `OraculoProvider` (acima das rotas: a porta e os rascunhos, só na
   memória) e `ConversasDaConta` (por conta: conversas abertas e a lista; a espera continua se ela for a outra tela).
+- Apagar conversa (`conversasAbertas.apagar` e `apagarTodas`): confere a conta, só esquece o estado local depois de o backend
+  confirmar e recusa enquanto a conversa espera resposta (`ConversaRespondendo`). A lista tira a apagada na hora.
 - Pergunta que saiu sem desfecho fica anotada junto do rascunho: se a sessão vencer, o histórico lido depois diz se foi
   gravada, e o texto não volta ao campo. Com ela no ar, o aviso de conta trocada diz que pode ter sido gravada.
 - Falha ao perguntar: relê a conversa antes de oferecer novo envio; sem conseguir reler, o envio fica bloqueado até

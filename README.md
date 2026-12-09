@@ -30,7 +30,7 @@ O frontend consome exclusivamente a API do [artemishub_backend](https://github.c
 
 ## 🧰 Stack
 
-React 19, Vite, TypeScript estrito, Tailwind 4 e React Router. Testes com Vitest, Testing Library e axe-core. Os tipos da API são gerados do OpenAPI do backend com openapi-typescript. Fontes DM Sans e DM Serif Display servidas pelo próprio app.
+React 19, Vite, TypeScript estrito, Tailwind 4 e React Router. Testes com Vitest, Testing Library e axe-core; acessibilidade em navegador real com Playwright, axe e Lighthouse. Os tipos da API são gerados do OpenAPI do backend com openapi-typescript. Fontes DM Sans e DM Serif Display servidas pelo próprio app.
 
 ## ▶️ Como executar
 
@@ -57,7 +57,7 @@ A API é procurada em `http://127.0.0.1:8000`. Para outro endereço:
 ARTEMIS_API_URL=http://127.0.0.1:9000 npm run dev
 ```
 
-A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda o token. Se não der para falar com a API ao entrar, ela continua na tela, com o e-mail digitado, o motivo e o botão "Verificar de novo", porque o cookie pode ter sido gravado. Se o cookie for de outra conta que não a do e-mail digitado, o app avisa em vez de abri-la. Cada pedido espera até 15 s; enquanto um login, cadastro ou saída não volta, os outros envios ficam bloqueados. Telas: `/entrar`, `/criar-conta`, `/privacidade` (pública), `/alvos` (Início, para onde vai depois do login), `/oraculo` e `/oraculo/:id` (o Oráculo de Carreira), `/conta` (Minha conta, pelo avatar: nome e e-mail em leitura, lápis para trocar o nome, "Meu currículo" e Sair), `/mercado` (Salários & Mercado: faixa da RAIS por cargo e estado, com o cargo e o estado do perfil já preenchidos; o salário digitado fica só no navegador), `/mercado/vagas` (a aba Vagas de Salários & Mercado: vagas de STEM com busca, filtros de estado, modelo, nível, afirmativas e salvas, todos na URL, e a faixa da RAIS do cargo em cada card, com o link para `/mercado?cbo=&uf=&cargo=`; contrato proposto em artemishub_backend#4, [spec](docs/superpowers/specs/2026-12-04-vagas-e-academia-design.md)) e `/academia` (Academia Artemis: cursos, programas, projetos e eventos, com o carrossel do que fecha em até 14 dias, tipo, preço e formato na URL, salvar e "Ver no site"; mesmo contrato proposto). Salários e Vagas são pílulas de navegação abaixo do título; o menu continua com um item só. Apagar conversas ou a conta ainda não existe.
+A sessão fica num cookie `HttpOnly` gravado pela API: o app não lê nem guarda o token. Se não der para falar com a API ao entrar, ela continua na tela, com o e-mail digitado, o motivo e o botão "Verificar de novo", porque o cookie pode ter sido gravado. Se o cookie for de outra conta que não a do e-mail digitado, o app avisa em vez de abri-la. Cada pedido espera até 15 s; enquanto um login, cadastro ou saída não volta, os outros envios ficam bloqueados. Telas: `/entrar`, `/criar-conta`, `/privacidade` (pública), `/alvos` (Início, para onde vai depois do login), `/oraculo` e `/oraculo/:id` (o Oráculo de Carreira), `/conta` (Minha conta, pelo avatar: nome e e-mail em leitura, lápis para trocar o nome, "Meu currículo", "Minhas conversas" e Sair), `/mercado` (Salários & Mercado: faixa da RAIS por cargo e estado, com o cargo e o estado do perfil já preenchidos; o salário digitado fica só no navegador), `/mercado/vagas` (a aba Vagas de Salários & Mercado: vagas de STEM com busca, filtros de estado, modelo, nível, afirmativas e salvas, todos na URL, e a faixa da RAIS do cargo em cada card, com o link para `/mercado?cbo=&uf=&cargo=`; contrato proposto em artemishub_backend#4, [spec](docs/superpowers/specs/2026-12-04-vagas-e-academia-design.md)) e `/academia` (Academia Artemis: cursos, programas, projetos e eventos, com o carrossel do que fecha em até 14 dias, tipo, preço e formato na URL, salvar e "Ver no site"; mesmo contrato proposto). Salários e Vagas são pílulas de navegação abaixo do título; o menu continua com um item só. Apagar a conta ainda não existe. Conversas: "Apagar" em cada uma da lista do Oráculo e "Apagar todas as conversas" em Minha conta, as duas com confirmação (`DELETE /v1/conversas/{id}` e `DELETE /v1/conversas`; a que o backend já não tem conta como apagada).
 
 ### Currículo (opcional)
 
@@ -81,7 +81,7 @@ As respostas da Artemis mostram o Markdown formatado (negrito, itálico, listas,
 
 ### Rede Artemis (`/rede`)
 
-Feed das publicações das usuárias, com os filtros Para você, Carreira, Trocas, Mentoria e Salvas na URL (`/rede?tema=trocas`, `/rede?salvas=1`). A publicação tem texto (até 1.000 caracteres), tema obrigatório e uma imagem opcional (PNG, JPG ou WebP até 5 MB, conferida antes de enviar; o backend recodifica sem metadados). A descrição da imagem é opcional; sem ela, o texto alternativo é "Imagem enviada por {apelido}". Curtir e salvar mudam na hora e voltam se a chamada falhar; publicar, comentar (até 500) e excluir esperam a resposta. O texto delas é sempre texto, nunca HTML. Moderação, denúncia e bloqueio ainda não existem (spec em `docs/superpowers/specs/2026-12-04-rede-artemis-design.md`).
+Feed das publicações das usuárias, com os filtros Para você, Carreira, Trocas, Mentoria e Salvas na URL (`/rede?tema=trocas`, `/rede?salvas=1`). A publicação tem texto (até 1.000 caracteres), tema obrigatório e uma imagem opcional (PNG, JPG ou WebP até 5 MB, conferida antes de enviar; o backend recodifica sem metadados). A descrição da imagem é opcional; sem ela, o texto alternativo é "Imagem enviada por {apelido}". Curtir e salvar mudam na hora e voltam se a chamada falhar; publicar, comentar (até 500) e excluir esperam a resposta. O feed e os comentários abertos se releem sozinhos a cada 30 s com a aba visível e ao voltar para a aba ou janela (sem push em tempo real): curtidas e comentários de outras pessoas mudam na hora, as publicações novas viram o botão "Ver N novas publicações" para não empurrar a leitura, e falha na releitura não troca a lista por erro. O texto delas é sempre texto, nunca HTML. Moderação, denúncia e bloqueio ainda não existem (spec em `docs/superpowers/specs/2026-12-04-rede-artemis-design.md`).
 
 ### Comandos
 
@@ -93,8 +93,21 @@ Feed das publicações das usuárias, com os filtros Para você, Carreira, Troca
 | `npm run build` | confere os tipos e gera o `dist/` |
 | `npm run tipos` | gera `src/adaptadores/api/tipos.gen.ts` de `contratos/openapi.json` |
 | `npm run tipos:conferir` | falha se os tipos gerados estiverem desatualizados |
+| `npm run a11y` | acessibilidade em navegador real (veja abaixo); na primeira vez, rode antes `npx playwright install chromium webkit` |
 
 O `contratos/openapi.json` é cópia do arquivo de mesmo nome no backend, que é a fonte da verdade. Mudou lá? Copie, rode `npm run tipos` e commite os dois.
+
+### Acessibilidade na CI
+
+O job `acessibilidade` do CI (e `npm run a11y`) faz o build, serve com `vite preview` e abre cada tela no Chromium (celular 390×844 e desktop 1280×800) e no WebKit, o motor do Safari (iPhone 14 e Desktop Safari, nos mesmos tamanhos), com a API simulada (`e2e/api.ts`; não precisa de backend). Reprova o PR se:
+
+- o axe achar violação `critical` ou `serious` (em Chromium e em WebKit) das regras WCAG 2.0, 2.1 e 2.2, níveis A e AA, **inclusive contraste** (o axe dos testes de unidade roda no jsdom e não mede cor). `moderate` e `minor` aparecem como anotação no relatório;
+- a nota de acessibilidade do Lighthouse ficar abaixo de 90 (só Chromium);
+- o primeiro Tab não cair em "Pular para o conteúdo" (exceto nas telas listadas com motivo em `e2e/wcag22.spec.ts`) ou o foco do teclado não aparecer (só Chromium: no Safari o Tab não foca links), ou a tela rolar para o lado a 320 px (nos dois motores).
+
+**Tela nova** precisa de uma linha em `e2e/telas.ts` (e das rotas que ela pede em `e2e/api.ts`); `testes/telas-e2e.test.ts` falha se uma rota do `App.tsx` ficar de fora. Violação que não dá para corrigir já vai para `EXCECOES_DO_AXE` (`e2e/axe.ts`) com regra, tela e motivo, citando a issue. Os relatórios (HTML do Playwright e um HTML do Lighthouse por tela e tamanho) ficam em `e2e/relatorios/` e, na CI, no artefato `relatorios-de-acessibilidade`.
+
+O WebKit do Playwright não é o Safari de verdade, e Firefox e aparelho real não rodam na CI: esses testes são manuais (veja a [matriz de compatibilidade](https://github.com/ArtemisHubApp/artemishub_docs/blob/staging/docs/produto/compatibilidade.md)). Na primeira vez, `npx playwright install chromium webkit`.
 
 ### Organização
 
@@ -121,6 +134,17 @@ O Artemis é um PWA: dá para instalar e abrir em janela própria. Só vale no b
 Os nomes dos menus mudam um pouco entre versões. No iOS o app instalado não aproveita a sessão do Safari: é preciso entrar de novo.
 
 O service worker guarda só o shell e os arquivos estáticos. Nada de `/api` é guardado nem interceptado (dado pessoal, LGPD): sem rede, o app abre e mostra "Sem conexão". Quando há versão nova, o app avisa no topo e só recarrega quando ela toca em "Atualizar"; a procura acontece ao abrir ou recarregar. No deploy, o gateway deve servir `/sw.js` e `/index.html` com `Cache-Control: no-cache`.
+
+### Imagem Docker (gateway Caddy)
+
+O [Dockerfile](Dockerfile) gera o bundle em `node:26-alpine` e serve os arquivos estáticos via Caddy usando o [Caddyfile](Caddyfile), que encaminha `/api/*` para `BACKEND_URL` (removendo o prefixo `/api`), responde `/healthz`, aplica cabeçalhos básicos de segurança (`X-Content-Type-Options` e `Referrer-Policy`), `Cache-Control: no-cache` em `/index.html` e `/sw.js` e cache longo imutável em `/assets/*`:
+
+```bash
+docker build -t artemis-gateway .
+docker run --rm -e BACKEND_URL=http://host.docker.internal:8000 -p 8080:80 artemis-gateway
+```
+
+No `push` para `main`, pelo workflow `Release` (com tags `X.Y.Z` e `X.Y`) ou por `workflow_dispatch`, [.github/workflows/image.yml](.github/workflows/image.yml) publica `ghcr.io/artemishubapp/artemis-gateway` (`linux/amd64`). Em `pull_request`, o workflow apenas valida o build sem publicar.
 
 ## 📋 Contribuindo
 
