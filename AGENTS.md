@@ -73,6 +73,9 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   (`dominio/markdown` e `dominio/trechos`). Todo link passa por `urlSegura` (`dominio/links`), e o com nome também por
   `julgarLink` (`dominio/nomeDoLink`). Regra nova nesses leitores precisa de
   teste com entrada longa e hostil, para não travar a tela.
+- Oportunidades (Vagas e Academia): o contrato ainda é uma proposta (artemishub_backend#4). `OportunidadeSaida` em
+  `src/adaptadores/api/cliente.ts` está escrito à mão até o backend publicar a rota no `contratos/openapi.json`; quando
+  publicar, rode `npm run tipos` e troque pelo tipo gerado. A tela só usa `servidorFalso` e fixtures fictícias.
 - Largura das telas logadas: uma regra só, na `Estrutura`. Tela não define largura máxima própria.
 - Entrar escolhe a moldura pela largura em JS (`useTelaLarga`): `EstruturaComPainel` no computador e, no
   celular, a moldura própria das boas-vindas e a do formulário (barra com a seta "Voltar" e o aviso preso no pé), por isso a rota fica fora do layout `TelasPublicas` (senão haveria dois `main`). Teste que abre `/entrar` precisa de

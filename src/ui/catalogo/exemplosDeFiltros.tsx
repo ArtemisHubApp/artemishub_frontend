@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { BotaoSalvar } from '../componentes/BotaoSalvar';
+import { CampoDeBusca } from '../componentes/CampoDeBusca';
+import { EtiquetaDoPrazo } from '../componentes/EtiquetaDoPrazo';
 import { FiltroSuspenso } from '../componentes/FiltroSuspenso';
 import { Pilula } from '../componentes/Pilula';
 import type { ExemploDoCatalogo } from './tipos';
@@ -58,6 +60,26 @@ function FiltroDeExemplo() {
   );
 }
 
+function BuscaDeExemplo() {
+  const [busca, setBusca] = useState<string | undefined>(undefined);
+  return (
+    <div className="flex flex-col gap-2">
+      <CampoDeBusca rotulo="Buscar no exemplo" valor={busca} aoBuscar={setBusca} tamanhoMaximo={100} />
+      <p className="text-sm text-texto-suave">Buscou: {busca || 'nada ainda'}</p>
+    </div>
+  );
+}
+
+function PrazosDeExemplo() {
+  return (
+    <div className="flex flex-wrap gap-2.5">
+      <EtiquetaDoPrazo prazo={{ urgente: true, texto: 'Fecha em 3 dias' }} />
+      <EtiquetaDoPrazo prazo={{ urgente: false, texto: 'Inscrições até 20 dez' }} />
+      <EtiquetaDoPrazo prazo={{ urgente: false, texto: 'Publicada há 6 dias' }} />
+    </div>
+  );
+}
+
 export const EXEMPLOS_DE_FILTROS: ExemploDoCatalogo[] = [
   {
     nome: 'Pilula',
@@ -75,5 +97,15 @@ export const EXEMPLOS_DE_FILTROS: ExemploDoCatalogo[] = [
     descricao:
       'Pílula que abre as opções; mostra quantas estão escolhidas. Escolha múltipla (Modelo) ou única (Estado).',
     exemplo: <FiltroDeExemplo />,
+  },
+  {
+    nome: 'CampoDeBusca',
+    descricao: 'Busca com a lupa e o ✕: avisa 300 ms depois da última tecla, ou na hora com Enter. Rede e Vagas.',
+    exemplo: <BuscaDeExemplo />,
+  },
+  {
+    nome: 'EtiquetaDoPrazo',
+    descricao: 'O prazo sempre em texto; até 7 dias fica em vermelho (urgente), o resto neutro.',
+    exemplo: <PrazosDeExemplo />,
   },
 ];

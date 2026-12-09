@@ -89,6 +89,8 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `Pilula` | botão de ligar (`aoClicar`, `aria-pressed`) ou link de navegação (`para`, `aria-current="page"` quando ligada); ligada em `marca`, desligada em `superficie` com borda `borda-acao` e hover `superficie-suave`; 44 px. Filtros da Rede, abas de Salários & Mercado |
 | `BotaoSalvar` | "Salvar" ou "Salva" com o marcador (vazio ou cheio), sem borda, `aria-pressed`; `nome` entra no nome acessível ("Salvar a publicação de Ana"); `rotuloSoNaTelaLarga` deixa só o marcador no celular (usado na Rede) |
 | `FiltroSuspenso` | visual da `Pilula`, seta que gira ao abrir, "Rótulo (n)" com fundo `superficie-suave` e borda `marca` quando há escolha; abre uma caixa (`role="group"`) com as opções em `Pilula` e "Limpar"; escolha múltipla ou `unico`; Esc (que devolve o foco) e clique fora fecham |
+| `CampoDeBusca` | campo com a lupa e o ✕ de limpar; avisa 300 ms depois da última tecla (Enter avisa na hora); acompanha a URL quando ela muda por fora. Rede e Vagas |
+| `EtiquetaDoPrazo` | o prazo sempre em texto; urgente (até 7 dias) em `acao` com `texto-sobre-acao`, o resto em `fundo` com `marca` |
 | `Estrutura` | link para pular ao conteúdo, cabeçalho, menu, atalho da conta (`iniciais`) e `main`; nunca os dois menus |
 
 Todos têm foco visível (contorno ameixa de 3 px afastado 2 px, com 3:1 ou mais sobre todo fundo da paleta, conferido em `contraste.test.ts`; a cor do contorno é fixa em todo elemento, para `transition-colors` não animá-la a partir da cor do texto), alvos de 44 px ou mais e respeitam `prefers-reduced-motion`. Os itens dos dois menus usam a mesma `classesDoItem` (`src/ui/navegacao`).

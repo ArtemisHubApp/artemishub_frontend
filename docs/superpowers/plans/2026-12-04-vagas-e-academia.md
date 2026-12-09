@@ -26,11 +26,11 @@
 
 ## Entrega 2: Vagas (#47)
 
-- [ ] Domínio `oportunidades.ts`: prazo (três casos e vencido), ordem (prazo e recentes), filtros da URL. Testes antes.
-- [ ] `PortaOportunidades`, provider, `oportunidadesHttp.ts` (formato de `redeHttp.ts`), fixtures fictícias em `src/testes/oportunidades.ts`.
-- [ ] `/mercado` lê `?cbo=&uf=` para preencher cargo e estado.
-- [ ] Tela `Vagas.tsx` (computador e celular), card, folha de filtros, estados, URL. Testes antes, em 375 px e larga.
-- [ ] Comentário no artemishub_backend#4 com o contrato proposto.
+- [x] Domínio `oportunidades.ts`: prazo (três casos e vencido), ordem (prazo e recentes), filtros da URL. Testes antes.
+- [x] `PortaOportunidades`, provider, `oportunidadesHttp.ts` (formato de `redeHttp.ts`), fixtures fictícias em `src/testes/oportunidades.ts`.
+- [x] `/mercado` lê `?cbo=&uf=` para preencher cargo e estado.
+- [x] Tela `Vagas.tsx` (computador e celular), card, folha de filtros, estados, URL. Testes antes, em 375 px e larga.
+- [x] Comentário no artemishub_backend#4 com o contrato proposto.
 
 ## Entrega 3: Academia (#48)
 

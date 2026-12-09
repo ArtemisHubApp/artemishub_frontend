@@ -4,6 +4,38 @@ import type { components } from './tipos.gen';
 
 type Esquemas = components['schemas'];
 
+/**
+ * Provisório: as rotas de oportunidades ainda não estão no `contratos/openapi.json`. Este é o formato proposto em
+ * artemishub_backend#4; quando o backend publicar o schema, troque por `Esquemas[...]` e rode `npm run tipos`.
+ */
+export interface OportunidadeSaida {
+  id: string;
+  tipo: 'vaga' | 'curso' | 'programa' | 'projeto' | 'evento';
+  titulo: string;
+  organizacao: string;
+  uf?: string | null;
+  cidade?: string | null;
+  modelo?: 'remoto' | 'hibrido' | 'presencial' | null;
+  nivel?: 'estagio' | 'junior' | 'pleno' | 'senior' | null;
+  afirmativa: boolean;
+  gratuito: boolean;
+  online: boolean;
+  inscricoes_ate?: string | null;
+  publicada_em?: string | null;
+  vista_pela_primeira_vez_em: string;
+  data_do_evento?: string | null;
+  url: string;
+  fonte: string;
+  cbo?: string | null;
+  salva: boolean;
+}
+
+interface PaginaDeOportunidadesSaida {
+  oportunidades: OportunidadeSaida[];
+  proximo?: string | null;
+  total: number;
+}
+
 interface Opcoes {
   metodo?: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   /** Um `FormData` vai como multipart; o resto, como JSON. */
@@ -36,7 +68,10 @@ async function erroDaResposta(resposta: Response): Promise<ErroApi> {
  * Mesmo endereço do app: o cookie de sessão vai sozinho, e o navegador manda o `Origin`. O prazo
  * cobre a resposta inteira; `semCorpo` não lê o que veio.
  */
-async function pedir<T = void>(caminho: string, { metodo, corpo, signal, semCorpo, prazo = PRAZO_EM_MS }: Opcoes = {}): Promise<T> {
+async function pedir<T = void>(
+  caminho: string,
+  { metodo, corpo, signal, semCorpo, prazo = PRAZO_EM_MS }: Opcoes = {},
+): Promise<T> {
   const controle = new AbortController();
   const desistir = () => controle.abort();
   if (signal?.aborted) desistir();
@@ -113,7 +148,9 @@ export function criarApi() {
 
     conversas: (cursor?: string) =>
       naSessao(() =>
-        pedir<Esquemas['PaginaDeConversasSaida']>(`/v1/conversas${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`),
+        pedir<Esquemas['PaginaDeConversasSaida']>(
+          `/v1/conversas${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
+        ),
       ),
 
     criarConversa: () => naSessao(() => pedir<Esquemas['ConversaSaida']>('/v1/conversas', { metodo: 'POST' })),
@@ -209,14 +246,24 @@ export function criarApi() {
     salva: (id: string, ligar: boolean) =>
       naSessao(() => pedir<Esquemas['SalvaSaida']>(`${daPublicacao(id)}/salva`, { metodo: ligar ? 'PUT' : 'DELETE' })),
 
-    comentarios: (id: string) =>
-      naSessao(() => pedir<Esquemas['ComentariosSaida']>(`${daPublicacao(id)}/comentarios`)),
+    comentarios: (id: string) => naSessao(() => pedir<Esquemas['ComentariosSaida']>(`${daPublicacao(id)}/comentarios`)),
 
     comentar: (id: string, corpo: Esquemas['PedidoComentario']) =>
       naSessao(() => pedir<Esquemas['ComentarioSaida']>(`${daPublicacao(id)}/comentarios`, { metodo: 'POST', corpo })),
 
     excluirComentario: (id: string) =>
       naSessao(() => pedir(`/v1/rede/comentarios/${encodeURIComponent(id)}`, { metodo: 'DELETE', semCorpo: true })),
+
+    oportunidades: (consulta: string) =>
+      naSessao(() => pedir<PaginaDeOportunidadesSaida>(`/v1/oportunidades${consulta ? `?${consulta}` : ''}`)),
+
+    salvaOportunidade: (id: string, ligar: boolean) =>
+      naSessao(() =>
+        pedir(`/v1/oportunidades/${encodeURIComponent(id)}/salva`, {
+          metodo: ligar ? 'PUT' : 'DELETE',
+          semCorpo: true,
+        }),
+      ),
 
     aoPerderSessao(ouvinte: () => void): () => void {
       aoPerder.add(ouvinte);

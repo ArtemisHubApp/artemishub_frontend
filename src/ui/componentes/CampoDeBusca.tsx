@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { TAMANHO_DA_BUSCA } from '../../dominio/rede';
-import { Icone } from '../componentes/Icone';
+import { Icone } from './Icone';
 
 interface Props {
+  /** Nome acessível e texto de exemplo do campo. */
+  rotulo: string;
   /** A busca que está na URL. */
   valor: string | undefined;
   aoBuscar: (busca: string) => void;
+  tamanhoMaximo: number;
 }
 
 const ESPERA_MS = 300;
 
-/** Campo de busca: avisa 300 ms depois da última tecla; o ✕ limpa na hora. */
-export function BuscaDaRede({ valor, aoBuscar }: Props) {
+/** Campo de busca com a lupa: avisa 300 ms depois da última tecla (Enter avisa na hora); o ✕ limpa na hora. */
+export function CampoDeBusca({ rotulo, valor, aoBuscar, tamanhoMaximo }: Props) {
   const [texto, setTexto] = useState(valor ?? '');
   const ultimaEnviada = useRef(valor);
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // A URL mudou por fora (publicou, voltou no histórico): o campo acompanha.
+  // A URL mudou por fora (publicou, limpou os filtros, voltou no histórico): o campo acompanha.
   useEffect(() => {
     if (valor === ultimaEnviada.current) return;
     ultimaEnviada.current = valor;
@@ -44,10 +46,10 @@ export function BuscaDaRede({ valor, aoBuscar }: Props) {
       </span>
       <input
         type="search"
-        aria-label="Buscar na Rede"
-        placeholder="Buscar na Rede"
+        aria-label={rotulo}
+        placeholder={rotulo}
         value={texto}
-        maxLength={TAMANHO_DA_BUSCA}
+        maxLength={tamanhoMaximo}
         onChange={(evento) => mudar(evento.target.value)}
         onKeyDown={(evento) => {
           if (evento.key === 'Enter') enviar(texto);

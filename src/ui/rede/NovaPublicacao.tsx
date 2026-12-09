@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ErroApi, ImagemRecusada } from '../../aplicacao/erros';
 import type { NovaPublicacao as Nova } from '../../aplicacao/rede/PortaRede';
 import {
@@ -14,6 +14,7 @@ import { AreaDeTexto } from '../componentes/AreaDeTexto';
 import { Botao } from '../componentes/Botao';
 import { Campo } from '../componentes/Campo';
 import { Icone } from '../componentes/Icone';
+import { prenderFoco } from '../navegacao/prenderFoco';
 
 interface Props {
   apelido: string;
@@ -24,27 +25,11 @@ interface Props {
   aoCancelar: () => void;
 }
 
-const FOCAVEIS =
-  'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
-
-/** A folha cobre a tela: o Tab dá a volta dentro dela, em vez de ir para a página escondida atrás. */
-function prenderFoco(evento: KeyboardEvent<HTMLElement>) {
-  const focaveis = Array.from(evento.currentTarget.querySelectorAll<HTMLElement>(FOCAVEIS));
-  const primeiro = focaveis[0];
-  const ultimo = focaveis[focaveis.length - 1];
-  if (!primeiro || !ultimo) return;
-  const destino = evento.shiftKey
-    ? document.activeElement === primeiro && ultimo
-    : document.activeElement === ultimo && primeiro;
-  if (!destino) return;
-  evento.preventDefault();
-  destino.focus();
-}
-
 /** A imagem recusada diz o motivo; um 422 sem imagem é o texto (vazio, só espaços invisíveis ou longo demais). */
 function textoDaFalha(erro: unknown): string {
   if (erro instanceof ImagemRecusada) return TEXTO_DO_PROBLEMA[erro.motivo];
-  if (erro instanceof ErroApi && erro.status === 422) return 'O texto não foi aceito. Confira se ele não ficou vazio ou longo demais.';
+  if (erro instanceof ErroApi && erro.status === 422)
+    return 'O texto não foi aceito. Confira se ele não ficou vazio ou longo demais.';
   return 'Não deu para publicar. Tente de novo.';
 }
 
@@ -223,7 +208,9 @@ export function NovaPublicacao({ apelido, area, temaInicial = null, aoPublicar, 
           aria-label="Descartar publicação"
           className="mx-5 mb-3 flex flex-wrap items-center gap-3 rounded-campo bg-superficie-suave px-4 py-3 lg:mx-7"
         >
-          <p className="flex-[1_1_12rem] font-bold text-marca">Descartar esta publicação? O que você escreveu se perde.</p>
+          <p className="flex-[1_1_12rem] font-bold text-marca">
+            Descartar esta publicação? O que você escreveu se perde.
+          </p>
           <Botao onClick={aoCancelar}>Descartar</Botao>
           <Botao variante="contorno" onClick={() => setDescartando(false)}>
             Continuar escrevendo

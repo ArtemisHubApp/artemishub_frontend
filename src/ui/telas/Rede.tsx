@@ -6,14 +6,14 @@ import { useAtualizacaoPeriodica } from '../../aplicacao/rede/useAtualizacaoPeri
 import { useFeed } from '../../aplicacao/rede/useFeed';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { AREAS } from '../../dominio/perfil';
-import { filtroDaUrl, rotuloDoTema, urlDoFiltro, type Filtro } from '../../dominio/rede';
+import { filtroDaUrl, rotuloDoTema, TAMANHO_DA_BUSCA, urlDoFiltro, type Filtro } from '../../dominio/rede';
 import { Botao } from '../componentes/Botao';
+import { CampoDeBusca } from '../componentes/CampoDeBusca';
 import { Icone } from '../componentes/Icone';
 import { Toast } from '../componentes/Toast';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
-import { BuscaDaRede } from '../rede/BuscaDaRede';
 import { FiltrosDaRede } from '../rede/FiltrosDaRede';
 import { LateralDaRede } from '../rede/LateralDaRede';
 import { NovaPublicacao } from '../rede/NovaPublicacao';
@@ -112,7 +112,12 @@ export function Rede() {
           descricao="Conte o que deu certo, pergunte o que ainda não sabe e ajude outra mulher a dar o próximo passo."
         />
         <div className="flex items-center gap-3">
-          <BuscaDaRede valor={filtro.busca} aoBuscar={buscar} />
+          <CampoDeBusca
+            rotulo="Buscar na Rede"
+            valor={filtro.busca}
+            aoBuscar={buscar}
+            tamanhoMaximo={TAMANHO_DA_BUSCA}
+          />
           {telaLarga ? (
             !criando && (
               <Botao ref={botaoCriar} onClick={abrirCriacao}>
