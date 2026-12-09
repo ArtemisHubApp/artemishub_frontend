@@ -15,8 +15,6 @@ interface PropsDoFormularioDeEntrar {
   descricao: string;
   /** Tamanho do título no protótipo: 44 px no computador, 38 px no celular. */
   tamanhoDoTitulo: string;
-  /** No computador o Aviso de Privacidade vai no pé da coluna (`EstruturaComPainel`), não aqui. */
-  comRodape: boolean;
   /** O que aconteceu antes de ela chegar aqui (sessão terminou, conta criada, cadastro por ver). */
   noticia: string | undefined;
   enviando: boolean;
@@ -31,9 +29,12 @@ interface PropsDoFormularioDeEntrar {
   aoEnviar: (evento: FormEvent) => void;
 }
 
-/** O formulário de Entrar e o que vai em volta dele. A lógica da sessão fica em `Entrar`. */
+/**
+ * O formulário de Entrar e o que vai em volta dele. A lógica da sessão fica em `Entrar`; o Aviso de Privacidade
+ * (`RodapeDePrivacidade`) fica no pé da moldura, longe do formulário, nos dois tamanhos.
+ */
 export function FormularioDeEntrar(props: PropsDoFormularioDeEntrar) {
-  const { descricao, tamanhoDoTitulo, comRodape, noticia, enviando, enviouDaqui, erro, avisoRef, email, senha } = props;
+  const { descricao, tamanhoDoTitulo, noticia, enviando, enviouDaqui, erro, avisoRef, email, senha } = props;
   return (
     <div className="flex w-full flex-col gap-6">
       <TituloDeSecao titulo={TITULO_DE_ENTRAR} descricao={descricao} tamanho={tamanhoDoTitulo} />
@@ -66,7 +67,6 @@ export function FormularioDeEntrar(props: PropsDoFormularioDeEntrar) {
       <p className="flex flex-wrap items-center gap-x-1.5">
         Primeira vez por aqui? <LinkDeTexto para={CAMINHO_DE_CRIAR_CONTA}>Criar conta</LinkDeTexto>
       </p>
-      {comRodape && <RodapeDePrivacidade />}
     </div>
   );
 }

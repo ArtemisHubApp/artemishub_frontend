@@ -90,6 +90,50 @@ describe('Entrar no celular', () => {
     expect(await violacoesDeAcessibilidade(tela.container)).toEqual([]);
   });
 
+  it('o formulário no celular tem a barra: seta "Voltar" só com ícone à esquerda e a marca na mesma linha', async () => {
+    const { usuaria } = await abrirBoasVindas();
+    await usuaria.click(jaTenhoConta());
+    const voltar = screen.getByRole('button', { name: 'Voltar' });
+    expect(voltar.textContent).toBe('');
+    expect(voltar.className).toContain('size-12');
+    const barra = voltar.parentElement as HTMLElement;
+    expect(barra.querySelector('img[alt="Artemis Hub"]')).not.toBeNull();
+    expect(barra.contains(h1())).toBe(false);
+  });
+
+  it('a seta "Voltar" é o primeiro item do Tab no formulário do celular', async () => {
+    const { usuaria } = await abrirBoasVindas();
+    await usuaria.click(jaTenhoConta());
+    (document.activeElement as HTMLElement).blur();
+    await usuaria.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Voltar' }));
+  });
+
+  it('o formulário do celular segue a ordem aprovada e o Aviso de Privacidade fica preso no pé, fora do formulário', async () => {
+    const { tela, usuaria } = await abrirBoasVindas();
+    await usuaria.click(jaTenhoConta());
+    const ordem = [
+      h1(),
+      screen.getByText(FRASE),
+      screen.getByLabelText('E-mail'),
+      screen.getByLabelText('Senha'),
+      screen.getByRole('button', { name: 'Entrar' }),
+      screen.getByRole('link', { name: 'Criar conta' }),
+    ];
+    ordem.reduce((anterior, atual) => {
+      expect(anterior.compareDocumentPosition(atual) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      return atual;
+    });
+    const principal = screen.getByRole('main');
+    const aviso = screen.getByRole('link', { name: 'Aviso de Privacidade' }).closest('p') as HTMLElement;
+    expect(principal.lastElementChild).toBe(aviso);
+    expect(aviso.closest('form')).toBeNull();
+    expect(aviso.className).toContain('text-sm');
+    expect(aviso.className).toContain('text-texto-suave');
+    expect(screen.getAllByRole('link', { name: 'Aviso de Privacidade' })).toHaveLength(1);
+    expect(await violacoesDeAcessibilidade(tela.container)).toEqual([]);
+  });
+
   it('"Voltar" mostra as boas-vindas e leva o foco a "Já tenho conta"', async () => {
     const { usuaria } = await abrirBoasVindas();
     await usuaria.click(jaTenhoConta());

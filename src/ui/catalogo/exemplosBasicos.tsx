@@ -50,11 +50,12 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'BotaoDeIcone',
-    descricao: 'Botão de ícone, de 44 px, com nome acessível. Só a variante enviar envia formulário.',
+    descricao: 'Botão de ícone, de 44 px, com nome acessível. Só a variante enviar envia formulário; a variante barra (48 px, sem fundo, hover em fundo-alternativo) é a seta de voltar do topo de Entrar no celular.',
     exemplo: (
       <div className="flex gap-3">
         <BotaoDeIcone rotulo="Editar nome" icone="lapis" />
         <BotaoDeIcone rotulo="Enviar" icone="aviao" variante="enviar" />
+        <BotaoDeIcone rotulo="Voltar" icone="voltar" variante="barra" />
       </div>
     ),
   },

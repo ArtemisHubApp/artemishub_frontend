@@ -66,7 +66,7 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `CampoDeSenha` | `Campo` com o olho ("Mostrar senha", `aria-pressed`), botão de 44 px dentro do campo; começa oculta, volta a ocultar no envio, sem correção do teclado; passe o `autocomplete` |
 | `AvisoDeNovaVersao` | versão nova do app instalado: `AvisoAnunciado` e o botão "Atualizar" (`contorno`), no topo da página, numa região "Atualização do app", sem caixa; não move o foco nem recarrega sozinho |
 | `Saudacao` | linha acima do título do Início, 18 px em peso médio (500), cor `marca` |
-| `BotaoDeIcone` | botão de ícone, 44 px, nome acessível em `rotulo`: olho da senha, lápis do nome, fechar. Variante `enviar` (redondo, vermelho, envia o formulário, com `carregando`); `texto` aparece ao lado a partir de `sm` |
+| `BotaoDeIcone` | botão de ícone, 44 px, nome acessível em `rotulo`: olho da senha, lápis do nome, fechar. Variante `enviar` (redondo, vermelho, envia o formulário, com `carregando`); variante `barra` (48 px, só o ícone, sem borda e sem fundo, hover em `fundo-alternativo`: a seta "Voltar" do formulário de Entrar no celular); `texto` aparece ao lado a partir de `sm` |
 | `Mensagem` | uma fala, com o nome acima: `usuaria` (à direita, rosado, texto como foi digitado) e `artemis` (à esquerda, creme, com `TextoFormatado`); só endereços `https` viram link |
 | `TextoFormatado` | o Markdown das respostas: negrito, itálico, listas, títulos (`h3`, em tamanho de texto) e links `https` (com o domínio ao lado do nome); HTML, imagens e o resto ficam como texto |
 | `LinkExterno` | link para fora do app, sublinhado, em outra aba, com `rel="noopener noreferrer"` |
@@ -79,7 +79,7 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `Cartao` | `superficie` e `suave`; é um bloco (`div`), sem região própria |
 | `Aviso` | `erro` (vermelho, `role="alert"`) e `informacao` (ameixa, `role="status"`). Só texto em negrito, sem caixa nem borda, para não parecer botão nem campo; `ref` leva o foco até ele (erro de formulário) |
 | `TituloDeSecao` | `nivel` 1 (padrão, recebe o foco ao trocar de tela), 2 ou 3; `sobretitulo` e `descricao` opcionais; `tamanho` troca tamanho e entrelinha pela medida do protótipo (Entrar: 44 px no computador, 34 px nas boas-vindas, 38 px no formulário do celular) |
-| `Icone` | ícones de traço decorativos, pelo nome (abas, `olho`, `olhoCortado`, `lapis`, `fechar`, `aviao`, `conversas`, `clipe`, `lixeira`) |
+| `Icone` | ícones de traço decorativos, pelo nome (abas, `olho`, `olhoCortado`, `lapis`, `fechar`, `aviao`, `conversas`, `clipe`, `lixeira`, `seta` e `voltar`, a seta para a esquerda) |
 | `Marca` | logo `grande`, `media` (boas-vindas de Entrar) e `pequena`; texto alternativo "Artemis Hub" |
 | `AtalhoDaConta` | avatar com as iniciais (`dominio/iniciais`) que leva a `/conta`, nome acessível "Minha conta", ativo lá; `lateral` (fim do menu, com o texto) e `topo` (à direita da barra, 44 px) |
 | `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rodape` vai para o fim; `rotulo` só para o catálogo |

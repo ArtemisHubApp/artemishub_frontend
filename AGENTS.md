@@ -74,8 +74,8 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   `julgarLink` (`dominio/nomeDoLink`). Regra nova nesses leitores precisa de
   teste com entrada longa e hostil, para não travar a tela.
 - Largura das telas logadas: uma regra só, na `Estrutura`. Tela não define largura máxima própria.
-- Entrar escolhe a moldura pela largura em JS (`useTelaLarga`): `EstruturaComPainel` no computador, `EstruturaPublica` no
-  celular, por isso a rota fica fora do layout `TelasPublicas` (senão haveria dois `main`). Teste que abre `/entrar` precisa de
+- Entrar escolhe a moldura pela largura em JS (`useTelaLarga`): `EstruturaComPainel` no computador e, no
+  celular, a moldura própria das boas-vindas e a do formulário (barra com a seta "Voltar" e o aviso preso no pé), por isso a rota fica fora do layout `TelasPublicas` (senão haveria dois `main`). Teste que abre `/entrar` precisa de
   `definirLargura` (`src/testes/largura.ts`) ou de `abrirFormularioDeEntrar()` (`src/testes/entrada.ts`): na largura padrão
   (375) a tela abre nas boas-vindas, sem formulário. A troca de moldura remonta o formulário: `useFocoNaTrocaDeMoldura`
   devolve o foco ao mesmo controle (o "Mostrar senha" volta a ocultar, de propósito).

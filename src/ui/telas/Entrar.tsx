@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
-import { Botao } from '../componentes/Botao';
+import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
 import { EstruturaComPainel } from '../componentes/EstruturaComPainel';
-import { EstruturaPublica } from '../componentes/EstruturaPublica';
+import { Marca } from '../componentes/Marca';
 import { BoasVindas } from '../entrada/BoasVindas';
 import { FormularioDeEntrar, RodapeDePrivacidade } from '../entrada/FormularioDeEntrar';
 import { PainelDeDestaques } from '../entrada/PainelDeDestaques';
@@ -81,7 +81,6 @@ export function Entrar() {
       <FormularioDeEntrar
         descricao={FRASE_DE_ENTRAR}
         tamanhoDoTitulo={telaLarga ? 'text-[2.75rem] leading-[1.05]' : 'text-[2.375rem] leading-[1.05]'}
-        comRodape={!telaLarga}
         noticia={noticia}
         enviando={enviando}
         enviouDaqui={enviouDaqui}
@@ -104,15 +103,22 @@ export function Entrar() {
     );
   }
   if (vista === 'formulario') {
+    // Quadro 22: a barra com a seta (primeiro no Tab) e a marca no centro; o aviso fica preso no pé da tela.
     return (
-      <EstruturaPublica>
-        <div className="self-start">
-          <Botao variante="contorno" onClick={() => mostrar('boasVindas', 'botao')}>
-            Voltar
-          </Botao>
+      <main
+        id="conteudo"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] outline-none"
+      >
+        <div className="-mx-3 grid grid-cols-[3rem_1fr_3rem] items-center">
+          <BotaoDeIcone rotulo="Voltar" icone="voltar" variante="barra" onClick={() => mostrar('boasVindas', 'botao')} />
+          <span className="justify-self-center">
+            <Marca tamanho="pequena" />
+          </span>
         </div>
-        {formulario}
-      </EstruturaPublica>
+        <div className="flex-1">{formulario}</div>
+        <RodapeDePrivacidade />
+      </main>
     );
   }
   return <BoasVindas aoEntrar={() => mostrar('formulario', 'titulo')} botaoRef={botaoDeEntrar} />;

@@ -5,6 +5,8 @@ const VARIANTES = {
   discreto: 'rounded-campo text-marca hover:bg-fundo',
   /** A ação principal ao lado de um campo: envia o formulário. */
   enviar: 'rounded-pilula bg-acao text-texto-sobre-acao enabled:hover:bg-marca disabled:cursor-not-allowed disabled:opacity-60',
+  /** Barra do topo de uma tela (a seta de voltar de Entrar no celular): 48 px, sem borda e sem fundo. */
+  barra: 'rounded-pilula text-marca hover:bg-fundo-alternativo',
 } as const;
 
 type PropsDoBotaoDeIcone = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'aria-label' | 'className' | 'children'> & {
@@ -19,7 +21,7 @@ type PropsDoBotaoDeIcone = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' 
   ref?: Ref<HTMLButtonElement>;
 };
 
-/** Botão de ícone, de 44 px. */
+/** Botão de ícone, de 44 px (48 px na variante `barra`). */
 export function BotaoDeIcone({ rotulo, icone, variante = 'discreto', carregando, disabled, texto, ...resto }: PropsDoBotaoDeIcone) {
   return (
     <button
@@ -28,7 +30,7 @@ export function BotaoDeIcone({ rotulo, icone, variante = 'discreto', carregando,
       disabled={disabled || carregando}
       aria-busy={carregando || undefined}
       aria-label={rotulo}
-      className={`flex shrink-0 items-center justify-center gap-2 ${texto ? 'h-11 min-w-11' : 'size-11'} ${VARIANTES[variante]}`}
+      className={`flex shrink-0 items-center justify-center gap-2 ${texto ? 'h-11 min-w-11' : variante === 'barra' ? 'size-12' : 'size-11'} ${VARIANTES[variante]}`}
     >
       {carregando ? (
         <span aria-hidden="true" className="size-4 rounded-pilula border-2 border-current border-t-transparent motion-safe:animate-spin" />
