@@ -1,7 +1,8 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
+import { definirLargura } from '../../testes/largura';
 import { montar } from '../../testes/montar';
 import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA } from '../../testes/servidorFalso';
 
@@ -363,5 +364,50 @@ describe('CriarConta', () => {
       expect(screen.getByRole('alert').textContent).toMatch(/Confira sua conexão/);
       expect(botao().getAttribute('aria-busy')).toBeNull();
     });
+  });
+});
+
+describe('CriarConta: moldura', () => {
+  const cartao = (elemento: HTMLElement) => elemento.closest('.rounded-cartao.bg-superficie');
+
+  it('no computador usa a moldura de Entrar: marca no topo, formulário sem cartão e o painel de destaques depois', async () => {
+    definirLargura(1280);
+    servidorDeCadastro();
+    const { container } = montar('/criar-conta');
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'Criar conta' });
+    const principal = screen.getByRole('main');
+    const painel = screen.getByRole('complementary');
+    expect(principal.firstElementChild?.querySelector('img[alt="Artemis Hub"]')).not.toBeNull();
+    expect(titulo.className).toContain('text-[2.75rem]');
+    expect(cartao(titulo)).toBeNull();
+    expect(principal.contains(campo('E-mail'))).toBe(true);
+    expect(principal.compareDocumentPosition(painel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(painel).getAllByRole('region', { name: 'O que você encontra na Artemis' })).toHaveLength(1);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(await violacoesDeAcessibilidade(container)).toEqual([]);
+  });
+
+  it('no celular continua como antes: cartão, sem painel', async () => {
+    definirLargura(375);
+    servidorDeCadastro();
+    montar('/criar-conta');
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'Criar conta' });
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(cartao(titulo)).not.toBeNull();
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+
+  it('o que ela digitou e o foco continuam quando a largura cruza o lg', async () => {
+    definirLargura(375);
+    servidorDeCadastro();
+    montar('/criar-conta');
+    const usuaria = await preencher({ aceitar: false });
+    await usuaria.click(campo('E-mail'));
+    act(() => definirLargura(1280));
+    expect(screen.getByRole('complementary')).toBeTruthy();
+    expect(campo('E-mail').value).toBe(USUARIA.email);
+    expect(document.activeElement).toBe(campo('E-mail'));
+    act(() => definirLargura(375));
+    expect(document.activeElement).toBe(campo('E-mail'));
   });
 });

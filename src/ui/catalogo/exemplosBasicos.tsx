@@ -123,7 +123,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   {
     nome: 'EstruturaComPainel',
     descricao:
-      'Moldura de duas colunas das telas públicas com painel: à esquerda a marca no topo, o conteúdo centrado e o rodapé no pé; à direita o aside de fundo marca e cantos de 32 px. Só para telas largas; abaixo de 64rem, Entrar usa a EstruturaPublica.',
+      'Moldura de duas colunas das telas públicas com painel: à esquerda a marca no topo, o conteúdo centrado e o rodapé no pé; à direita o aside de fundo marca e cantos de 32 px. Entrar e Criar conta usam no computador; abaixo de 64rem, elas usam a EstruturaPublica.',
     exemplo: (
       <div className="flex min-h-80 overflow-hidden rounded-cartao border border-borda">
         <EstruturaComPainel

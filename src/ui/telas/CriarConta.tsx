@@ -8,16 +8,27 @@ import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
 import { Campo } from '../componentes/Campo';
 import { CampoDeSenha } from '../componentes/CampoDeSenha';
 import { Cartao } from '../componentes/Cartao';
+import { EstruturaComPainel } from '../componentes/EstruturaComPainel';
+import { EstruturaPublica } from '../componentes/EstruturaPublica';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
+import { PainelDeDestaques } from '../entrada/PainelDeDestaques';
+import { useFocoNaTrocaDeMoldura } from '../entrada/useFocoNaTrocaDeMoldura';
 import { useCadastro } from '../formularios/Cadastro';
 import { DICA_DA_SENHA, DICA_DO_NOME, ROTULO_DO_NOME, type CampoDoCadastro } from '../formularios/errosDoCadastro';
 import { ENVIO_EM_ANDAMENTO } from '../formularios/mensagens';
 import { SessaoNaoConfirmada } from '../formularios/SessaoNaoConfirmada';
 import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_ENTRAR } from '../navegacao/caminhos';
+import { useTelaLarga } from '../navegacao/useTelaLarga';
 
+/**
+ * No computador, a moldura de Entrar com o painel de destaques (o formulário sem cartão); no celular, o cartão de
+ * sempre. Quem escolhe é a largura, em JS, e a rota fica fora do layout `TelasPublicas` (senão haveria dois `main`).
+ */
 export function CriarConta() {
   const { enviando } = useSessao();
+  const telaLarga = useTelaLarga();
+  const { raiz, aoFocar, aoDesfocar } = useFocoNaTrocaDeMoldura(telaLarga);
   const { rascunho, erros, recusa, falha, criada, mudar, enviar } = useCadastro();
   const formulario = useRef<HTMLFormElement>(null);
   const aviso = useRef<HTMLParagraphElement>(null);
@@ -47,9 +58,10 @@ export function CriarConta() {
     onChange: (evento: { target: { value: string } }) => mudar({ [campo]: evento.target.value }),
   });
 
-  return (
-    <Cartao>
-      <TituloDeSecao titulo="Criar conta" />
+  // `contents`: o invólucro só escuta o foco, não entra no layout.
+  const conteudo = (
+    <div ref={raiz} onFocus={aoFocar} onBlur={aoDesfocar} className="contents">
+      <TituloDeSecao titulo="Criar conta" tamanho={telaLarga ? 'text-[2.75rem] leading-[1.05]' : undefined} />
       <AvisoAnunciado texto={enviando && !enviouDaqui ? ENVIO_EM_ANDAMENTO : undefined} />
       <SessaoNaoConfirmada />
       <form ref={formulario} noValidate onSubmit={aoEnviar} className="flex w-full flex-col gap-5">
@@ -75,6 +87,19 @@ export function CriarConta() {
       <p className="flex flex-wrap items-center gap-x-1.5">
         Já tem conta? <LinkDeTexto para={CAMINHO_DE_ENTRAR}>Entrar</LinkDeTexto>
       </p>
-    </Cartao>
+    </div>
+  );
+
+  if (telaLarga) {
+    return (
+      <EstruturaComPainel painel={<PainelDeDestaques compacto={false} />}>
+        <div className="flex flex-col gap-5">{conteudo}</div>
+      </EstruturaComPainel>
+    );
+  }
+  return (
+    <EstruturaPublica>
+      <Cartao>{conteudo}</Cartao>
+    </EstruturaPublica>
   );
 }

@@ -191,8 +191,8 @@ Cada linha tem o teste na tarefa dona.
 - Modificar: `src/ui/telas/CriarConta.tsx` (moldura pela largura), `src/ui/App.tsx` (rota de Criar conta fora de `TelasPublicas`), `AGENTS.md` (Cuidados), `docs/design-system.md` (`EstruturaComPainel` também em Criar conta)
 - Testes: `src/ui/telas/CriarConta.test.tsx`
 
-- [ ] **Passo 1: testes que falham.** No computador: marca no topo do `main`, título "Criar conta" em `text-[2.75rem]`, formulário antes do `aside`, um carrossel só, sem `Cartao`, axe. No celular: sem `aside`, com o `Cartao`. Foco no mesmo campo quando a largura cruza o `lg`.
-- [ ] **Passo 2: ver falhar.** `npm test -- --run src/ui/telas/CriarConta.test.tsx`.
-- [ ] **Passo 3: código.** `CriarConta` escolhe `EstruturaComPainel` (com `PainelDeDestaques`) ou `EstruturaPublica` + `Cartao` por `useTelaLarga`; rota fora de `TelasPublicas`.
-- [ ] **Passo 4: docs.** `AGENTS.md` e `docs/design-system.md`.
-- [ ] **Passo 5: portões e commit.** `npm run lint`, `npm run tipos:conferir`, `npm test -- --run`, `npm run build`; commit `feat: Criar conta com o painel de destaques no computador`. No fim, `npm run a11y`.
+- [x] **Passo 1: testes que falham.** No computador: marca no topo do `main`, título "Criar conta" em `text-[2.75rem]`, formulário antes do `aside`, um carrossel só, sem `Cartao`, axe. No celular: sem `aside`, com o `Cartao`. Foco no mesmo campo quando a largura cruza o `lg`.
+- [x] **Passo 2: ver falhar.** `npm test -- --run src/ui/telas/CriarConta.test.tsx`.
+- [x] **Passo 3: código.** `CriarConta` escolhe `EstruturaComPainel` (com `PainelDeDestaques`) ou `EstruturaPublica` + `Cartao` por `useTelaLarga`; rota fora de `TelasPublicas`.
+- [x] **Passo 4: docs.** `AGENTS.md` e `docs/design-system.md`.
+- [x] **Passo 5: portões e commit.** `npm run lint`, `npm run tipos:conferir`, `npm test -- --run`, `npm run build`; commit `feat: Criar conta com o painel de destaques no computador`. No fim, `npm run a11y`.
