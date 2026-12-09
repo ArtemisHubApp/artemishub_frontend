@@ -92,7 +92,7 @@ Rota `/rede`, com sessão, na `Estrutura` de sempre. A aba deixa de ser "em brev
    - Texto recusado pelo backend (422 sem imagem): "O texto não foi aceito. Confira se ele não ficou vazio ou longo demais."; o rascunho fica.
 4. **Publicação:** inicial, apelido, área · quando ("há 2 horas", "ontem", "há 3 dias"), o tema numa pílula, o texto (quebras de linha mantidas, nunca HTML), a imagem com a descrição como texto alternativo (sem descrição: "Imagem enviada por {apelido}"). Ações: curtir (com o total), comentários (abre a lista e o campo "Escreva um comentário"), salvar ("Salvar"/"Salva") e, só nas dela, "Excluir" com a confirmação "Excluir esta publicação? Ela e os comentários somem para todas." (Excluir / Manter).
 5. **Lateral:** "Um espaço de confiança, feito por nós", com a frase "Um espaço de mulheres em STEM para trocar com respeito. Ele fica melhor quando cada uma faz a sua parte." e os quatro combinados do quadro (o segundo: "Proteja quem não está aqui: não cite colegas, chefias ou empresas pelo nome.") e "Em breve: mentoras e círculos".
-6. **Vazio:** "Ainda não há publicações em {tema}." e "Criar publicação"; em Salvas, "Você ainda não salvou nenhuma publicação." e "Toque em Salvar numa publicação para encontrá-la aqui depois."
+6. **Vazio:** "Ainda não há publicações em {tema}." e "Criar publicação"; em Salvas, "Você ainda não salvou nenhuma publicação." e "Toque no marcador de uma publicação para encontrá-la aqui depois."
 7. **Mais publicações:** botão "Carregar mais" no fim quando há `proximo`.
 
 Curtir e salvar são otimistas: mudam na hora e voltam se a chamada falhar, com o aviso "Não deu para salvar. Tente de novo." numa região `aria-live`. Publicar, comentar e excluir esperam a resposta, com o botão ocupado.
