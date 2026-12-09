@@ -11,7 +11,7 @@ Só frontend: nenhuma rota nova no backend, nenhum schema em `contratos/`.
 
 ## Fora de escopo
 
-- "Esqueci minha senha" ([frontend#67](https://github.com/ArtemisHubApp/artemishub_frontend/issues/67)), login com outras contas e mudanças em Criar conta.
+- "Esqueci minha senha" ([frontend#67](https://github.com/ArtemisHubApp/artemishub_frontend/issues/67)), login com outras contas e mudanças no comportamento de Criar conta (só a moldura dela muda no computador: ver "Criar conta no computador").
 - Troca automática dos destaques (o tweak `autoplay` do canvas só existe para demonstração).
 
 ## O que não muda
@@ -186,4 +186,17 @@ reflow) e Lighthouse nas duas vistas; "Pular para o conteúdo" segue na lista `S
 3. Cores e pares novos só pelo design system (tokens de `estilo.css`, par novo em `contraste.test.ts`).
 4. Issue #68 com `tipo: feature`, `semana-7`, `prioridade: média` e responsável Amanda.
 
-Anotado como proposta, sem fazer: Criar conta cabe na `EstruturaComPainel` sem custo no computador; no celular continuaria sem painel.
+## Criar conta no computador (aprovado em 09/12)
+
+A proposta anotada aqui antes ("Criar conta cabe na `EstruturaComPainel` sem custo no computador") foi aprovada para este PR:
+
+- **Computador** (a partir de `lg`): a mesma moldura de Entrar (quadro 21). À esquerda, a marca no topo e o formulário de Criar conta centrado em até
+  400 px, direto sobre o fundo creme (sem `Cartao`), com o título "Criar conta" em 44 px; à direita, o mesmo `PainelDeDestaques` de Entrar. Sem rodapé:
+  o Aviso de Privacidade já está no aceite do formulário.
+- **Celular**: não muda (`EstruturaPublica` com o `Cartao`, sem painel nem boas-vindas).
+- **Comportamento**: nada muda (rascunho em memória, aceite, recusa com foco no campo, falha com foco no aviso, envio único, `SessaoNaoConfirmada`, ida a
+  Entrar com a conta criada). Como em Entrar, a moldura é escolhida pela largura em JS (`useTelaLarga`), a rota sai do layout `TelasPublicas` (senão
+  haveria dois `main`) e o foco volta ao mesmo controle quando a largura cruza o `lg` (`useFocoNaTrocaDeMoldura`).
+- **Testes**: no computador (1280), `main` com a marca no topo e o título em 44 px, formulário antes do `aside`, um carrossel só, sem `Cartao`, axe; no
+  celular (375, a largura padrão), sem `aside` e com o `Cartao`; o que já existe em `CriarConta.test.tsx` continua sem mudar. O e2e já cobre `/criar-conta`
+  nos dois projetos.

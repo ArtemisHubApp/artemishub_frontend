@@ -184,3 +184,15 @@ Cada linha tem o teste na tarefa dona.
 - [x] **Passo 3: código.** Ícone `voltar`, variante `barra`, e no `Entrar` a vista `formulario` com a barra (seta à esquerda, `Marca` `pequena` no centro), o `FormularioDeEntrar` com `comRodape={false}` e o `RodapeDePrivacidade` preso no pé (`main` com `flex-1` e o conteúdo em `flex-1`). O computador e as boas-vindas não mudam.
 - [x] **Passo 4: catálogo e docs.** `BotaoDeIcone` `barra` e o ícone `voltar` no `/catalogo`; `docs/design-system.md` com a variante e o ícone.
 - [x] **Passo 5: portões e commit.** `npm run lint`, `npm run tipos:conferir`, `npm test -- --run`, `npm run build`; commit `feat: topo e rodapé do formulário de Entrar no celular`. No fim, `npm run a11y`.
+
+### Task 10: Criar conta com o painel no computador (aprovado em 09/12)
+
+**Arquivos:**
+- Modificar: `src/ui/telas/CriarConta.tsx` (moldura pela largura), `src/ui/App.tsx` (rota de Criar conta fora de `TelasPublicas`), `AGENTS.md` (Cuidados), `docs/design-system.md` (`EstruturaComPainel` também em Criar conta)
+- Testes: `src/ui/telas/CriarConta.test.tsx`
+
+- [ ] **Passo 1: testes que falham.** No computador: marca no topo do `main`, título "Criar conta" em `text-[2.75rem]`, formulário antes do `aside`, um carrossel só, sem `Cartao`, axe. No celular: sem `aside`, com o `Cartao`. Foco no mesmo campo quando a largura cruza o `lg`.
+- [ ] **Passo 2: ver falhar.** `npm test -- --run src/ui/telas/CriarConta.test.tsx`.
+- [ ] **Passo 3: código.** `CriarConta` escolhe `EstruturaComPainel` (com `PainelDeDestaques`) ou `EstruturaPublica` + `Cartao` por `useTelaLarga`; rota fora de `TelasPublicas`.
+- [ ] **Passo 4: docs.** `AGENTS.md` e `docs/design-system.md`.
+- [ ] **Passo 5: portões e commit.** `npm run lint`, `npm run tipos:conferir`, `npm test -- --run`, `npm run build`; commit `feat: Criar conta com o painel de destaques no computador`. No fim, `npm run a11y`.
