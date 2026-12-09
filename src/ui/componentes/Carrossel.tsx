@@ -20,7 +20,8 @@ const CONTROLE =
 
 /**
  * Um destaque por vez, sem troca automática. Os controles ficam fora da região viva e do grupo que é
- * remontado a cada troca, então o foco continua no botão clicado. Pensado para fundo `marca`.
+ * remontado a cada troca, então o foco continua no botão clicado, e não mudam de altura entre um destaque e
+ * outro. Pensado para fundo `marca`.
  */
 export function Carrossel({ rotulo, rotuloVisivel = false, itens }: PropsDoCarrossel) {
   const idDoRotulo = useId();
@@ -42,15 +43,26 @@ export function Carrossel({ rotulo, rotuloVisivel = false, itens }: PropsDoCarro
           {rotulo}
         </p>
       )}
-      <div aria-live="polite">
-        <div
-          key={item.chave}
-          role="group"
-          aria-roledescription="destaque"
-          aria-label={`${indice + 1} de ${total}: ${item.titulo}`}
-          className="motion-safe:animate-[entrar_var(--duracao-elemento)_var(--ease-saida)_both]"
-        >
-          {item.conteudo}
+      {/* Todos na mesma célula da grade: a altura é a do maior destaque, então os controles não mudam de lugar
+          a cada troca. Os outros ficam invisíveis, fora da leitura e do Tab; só o atual está na região viva. */}
+      <div className="grid">
+        {itens.map((outro, posicao) =>
+          posicao === indice ? null : (
+            <div key={outro.chave} aria-hidden="true" inert className="invisible col-start-1 row-start-1">
+              {outro.conteudo}
+            </div>
+          ),
+        )}
+        <div aria-live="polite" className="col-start-1 row-start-1">
+          <div
+            key={item.chave}
+            role="group"
+            aria-roledescription="destaque"
+            aria-label={`${indice + 1} de ${total}: ${item.titulo}`}
+            className="motion-safe:animate-[entrar_var(--duracao-elemento)_var(--ease-saida)_both]"
+          >
+            {item.conteudo}
+          </div>
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

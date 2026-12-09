@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
@@ -83,7 +83,22 @@ describe('Carrossel', () => {
     expect(regiao?.getAttribute('aria-live')).toBe('polite');
     await userEvent.setup().click(screen.getByRole('button', { name: 'Próximo destaque' }));
     expect(screen.getByText('Texto Dois').closest('[aria-live]')).toBe(regiao);
-    expect(screen.queryByText('Texto Um')).toBeNull();
+    expect(within(regiao as HTMLElement).queryByText('Texto Um')).toBeNull();
+  });
+
+  it('os outros destaques só reservam a altura: invisíveis, fora da leitura e do Tab, sem mudar de lugar os controles', async () => {
+    montar();
+    const regiao = screen.getByText('Texto Um').closest('[aria-live]') as HTMLElement;
+    const medidas = Array.from(regiao.parentElement?.children ?? []).filter((filho) => filho !== regiao);
+    expect(medidas.map((medida) => medida.textContent)).toEqual(['Texto Dois', 'Texto Três', 'Texto Quatro']);
+    for (const medida of medidas) {
+      expect(medida.getAttribute('aria-hidden')).toBe('true');
+      expect(medida.hasAttribute('inert')).toBe(true);
+      expect(medida.className).toContain('invisible');
+    }
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Próximo destaque' }));
+    expect(within(regiao).getByText('Texto Dois')).toBeTruthy();
+    expect(screen.getAllByRole('group', { name: /^\d de 4: / })).toHaveLength(1);
   });
 
   it('não troca sozinho', () => {

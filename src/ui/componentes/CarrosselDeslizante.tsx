@@ -38,7 +38,12 @@ export function CarrosselDeslizante({ rotulo, itens }: PropsDoCarrosselDeslizant
       >
         {itens.map((item, posicao) => (
           <li key={item.chave} className="w-[calc(100%-2rem)] shrink-0 snap-start">
-            <div role="group" aria-roledescription="destaque" aria-label={`${posicao + 1} de ${total}: ${item.titulo}`}>
+            <div
+              role="group"
+              aria-roledescription="destaque"
+              aria-label={`${posicao + 1} de ${total}: ${item.titulo}`}
+              className="h-full"
+            >
               {item.conteudo}
             </div>
           </li>

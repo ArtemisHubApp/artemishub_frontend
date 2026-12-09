@@ -43,6 +43,11 @@ describe('CarrosselDeslizante', () => {
     });
   });
 
+  it('o grupo ocupa a altura do item, para todos os cartões terem a altura do maior', () => {
+    montar();
+    for (const grupo of screen.getAllByRole('group', { name: /^\d de 4: / })) expect(grupo.className).toContain('h-full');
+  });
+
   it('o contador acompanha a rolagem e fica entre 1 e 4', () => {
     montar();
     const trilho = screen.getByRole('list', { name: NOME_DO_TRILHO });
