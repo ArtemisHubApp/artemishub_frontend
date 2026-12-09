@@ -1,6 +1,6 @@
 import type { PortaCurriculo } from '../curriculo/PortaCurriculo';
 import { juntarSemRepetir, perguntaGravada, podeEnviar, type Mensagem } from '../../dominio/conversa';
-import { ErroApi } from '../erros';
+import { ConversaRespondendo, ErroApi } from '../erros';
 import { chatDe, NOVA, type Chat, type Chats, type Envio } from './chat';
 import { deOutraSessao, naContaDaTela } from './naContaDaTela';
 import { observavel } from './observavel';
@@ -17,6 +17,8 @@ interface Dependencias {
   conferir: () => Promise<void>;
   rascunhos: Rascunhos;
   aoMudarALista: () => void;
+  /** Uma conversa (ou todas, sem id) foi apagada: a lista a tira sem esperar nova leitura. */
+  aoApagar: (id?: string) => void;
   /** Avisa a sessão de que uma pergunta saiu; a devolvida, de que o envio acabou. */
   aoPerguntar: () => () => void;
 }
@@ -25,7 +27,7 @@ const naoExiste = (erro: unknown) => erro instanceof ErroApi && (erro.status ===
 
 /** As conversas abertas nesta sessão: o que cada uma mostra, o que está em espera e o que falhou. */
 export function criarConversasAbertas(dependencias: Dependencias) {
-  const { porta, curriculo, aoGravarCurriculo, conta, conferir, rascunhos, aoMudarALista, aoPerguntar } = dependencias;
+  const { porta, curriculo, aoGravarCurriculo, conta, conferir, rascunhos, aoMudarALista, aoApagar, aoPerguntar } = dependencias;
   const chats = observavel<Chats>({});
   const emEspera = new Set<string>();
   const versoes = new Map<string, number>();
@@ -154,6 +156,40 @@ export function criarConversasAbertas(dependencias: Dependencias) {
     } catch {
       // Sem resposta, não há o que afirmar: se a conversa nascer ligada, o envio segura a pergunta.
     }
+  }
+
+  /** Uma pergunta em espera voltaria a gravar a conversa, ou a deixaria sem lugar para a resposta. */
+  function exigirSemEspera(ids: string[]): void {
+    if (ids.some((id) => emEspera.has(id))) throw new ConversaRespondendo();
+  }
+
+  /** Ela some do backend: a tela passa a dizer que não existe e o texto digitado nela também some. */
+  function esquecer(id: string): void {
+    novaVersao(id);
+    rascunhos.limpar(conta, id);
+    rascunhos.esquecerEnvio(conta, id);
+    rascunhos.pedirSemCurriculo(conta, id, false);
+    mudar(id, { carga: 'inexistente', mensagens: [], aviso: undefined, pendente: undefined });
+  }
+
+  /** Sem desfecho sabido, nada é esquecido: a conversa continua na tela. */
+  async function apagar(id: string): Promise<void> {
+    exigirSemEspera([id]);
+    await conferir();
+    await porta.apagar(id);
+    esquecer(id);
+    aoApagar(id);
+    await conferir();
+  }
+
+  async function apagarTodas(): Promise<void> {
+    const guardadas = Object.keys(chats.ler()).filter((chave) => chave !== NOVA);
+    exigirSemEspera(guardadas);
+    await conferir();
+    await porta.apagarTodas();
+    guardadas.forEach(esquecer);
+    aoApagar();
+    await conferir();
   }
 
   /** Apagado o currículo, o backend desliga todas as conversas. */
@@ -296,5 +332,7 @@ export function criarConversasAbertas(dependencias: Dependencias) {
     desligarCurriculo,
     consultarCurriculo,
     curriculoApagado,
+    apagar,
+    apagarTodas,
   };
 }

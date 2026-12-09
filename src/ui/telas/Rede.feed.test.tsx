@@ -118,6 +118,9 @@ describe('Rede Artemis: feed', () => {
       'DELETE /v1/rede/publicacoes/p2/salva': responder(200, { salva: false }),
     });
     await screen.findByRole('article', { name: 'Ana' });
+    // No celular o botão mostra só o marcador; a palavra aparece a partir de sm.
+    const palavra = within(publicacao('Ana')).getByRole('button', { name: 'Salvar a publicação de Ana' }).querySelector('span');
+    expect(palavra?.className).toContain('hidden sm:inline');
     await userEvent.click(within(publicacao('Ana')).getByRole('button', { name: 'Salvar a publicação de Ana' }));
     expect(
       within(publicacao('Ana')).getByRole('button', { name: 'Tirar das salvas a publicação de Ana' }).textContent,
@@ -136,14 +139,14 @@ describe('Rede Artemis: feed', () => {
       'DELETE /v1/rede/publicacoes/p3': responder(204),
     });
     await screen.findByRole('article', { name: 'Juliana' });
-    expect(within(publicacao('Ana')).queryByRole('button', { name: 'Excluir' })).toBeNull();
-    await userEvent.click(within(publicacao('Juliana')).getByRole('button', { name: 'Excluir' }));
+    expect(within(publicacao('Ana')).queryByRole('button', { name: 'Excluir publicação' })).toBeNull();
+    await userEvent.click(within(publicacao('Juliana')).getByRole('button', { name: 'Excluir publicação' }));
     const confirmacao = screen.getByRole('alertdialog', { name: 'Excluir publicação' });
     expect(confirmacao.textContent).toContain('Excluir esta publicação? Ela e os comentários somem para todas.');
     await userEvent.click(within(confirmacao).getByRole('button', { name: 'Manter' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
 
-    await userEvent.click(within(publicacao('Juliana')).getByRole('button', { name: 'Excluir' }));
+    await userEvent.click(within(publicacao('Juliana')).getByRole('button', { name: 'Excluir publicação' }));
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Excluir' }));
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Juliana' })).toBeNull());
     expect(servidor.quantos('DELETE /v1/rede/publicacoes/p3')).toBe(1);

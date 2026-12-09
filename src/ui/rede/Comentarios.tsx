@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { ErroApi } from '../../aplicacao/erros';
+import { useAtualizacaoPeriodica } from '../../aplicacao/rede/useAtualizacaoPeriodica';
 import { useComentarios } from '../../aplicacao/rede/useComentarios';
 import { quando, TAMANHO_DO_COMENTARIO } from '../../dominio/rede';
 import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
+import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
 import { Campo } from '../componentes/Campo';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 
@@ -25,7 +27,11 @@ interface Props {
 
 /** A lista de comentários, mais antigos primeiro, e o campo para comentar. */
 export function Comentarios({ publicacaoId, apelidoDaAutora, aoMudarTotal, aoSumir }: Props) {
-  const { estado, comentar, excluir, tentarDeNovo } = useComentarios(publicacaoId, { aoMudarTotal, aoSumir });
+  const { estado, comentar, excluir, tentarDeNovo, atualizar } = useComentarios(publicacaoId, {
+    aoMudarTotal,
+    aoSumir,
+  });
+  useAtualizacaoPeriodica(atualizar, estado.carga === 'pronta');
   const [rascunho, setRascunho] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [falha, setFalha] = useState<string | null>(null);
@@ -56,20 +62,22 @@ export function Comentarios({ publicacaoId, apelidoDaAutora, aoMudarTotal, aoSum
         <ol className="flex flex-col gap-3">
           {estado.comentarios.map((c) => (
             <li key={c.id} className="flex flex-col gap-1 rounded-campo bg-fundo px-4 py-3">
-              <div className="flex flex-wrap items-baseline gap-x-2">
-                <span className="font-bold text-marca">{c.autora.apelido}</span>
-                <span className="text-sm text-texto-suave">
-                  {[c.autora.area, quando(c.criadoEm, new Date())].filter(Boolean).join(' · ')}
-                </span>
+              <div className="flex items-center justify-between gap-x-2">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-bold text-marca">{c.autora.apelido}</span>
+                  <span className="text-sm text-texto-suave">
+                    {[c.autora.area, quando(c.criadoEm, new Date())].filter(Boolean).join(' · ')}
+                  </span>
+                </div>
                 {c.meu && (
-                  <button
-                    type="button"
-                    onClick={() => void excluir(c.id).catch(() => setFalha(TEXTO_DE_FALHA))}
-                    aria-label="Excluir meu comentário"
-                    className="ml-auto min-h-9 px-2 text-sm font-bold text-acao"
-                  >
-                    Excluir
-                  </button>
+                  // Margens negativas: o alvo de 44 px não pode esticar a linha do nome.
+                  <span className="-my-2.5 -mr-2 shrink-0">
+                    <BotaoDeIcone
+                      rotulo="Excluir meu comentário"
+                      icone="lixeira"
+                      onClick={() => void excluir(c.id).catch(() => setFalha(TEXTO_DE_FALHA))}
+                    />
+                  </span>
                 )}
               </div>
               <p className="leading-relaxed break-words whitespace-pre-line">{c.texto}</p>

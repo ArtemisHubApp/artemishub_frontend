@@ -50,10 +50,11 @@ describe('Minha conta', () => {
     const principal = screen.getByRole('main');
     expect(within(principal).queryByRole('textbox')).toBeNull();
     expect(termos()).toEqual([['Nome', 'Ana Clara'], ['E-mail', USUARIA.email]]);
-    // O perfil (onboarding) tem "Apagar respostas"; apagar conversas e conta ainda fica para depois.
+    // O perfil (onboarding) tem "Apagar respostas"; apagar a conta ainda fica para depois; as conversas têm o cartão delas.
     const apagarRespostas = await within(principal).findByRole('button', { name: 'Apagar respostas' });
-    expect(within(principal).getAllByRole('button')).toEqual([lapis(), apagarRespostas, botaoSair()]);
-    expect(principal.textContent).not.toMatch(/apagar (conversas|conta|todas)|em breve|como usamos/i);
+    const apagarConversas = within(principal).getByRole('button', { name: 'Apagar todas as conversas' });
+    expect(within(principal).getAllByRole('button')).toEqual([lapis(), apagarRespostas, apagarConversas, botaoSair()]);
+    expect(principal.textContent).not.toMatch(/apagar conta|em breve|como usamos/i);
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
   });
 

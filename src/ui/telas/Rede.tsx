@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { usePerfilDaConta } from '../../aplicacao/perfil/PerfilDaConta';
 import type { NovaPublicacao as Nova } from '../../aplicacao/rede/PortaRede';
+import { useAtualizacaoPeriodica } from '../../aplicacao/rede/useAtualizacaoPeriodica';
 import { useFeed } from '../../aplicacao/rede/useFeed';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { AREAS } from '../../dominio/perfil';
@@ -97,6 +98,7 @@ export function Rede() {
 
   const fecharAviso = useCallback(() => setAviso(''), []);
   const estado = feed.estado;
+  useAtualizacaoPeriodica(feed.atualizar, estado.carga === 'pronta');
   // Em Salvas, a que ela tirou das salvas sai da lista na hora (e volta se a chamada falhar).
   const visiveis =
     estado.carga === 'pronta' ? estado.publicacoes.filter((p) => filtro.tipo !== 'salvas' || p.salva) : [];
@@ -148,6 +150,13 @@ export function Rede() {
           {feed.erroAoSalvar ? 'Não deu para salvar. Tente de novo.' : ''}
         </p>
         <Toast mensagem={aviso} aoFechar={fecharAviso} />
+        {estado.carga === 'pronta' && feed.quantasNovas > 0 && (
+          <div role="status">
+            <Botao variante="contorno" onClick={feed.mostrarNovas}>
+              {feed.quantasNovas === 1 ? 'Ver 1 nova publicação' : `Ver ${feed.quantasNovas} novas publicações`}
+            </Botao>
+          </div>
+        )}
         {estado.carga === 'carregando' && <Esqueleto />}
         {estado.carga === 'falha' && (
           <FalhaDeConexao mensagem="Não deu para carregar a Rede." aoTentar={feed.tentarDeNovo} />

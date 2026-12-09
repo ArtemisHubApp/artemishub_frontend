@@ -24,6 +24,14 @@ export class ContaCriadaSemSessao extends Error {}
 /** O cookie passou a ser de outra conta (outra aba): nada do que se pediu vale para a tela de antes. */
 export class ContaTrocada extends Error {}
 
+/** Há uma pergunta sem resposta na conversa: apagá-la agora a perderia no meio. */
+export class ConversaRespondendo extends Error {
+  constructor() {
+    super('A Artemis ainda está respondendo nesta conversa. Espere a resposta e tente de novo.');
+    this.name = 'ConversaRespondendo';
+  }
+}
+
 /** Ela já pediu para sair: nada mais é gravado nesta sessão. */
 export class SaidaEmAndamento extends Error {}
 

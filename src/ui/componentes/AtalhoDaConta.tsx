@@ -19,7 +19,12 @@ function classesDoTopo({ isActive }: { isActive: boolean }): string {
 /** Avatar com as iniciais, que leva a Minha conta. */
 export function AtalhoDaConta({ iniciais, formato }: PropsDoAtalhoDaConta) {
   return (
-    <NavLink to={CAMINHO_DA_CONTA} aria-label="Minha conta" className={formato === 'topo' ? classesDoTopo : classesDoLateral}>
+    // No lateral o nome vem do texto visível (WCAG 2.5.3); só o topo, que não tem texto, precisa do aria-label.
+    <NavLink
+      to={CAMINHO_DA_CONTA}
+      aria-label={formato === 'topo' ? 'Minha conta' : undefined}
+      className={formato === 'topo' ? classesDoTopo : classesDoLateral}
+    >
       <span aria-hidden="true" className={`${AVATAR} bg-superficie-suave text-marca`}>
         {iniciais}
       </span>
