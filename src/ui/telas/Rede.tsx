@@ -176,7 +176,7 @@ export function Rede() {
               {filtro.busca
                 ? 'Que tal perguntar?'
                 : filtro.tipo === 'salvas'
-                  ? 'Toque em Salvar numa publicação para encontrá-la aqui depois.'
+                  ? 'Toque no marcador de uma publicação para encontrá-la aqui depois.'
                   : 'Que tal abrir a conversa?'}
             </p>
             {(filtro.busca || filtro.tipo !== 'salvas') && !criando && (

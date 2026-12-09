@@ -65,7 +65,7 @@ describe('Rede Artemis: feed', () => {
   it('abrir direto em Salvas marca o filtro; vazio diz como salvar', async () => {
     await abrir('/rede?salvas=1', { 'GET /v1/rede/publicacoes?salvas=true': responder(200, pagina([])) });
     expect(await screen.findByText('Você ainda não salvou nenhuma publicação.')).toBeTruthy();
-    expect(screen.getByText('Toque em Salvar numa publicação para encontrá-la aqui depois.')).toBeTruthy();
+    expect(screen.getByText('Toque no marcador de uma publicação para encontrá-la aqui depois.')).toBeTruthy();
     expect(filtro('Salvas').getAttribute('aria-pressed')).toBe('true');
   });
 

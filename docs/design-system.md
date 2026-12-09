@@ -40,7 +40,7 @@ não `min-h-dvh`, para o aviso de versão nova não criar rolagem.
 
 Movimento: `--ease-saida` (`cubic-bezier(.16, 1, .3, 1)`), `--duracao-estado` (180 ms, cor e marcação), `--duracao-elemento` (400 ms, entrada de um passo, `@keyframes entrar`: sobe 24 px com opacidade, em grupo) e `--duracao-flecha` (900 ms, a flecha do progresso e o `@keyframes anel`). Com `prefers-reduced-motion`, a regra global zera tudo.
 
-Utilitários: `rodape-do-onboarding` (botões do onboarding fixos no rodapé abaixo de 64rem, acima da área segura; rolam com a página em tela baixa), `rodape-do-chat` (o campo de pergunta fica fixo acima da navegação em telas com 32rem de altura ou mais),
+Utilitários: `rodape-do-onboarding` (botões do onboarding fixos no rodapé abaixo de 64rem, acima da área segura; rolam com a página em tela baixa), `rodape-do-chat` (o campo de pergunta fica fixo acima da navegação em telas com 32rem de altura ou mais; com o teclado do celular aberto, a `Estrutura` tira a navegação e põe em `--fundo-do-chat` a altura que o teclado cobre, medida por `useTeclado`),
 `px-seguro` (margem lateral de 16 px, 32 px a partir de `sm`, ou a área segura, se maior) e `inset-x-seguro` (a navegação inferior longe do recorte com o celular deitado).
 
 Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e fundo usados. Par novo entra lá.
@@ -76,7 +76,7 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `Marca` | logo `grande` e `pequena`; texto alternativo "Artemis Hub" |
 | `AtalhoDaConta` | avatar com as iniciais (`dominio/iniciais`) que leva a `/conta`, nome acessível "Minha conta", ativo lá; `lateral` (fim do menu, com o texto) e `topo` (à direita da barra, 44 px) |
 | `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rodape` vai para o fim; `rotulo` só para o catálogo |
-| `NavegacaoInferior` | celular e tablet, nomes curtos de 12 px, cada item com a largura do nome e ao menos 44 px, flutuante sobre a área segura; `rotulo` só para o catálogo |
+| `NavegacaoInferior` | celular e tablet, nomes curtos de 12 px, cada item com a largura do nome e ao menos 44 px, flutuante sobre a área segura; some com o teclado do celular aberto; `rotulo` só para o catálogo |
 | `Pilula` | botão de ligar (`aoClicar`, `aria-pressed`) ou link de navegação (`para`, `aria-current="page"` quando ligada); ligada em `marca`, desligada em `superficie` com borda `borda-acao` e hover `superficie-suave`; 44 px. Filtros da Rede, abas de Salários & Mercado |
 | `BotaoSalvar` | "Salvar" ou "Salva" com o marcador (vazio ou cheio), sem borda, `aria-pressed`; `nome` entra no nome acessível ("Salvar a publicação de Ana"); `rotuloSoNaTelaLarga` deixa só o marcador no celular (usado na Rede) |
 | `FiltroSuspenso` | visual da `Pilula`, seta que gira ao abrir, "Rótulo (n)" com fundo `superficie-suave` e borda `marca` quando há escolha; abre uma caixa (`role="group"`) com as opções em `Pilula` e "Limpar"; escolha múltipla ou `unico`, ou `secoes` (grupos com rótulo, como Preço e Formato na Academia); `alinhar="direita"` abre a caixa para a esquerda; Esc (que devolve o foco) e clique fora fecham |
