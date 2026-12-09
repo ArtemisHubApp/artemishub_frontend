@@ -11,7 +11,7 @@ Só frontend: nenhuma rota nova no backend, nenhum schema em `contratos/`.
 
 ## Fora de escopo
 
-- "Esqueci minha senha" ([frontend#67](https://github.com/ArtemisHubApp/artemishub_frontend/issues/67)), login com outras contas e mudanças no comportamento de Criar conta (só a moldura dela muda no computador: ver "Criar conta no computador").
+- "Esqueci minha senha" ([frontend#67](https://github.com/ArtemisHubApp/artemishub_frontend/issues/67)), login com outras contas e mudanças na sessão de Criar conta (mudam a moldura, o aceite e o botão: ver "Criar conta: o padrão de Entrar").
 - Troca automática dos destaques (o tweak `autoplay` do canvas só existe para demonstração).
 
 ## O que não muda
@@ -193,10 +193,50 @@ A proposta anotada aqui antes ("Criar conta cabe na `EstruturaComPainel` sem cus
 - **Computador** (a partir de `lg`): a mesma moldura de Entrar (quadro 21). À esquerda, a marca no topo e o formulário de Criar conta centrado em até
   400 px, direto sobre o fundo creme (sem `Cartao`), com o título "Criar conta" em 44 px; à direita, o mesmo `PainelDeDestaques` de Entrar. Sem rodapé:
   o Aviso de Privacidade já está no aceite do formulário.
-- **Celular**: não muda (`EstruturaPublica` com o `Cartao`, sem painel nem boas-vindas).
+- **Celular**: não muda (`EstruturaPublica` com o `Cartao`, sem painel nem boas-vindas). *Substituído pela seção "Criar conta: o padrão de Entrar" abaixo.*
 - **Comportamento**: nada muda (rascunho em memória, aceite, recusa com foco no campo, falha com foco no aviso, envio único, `SessaoNaoConfirmada`, ida a
   Entrar com a conta criada). Como em Entrar, a moldura é escolhida pela largura em JS (`useTelaLarga`), a rota sai do layout `TelasPublicas` (senão
   haveria dois `main`) e o foco volta ao mesmo controle quando a largura cruza o `lg` (`useFocoNaTrocaDeMoldura`).
 - **Testes**: no computador (1280), `main` com a marca no topo e o título em 44 px, formulário antes do `aside`, um carrossel só, sem `Cartao`, axe; no
   celular (375, a largura padrão), sem `aside` e com o `Cartao`; o que já existe em `CriarConta.test.tsx` continua sem mudar. O e2e já cobre `/criar-conta`
   nos dois projetos.
+
+## Criar conta: o padrão de Entrar (aprovado em 09/12)
+
+Referência: quadros 23 (computador) e 24 (celular) do canvas "Artemis: telas mínimas"; no 24, o tweak `erroAceite` mostra o erro do aceite.
+Só frontend: o backend e o contrato não mudam.
+
+- **Computador** (a partir de `lg`): continua a `EstruturaComPainel` da seção anterior, com o mesmo `PainelDeDestaques` de Entrar, sem diferença
+  nenhuma no painel. Mudam o conteúdo do formulário, o aceite e o botão (abaixo).
+- **Celular** (abaixo de `lg`): sem painel, sem `EstruturaPublica` e sem `Cartao`; o formulário fica direto no `fundo`, na mesma moldura do formulário de
+  Entrar no celular (`main` com `px-5`, topo e pé com a área segura, `gap-6`). No topo, a mesma barra: à esquerda, a seta de voltar só com ícone
+  (48 px, `aria-label="Voltar"`, sem borda nem fundo, `fundo-alternativo` no hover), que **leva a Entrar** (`CAMINHO_DE_ENTRAR`, que abre nas
+  boas-vindas); no centro, a `Marca` `pequena`. Como aqui a seta troca de rota, ela é um **link**, não um botão: componente novo `LinkDeIcone`
+  (mesmo visual da variante `barra` do `BotaoDeIcone`, que passa a partilhar as classes), no `/catalogo` e no `design-system.md`.
+- **Conteúdo, nesta ordem** (igual nos dois tamanhos): `h1` "Criar conta" (38 px no celular, 44 px no computador, `leading-[1.05]`); a frase "Seu
+  primeiro passo para mirar mais alto." (a `descricao` do `TituloDeSecao`, como em Entrar); "Como você quer ser chamada?" com a dica "Só o primeiro nome
+  ou um apelido."; E-mail; Senha (`CampoDeSenha`) com a dica "De 8 a 128 caracteres."; o aceite; o botão "Criar conta"; "Já tem conta? Entrar"
+  (`LinkDeTexto`, para `CAMINHO_DE_ENTRAR`, como hoje). Os avisos de hoje (`AvisoAnunciado` do envio pendente, `SessaoNaoConfirmada`, a falha em `Aviso`
+  acima do botão) ficam onde estão.
+- **Aceite** (`CaixaDeAceite`): a caixa e "Li e concordo com o Aviso de Privacidade" numa linha só. A caixa (24 px, para cumprir o alvo mínimo do
+  WCAG 2.2; o quadro tem 22) fica fora do texto, a 12 px dele; o texto (15 px) e o link ficam no mesmo bloco de texto, para o link quebrar junto com as
+  palavras, e não sozinho, quando faltar espaço. O link continua fora do `label`, para abrir sem marcar a caixa; o nome acessível da caixa continua
+  "Li e concordo com o Aviso de Privacidade". A `CaixaDeAceite` ganha `name` e `erro`: com erro, a mensagem aparece embaixo da caixa, alinhada ao texto,
+  em `text-acao` e negrito, com `role="alert"`, e a caixa recebe `aria-invalid` e `aria-describedby` apontando para ela. Em 390 px, tudo numa linha.
+- **Botão sempre habilitado**: "Criar conta" não fica mais desabilitado sem o aceite. O aceite entra na conferência do `useCadastro` como mais um campo
+  (`aceito`, depois da senha): enviar sem marcar não manda nada ao backend e mostra "Marque o aceite para criar sua conta." na caixa; o foco vai para o
+  primeiro campo com erro, na ordem da tela, pelo mesmo caminho de hoje (`recusa`). Se só o aceite faltar, o foco vai para a caixa. Se nome, e-mail ou
+  senha também estiverem errados, os erros aparecem juntos e o foco vai para o primeiro. Marcar a caixa limpa o erro, como digitar limpa o de um campo.
+  Os erros de campo e do backend continuam como hoje.
+- **Sem rodapé de privacidade**: Criar conta não mostra "Ao entrar, você segue o Aviso de Privacidade."; o aceite cumpre esse papel.
+- **Sessão**: nada muda (cadastro com login automático, envio único, `SessaoNaoConfirmada`, avisos, rascunho em memória, ida a Entrar com a conta
+  criada, foco mantido quando a largura cruza o `lg`).
+- **Testes** (ver falhar antes):
+  - `CaixaDeAceite.test.tsx`: link fora do `label`; com `erro`, a mensagem com `role="alert"`, `aria-describedby` e `aria-invalid` na caixa; sem `erro`,
+    nada disso.
+  - `CriarConta.test.tsx`: o teste "criar conta exige o aceite" passa a esperar o botão habilitado; enviar sem o aceite mostra a mensagem, foca a caixa e
+    não chama `criarConta`; marcar limpa o erro; com nome vazio e sem aceite, os dois erros e o foco no nome; a frase abaixo do título; a ordem do DOM;
+    nenhum "Ao entrar, você segue"; no celular (375): sem `Cartao` e sem `aside`, a seta "Voltar" é um link para `/entrar`, sem texto visível, o primeiro
+    focável, e a marca na mesma barra; título em 38 px no celular e 44 px no computador.
+  - `LinkDeIcone`: nome pelo `rotulo`, `href`, `size-12`, sem borda, `hover:bg-fundo-alternativo`.
+  - `e2e/telas.ts` não procura o botão desabilitado (só o título); o axe e o texto a 200% de `/criar-conta` seguem nos dois projetos.
