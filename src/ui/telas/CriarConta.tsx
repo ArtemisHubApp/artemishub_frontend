@@ -7,9 +7,9 @@ import { Botao } from '../componentes/Botao';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
 import { Campo } from '../componentes/Campo';
 import { CampoDeSenha } from '../componentes/CampoDeSenha';
-import { Cartao } from '../componentes/Cartao';
+import { EstruturaComBarra } from '../componentes/EstruturaComBarra';
 import { EstruturaComPainel } from '../componentes/EstruturaComPainel';
-import { EstruturaPublica } from '../componentes/EstruturaPublica';
+import { LinkDeIcone } from '../componentes/LinkDeIcone';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { PainelDeDestaques } from '../entrada/PainelDeDestaques';
@@ -22,8 +22,9 @@ import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_ENTRAR } from '../navegacao/caminhos
 import { useTelaLarga } from '../navegacao/useTelaLarga';
 
 /**
- * No computador, a moldura de Entrar com o painel de destaques (o formulário sem cartão); no celular, o cartão de
- * sempre. Quem escolhe é a largura, em JS, e a rota fica fora do layout `TelasPublicas` (senão haveria dois `main`).
+ * O padrão de Entrar (quadros 23 e 24): no computador, a moldura com o painel de destaques; no celular, a barra com a
+ * seta para Entrar e o formulário direto no fundo. Quem escolhe é a largura, em JS, e a rota fica fora do layout
+ * `TelasPublicas` (senão haveria dois `main`). O botão fica sempre habilitado: sem o aceite, a caixa é recusada.
  */
 export function CriarConta() {
   const { enviando } = useSessao();
@@ -61,7 +62,11 @@ export function CriarConta() {
   // `contents`: o invólucro só escuta o foco, não entra no layout.
   const conteudo = (
     <div ref={raiz} onFocus={aoFocar} onBlur={aoDesfocar} className="contents">
-      <TituloDeSecao titulo="Criar conta" tamanho={telaLarga ? 'text-[2.75rem] leading-[1.05]' : undefined} />
+      <TituloDeSecao
+        titulo="Criar conta"
+        descricao="Seu primeiro passo para mirar mais alto."
+        tamanho={telaLarga ? 'text-[2.75rem] leading-[1.05]' : 'text-[2.375rem] leading-[1.05]'}
+      />
       <AvisoAnunciado texto={enviando && !enviouDaqui ? ENVIO_EM_ANDAMENTO : undefined} />
       <SessaoNaoConfirmada />
       <form ref={formulario} noValidate onSubmit={aoEnviar} className="flex w-full flex-col gap-5">
@@ -72,6 +77,8 @@ export function CriarConta() {
           texto="Li e concordo com o"
           documento="Aviso de Privacidade"
           para={CAMINHO_DA_PRIVACIDADE}
+          name="aceito"
+          erro={erros.aceito}
           marcada={rascunho.aceito}
           aoMudar={(aceito) => mudar({ aceito })}
         />
@@ -80,7 +87,7 @@ export function CriarConta() {
             {falha.mensagem}
           </Aviso>
         )}
-        <Botao type="submit" carregando={enviando} disabled={!rascunho.aceito}>
+        <Botao type="submit" carregando={enviando}>
           Criar conta
         </Botao>
       </form>
@@ -98,8 +105,8 @@ export function CriarConta() {
     );
   }
   return (
-    <EstruturaPublica>
-      <Cartao>{conteudo}</Cartao>
-    </EstruturaPublica>
+    <EstruturaComBarra voltar={<LinkDeIcone rotulo="Voltar" icone="voltar" para={CAMINHO_DE_ENTRAR} />}>
+      <div className="flex flex-col gap-5">{conteudo}</div>
+    </EstruturaComBarra>
   );
 }

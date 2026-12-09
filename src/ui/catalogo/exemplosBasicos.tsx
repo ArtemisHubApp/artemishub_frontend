@@ -14,9 +14,11 @@ import { Carrossel } from '../componentes/Carrossel';
 import { CarrosselDeslizante } from '../componentes/CarrosselDeslizante';
 import { Cartao } from '../componentes/Cartao';
 import { Dado } from '../componentes/Dado';
+import { EstruturaComBarra } from '../componentes/EstruturaComBarra';
 import { EstruturaComPainel } from '../componentes/EstruturaComPainel';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Icone, NOMES_DOS_ICONES } from '../componentes/Icone';
+import { LinkDeIcone } from '../componentes/LinkDeIcone';
 import { LinkDeTexto } from '../componentes/LinkDeTexto';
 import { LinkExterno } from '../componentes/LinkExterno';
 import { ListaDeConversas } from '../componentes/ListaDeConversas';
@@ -103,10 +105,26 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
   },
   {
     nome: 'CaixaDeAceite',
-    descricao: 'Aceite de um documento, com o link fora do rótulo. Começa desmarcada.',
+    descricao:
+      'Aceite de um documento numa linha: a caixa de 24 px fora do texto e o link fora do rótulo, no mesmo bloco de texto. Começa desmarcada. Com erro, a mensagem embaixo é anunciada e descreve a caixa.',
     exemplo: (
-      <CaixaDeAceite texto="Li e concordo com o" documento="Aviso de Privacidade" para="/privacidade" marcada={false} aoMudar={() => {}} />
+      <div className="flex flex-col gap-4">
+        <CaixaDeAceite texto="Li e concordo com o" documento="Aviso de Privacidade" para="/privacidade" marcada={false} aoMudar={() => {}} />
+        <CaixaDeAceite
+          texto="Li e concordo com o"
+          documento="Aviso de Privacidade (com erro)"
+          para="/privacidade"
+          marcada={false}
+          aoMudar={() => {}}
+          erro="Marque o aceite para criar sua conta."
+        />
+      </div>
     ),
+  },
+  {
+    nome: 'LinkDeIcone',
+    descricao: 'Link só com ícone, de 48 px, com o visual da variante barra do BotaoDeIcone: a seta "Voltar" de Criar conta no celular, que leva a Entrar.',
+    exemplo: <LinkDeIcone rotulo="Voltar (exemplo)" icone="voltar" para="/catalogo" />,
   },
   {
     nome: 'LinkDeTexto',
@@ -121,9 +139,24 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     ),
   },
   {
+    nome: 'EstruturaComBarra',
+    descricao:
+      'Moldura dos formulários públicos no celular: a barra com a seta à esquerda (primeiro item do Tab) e a marca pequena no centro, o formulário direto no fundo e o rodapé opcional no pé. Entrar e Criar conta usam abaixo de 64rem.',
+    exemplo: (
+      <div className="flex min-h-80 max-w-sm overflow-hidden rounded-cartao border border-borda">
+        <EstruturaComBarra
+          voltar={<BotaoDeIcone rotulo="Voltar (exemplo)" icone="voltar" variante="barra" />}
+          rodape={<p className="text-sm text-texto-suave">Rodapé</p>}
+        >
+          <p>Formulário</p>
+        </EstruturaComBarra>
+      </div>
+    ),
+  },
+  {
     nome: 'EstruturaComPainel',
     descricao:
-      'Moldura de duas colunas das telas públicas com painel: à esquerda a marca no topo, o conteúdo centrado e o rodapé no pé; à direita o aside de fundo marca e cantos de 32 px. Entrar e Criar conta usam no computador; abaixo de 64rem, elas usam a EstruturaPublica.',
+      'Moldura de duas colunas das telas públicas com painel: à esquerda a marca no topo, o conteúdo centrado e o rodapé no pé; à direita o aside de fundo marca e cantos de 32 px. Entrar e Criar conta usam no computador; abaixo de 64rem, elas usam a EstruturaComBarra.',
     exemplo: (
       <div className="flex min-h-80 overflow-hidden rounded-cartao border border-borda">
         <EstruturaComPainel

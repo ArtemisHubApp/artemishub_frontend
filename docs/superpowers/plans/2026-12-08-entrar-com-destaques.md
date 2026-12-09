@@ -200,12 +200,12 @@ Cada linha tem o teste na tarefa dona.
 ### Task 11: Criar conta com o padrão de Entrar, no computador e no celular (aprovado em 09/12)
 
 **Arquivos:**
-- Criar: `src/ui/componentes/LinkDeIcone.tsx` e o teste
+- Criar: `src/ui/componentes/LinkDeIcone.tsx`, `src/ui/componentes/EstruturaComBarra.tsx` (a moldura do formulário no celular, que Entrar também passa a usar), `src/ui/componentes/estiloDaBarra.ts` e os testes
 - Modificar: `src/ui/componentes/CaixaDeAceite.tsx` (uma linha, `name`, `erro`), `src/ui/componentes/BotaoDeIcone.tsx` (classes da `barra` partilhadas), `src/ui/formularios/Cadastro.tsx` e `errosDoCadastro.ts` (aceite na conferência), `src/ui/telas/CriarConta.tsx` (moldura do celular, frase, botão habilitado), `src/ui/catalogo/exemplosBasicos.tsx`, `docs/design-system.md`, `AGENTS.md` (Cuidados)
 - Testes: `src/ui/componentes/CaixaDeAceite.test.tsx`, `src/ui/componentes/LinkDeIcone.test.tsx`, `src/ui/telas/CriarConta.test.tsx`
 
-- [ ] **Passo 1: testes que falham.** Os da seção "Criar conta: o padrão de Entrar" da spec.
-- [ ] **Passo 2: ver falhar.** `npm test -- --run src/ui/componentes/CaixaDeAceite.test.tsx src/ui/componentes/LinkDeIcone.test.tsx src/ui/telas/CriarConta.test.tsx`.
-- [ ] **Passo 3: código.** `LinkDeIcone`; `CaixaDeAceite` numa linha, com `name` e `erro`; o aceite como campo na conferência do `useCadastro` (mensagem "Marque o aceite para criar sua conta.", ordem nome, e-mail, senha, aceite); `CriarConta` sem `disabled`, com a frase, e no celular a barra (seta para Entrar, `Marca` `pequena`) e o formulário direto no `fundo`. O computador só muda no conteúdo do formulário.
-- [ ] **Passo 4: catálogo e docs.** `LinkDeIcone` e a `CaixaDeAceite` com erro no `/catalogo`; `docs/design-system.md`; `AGENTS.md`.
-- [ ] **Passo 5: portões e commit.** `npm run lint`, `npm run tipos:conferir`, `npm test -- --run`, `npm run build`; commit `feat: Criar conta com o padrão de Entrar no computador e no celular`. No fim, `npm run a11y` e os prints das duas telas (com e sem o erro do aceite).
+- [x] **Passo 1: testes que falham.** Os da seção "Criar conta: o padrão de Entrar" da spec.
+- [x] **Passo 2: ver falhar.** `npm test -- --run src/ui/componentes/CaixaDeAceite.test.tsx src/ui/componentes/LinkDeIcone.test.tsx src/ui/telas/CriarConta.test.tsx`.
+- [x] **Passo 3: código.** `LinkDeIcone`; `CaixaDeAceite` numa linha, com `name` e `erro`; o aceite como campo na conferência do `useCadastro` (mensagem "Marque o aceite para criar sua conta.", ordem nome, e-mail, senha, aceite); `CriarConta` sem `disabled`, com a frase, e no celular a barra (seta para Entrar, `Marca` `pequena`) e o formulário direto no `fundo`. O computador só muda no conteúdo do formulário.
+- [x] **Passo 4: catálogo e docs.** `LinkDeIcone` e a `CaixaDeAceite` com erro no `/catalogo`; `docs/design-system.md`; `AGENTS.md`.
+- [x] **Passo 5: portões e commit.** `npm run lint`, `npm run tipos:conferir`, `npm test -- --run`, `npm run build`; commit `feat: Criar conta com o padrão de Entrar no computador e no celular`. No fim, `npm run a11y` e os prints das duas telas (com e sem o erro do aceite).

@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
+import { ESTILO_DA_BARRA } from './estiloDaBarra';
 import { Icone, type NomeDoIcone } from './Icone';
 
 const VARIANTES = {
@@ -6,7 +7,7 @@ const VARIANTES = {
   /** A ação principal ao lado de um campo: envia o formulário. */
   enviar: 'rounded-pilula bg-acao text-texto-sobre-acao enabled:hover:bg-marca disabled:cursor-not-allowed disabled:opacity-60',
   /** Barra do topo de uma tela (a seta de voltar de Entrar no celular): 48 px, sem borda e sem fundo. */
-  barra: 'rounded-pilula text-marca hover:bg-fundo-alternativo',
+  barra: ESTILO_DA_BARRA,
 } as const;
 
 type PropsDoBotaoDeIcone = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'aria-label' | 'className' | 'children'> & {

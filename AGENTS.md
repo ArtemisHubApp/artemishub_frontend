@@ -79,8 +79,10 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   `definirLargura` (`src/testes/largura.ts`) ou de `abrirFormularioDeEntrar()` (`src/testes/entrada.ts`): na largura padrão
   (375) a tela abre nas boas-vindas, sem formulário. A troca de moldura remonta o formulário: `useFocoNaTrocaDeMoldura`
   devolve o foco ao mesmo controle (o "Mostrar senha" volta a ocultar, de propósito). Criar conta faz o mesmo: no computador,
-  a `EstruturaComPainel` com o painel de destaques (sem `Cartao`); no celular, a `EstruturaPublica` com o `Cartao`. A rota
-  dela também fica fora de `TelasPublicas`.
+  a `EstruturaComPainel` com o painel de destaques; no celular, a `EstruturaComBarra` (a mesma de Entrar), com a seta
+  `LinkDeIcone` para `/entrar`; nos dois, sem `Cartao`. A rota dela também fica fora de `TelasPublicas`. O botão "Criar conta"
+  nunca fica desabilitado: o aceite é conferido no `useCadastro` como mais um campo (`aceito`, depois da senha), e a
+  recusa leva o foco à caixa pelo `name`.
 - A vista do celular (boas-vindas ou formulário) é só memória da tela, nunca storage, URL ou histórico, e trava no formulário
   quando há notícia, erro, envio, dúvida da sessão ou campo preenchido, para o erro que some no começo do novo envio (ou a
   tela que estreita no meio da digitação) não devolver às boas-vindas. Depois de "Voltar", a notícia não a puxa de novo,
