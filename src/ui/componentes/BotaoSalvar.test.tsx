@@ -28,4 +28,15 @@ describe('BotaoSalvar', () => {
     expect(botao.getAttribute('type')).toBe('button');
     expect(botao.className).toContain('min-h-11');
   });
+
+  it('com rotuloSoNaTelaLarga, o texto some no celular e o nome acessível fica', () => {
+    render(<BotaoSalvar salvo={false} nome="a publicação de Ana" aoClicar={() => {}} rotuloSoNaTelaLarga />);
+    const botao = screen.getByRole('button', { name: 'Salvar a publicação de Ana' });
+    expect(botao.querySelector('span')?.className).toBe('hidden sm:inline');
+  });
+
+  it('sem rotuloSoNaTelaLarga, o texto aparece em qualquer tela', () => {
+    render(<BotaoSalvar salvo={false} nome="o curso" aoClicar={() => {}} />);
+    expect(screen.getByRole('button').querySelector('span')?.className).toBe('');
+  });
 });

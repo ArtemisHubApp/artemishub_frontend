@@ -16,6 +16,8 @@ interface Avisos {
   aoSumir: () => void;
 }
 
+const iguais = (a: Comentario[], b: Comentario[]) => JSON.stringify(a) === JSON.stringify(b);
+
 /** Os comentários de uma publicação aberta; comentar e excluir esperam a resposta. */
 export function useComentarios(id: string, { aoMudarTotal, aoSumir }: Avisos) {
   const porta = usePortaRede();
@@ -25,6 +27,9 @@ export function useComentarios(id: string, { aoMudarTotal, aoSumir }: Avisos) {
   const [tentativa, setTentativa] = useState(0);
   // O total sobe para a publicação depois que a lista muda, nunca de dentro do atualizador do estado.
   const totalMudou = useRef(false);
+  /** Quantas vezes ela comentou ou excluiu, e qual pedido de lista vale: a atualização em segundo plano confere os dois. */
+  const mudancas = useRef(0);
+  const leitura = useRef(0);
 
   useEffect(() => {
     if (!totalMudou.current || estado.carga !== 'pronta') return;
@@ -34,6 +39,7 @@ export function useComentarios(id: string, { aoMudarTotal, aoSumir }: Avisos) {
 
   useEffect(() => {
     let valendo = true;
+    leitura.current += 1;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- novo pedido: o que estava na tela sai
     setEstado({ carga: 'carregando' });
     porta.comentarios(id).then(
@@ -58,6 +64,7 @@ export function useComentarios(id: string, { aoMudarTotal, aoSumir }: Avisos) {
     async (texto: string) => {
       try {
         const novo = await porta.comentar(id, texto);
+        mudancas.current += 1;
         setEstado((atual) => {
           if (atual.carga !== 'pronta') return atual;
           totalMudou.current = true;
@@ -78,6 +85,7 @@ export function useComentarios(id: string, { aoMudarTotal, aoSumir }: Avisos) {
       } catch (erro) {
         if (!naoExisteMais(erro)) throw erro;
       }
+      mudancas.current += 1;
       setEstado((atual) => {
         if (atual.carga !== 'pronta') return atual;
         totalMudou.current = true;
@@ -88,5 +96,28 @@ export function useComentarios(id: string, { aoMudarTotal, aoSumir }: Avisos) {
   );
 
   const tentarDeNovo = useCallback(() => setTentativa((n) => n + 1), []);
-  return { estado, comentar, excluir, tentarDeNovo };
+
+  /**
+   * Relê a lista em silêncio e troca só se mudou. Descarta a leitura que ficou mais velha que a lista (ela comentou
+   * ou excluiu no meio) e a que falhou; 404 é publicação excluída.
+   */
+  const atualizar = useCallback(async () => {
+    const minhaLeitura = leitura.current;
+    const minhasMudancas = mudancas.current;
+    let recebidos: Comentario[];
+    try {
+      recebidos = await porta.comentarios(id);
+    } catch (erro) {
+      if (minhaLeitura === leitura.current && naoExisteMais(erro)) aoSumir();
+      return;
+    }
+    if (minhaLeitura !== leitura.current || minhasMudancas !== mudancas.current) return;
+    setEstado((atual) => {
+      if (atual.carga !== 'pronta' || iguais(atual.comentarios, recebidos)) return atual;
+      totalMudou.current = true;
+      return { carga: 'pronta', comentarios: recebidos };
+    });
+  }, [aoSumir, id, porta]);
+
+  return { estado, comentar, excluir, tentarDeNovo, atualizar };
 }

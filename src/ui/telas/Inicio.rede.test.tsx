@@ -24,14 +24,20 @@ describe('Início: Rede Artemis', () => {
       '/alvos',
       { ...COM, alvo },
       {
-        [rede(tema)]: responder(200, pagina([publicacaoNaApi({ tema })])),
+        // O feed demora um pouco: o título do bloco aparece antes do link, e o teste espera por ele.
+        [rede(tema)]: async () => {
+          await new Promise((resolver) => setTimeout(resolver, 100));
+          return { status: 200, corpo: pagina([publicacaoNaApi({ tema })]) };
+        },
       },
     );
     await h1(titulo);
     await screen.findByRole('heading', { level: 2, name: tituloDoBloco });
     expect(servidor.pedidos.some((p) => p.rota === rede(tema))).toBe(true);
+    const ligacao = await screen.findByRole('link', { name: link });
     const secao = blocoDaRede();
-    expect(within(secao).getByRole('link', { name: link }).getAttribute('href')).toBe('/rede');
+    expect(secao.contains(ligacao)).toBe(true);
+    expect(ligacao.getAttribute('href')).toBe('/rede');
     expect(within(secao).getByText('Rede Artemis')).toBeTruthy();
   });
 

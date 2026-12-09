@@ -30,10 +30,18 @@ export function useFeed(filtro: Filtro) {
   const [estado, setEstado] = useState<EstadoDoFeed>({ carga: 'carregando' });
   const [tentativa, setTentativa] = useState(0);
   const [erroAoSalvar, setErroAoSalvar] = useState(false);
+  const [novas, setNovas] = useState<Publicacao[]>([]);
   const versao = useRef(0);
+  /** O que está na tela, para a atualização em segundo plano decidir o que é novo sem esperar um render. */
+  const naTela = useRef(estado);
+  useEffect(() => {
+    naTela.current = estado;
+  });
   /** Último pedido de cada marca por publicação, e o último valor que o backend confirmou. */
   const ultimos = useRef(new Map<string, number>());
   const confirmados = useRef(new Map<string, Pick<Publicacao, 'curtidas' | 'curtida' | 'salva'>>());
+  /** Quantos curtir e salvar de cada publicação ainda esperam resposta. */
+  const emAberto = useRef(new Map<string, number>());
 
   const mudar = useCallback((id: string, mudanca: (p: Publicacao) => Publicacao) => {
     setEstado((atual) =>
@@ -61,6 +69,7 @@ export function useFeed(filtro: Filtro) {
     const minha = ++versao.current;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- novo pedido: o que estava na tela sai
     setEstado({ carga: 'carregando' });
+    setNovas([]); // o aviso de novas era do filtro anterior
     porta.listar(filtro).then(
       ({ publicacoes, proximo }) => {
         if (minha !== versao.current) return;
@@ -142,6 +151,14 @@ export function useFeed(filtro: Filtro) {
         marca === 'curtida'
           ? porta.curtir(publicacao.id, ligar)
           : porta.salvar(publicacao.id, ligar).then((salva) => ({ salva }));
+      emAberto.current.set(publicacao.id, (emAberto.current.get(publicacao.id) ?? 0) + 1);
+      pedido
+        .finally(() => {
+          const restam = (emAberto.current.get(publicacao.id) ?? 1) - 1;
+          if (restam > 0) emAberto.current.set(publicacao.id, restam);
+          else emAberto.current.delete(publicacao.id);
+        })
+        .catch(() => {});
       pedido.then(
         (resposta) => {
           const anterior = confirmados.current.get(publicacao.id) ?? publicacao;
@@ -212,8 +229,59 @@ export function useFeed(filtro: Filtro) {
 
   const tentarDeNovo = useCallback(() => setTentativa((n) => n + 1), []);
 
+  /**
+   * Relê a primeira página em silêncio. Quem já está na tela só troca os totais (menos a que ela está curtindo ou
+   * salvando); as que chegaram ficam à parte, para não empurrar a leitura. Falha, outro filtro ou feed que não
+   * está pronto: descarta.
+   */
+  const atualizar = useCallback(async () => {
+    if (naTela.current.carga !== 'pronta') return;
+    const minha = versao.current;
+    let recebidas: Publicacao[];
+    try {
+      recebidas = (await porta.listar(filtro)).publicacoes;
+    } catch {
+      return;
+    }
+    const atual = naTela.current;
+    if (minha !== versao.current || atual.carga !== 'pronta') return;
+    const naTelaIds = new Set(atual.publicacoes.map((p) => p.id));
+    const porId = new Map(recebidas.map((p) => [p.id, p]));
+    setNovas(recebidas.filter((p) => !naTelaIds.has(p.id)));
+    setEstado((agora) => {
+      if (agora.carga !== 'pronta') return agora;
+      return {
+        ...agora,
+        publicacoes: agora.publicacoes.map((p) => {
+          const nova = porId.get(p.id);
+          if (!nova) return p;
+          confirmados.current.set(p.id, { curtidas: nova.curtidas, curtida: nova.curtida, salva: nova.salva });
+          if (emAberto.current.has(p.id)) return { ...p, comentarios: nova.comentarios };
+          return { ...p, curtidas: nova.curtidas, curtida: nova.curtida, salva: nova.salva, comentarios: nova.comentarios };
+        }),
+      };
+    });
+  }, [filtro, porta]);
+
+  /** Põe no topo o que chegou desde a última vez que a lista foi lida. */
+  const mostrarNovas = useCallback(() => {
+    const chegadas = novas;
+    setNovas([]);
+    chegadas.forEach((p) =>
+      confirmados.current.set(p.id, { curtidas: p.curtidas, curtida: p.curtida, salva: p.salva }),
+    );
+    setEstado((atual) => {
+      if (atual.carga !== 'pronta') return atual;
+      const jaTem = new Set(atual.publicacoes.map((p) => p.id));
+      return { ...atual, publicacoes: [...chegadas.filter((p) => !jaTem.has(p.id)), ...atual.publicacoes] };
+    });
+  }, [novas]);
+
   return {
     estado,
+    quantasNovas: novas.length,
+    atualizar,
+    mostrarNovas,
     erroAoSalvar,
     carregarMais,
     curtir,

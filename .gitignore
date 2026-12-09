@@ -3,3 +3,6 @@ dist/
 coverage/
 .superpowers/
 .env*
+e2e/relatorios/
+playwright-report/
+test-results/
