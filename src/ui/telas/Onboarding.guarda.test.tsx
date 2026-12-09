@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { abrirFormularioDeEntrar } from '../../testes/entrada';
 import { montar } from '../../testes/montar';
 import { naApi, PERFIL_NOVO, PERFIL_RESOLVIDO, VER_PERFIL } from '../../testes/perfil';
 import { conta, responder, semSessao, servidorFalso, USUARIA } from '../../testes/servidorFalso';
@@ -10,6 +11,7 @@ const boasVindas = () => screen.findByRole('heading', { level: 1, name: /Boas-vi
 
 async function entrar() {
   const usuaria = userEvent.setup();
+  await abrirFormularioDeEntrar();
   await usuaria.type(await screen.findByLabelText('E-mail'), USUARIA.email);
   await usuaria.type(screen.getByLabelText('Senha'), 'senha-segura');
   await usuaria.click(screen.getByRole('button', { name: 'Entrar' }));

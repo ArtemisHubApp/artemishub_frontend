@@ -5,17 +5,18 @@ import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { useEnvioUnico } from '../../aplicacao/useEnvioUnico';
 import { useOndeEla } from '../navegacao/useOndeEla';
 import { CAMINHO_DA_PRIVACIDADE, CAMINHO_DE_CRIAR_CONTA, CAMINHO_DE_ENTRAR } from '../navegacao/caminhos';
-import { conferirCadastro, errosDaApi, type CampoDoCadastro, type ErrosDoCadastro } from './errosDoCadastro';
+import { conferirCadastro, ERRO_DO_ACEITE, errosDaApi, type CampoRecusavel, type ErrosDoCadastro } from './errosDoCadastro';
 import { mensagemDeFalha } from './mensagens';
 
 const VAZIO = { nome: '', email: '', senha: '', aceito: false };
 const TELAS_DO_CADASTRO: readonly string[] = [CAMINHO_DE_CRIAR_CONTA, CAMINHO_DA_PRIVACIDADE];
-const ORDEM: readonly CampoDoCadastro[] = ['nome', 'email', 'senha'];
+/** A ordem da tela: o foco vai para o primeiro recusado. */
+const ORDEM: readonly CampoRecusavel[] = ['nome', 'email', 'senha', 'aceito'];
 
 interface Resultado {
   erros: ErrosDoCadastro;
   /** Objeto novo a cada recusa, para o foco voltar mesmo com o mesmo texto. */
-  recusa?: { campo: CampoDoCadastro };
+  recusa?: { campo: CampoRecusavel };
   falha?: { mensagem: string };
   /** A conta existe, mas ela precisa entrar. */
   criada?: boolean;
@@ -79,10 +80,10 @@ function useEstadoDoCadastro() {
     },
     enviar() {
       const { aceito, ...dados } = rascunho;
-      if (!aceito || sessaoOcupada) return;
+      if (sessaoOcupada) return;
       void umDeCadaVez(async () => {
         setResultado(SEM_RESULTADO);
-        if (recusar(conferirCadastro(dados))) return;
+        if (recusar({ ...conferirCadastro(dados), ...(!aceito && { aceito: ERRO_DO_ACEITE }) })) return;
         try {
           await criarConta({ ...dados, consentimento: aceito }, () => estaEm(TELAS_DO_CADASTRO));
         } catch (erro) {

@@ -5,6 +5,8 @@ interface PropsDoTitulo {
   sobretitulo?: string;
   descricao?: string;
   nivel?: 1 | 2 | 3;
+  /** Troca o tamanho e a entrelinha do título, quando a tela pede um tamanho do protótipo (ex.: `text-[2.75rem] leading-[1.05]`). */
+  tamanho?: string;
 }
 
 const TAMANHO_POR_NIVEL = {
@@ -17,7 +19,7 @@ const TAMANHO_POR_NIVEL = {
  * Título com sobretítulo e descrição opcionais, como no protótipo. No nível 1 é o título da tela e
  * aceita foco por programa (tabIndex -1), para onde `useTrocaDeTela` leva o foco ao trocar de tela.
  */
-export function TituloDeSecao({ titulo, sobretitulo, descricao, nivel = 1 }: PropsDoTitulo) {
+export function TituloDeSecao({ titulo, sobretitulo, descricao, nivel = 1, tamanho }: PropsDoTitulo) {
   const Titulo = `h${nivel}` as const;
   return (
     <div className="flex flex-col gap-3">
@@ -29,7 +31,7 @@ export function TituloDeSecao({ titulo, sobretitulo, descricao, nivel = 1 }: Pro
       )}
       <Titulo
         tabIndex={nivel === 1 ? -1 : undefined}
-        className={`font-titulo leading-none font-normal text-acao outline-none ${TAMANHO_POR_NIVEL[nivel]}`}
+        className={`font-titulo font-normal text-acao outline-none ${tamanho ?? `leading-none ${TAMANHO_POR_NIVEL[nivel]}`}`}
       >
         {titulo}
       </Titulo>

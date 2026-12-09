@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { abrirFormularioDeEntrar } from '../../testes/entrada';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { definirLargura } from '../../testes/largura';
 import { montar } from '../../testes/montar';
@@ -88,6 +89,7 @@ describe('Minha conta', () => {
       servidor.rotas['GET /v1/conta'] = conta();
       return { status: 200, corpo: {} };
     };
+    await abrirFormularioDeEntrar();
     await usuaria.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Qual é o seu próximo alvo hoje?' })).toBeTruthy();
   });
@@ -458,6 +460,7 @@ describe('Minha conta: trocar o nome', () => {
       servidor.rotas['GET /v1/conta'] = conta(OUTRA);
       return { status: 200, corpo: {} };
     };
+    await abrirFormularioDeEntrar();
     await usuaria.click(await screen.findByRole('button', { name: 'Entrar' }));
     expect(await screen.findByText(/, Marina$/)).toBeTruthy();
     expect(document.body.textContent).not.toContain('Bia');
