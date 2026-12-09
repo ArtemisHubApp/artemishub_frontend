@@ -40,7 +40,7 @@ não `min-h-dvh`, para o aviso de versão nova não criar rolagem.
 
 Movimento: `--ease-saida` (`cubic-bezier(.16, 1, .3, 1)`), `--duracao-estado` (180 ms, cor e marcação), `--duracao-elemento` (400 ms, entrada de um passo, `@keyframes entrar`: sobe 24 px com opacidade, em grupo) e `--duracao-flecha` (900 ms, a flecha do progresso e o `@keyframes anel`). Com `prefers-reduced-motion`, a regra global zera tudo.
 
-Utilitários: `rodape-do-onboarding` (botões do onboarding fixos no rodapé abaixo de 64rem, acima da área segura; rolam com a página em tela baixa), `rodape-do-chat` (o campo de pergunta fica fixo acima da navegação em telas com 32rem de altura ou mais),
+Utilitários: `rodape-do-onboarding` (botões do onboarding fixos no rodapé abaixo de 64rem, acima da área segura; rolam com a página em tela baixa), `rodape-do-chat` (o campo de pergunta fica fixo acima da navegação em telas com 32rem de altura ou mais; com o teclado do celular aberto, a `Estrutura` tira a navegação e põe em `--fundo-do-chat` a altura que o teclado cobre, medida por `useTeclado`),
 `px-seguro` (margem lateral de 16 px, 32 px a partir de `sm`, ou a área segura, se maior) e `inset-x-seguro` (a navegação inferior longe do recorte com o celular deitado).
 
 Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e fundo usados. Par novo entra lá.
@@ -76,7 +76,7 @@ Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e
 | `Marca` | logo `grande` e `pequena`; texto alternativo "Artemis Hub" |
 | `AtalhoDaConta` | avatar com as iniciais (`dominio/iniciais`) que leva a `/conta`, nome acessível "Minha conta", ativo lá; `lateral` (fim do menu, com o texto) e `topo` (à direita da barra, 44 px) |
 | `MenuLateral` | menu de 1024 px para cima, nomes completos, "em breve"; `rodape` vai para o fim; `rotulo` só para o catálogo |
-| `NavegacaoInferior` | celular e tablet, nomes curtos de 12 px, cada item com a largura do nome e ao menos 44 px, flutuante sobre a área segura; `rotulo` só para o catálogo |
+| `NavegacaoInferior` | celular e tablet, nomes curtos de 12 px, cada item com a largura do nome e ao menos 44 px, flutuante sobre a área segura; some com o teclado do celular aberto; `rotulo` só para o catálogo |
 | `Estrutura` | link para pular ao conteúdo, cabeçalho, menu, atalho da conta (`iniciais`) e `main`; nunca os dois menus |
 
 Todos têm foco visível (contorno ameixa de 3 px afastado 2 px, com 3:1 ou mais sobre todo fundo da paleta, conferido em `contraste.test.ts`; a cor do contorno é fixa em todo elemento, para `transition-colors` não animá-la a partir da cor do texto), alvos de 44 px ou mais e respeitam `prefers-reduced-motion`. Os itens dos dois menus usam a mesma `classesDoItem` (`src/ui/navegacao`).
