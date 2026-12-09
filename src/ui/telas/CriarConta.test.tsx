@@ -1,7 +1,8 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
+import { definirLargura } from '../../testes/largura';
 import { montar } from '../../testes/montar';
 import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA } from '../../testes/servidorFalso';
 
@@ -49,12 +50,12 @@ function erroDoCampo(rotulo: string): string {
 }
 
 describe('CriarConta', () => {
-  it('criar conta exige o aceite, que começa desmarcado', async () => {
+  it('criar conta exige o aceite, que começa desmarcado; o botão fica habilitado e enviar sem ele não pede nada', async () => {
     const servidor = servidorDeCadastro();
     const { container } = montar('/criar-conta');
     const usuaria = await preencher({ aceitar: false });
     expect(aceite().checked).toBe(false);
-    expect(botao().disabled).toBe(true);
+    expect(botao().disabled).toBe(false);
     await usuaria.type(campo('Senha'), '{Enter}');
     await usuaria.click(botao());
     expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(0);
@@ -363,5 +364,137 @@ describe('CriarConta', () => {
       expect(screen.getByRole('alert').textContent).toMatch(/Confira sua conexão/);
       expect(botao().getAttribute('aria-busy')).toBeNull();
     });
+  });
+});
+
+describe('CriarConta: aceite', () => {
+  const ERRO_DO_ACEITE = 'Marque o aceite para criar sua conta.';
+
+  it('enviar sem o aceite mostra a mensagem na caixa, anunciada, e leva o foco para ela', async () => {
+    const servidor = servidorDeCadastro();
+    const { container } = montar('/criar-conta');
+    const usuaria = await preencher({ aceitar: false });
+    await usuaria.click(botao());
+    const mensagem = await screen.findByRole('alert');
+    expect(mensagem.textContent).toBe(ERRO_DO_ACEITE);
+    expect(aceite().getAttribute('aria-invalid')).toBe('true');
+    expect(aceite().getAttribute('aria-describedby')).toBe(mensagem.id);
+    expect(document.activeElement).toBe(aceite());
+    expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(0);
+    expect(await violacoesDeAcessibilidade(container)).toEqual([]);
+  });
+
+  it('marcar a caixa limpa o erro, e aí o cadastro segue', async () => {
+    const servidor = servidorDeCadastro();
+    montar('/criar-conta');
+    const usuaria = await preencher({ aceitar: false });
+    await usuaria.click(botao());
+    await screen.findByText(ERRO_DO_ACEITE);
+    await usuaria.click(aceite());
+    expect(screen.queryByText(ERRO_DO_ACEITE)).toBeNull();
+    expect(aceite().getAttribute('aria-invalid')).toBeNull();
+    await usuaria.click(botao());
+    await waitFor(() => expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(1));
+  });
+
+  it('nome vazio e sem aceite: os dois erros juntos e o foco no nome, o primeiro da tela', async () => {
+    const servidor = servidorDeCadastro();
+    montar('/criar-conta');
+    const usuaria = await preencher({ nome: '', aceitar: false });
+    await usuaria.click(botao());
+    await screen.findByText(ERRO_DO_ACEITE);
+    expect(erroDoCampo(ROTULO_DO_NOME)).toBe('Diga como você quer ser chamada.');
+    expect(document.activeElement).toBe(campo(ROTULO_DO_NOME));
+    expect(servidor.quantos('POST /v1/auth/cadastro')).toBe(0);
+  });
+});
+
+describe('CriarConta: conteúdo', () => {
+  it('a frase abaixo do título, a ordem do quadro e nenhum rodapé de privacidade', async () => {
+    servidorDeCadastro();
+    montar('/criar-conta');
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'Criar conta' });
+    const frase = screen.getByText('Seu primeiro passo para mirar mais alto.');
+    const ordem = [
+      titulo,
+      frase,
+      campo(ROTULO_DO_NOME),
+      campo('E-mail'),
+      campo('Senha'),
+      aceite(),
+      botao(),
+      screen.getByRole('link', { name: 'Entrar' }),
+    ];
+    ordem.reduce((anterior, atual) => {
+      expect(anterior.compareDocumentPosition(atual) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      return atual;
+    });
+    expect(screen.getByText('Só o primeiro nome ou um apelido.')).toBeTruthy();
+    expect(screen.getByText('De 8 a 128 caracteres.')).toBeTruthy();
+    expect(screen.queryByText(/Ao entrar, você segue/)).toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Aviso de Privacidade' })).toHaveLength(1);
+  });
+});
+
+describe('CriarConta: moldura', () => {
+  const cartao = (elemento: HTMLElement) => elemento.closest('.rounded-cartao.bg-superficie');
+
+  it('no computador usa a moldura de Entrar: marca no topo, formulário sem cartão e o painel de destaques depois', async () => {
+    definirLargura(1280);
+    servidorDeCadastro();
+    const { container } = montar('/criar-conta');
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'Criar conta' });
+    const principal = screen.getByRole('main');
+    const painel = screen.getByRole('complementary');
+    expect(principal.firstElementChild?.querySelector('img[alt="Artemis Hub"]')).not.toBeNull();
+    expect(titulo.className).toContain('text-[2.75rem]');
+    expect(cartao(titulo)).toBeNull();
+    expect(principal.contains(campo('E-mail'))).toBe(true);
+    expect(principal.compareDocumentPosition(painel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(painel).getAllByRole('region', { name: 'O que você encontra na Artemis' })).toHaveLength(1);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(await violacoesDeAcessibilidade(container)).toEqual([]);
+  });
+
+  it('no celular, o formulário direto no fundo, sem cartão nem painel, com a barra de Entrar', async () => {
+    definirLargura(375);
+    servidorDeCadastro();
+    const { container } = montar('/criar-conta');
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'Criar conta' });
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(cartao(titulo)).toBeNull();
+    expect(titulo.className).toContain('text-[2.375rem]');
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    const voltar = screen.getByRole('link', { name: 'Voltar' });
+    expect(voltar.getAttribute('href')).toBe('/entrar');
+    expect(voltar.textContent).toBe('');
+    expect(voltar.parentElement?.querySelector('img[alt="Artemis Hub"]')).not.toBeNull();
+    expect(await violacoesDeAcessibilidade(container)).toEqual([]);
+  });
+
+  it('no celular, a seta é o primeiro item do Tab e leva às boas-vindas de Entrar', async () => {
+    definirLargura(375);
+    servidorDeCadastro();
+    montar('/criar-conta');
+    await screen.findByRole('heading', { level: 1, name: 'Criar conta' });
+    const usuaria = userEvent.setup();
+    await usuaria.tab();
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Voltar' }));
+    await usuaria.click(screen.getByRole('link', { name: 'Voltar' }));
+    expect(await screen.findByRole('button', { name: 'Já tenho conta' })).toBeTruthy();
+  });
+
+  it('o que ela digitou e o foco continuam quando a largura cruza o lg', async () => {
+    definirLargura(375);
+    servidorDeCadastro();
+    montar('/criar-conta');
+    const usuaria = await preencher({ aceitar: false });
+    await usuaria.click(campo('E-mail'));
+    act(() => definirLargura(1280));
+    expect(screen.getByRole('complementary')).toBeTruthy();
+    expect(campo('E-mail').value).toBe(USUARIA.email);
+    expect(document.activeElement).toBe(campo('E-mail'));
+    act(() => definirLargura(375));
+    expect(document.activeElement).toBe(campo('E-mail'));
   });
 });

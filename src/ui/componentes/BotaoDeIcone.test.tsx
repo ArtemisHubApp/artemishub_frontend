@@ -31,3 +31,16 @@ describe('BotaoDeIcone: enviar', () => {
     expect(botao.getAttribute('aria-busy')).toBe('true');
   });
 });
+
+describe('BotaoDeIcone: barra', () => {
+  it('a variante barra tem 48 px, só o ícone, sem borda e sem fundo, e o hover em fundo-alternativo', () => {
+    render(<BotaoDeIcone rotulo="Voltar" icone="voltar" variante="barra" />);
+    const botao = screen.getByRole('button', { name: 'Voltar' });
+    expect(botao.className).toContain('size-12');
+    expect(botao.className).not.toContain('size-11');
+    expect(botao.className).toContain('hover:bg-fundo-alternativo');
+    expect(botao.className).not.toMatch(/(^|\s)border(\s|-)/);
+    expect(botao.className).not.toMatch(/(^|\s)bg-/);
+    expect(botao.textContent).toBe('');
+  });
+});

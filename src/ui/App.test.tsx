@@ -1,6 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { abrirFormularioDeEntrar } from '../testes/entrada';
 import { definirLargura } from '../testes/largura';
 import { montar } from '../testes/montar';
 import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA } from '../testes/servidorFalso';
@@ -74,6 +75,7 @@ describe('sessão e rotas', () => {
   it('API fora atrás do proxy: o login diz o mesmo que a recarga', async () => {
     servidorFalso({ 'GET /v1/conta': semSessao, 'POST /v1/auth/login': responder(502) });
     montar('/entrar');
+    await abrirFormularioDeEntrar();
     await userEvent.click(await screen.findByRole('button', { name: 'Entrar' }));
     expect((await screen.findByRole('alert')).textContent).toBe(FORA_DO_AR);
   });
@@ -111,6 +113,7 @@ describe('sessão e rotas', () => {
       return { status: 200, corpo: {} };
     };
     const usuaria = userEvent.setup();
+    await abrirFormularioDeEntrar();
     expect(screen.getByLabelText('E-mail')).toHaveProperty('value', '');
     await usuaria.type(screen.getByLabelText('E-mail'), outra.email);
     await usuaria.type(screen.getByLabelText('Senha'), 'senha-segura');
@@ -128,6 +131,7 @@ describe('sessão e rotas', () => {
       'POST /v1/auth/sair': responder(204),
     });
     const { sessao } = montar('/entrar');
+    await abrirFormularioDeEntrar();
     await screen.findByLabelText('E-mail');
     servidor.rotas['GET /v1/conta'] = () => atrasada.promessa;
     const usuaria = userEvent.setup();
