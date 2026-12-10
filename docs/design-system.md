@@ -95,8 +95,8 @@ app põe `data-tema="claro"` ou `"escuro"` no `<html>`; nenhum componente escolh
 - **Bordas das peças:** cartões, balões e etiquetas levam `ring-1 ring-inset ring-borda-peca`, transparente no claro.
 - **Gráficos:** só `grafico-*` e `faixa-*`, com 3:1 contra o cartão no escuro (teste de guarda).
 - **Academia:** cor por tipo (`tipo-*`) num mapa único, `src/ui/academia/coresDoTipo.ts`.
-- **Logo provisório no escuro:** emblema num círculo creme e o nome em texto, até existir o logo para fundo escuro. O
-  manifesto do app instalado continua claro.
+- **Logo no escuro:** emblema claro (`marca/emblema-escuro.png` e `emblema-grande-escuro.png`: figura creme, flecha e
+  estrela vermelhas) e o nome em texto, até existir o nome para fundo escuro. O manifesto do app instalado continua claro.
 
 Como conferir: o catálogo mostra cada peça nos dois temas, lado a lado (a cópia escura é só para ver), e as molduras em
 iframe aceitam `?tema=escuro`; `npm run a11y` abre cada tela no claro e no escuro.

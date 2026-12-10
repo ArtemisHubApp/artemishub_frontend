@@ -1,3 +1,4 @@
+import { useTema } from '../../aplicacao/tema/TemaProvider';
 import { Botao } from '../componentes/Botao';
 import { Icone } from '../componentes/Icone';
 
@@ -8,6 +9,8 @@ interface PropsDasBoasVindas {
 }
 
 export function BoasVindas({ nome, aoComecar, aoDeixarParaDepois }: PropsDasBoasVindas) {
+  const { tema } = useTema();
+  const emblema = tema === 'escuro' ? 'emblema-grande-escuro.png' : 'emblema-grande.png';
   return (
     <section className="grid animate-[entrar_var(--duracao-elemento)_var(--ease-saida)_both] items-center gap-10 py-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:py-16">
       <div className="flex min-w-0 flex-col gap-6">
@@ -59,7 +62,7 @@ export function BoasVindas({ nome, aoComecar, aoDeixarParaDepois }: PropsDasBoas
           <div className="absolute inset-[12.5%] rounded-full bg-superficie-suave" />
           <div className="absolute inset-[24%] rounded-full border-2 border-destaque" />
           <img
-            src={`${import.meta.env.BASE_URL}marca/emblema-grande.png`}
+            src={`${import.meta.env.BASE_URL}marca/${emblema}`}
             alt=""
             className="absolute inset-1/4 size-1/2"
           />

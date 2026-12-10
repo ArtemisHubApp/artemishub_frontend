@@ -17,12 +17,13 @@ describe('Marca', () => {
     expect(fontes).toEqual([`${import.meta.env.BASE_URL}marca/emblema.png`, `${import.meta.env.BASE_URL}marca/nome.png`]);
   });
 
-  it('no escuro, o emblema fica num círculo creme e o nome vem em texto, com um só "Artemis Hub"', () => {
+  it('no escuro, usa o emblema claro (flecha e estrela vermelhas) e o nome vem em texto, com um só "Artemis Hub"', () => {
     const { container } = render(<Marca />, { tema: 'escuro' });
     const imagens = container.querySelectorAll('img');
     expect(imagens).toHaveLength(1);
     expect(imagens[0]?.getAttribute('alt')).toBe('');
-    expect(imagens[0]?.parentElement?.className).toMatch(/rounded-full.*bg-texto-sobre-acao|bg-texto-sobre-acao.*rounded-full/);
+    expect(imagens[0]?.getAttribute('src')).toBe(`${import.meta.env.BASE_URL}marca/emblema-escuro.png`);
+    expect(container.querySelector('.rounded-full')).toBeNull();
     expect(screen.getByText('Artemis Hub')).toBeTruthy();
     expect(container.textContent).toBe('Artemis Hub');
   });

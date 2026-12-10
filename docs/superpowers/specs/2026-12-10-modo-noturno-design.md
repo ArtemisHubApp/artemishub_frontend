@@ -96,9 +96,10 @@ A troca de valores não basta onde hoje o mesmo token faz dois papéis. Cada cas
 5. **`style` calculado e SVG**: o `style` só leva posição e largura (conferido: nenhuma cor). SVG usa `currentColor`
    ou `var(--color-…)` (`BoasVindas` do onboarding já usa `var(--color-destaque)`). As cores dos gráficos saem da seção
    abaixo.
-6. **Logo**: `Marca` lê o tema resolvido (`useTema`) e, no escuro, mostra o emblema dentro de um círculo
-   `texto-sobre-acao` (creme nos dois temas) e o nome "Artemis Hub" em texto (`font-titulo`, cor `texto`); o texto
-   alternativo continua um só.
+6. **Logo**: `Marca` lê o tema resolvido (`useTema`) e, no escuro, mostra o emblema claro
+   (`marca/emblema-escuro.png`: figura creme `#f4f2f3`, flecha e estrela no vermelho do logo) e o nome "Artemis Hub"
+   em texto (`font-titulo`, cor `titulo`); o texto alternativo continua um só. As boas-vindas do onboarding usam
+   `marca/emblema-grande-escuro.png`. (Antes era o emblema ameixa num círculo creme; trocado a pedido, em 10/12/2026.)
 
 ### Gráficos
 
@@ -265,7 +266,7 @@ Cada item é conferido nos dois temas no catálogo ou no e2e; o plano agrupa os 
 4. **`borda-peca`** (novo): `transparent` / `#8c8892`. O claro não muda; `borda-campo` não é usada nos dois temas no lugar
    dela.
 5. **Ícone e favicon:** o manifesto continua claro (ícone instalado e tela de abertura). Só o favicon e o `theme-color`
-   mudam. Favicon escuro: emblema no círculo creme sobre `#121214` (`public/marca/favicon-escuro.png`). **O ícone escuro do
+   mudam. Favicon escuro: emblema claro, com flecha e estrela vermelhas, num disco `#121214` (`public/marca/favicon-escuro.png`). **O ícone escuro do
    app instalado fica para quando existir a versão do logo para fundo escuro** (fora de escopo, seção 8).
 6. `public/tema.js` externo e bloqueante no `<head>`, sem script inline: aprovado.
 7. Painéis e hover dos botões vermelhos em `marca-escura`; texto do estado ligado em `fundo`: aprovado.
