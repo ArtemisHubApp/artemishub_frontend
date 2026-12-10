@@ -45,7 +45,7 @@ function Vazio({ consulta }: { consulta: ConsultaDaAcademia }) {
         : ['Nenhuma oportunidade aberta agora', 'A lista é atualizada toda semana. Volte em alguns dias.'];
   return (
     <div className="flex flex-col items-start gap-3 rounded-cartao bg-superficie p-6 sm:p-10">
-      <h3 className="font-titulo text-3xl text-marca">{titulo}</h3>
+      <h3 className="font-titulo text-3xl text-titulo-marca">{titulo}</h3>
       <p className="text-texto-suave">{dica}</p>
     </div>
   );
@@ -115,7 +115,7 @@ export function Academia() {
       <section aria-labelledby={idDaLista} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <p className="text-sm font-bold tracking-[0.08em] text-acao-texto uppercase">Para você</p>
-          <h2 id={idDaLista} className="font-titulo text-3xl leading-tight text-marca sm:text-4xl">
+          <h2 id={idDaLista} className="font-titulo text-3xl leading-tight text-titulo-marca sm:text-4xl">
             Todas as oportunidades
           </h2>
         </div>
@@ -174,7 +174,7 @@ export function Academia() {
         aria-labelledby={idDoBreve}
         className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-cartao border-2 border-dashed border-faixa-meio px-6 py-6 sm:px-7"
       >
-        <h2 id={idDoBreve} className="font-titulo text-2xl text-marca">
+        <h2 id={idDoBreve} className="font-titulo text-2xl text-titulo-marca">
           Em breve: mentoria
         </h2>
         <p className="flex-[1_1_17.5rem] leading-snug">

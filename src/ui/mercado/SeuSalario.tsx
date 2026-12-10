@@ -32,7 +32,7 @@ export function SeuSalario({ faixa, texto, salario, aoDigitar }: PropsDoSeuSalar
         </div>
         <div className="flex min-h-14 min-w-0 flex-[1_1_16rem] items-center">
           {resultado ? (
-            <p role="status" className="font-titulo text-2xl leading-tight text-marca">
+            <p role="status" className="font-titulo text-2xl leading-tight text-titulo-marca">
               Você está{' '}
               <mark className="rounded-lg bg-destaque px-2 text-acao-texto [box-decoration-break:clone]">{resultado.destaque}</mark>
               {resultado.resto}

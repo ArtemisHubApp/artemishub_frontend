@@ -52,7 +52,7 @@ export function CartaoDeRetomar() {
         }
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-titulo text-2xl text-marca">
+          <span className="block font-titulo text-2xl text-titulo-marca">
             {recomecando ? 'Quer recomeçar o seu perfil?' : 'Complete seu perfil'}
           </span>
           <span className="text-texto-suave">

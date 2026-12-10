@@ -27,7 +27,7 @@ export function PontoDePartida({ perfil }: { perfil: Perfil }) {
       className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:p-6"
     >
       <SobretituloDoBloco texto="Seu perfil" />
-      <h2 id="titulo-ponto-de-partida" className="font-titulo text-3xl leading-tight text-marca">
+      <h2 id="titulo-ponto-de-partida" className="font-titulo text-3xl leading-tight text-titulo-marca">
         Seu ponto de partida
       </h2>
       <dl className="flex flex-col gap-2">

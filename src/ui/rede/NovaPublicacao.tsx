@@ -117,7 +117,7 @@ export function NovaPublicacao({ apelido, area, temaInicial = null, aoPublicar, 
       <span aria-hidden="true" className="mx-auto mt-2.5 h-1 w-10 rounded-pilula bg-borda-acao lg:hidden" />
       <h2
         id="titulo-nova-publicacao"
-        className="border-b border-borda px-5 pt-2 pb-3 font-titulo text-2xl text-marca lg:px-7 lg:pt-5"
+        className="border-b border-borda px-5 pt-2 pb-3 font-titulo text-2xl text-titulo-marca lg:px-7 lg:pt-5"
       >
         Nova publicação
       </h2>

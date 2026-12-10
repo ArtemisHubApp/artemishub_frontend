@@ -114,6 +114,15 @@ describe('estilo.css', () => {
     }
   });
 
+  it('título em serifa não usa o rosa da marca: no escuro ele é quase branco (titulo ou titulo-marca)', () => {
+    for (const [arquivo, conteudo] of Object.entries(componentes)) {
+      // Fora o avatar com a inicial, num círculo.
+      for (const linha of conteudo.split('\n').filter((l) => /\bfont-titulo\b/.test(l) && !/rounded-pilula/.test(l))) {
+        expect(linha, arquivo).not.toMatch(/\btext-marca\b/);
+      }
+    }
+  });
+
   it('nenhuma outra folha de estilo em src/ui tem cor fora dos tokens', () => {
     for (const [arquivo, conteudo] of Object.entries(outrasFolhas)) {
       expect(conteudo, arquivo).not.toMatch(COR_LITERAL);

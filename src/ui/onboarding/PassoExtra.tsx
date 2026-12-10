@@ -44,7 +44,7 @@ export function PassoExtra({ impacto, aoSeguir, rotuloDePular = 'Pular esta part
           <p className="text-sm font-bold tracking-widest text-acao-texto uppercase">Extra · opcional</p>
           <h1
             tabIndex={-1}
-            className="font-titulo text-3xl leading-tight font-normal break-words text-marca outline-none sm:text-4xl lg:text-5xl"
+            className="font-titulo text-3xl leading-tight font-normal break-words text-titulo-marca outline-none sm:text-4xl lg:text-5xl"
           >
             Quer ajudar a medir a desigualdade em STEM?
           </h1>

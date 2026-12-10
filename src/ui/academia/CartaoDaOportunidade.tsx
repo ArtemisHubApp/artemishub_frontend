@@ -38,7 +38,7 @@ export function CartaoDaOportunidade({ oportunidade: o, agora, aoSalvar }: Props
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2.5 rounded-cartao bg-superficie p-5.5">
-        <h3 id={idDoTitulo} className="font-titulo text-2xl leading-tight break-words text-marca">
+        <h3 id={idDoTitulo} className="font-titulo text-2xl leading-tight break-words text-titulo-marca">
           {o.titulo}
         </h3>
         <p className="break-words">

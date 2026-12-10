@@ -50,7 +50,7 @@ export function BlocoDaRede({ alvo }: { alvo: Alvo }) {
       className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:p-6"
     >
       <SobretituloDoBloco texto="Rede Artemis" />
-      <h2 id="titulo-bloco-rede" className="font-titulo text-3xl leading-tight text-marca">
+      <h2 id="titulo-bloco-rede" className="font-titulo text-3xl leading-tight text-titulo-marca">
         {convite ? TITULO_DO_CONVITE : rede.titulo}
       </h2>
       {estado.carga === 'carregando' && (

@@ -81,7 +81,7 @@ export function Mercado() {
         aria-labelledby="titulo-faixa"
         className="flex min-w-0 flex-col gap-7 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:p-9"
       >
-        <h2 id="titulo-faixa" className="font-titulo text-3xl text-marca">
+        <h2 id="titulo-faixa" className="font-titulo text-3xl text-titulo-marca">
           Faixa de mercado
         </h2>
         {estado.carga === 'sem-cargo' && <p className="text-texto-suave">Escolha um cargo para ver a faixa.</p>}

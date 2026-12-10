@@ -25,6 +25,7 @@ As cores padrão do Tailwind foram removidas, então só existem as do Artemis.
 | `texto-sobre-acao` | texto sobre `acao`, `marca-escura` e `item-ativo` | `#f5f2e9` | `#f5f2e9` |
 | `acao-texto` | o vermelho como texto: links, sobretítulos, aba ativa | `#a60c0b` | `#f2c2d2` |
 | `titulo` | títulos em serifa | `#a60c0b` | `#f4f2f3` |
+| `titulo-marca` | títulos em serifa de seção e de cartão que são ameixa no claro | `#53063a` | `#f4f2f3` |
 | `erro` | texto e borda de erro, sempre com ícone ou mensagem escrita | `#a60c0b` | `#ff9a8f` |
 | `item-ativo` | fundo do item ativo dos menus | `#a60c0b` | `#53063a` |
 | `detalhe` | coral, só decoração, nunca texto | `#ff6b5e` | `#ff6b5e` |

@@ -47,6 +47,8 @@
   /* O vermelho quando é texto (links, sobretítulos, aba ativa), títulos em serifa e erro: no escuro, nenhum é vermelho. */
   --color-acao-texto: #a60c0b;
   --color-titulo: #a60c0b;
+  /* Títulos em serifa que são ameixa no claro; no escuro, quase brancos como titulo. */
+  --color-titulo-marca: #53063a;
   --color-erro: #a60c0b;
   /* Fundo do item ativo dos menus. */
   --color-item-ativo: #a60c0b;
@@ -127,6 +129,8 @@
     --color-texto-sobre-acao: #f5f2e9;
     --color-acao-texto: #a60c0b;
     --color-titulo: #a60c0b;
+    /* Títulos em serifa que são ameixa no claro; no escuro, quase brancos como titulo. */
+    --color-titulo-marca: #53063a;
     --color-erro: #a60c0b;
     --color-item-ativo: #a60c0b;
     --color-detalhe: #ff6b5e;
@@ -169,6 +173,7 @@
     --color-marca: #e9cfd9;
     --color-acao-texto: #f2c2d2;
     --color-titulo: #f4f2f3;
+    --color-titulo-marca: #f4f2f3;
     --color-erro: #ff9a8f;
     --color-item-ativo: #53063a;
     --color-borda: #ffffff1f;

@@ -163,7 +163,7 @@ export function Rede() {
         )}
         {estado.carga === 'pronta' && visiveis.length === 0 && (
           <div className="flex flex-col items-start gap-3 rounded-cartao bg-superficie-suave p-6">
-            <p className="font-titulo text-2xl text-marca">
+            <p className="font-titulo text-2xl text-titulo-marca">
               {filtro.busca
                 ? `Nada sobre “${filtro.busca}” ainda.`
                 : filtro.tipo === 'salvas'

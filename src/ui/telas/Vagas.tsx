@@ -42,7 +42,7 @@ function useUfDoPerfil(): string {
 function Vazio({ salvas }: { salvas: boolean }) {
   return (
     <section className="flex flex-col items-start gap-3 rounded-cartao bg-superficie p-6 sm:p-10">
-      <h2 className="font-titulo text-3xl text-marca">
+      <h2 className="font-titulo text-3xl text-titulo-marca">
         {salvas ? 'Você ainda não salvou nenhuma vaga.' : 'Nenhuma vaga com esses filtros'}
       </h2>
       <p className="text-texto-suave">

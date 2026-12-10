@@ -33,7 +33,7 @@ export function CartaoDaVaga({ vaga, agora, ufDaFaixa, faixa, aoSalvar }: Props)
           {vaga.nivel && <li className={`${ETIQUETA} bg-fundo text-marca`}>{rotuloDoNivel(vaga.nivel)}</li>}
           {vaga.modelo && <li className={`${ETIQUETA} bg-fundo text-marca`}>{rotuloDoModelo(vaga.modelo)}</li>}
         </ul>
-        <h2 id={idDoCargo} className="font-titulo text-2xl leading-tight break-words text-marca">
+        <h2 id={idDoCargo} className="font-titulo text-2xl leading-tight break-words text-titulo-marca">
           {vaga.titulo}
         </h2>
         <p className="break-words">
