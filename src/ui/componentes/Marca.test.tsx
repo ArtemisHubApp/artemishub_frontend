@@ -17,14 +17,14 @@ describe('Marca', () => {
     expect(fontes).toEqual([`${import.meta.env.BASE_URL}marca/emblema.png`, `${import.meta.env.BASE_URL}marca/nome.png`]);
   });
 
-  it('no escuro, usa o emblema claro (flecha e estrela vermelhas) e o nome vem em texto, com um só "Artemis Hub"', () => {
+  it('no escuro, usa as mesmas peças em versão clara: emblema e nome em imagem, com um só "Artemis Hub"', () => {
     const { container } = render(<Marca />, { tema: 'escuro' });
-    const imagens = container.querySelectorAll('img');
-    expect(imagens).toHaveLength(1);
-    expect(imagens[0]?.getAttribute('alt')).toBe('');
-    expect(imagens[0]?.getAttribute('src')).toBe(`${import.meta.env.BASE_URL}marca/emblema-escuro.png`);
-    expect(container.querySelector('.rounded-full')).toBeNull();
-    expect(screen.getByText('Artemis Hub')).toBeTruthy();
-    expect(container.textContent).toBe('Artemis Hub');
+    const fontes = [...container.querySelectorAll('img')].map((imagem) => imagem.getAttribute('src'));
+    expect(fontes).toEqual([
+      `${import.meta.env.BASE_URL}marca/emblema-escuro.png`,
+      `${import.meta.env.BASE_URL}marca/nome-escuro.png`,
+    ]);
+    expect(screen.getAllByRole('img', { name: 'Artemis Hub' })).toHaveLength(1);
+    expect(container.textContent).toBe('');
   });
 });

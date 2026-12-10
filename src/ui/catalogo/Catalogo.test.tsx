@@ -69,6 +69,6 @@ describe('Catalogo', () => {
       </MemoryRouter>,
     );
     expect(container.querySelector('[data-tema="escuro"]')).toBeTruthy();
-    expect(screen.queryByRole('img', { name: 'Artemis Hub' })).toBeNull();
+    expect(screen.getByRole('img', { name: 'Artemis Hub' }).getAttribute('src')).toMatch(/nome-escuro\.png$/);
   });
 });

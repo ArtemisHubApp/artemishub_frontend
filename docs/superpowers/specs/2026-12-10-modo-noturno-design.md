@@ -97,8 +97,8 @@ A troca de valores não basta onde hoje o mesmo token faz dois papéis. Cada cas
    ou `var(--color-…)` (`BoasVindas` do onboarding já usa `var(--color-destaque)`). As cores dos gráficos saem da seção
    abaixo.
 6. **Logo**: `Marca` lê o tema resolvido (`useTema`) e, no escuro, mostra o emblema claro
-   (`marca/emblema-escuro.png`: figura creme `#f4f2f3`, flecha e estrela no vermelho do logo) e o nome "Artemis Hub"
-   em texto (`font-titulo`, cor `titulo`); o texto alternativo continua um só. As boas-vindas do onboarding usam
+   (`marca/emblema-escuro.png`: figura creme `#f4f2f3`, flecha e estrela no vermelho do logo) e o nome em imagem,
+   como no claro (`marca/nome-escuro.png`: "artemis" vermelho e "• HUB" creme); o texto alternativo continua um só. As boas-vindas do onboarding usam
    `marca/emblema-grande-escuro.png`. (Antes era o emblema ameixa num círculo creme; trocado a pedido, em 10/12/2026.)
 
 ### Gráficos
@@ -240,7 +240,7 @@ Cada item é conferido nos dois temas no catálogo ou no e2e; o plano agrupa os 
 - `tema.js` × `resolverTema`: as 9 combinações iguais.
 - `BotaoDoTema`: nome acessível e ícone por tema; tocar alterna; presente nas molduras listadas.
 - `Aparencia`: três rádios, Automático marcado por padrão, escolha aplica na hora, dica ligada por `aria-describedby`.
-- `Marca`: no escuro, nome em texto e um só nome acessível.
+- `Marca`: no escuro, emblema e nome em versão clara e um só nome acessível.
 - `contraste.test.ts`: pares dos dois temas e nenhum token escuro faltando.
 - `estilo.test.ts`: um teste falha se algum `.tsx` de `src/ui` ainda usar `bg-marca` com `text-texto-sobre-acao` no mesmo
   elemento, ou `text-acao` (regras 1 e 3), para o vermelho como texto não voltar.
