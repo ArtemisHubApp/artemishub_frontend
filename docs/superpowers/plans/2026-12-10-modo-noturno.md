@@ -21,7 +21,7 @@ tema antes do CSS. As cores trocam só pelos valores dos tokens num bloco `[data
 - No escuro nenhum texto é vermelho; erro nunca só por cor (ícone e mensagem escrita).
 - Chave do `localStorage`: `artemis:tema`; valores `automatico`, `claro`, `escuro`. Padrão: `automatico`.
 - Atributo: `data-tema="claro" | "escuro"` no `<html>`, sempre o tema **resolvido**.
-- `theme-color`: `#f5f2e9` no claro e `#140a13` no escuro. Favicon escuro: `marca/favicon-escuro.png`.
+- `theme-color`: `#f5f2e9` no claro e `#121214` no escuro. Favicon escuro: `marca/favicon-escuro.png`.
 - Rótulos exatos: "Ativar modo escuro" (lua, no claro), "Ativar modo claro" (sol, no escuro), legenda "Aparência",
   opções "Automático", "Claro", "Escuro", dica "Automático segue o tema do seu celular ou computador."
 - Antes de cada commit: `npm run lint`, `npm run tipos:conferir`, `npm test -- --run`, `npm run build`, todos verdes.
@@ -67,9 +67,9 @@ tema antes do CSS. As cores trocam só pelos valores dos tokens num bloco `[data
   Em `estilo.test.ts`: `'o bloco claro repete o @theme, cor por cor'` e
   `'no escuro o body usa o brilho roxo e color-scheme dark'`.
 - [ ] **Passo 2:** `npm test -- --run src/ui/contraste.test.ts src/ui/estilo.test.ts`. Esperado: FALHA (tokens e blocos não existem).
-- [ ] **Passo 3: implementar em `estilo.css`.** Valores da tabela "Tokens" da spec (inclusive `fundo #140a13`,
-  `borda rgba(233,207,217,0.16)` escrito como `#e9cfd929`, `foco #f2c2d2`, `faixa-fim #d6302e` no escuro). No escuro,
-  `color-scheme: dark` e `--imagem-do-fundo: radial-gradient(1200px 700px at 85% -10%, #3a0a2c 0%, #140a13 60%)`;
+- [ ] **Passo 3: implementar em `estilo.css`.** Valores da tabela "Tokens" da spec (inclusive `fundo #121214`,
+  `borda rgba(255,255,255,0.12)` escrito como `#ffffff1f`, `foco #f2c2d2`, `faixa-fim #d6302e` no escuro). No escuro,
+  `color-scheme: dark` e `--imagem-do-fundo: radial-gradient(1200px 700px at 85% -10%, #3a0a2c 0%, #121214 60%)`;
   no `body`, `background-image: var(--imagem-do-fundo)` com `background-attachment: fixed`. Seletor por atributo, não só
   `:root`. Nenhuma classe muda nesta tarefa.
 - [ ] **Passo 4:** os mesmos testes passam; `Catalogo.test.tsx` passa (todo token aparece no catálogo).
@@ -88,7 +88,7 @@ export type Preferencia = 'automatico' | 'claro' | 'escuro';
 export type Tema = 'claro' | 'escuro';
 export const PREFERENCIAS: readonly Preferencia[];        // na ordem: automatico, claro, escuro
 export const CHAVE_DO_TEMA = 'artemis:tema';
-export const COR_DA_BARRA: Record<Tema, string>;          // { claro: '#f5f2e9', escuro: '#140a13' }
+export const COR_DA_BARRA: Record<Tema, string>;          // { claro: '#f5f2e9', escuro: '#121214' }
 export function lerPreferencia(guardado: string | null): Preferencia;
 export function resolverTema(preferencia: Preferencia, sistemaEscuro: boolean): Tema;
 export function alternar(tema: Tema): Preferencia;        // claro → 'escuro', escuro → 'claro'
@@ -116,15 +116,21 @@ export function alternar(tema: Tema): Preferencia;        // claro → 'escuro',
   o `content` do `meta[name=theme-color]` igual a `COR_DA_BARRA[tema]` e o `href` do `link[rel=icon]` terminando em
   `favicon-escuro.png` só no escuro. Mais um caso: `localStorage.getItem` que lança → `data-tema` do sistema, sem exceção.
   Em `build.test.ts`: `'o dist/index.html carrega /tema.js, sem async nem defer, antes de toda folha de estilo'`;
-  `'o tema.js entra no precache'`; e a constante `#140a13` de `COR_DA_BARRA.escuro` igual ao token `fundo` do bloco escuro.
+  `'o tema.js entra no precache'`; e a constante `#121214` de `COR_DA_BARRA.escuro` igual ao token `fundo` do bloco escuro.
 - [ ] **Passo 2:** os testes falham.
 - [ ] **Passo 3: implementar.** `public/tema.js`: script clássico, num `try/catch`, sem dependências, que repete a regra de
   `resolverTema` e `lerPreferencia` (comentário apontando para `src/dominio/tema.ts` e para o teste que confere as duas
   cópias). `index.html`: `<script src="/tema.js"></script>` logo depois do `theme-color`, antes de tudo que carrega CSS.
-  `favicon-escuro.png`: o emblema (`public/marca/emblema.png`) num círculo `#f5f2e9` sobre `#140a13`, no tamanho do
+  `favicon-escuro.png`: o emblema (`public/marca/emblema.png`) num círculo `#f5f2e9` sobre `#121214`, no tamanho do
   `favicon.png` atual (o teste "o ícone da aba é o do site, pequeno" vale para os dois). O manifesto não muda.
 - [ ] **Passo 4:** os testes passam; `npm run build` e `build.test.ts` verdes.
 - [ ] **Passo 5: commit** `feat: tema aplicado antes da primeira pintura, com theme-color e favicon`.
+
+### Ajustes feitos entre a Task 3 e a Task 4 (10/12/2026)
+
+Fora da numeração, já commitados: fundo neutro e sólido no escuro (frontend#80) e cor por tipo na Academia
+(frontend#81). Valores e testes na seção "Ajustes de 10/12/2026" da spec. Nas tarefas seguintes, use os valores novos
+(a Task 11 já está com `#121214`, `#f4f2f3` e `#1e1e22`); o `--imagem-do-fundo` da Task 1 saiu.
 
 ### Task 4: aplicação e adaptador do tema
 
@@ -156,7 +162,7 @@ export function criarTemaNoNavegador(janela?: Window): PortaDoTema;
   em `claro`, a mesma notificação não muda nada; `observarOutraAba('escuro')` muda a preferência sem gravar de novo;
   desmontar cancela as duas observações; `useTema` fora do provider lança `Error('useTema fora do TemaProvider')`.
 - [ ] **Passo 2: testes do adaptador** (jsdom): `gravar` com `setItem` que lança não lança; `ler` com `getItem` que lança
-  devolve `'automatico'`; `aplicar('escuro')` põe `data-tema="escuro"`, `theme-color` `#140a13` e o favicon escuro;
+  devolve `'automatico'`; `aplicar('escuro')` põe `data-tema="escuro"`, `theme-color` `#121214` e o favicon escuro;
   o evento `storage` com `key === CHAVE_DO_TEMA` chama `observarOutraAba` com o valor lido por `lerPreferencia`.
 - [ ] **Passo 3:** os dois falham.
 - [ ] **Passo 4: implementar.** O provider calcula `tema` com `resolverTema` e chama `porta.aplicar` num `useLayoutEffect`.
