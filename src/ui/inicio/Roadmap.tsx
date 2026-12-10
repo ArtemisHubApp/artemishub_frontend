@@ -50,7 +50,7 @@ export function Roadmap({ alvo, estados, aoAbrirEtapa, aoMudar }: Props) {
   const textos = TEXTOS_DOS_ALVOS[alvo];
   const atual = etapaAtual(estados);
   return (
-    <section className="flex w-full flex-col gap-4 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao sm:p-8">
+    <section className="flex w-full flex-col gap-4 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:p-8">
       <div className="flex flex-col gap-2">
         <SobretituloDoBloco texto="Roadmap de carreira" />
         <h2 className="font-titulo text-3xl leading-tight text-marca">{textos.roadmap}</h2>

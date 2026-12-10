@@ -27,7 +27,7 @@ export function MulheresEHomens({ mulheres, homens }: { mulheres: Recorte; homen
   return (
     <section
       aria-labelledby="titulo-genero"
-      className="flex flex-[2_1_18rem] flex-col gap-5 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao sm:p-9"
+      className="flex flex-[2_1_18rem] flex-col gap-5 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:p-9"
     >
       <h2 id="titulo-genero" className="font-titulo text-3xl text-marca">
         Mulheres e homens neste recorte

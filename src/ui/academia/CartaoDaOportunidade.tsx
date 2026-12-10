@@ -27,7 +27,7 @@ export function CartaoDaOportunidade({ oportunidade: o, agora, aoSalvar }: Props
   const endereco = urlSegura(o.url);
   const presencial = o.formato !== 'online' && (o.cidade || o.uf);
   return (
-    <article aria-labelledby={idDoTitulo} className={`flex flex-col rounded-cartao shadow-cartao ${COR_DO_TIPO[o.tipo]}`}>
+    <article aria-labelledby={idDoTitulo} className={`flex flex-col rounded-cartao shadow-cartao ring-1 ring-inset ring-borda-peca ${COR_DO_TIPO[o.tipo]}`}>
       <div className="flex min-h-16 items-center justify-between gap-3 px-5.5 py-4">
         <span className="text-sm font-bold text-tipo-texto">{rotuloDoTipo(o.tipo)}</span>
         {o.dataDoEvento && (

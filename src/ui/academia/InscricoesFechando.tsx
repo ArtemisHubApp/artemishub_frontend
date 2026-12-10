@@ -52,7 +52,7 @@ export function InscricoesFechando({ oportunidades, agora, comSetas }: Props) {
           return (
             <li
               key={o.id}
-              className={`flex min-h-60 flex-[0_0_min(26.25rem,80%)] snap-start flex-col gap-3.5 rounded-cartao p-5 shadow-cartao sm:p-7 ${COR_DO_TIPO[o.tipo]}`}
+              className={`flex min-h-60 flex-[0_0_min(26.25rem,80%)] snap-start flex-col gap-3.5 rounded-cartao p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:p-7 ${COR_DO_TIPO[o.tipo]}`}
             >
               <EtiquetaDoPrazo prazo={prazo(o, agora)} sobreCor />
               <span className="text-sm font-bold tracking-[0.08em] text-tipo-texto uppercase">{rotuloDoTipo(o.tipo)}</span>

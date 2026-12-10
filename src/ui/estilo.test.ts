@@ -85,6 +85,14 @@ describe('estilo.css', () => {
     }
   });
 
+  it('todo cartão com sombra leva a borda das peças (só aparece no escuro)', () => {
+    for (const [arquivo, conteudo] of Object.entries(componentes)) {
+      for (const linha of conteudo.split('\n').filter((l) => /\brounded-cartao\b.*\bshadow-cartao\b/.test(l))) {
+        expect(linha, arquivo).toContain('ring-1 ring-inset ring-borda-peca');
+      }
+    }
+  });
+
   it('nenhuma outra folha de estilo em src/ui tem cor fora dos tokens', () => {
     for (const [arquivo, conteudo] of Object.entries(outrasFolhas)) {
       expect(conteudo, arquivo).not.toMatch(COR_LITERAL);

@@ -50,7 +50,7 @@ export function CartaoDaConversa({ id, conversa, aoEnviar, curriculo, vincular, 
 
   return (
     // Sem overflow-hidden: o campo de pergunta é fixo (sticky) dentro do cartão.
-    <section aria-label="Conversa com a Artemis" className="flex w-full min-w-0 flex-1 flex-col rounded-cartao border border-borda bg-superficie shadow-cartao lg:self-stretch">
+    <section aria-label="Conversa com a Artemis" className="flex w-full min-w-0 flex-1 flex-col rounded-cartao border border-borda bg-superficie shadow-cartao ring-1 ring-inset ring-borda-peca lg:self-stretch">
       <div className="flex items-center justify-between gap-2 rounded-t-cartao border-b border-borda bg-superficie-suave p-3 sm:gap-3 sm:p-5">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           {/* Em rem, a consulta só vale com a fonte do navegador ampliada: o círculo cede o lugar ao nome. */}

@@ -41,7 +41,7 @@ export function Publicacao({ publicacao: p, aoCurtir, aoSalvar, aoExcluir, aoMud
   return (
     <article
       aria-labelledby={idDaAutora}
-      className="flex flex-col gap-4 rounded-cartao bg-superficie p-5 shadow-cartao sm:px-7 sm:py-6"
+      className="flex flex-col gap-4 rounded-cartao bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:px-7 sm:py-6"
     >
       <header className="flex items-center gap-3">
         <span

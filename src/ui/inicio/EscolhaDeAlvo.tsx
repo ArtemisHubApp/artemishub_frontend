@@ -42,7 +42,7 @@ export function EscolhaDeAlvo({ perfil, aoEscolher }: Props) {
               type="button"
               disabled={gravando !== null}
               onClick={() => void escolher(alvo.codigo)}
-              className="flex min-h-12 w-full flex-col items-start gap-2 rounded-cartao border border-borda bg-superficie p-5 text-left shadow-cartao enabled:hover:bg-superficie-suave disabled:opacity-60"
+              className="flex min-h-12 w-full flex-col items-start gap-2 rounded-cartao border border-borda bg-superficie p-5 text-left shadow-cartao ring-1 ring-inset ring-borda-peca enabled:hover:bg-superficie-suave disabled:opacity-60"
             >
               <span aria-hidden="true" className="font-titulo text-3xl text-titulo">
                 {alvo.numeral}

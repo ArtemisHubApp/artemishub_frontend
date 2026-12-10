@@ -46,7 +46,7 @@ export function CartaoDeRetomar() {
       <Link
         to={CAMINHO_DO_ONBOARDING}
         className={
-          'flex w-full items-center justify-between gap-4 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao transition-colors duration-(--duracao-estado) ease-(--ease-saida) hover:bg-superficie-suave' +
+          'flex w-full items-center justify-between gap-4 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca transition-colors duration-(--duracao-estado) ease-(--ease-saida) hover:bg-superficie-suave' +
           // O botão de dispensar ocupa o canto de cima: o texto não passa por baixo dele.
           (recomecando ? ' pr-14' : '')
         }
