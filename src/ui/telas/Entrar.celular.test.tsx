@@ -57,7 +57,7 @@ describe('Entrar no celular', () => {
     expect(antes(carrossel, screen.getByRole('link', { name: 'Criar conta' }))).toBe(true);
     expect(antes(screen.getByRole('link', { name: 'Criar conta' }), jaTenhoConta())).toBe(true);
     const cartao = screen.getAllByRole('group', { name: /^\d de 4: / })[0]?.firstElementChild;
-    expect(cartao?.className).toContain('bg-marca');
+    expect(cartao?.className).toContain('bg-marca-escura');
     expect(cartao?.className).toContain('min-h-85');
     expect(screen.getAllByRole('region', { name: 'O que você encontra na Artemis' })).toHaveLength(1);
     expect(screen.getByRole('list', { name: 'Destaques. Deslize para o lado para ver os outros.' })).toBeTruthy();

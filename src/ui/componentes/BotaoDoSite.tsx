@@ -29,7 +29,7 @@ export function BotaoDoSite({ url, rotulo, complemento, forma = 'texto', comAnel
       href={url.href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center justify-center gap-2 rounded-pilula bg-acao font-bold text-texto-sobre-acao hover:bg-marca ${botao}${comAnel ? ' ring-2 ring-tipo-anel' : ''}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-pilula bg-acao font-bold text-texto-sobre-acao hover:bg-marca-escura ${botao}${comAnel ? ' ring-2 ring-tipo-anel' : ''}`}
     >
       <span className={classeDoRotulo}>{rotulo}</span>
       {complemento && <span className="sr-only"> {complemento}</span>}

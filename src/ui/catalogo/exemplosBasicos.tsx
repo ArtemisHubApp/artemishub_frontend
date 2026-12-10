@@ -188,7 +188,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     descricao:
       'Um destaque por vez, sem troca automática: setas que dão a volta, pontos de 44 px e contador. A troca é anunciada numa região viva e o foco fica no botão clicado. Com `rotuloVisivel`, o rótulo vira o sobretítulo do topo e nomeia a região. Para fundo marca.',
     exemplo: (
-      <div className="max-w-lg rounded-[2rem] bg-marca p-8">
+      <div className="max-w-lg rounded-[2rem] bg-marca-escura p-8">
         <Carrossel
           rotulo="Exemplo de carrossel"
           rotuloVisivel

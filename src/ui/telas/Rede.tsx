@@ -130,7 +130,7 @@ export function Rede() {
               type="button"
               aria-label="Criar publicação"
               onClick={abrirCriacao}
-              className="grid size-12 shrink-0 place-items-center rounded-pilula bg-acao text-texto-sobre-acao shadow-cartao hover:bg-marca"
+              className="grid size-12 shrink-0 place-items-center rounded-pilula bg-acao text-texto-sobre-acao shadow-cartao hover:bg-marca-escura"
             >
               <Icone nome="mais" tamanho={24} />
             </button>

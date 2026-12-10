@@ -7,7 +7,7 @@ const VARIANTES = {
   /** Redondo, com borda: as setas de um carrossel. */
   contorno: 'rounded-pilula border border-borda-acao bg-superficie text-marca hover:bg-superficie-suave',
   /** A ação principal ao lado de um campo: envia o formulário. */
-  enviar: 'rounded-pilula bg-acao text-texto-sobre-acao enabled:hover:bg-marca disabled:cursor-not-allowed disabled:opacity-60',
+  enviar: 'rounded-pilula bg-acao text-texto-sobre-acao enabled:hover:bg-marca-escura disabled:cursor-not-allowed disabled:opacity-60',
   /** Barra do topo de uma tela (a seta de voltar de Entrar no celular): 48 px, sem borda e sem fundo. */
   barra: ESTILO_DA_BARRA,
 } as const;

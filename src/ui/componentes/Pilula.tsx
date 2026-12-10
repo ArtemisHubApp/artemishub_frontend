@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 
 const BASE =
   'inline-flex min-h-11 items-center justify-center rounded-pilula border px-4.5 font-bold whitespace-nowrap motion-safe:transition-colors';
-const LIGADA = 'border-marca bg-marca text-texto-sobre-acao';
+const LIGADA = 'border-marca bg-marca text-fundo';
 const DESLIGADA = 'border-borda-acao bg-superficie text-marca hover:bg-superficie-suave';
 
 /** As classes da pílula; o `FiltroSuspenso` usa a mesma base. */

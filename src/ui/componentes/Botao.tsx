@@ -8,7 +8,7 @@ const BASE =
   'motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-60';
 
 const VARIANTES: Record<VarianteDoBotao, string> = {
-  primario: 'bg-acao text-texto-sobre-acao enabled:hover:bg-marca',
+  primario: 'bg-acao text-texto-sobre-acao enabled:hover:bg-marca-escura',
   contorno: 'border border-borda-acao bg-superficie text-acao-texto enabled:hover:bg-superficie-suave',
   suave: 'border border-borda-acao bg-fundo text-marca enabled:hover:bg-destaque',
 };

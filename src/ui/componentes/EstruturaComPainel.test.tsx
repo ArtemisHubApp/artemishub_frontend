@@ -25,7 +25,7 @@ describe('EstruturaComPainel', () => {
     montar();
     const principal = screen.getByRole('main');
     const painel = screen.getByRole('complementary');
-    expect(painel.className).toContain('bg-marca');
+    expect(painel.className).toContain('bg-marca-escura');
     expect(painel.className).toContain('rounded-[2rem]');
     expect(painel.textContent).toBe('Conteúdo do painel');
     expect(principal.compareDocumentPosition(painel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

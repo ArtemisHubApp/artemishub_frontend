@@ -29,7 +29,7 @@ export function EstruturaComPainel({ children, painel, rodape }: PropsDaEstrutur
         </div>
         {rodape}
       </main>
-      <aside className="m-5 flex min-w-0 flex-[1_1_560px] flex-col rounded-[2rem] bg-marca p-12 text-texto-sobre-acao">
+      <aside className="m-5 flex min-w-0 flex-[1_1_560px] flex-col rounded-[2rem] bg-marca-escura p-12 text-texto-sobre-acao">
         {painel}
       </aside>
     </div>

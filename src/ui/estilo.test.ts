@@ -69,6 +69,22 @@ describe('estilo.css', () => {
     }
   });
 
+  it('texto creme só sobre fundo que fica escuro nos dois temas (marca-escura, não marca)', () => {
+    for (const [arquivo, conteudo] of Object.entries(componentes)) {
+      for (const linha of conteudo.split('\n').filter((l) => l.includes('text-texto-sobre-acao'))) {
+        expect(linha, arquivo).not.toMatch(/(^|[\s'"`:])bg-marca(?![-\w])/);
+      }
+    }
+  });
+
+  it('texto em destaque (rosa claro) só em número decorativo; sobre os painéis, texto-sobre-marca-suave', () => {
+    for (const [arquivo, conteudo] of Object.entries(componentes)) {
+      for (const linha of conteudo.split('\n').filter((l) => /\btext-destaque\b/.test(l))) {
+        expect(linha, arquivo).toContain('aria-hidden="true"');
+      }
+    }
+  });
+
   it('nenhuma outra folha de estilo em src/ui tem cor fora dos tokens', () => {
     for (const [arquivo, conteudo] of Object.entries(outrasFolhas)) {
       expect(conteudo, arquivo).not.toMatch(COR_LITERAL);

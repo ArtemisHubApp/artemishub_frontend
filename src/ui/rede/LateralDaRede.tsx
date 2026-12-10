@@ -24,7 +24,7 @@ export function LateralDaRede() {
       </section>
       <section
         aria-labelledby="em-breve-rede"
-        className="flex flex-col gap-2 rounded-cartao bg-marca p-6 text-texto-sobre-acao"
+        className="flex flex-col gap-2 rounded-cartao bg-marca-escura p-6 text-texto-sobre-acao"
       >
         <p className="text-sm font-bold tracking-widest uppercase">Em breve</p>
         <h2 id="em-breve-rede" className="font-titulo text-2xl">
