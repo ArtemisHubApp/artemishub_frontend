@@ -65,6 +65,18 @@ describe('Minha conta', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' })).toBeTruthy();
   });
 
+  it('Aparência vem depois de Sessão e muda o tema sem pedido à API', async () => {
+    const { servidor } = await abrirConta();
+    const titulos = screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent);
+    expect(titulos.slice(-2)).toEqual(['Sessão', 'Aparência']);
+    const pedidos = servidor.pedidos.length;
+    await userEvent.click(screen.getByRole('radio', { name: 'Escuro' }));
+    expect(document.documentElement.dataset.tema).toBe('escuro');
+    expect(servidor.pedidos.length).toBe(pedidos);
+    // O atalho do topo e o grupo dizem o mesmo.
+    expect(screen.getByRole('button', { name: 'Ativar modo claro' })).toBeTruthy();
+  });
+
   it('sair faz um pedido só, vai para Entrar e a próxima entrada não volta a /conta', async () => {
     const { servidor, sessao } = await abrirConta();
     const resposta = adiado();
