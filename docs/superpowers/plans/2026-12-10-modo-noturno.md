@@ -46,7 +46,7 @@ tema antes do CSS. As cores trocam só pelos valores dos tokens num bloco `[data
 - Teste: `src/ui/contraste.test.ts`, `src/ui/estilo.test.ts`
 
 **Interfaces:**
-- Produz: tokens `acao-texto`, `titulo`, `erro`, `item-ativo`, `borda-peca` (classes `text-acao-texto`, `text-titulo`,
+- Produz: tokens `acao-texto`, `titulo`, `erro`, `item-ativo`, `borda-peca` e os nove `grafico-*` da spec (classes `text-acao-texto`, `text-titulo`,
   `text-erro`, `bg-item-ativo`, `border-borda-peca`, `ring-borda-peca`); bloco `[data-tema='escuro']`; bloco
   `[data-tema='claro']` que repete o `@theme` (para o catálogo mostrar o claro dentro de uma página escura);
   variável `--imagem-do-fundo` usada no `body`.
@@ -57,7 +57,11 @@ tema antes do CSS. As cores trocam só pelos valores dos tokens num bloco `[data
   Rode cada `it.each` nos dois temas. Pares de 4,5:1 a acrescentar: `acao-texto`, `titulo` e `erro` sobre `fundo`,
   `superficie` e `superficie-suave`; `texto-sobre-acao` sobre `marca-escura` e `item-ativo`; `fundo` sobre `marca`.
   Retire do escuro os pares `acao` sobre fundos (vermelho como texto não existe mais) e passe a exigir `acao-texto`.
-  3:1 só no escuro: `borda-peca` sobre `fundo`, `superficie`, `superficie-suave`. Novo teste
+  3:1 só no escuro: `borda-peca` sobre `fundo`, `superficie`, `superficie-suave`; `grafico-forte`, `grafico-suave`,
+  `grafico-trilho`, `grafico-faixa-inicio`, `faixa-meio`, `faixa-fim` e `grafico-ponto` sobre `superficie`;
+  `grafico-traco` e `grafico-traco-mediana` sobre `grafico-forte` e `grafico-suave`; `grafico-contorno` e
+  `grafico-contorno-mediana` sobre `superficie`. Nos dois temas: o claro de cada `grafico-*` igual ao valor de hoje
+  (tabela da spec). Novo teste
   `'todo token de cor do claro tem valor no escuro ou está em IGUAIS_NOS_DOIS'`, com
   `IGUAIS_NOS_DOIS = ['acao', 'texto-sobre-acao', 'marca-escura', 'borda-acao', 'faixa-meio', 'detalhe']`.
   Em `estilo.test.ts`: `'o bloco claro repete o @theme, cor por cor'` e
@@ -260,19 +264,18 @@ export function criarTemaNoNavegador(janela?: Window): PortaDoTema;
 - [ ] **Passo 4:** passa.
 - [ ] **Passo 5: commit** `feat: catálogo mostra cada componente nos dois temas`.
 
-### Tarefa 11: gráficos — **bloqueada até a decisão da pendência da spec**
+### Tarefa 11: gráficos (classes)
 
-**Arquivos:** `estilo.css`, `contraste.test.ts`, `mercado/GraficoDaFaixa.tsx`, `mercado/MulheresEHomens.tsx`,
+**Arquivos:** `src/ui/estilo.test.ts`, `mercado/GraficoDaFaixa.tsx`, `mercado/MulheresEHomens.tsx`,
 `vagas/FaixaDaVaga.tsx`, `inicio/CartaoDoAlvo.tsx`, `onboarding/CartaoDeRetomar.tsx`, `componentes/BarraDaFlecha.tsx`,
 `inicio/Roadmap.tsx` (✓ da etapa), `entrada/MiniTelas.tsx` (mini gráfico), `telas/Academia.tsx` (`border-faixa-meio`).
 
-Usa os tokens que a equipe aprovar (proposta na spec: `grafico-forte`, `grafico-suave`, `grafico-trilho`, `faixa-inicio`,
-`grafico-ponto`, `grafico-traco`, `grafico-contorno`, `grafico-traco-mediana`, `grafico-contorno-mediana`).
+Consome os nove `grafico-*` da Tarefa 1 (já com contraste testado).
 
-- [ ] **Passo 1: testes** em `contraste.test.ts`, só no escuro: cada cor de barra e faixa ≥ 3:1 contra `superficie`;
-  traços ≥ 3:1 contra `grafico-forte` e `grafico-suave`. Nos dois temas: o claro de cada token novo igual ao valor de hoje.
-- [ ] **Passo 2:** falham.
-- [ ] **Passo 3:** tokens em `estilo.css` e troca das classes conforme a tabela "Gráficos" da spec.
+- [ ] **Passo 1: teste** em `estilo.test.ts`, `'gráficos só usam tokens grafico- e faixa-'`: nos arquivos acima, as barras
+  e traços (`aria-hidden`) não usam `bg-acao`, `bg-marca`, `bg-destaque`, `bg-superficie` nem `from-superficie-suave`.
+- [ ] **Passo 2:** falha.
+- [ ] **Passo 3:** troca das classes conforme a tabela "Gráficos" da spec (Mulheres `grafico-forte`, Homens `grafico-suave`).
 - [ ] **Passo 4:** passam.
 - [ ] **Passo 5: commit** `feat: gráficos com 3:1 no escuro`.
 

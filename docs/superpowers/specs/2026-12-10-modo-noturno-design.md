@@ -6,7 +6,7 @@ todos os componentes, o PWA e a CI de acessibilidade), risco R1 (visual, revers�
 Referência visual: canvas "Artemis: telas mínimas", seção "Modo noturno: todas as telas" (cada quadro "· noturno" é a
 versão escura do quadro claro na mesma posição), quadro 26 (tokens, regras e contrastes) e quadro 4 (Minha conta com
 Aparência). As decisões abaixo (seções 1 a 8 do pedido) já foram aprovadas e não são reabertas aqui; esta spec diz
-**como** elas entram no código e o que o código mostrou que ainda falta decidir. As decisões da revisão estão na seção "Decisões da revisão"; a única pendência é a das cores dos gráficos.
+**como** elas entram no código e o que o código mostrou que ainda falta decidir. As decisões da revisão estão na seção "Decisões da revisão"; as cores dos gráficos, na seção própria.
 
 ## Objetivos
 
@@ -77,7 +77,7 @@ Os valores do pedido (seção 2), sem reabrir. O que o código obriga a ajustar:
 | `borda-peca` (novo) | `transparent` | `#927f8d` | Borda de etiqueta, pílula, balão e cartão sobre fundo parecido. Decisão 4. |
 | `faixa-fim` | `#6e1a1a` | **`#d6302e`** | Fim do degradê da faixa (regra de gráficos). |
 | `detalhe` | `#ff6b5e` | `#ff6b5e` | Decorativo, nunca texto. |
-| gráficos | — | — | Ver "Gráficos" e "Pendência: cores dos gráficos": a regra aprovada pede cores que nenhum token tem hoje. |
+| gráficos | — | — | Família `grafico-`: ver "Cores dos gráficos". |
 | sombras | ameixa | iguais | No escuro somem no fundo, sem prejuízo; ficam como estão. |
 
 ### Regras levadas para as classes
@@ -273,23 +273,30 @@ Cada item é conferido nos dois temas no catálogo ou no e2e; o plano agrupa os 
 
 Princípio que vale para todo o resto: **o tema claro não muda.**
 
-## Pendência: cores dos gráficos
+## Cores dos gráficos (aprovadas em 10/12/2026)
 
-A regra aprovada usa `#d6302e`, `#9a6a8c`, `#f6f0f4` e `#140a13` em papéis que nenhum token cobre nos dois temas. Proposta
-com o claro **idêntico** ao de hoje (claro / escuro):
+Nove tokens, todos com o prefixo `grafico-` e o claro **idêntico** ao de hoje (claro / escuro). Criados e cobertos pelo
+`contraste.test.ts` desde a Tarefa 1, inclusive os das barras da experiência, que ainda não existem no código.
 
 | Token | Claro (hoje) | Escuro | Onde |
 |---|---|---|---|
 | `grafico-forte` | `#a60c0b` | `#d6302e` | Mulheres, experiência selecionada, barras de progresso |
 | `grafico-suave` | `#a60c0b` | `#9a6a8c` | Homens (no claro as duas barras são vermelhas hoje e continuam) |
 | `grafico-trilho` | `#e9cfd9` | `#9a6a8c` | Faixa fina da vaga, experiência não selecionada |
-| `faixa-inicio` | `#f2e2e8` | `#9a6a8c` | Começo do degradê da faixa (hoje `superficie-suave`) |
+| `grafico-faixa-inicio` | `#f2e2e8` | `#9a6a8c` | Começo do degradê da faixa (hoje `superficie-suave`) |
 | `grafico-ponto` | `#53063a` | `#f6f0f4` | Círculo da mediana (a borda segue `superficie`) |
 | `grafico-traco` | `#ffffff` | `#140a13` | Traços de P25 e P75 |
 | `grafico-contorno` | `#8a6a78` | `#f6f0f4` | Contorno dos traços de P25 e P75 |
 | `grafico-traco-mediana` | `#53063a` | `#140a13` | Traço da mediana na faixa fina da vaga |
 | `grafico-contorno-mediana` | `transparent` | `#f6f0f4` | Contorno desse traço (no claro ele não tem) |
 
-São nove tokens porque, no claro, os traços de P25/P75 (brancos com anel) e o da mediana da vaga (ameixa, sem anel) são
-diferentes, e no escuro a regra os iguala. Se a equipe aceitar que o traço da mediana da vaga fique, no claro, igual aos de
-P25 e P75, os dois últimos tokens saem. Mantendo a regra "o claro não muda", sigo com os nove.
+O traço da mediana da vaga continua diferente dos de P25 e P75 no claro: a mediana é a referência principal da faixa e
+precisa se destacar. Por isso `grafico-traco-mediana` e `grafico-contorno-mediana` ficam.
+
+### Diferenças conhecidas entre o quadro e o código
+
+- **Homens em Mulheres e homens:** o quadro claro pinta a barra de Homens em ameixa (`#53063a`); o código pinta as duas
+  em vermelho (`acao`). Fica como o código faz hoje (`grafico-suave` claro = `#a60c0b`), para decidir depois, sem mudar
+  o claro agora.
+- **Barras da experiência:** estão nos quadros, não no código. Seguem a regra (`grafico-forte` e `grafico-trilho`)
+  quando a tela entrar.
