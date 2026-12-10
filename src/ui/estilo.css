@@ -93,7 +93,6 @@
   :root,
   [data-tema='claro'] {
     color-scheme: light;
-    --imagem-do-fundo: none;
     --color-fundo: #f5f2e9;
     --color-fundo-alternativo: #ece6d6;
     --color-superficie: #ffffff;
@@ -131,33 +130,32 @@
 
   [data-tema='escuro'] {
     color-scheme: dark;
-    /* Brilho roxo no alto do fundo quase preto. */
-    --imagem-do-fundo: radial-gradient(1200px 700px at 85% -10%, #3a0a2c 0%, #140a13 60%);
-    --color-fundo: #140a13;
-    --color-fundo-alternativo: #1b0f19;
-    --color-superficie: #22141f;
-    --color-superficie-suave: #2e1c2a;
+    /* Fundo neutro e sólido: o rosa e o vinho ficam para os acentos. */
+    --color-fundo: #121214;
+    --color-fundo-alternativo: #18181b;
+    --color-superficie: #1e1e22;
+    --color-superficie-suave: #2a2a30;
     --color-destaque: #3b1530;
     --color-faixa-fim: #d6302e;
     --color-grafico-forte: #d6302e;
     --color-grafico-suave: #9a6a8c;
     --color-grafico-trilho: #9a6a8c;
     --color-grafico-faixa-inicio: #9a6a8c;
-    --color-grafico-ponto: #f6f0f4;
-    --color-grafico-traco: #140a13;
-    --color-grafico-contorno: #f6f0f4;
-    --color-grafico-traco-mediana: #140a13;
-    --color-grafico-contorno-mediana: #f6f0f4;
-    --color-texto: #f6f0f4;
-    --color-texto-suave: #bfaebb;
+    --color-grafico-ponto: #f4f2f3;
+    --color-grafico-traco: #121214;
+    --color-grafico-contorno: #f4f2f3;
+    --color-grafico-traco-mediana: #121214;
+    --color-grafico-contorno-mediana: #f4f2f3;
+    --color-texto: #f4f2f3;
+    --color-texto-suave: #b4b0b6;
     --color-marca: #e9cfd9;
     --color-acao-texto: #f2c2d2;
-    --color-titulo: #f6f0f4;
+    --color-titulo: #f4f2f3;
     --color-erro: #ff9a8f;
     --color-item-ativo: #53063a;
-    --color-borda: #e9cfd929;
-    --color-borda-campo: #927f8d;
-    --color-borda-peca: #927f8d;
+    --color-borda: #ffffff1f;
+    --color-borda-campo: #8c8892;
+    --color-borda-peca: #8c8892;
     --color-foco: #f2c2d2;
   }
 }
@@ -192,8 +190,6 @@
 @layer base {
   body {
     background-color: var(--color-fundo);
-    background-image: var(--imagem-do-fundo);
-    background-repeat: no-repeat;
     color: var(--color-texto);
     font-family: var(--font-texto);
     -webkit-text-size-adjust: 100%;

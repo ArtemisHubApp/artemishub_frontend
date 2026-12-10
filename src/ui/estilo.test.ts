@@ -48,12 +48,9 @@ describe('estilo.css', () => {
     expect(cores(bloco(":root,\n  [data-tema='claro'] {"))).toEqual(cores(bloco('@theme static {')));
   });
 
-  it('no escuro o body usa o brilho roxo e os controles nativos ficam escuros', () => {
-    const escuro = bloco("[data-tema='escuro'] {");
-    expect(escuro).toContain('color-scheme: dark');
-    expect(escuro).toContain('--imagem-do-fundo: radial-gradient(1200px 700px at 85% -10%, #3a0a2c 0%, #140a13 60%)');
-    expect(bloco(":root,\n  [data-tema='claro'] {")).toContain('--imagem-do-fundo: none');
-    expect(bloco('  body {')).toContain('background-image: var(--imagem-do-fundo)');
+  it('no escuro o fundo é uma cor sólida, sem degradê, e os controles nativos ficam escuros', () => {
+    expect(bloco("[data-tema='escuro'] {")).toContain('color-scheme: dark');
+    expect(estilo).not.toMatch(/gradient|--imagem-do-fundo/);
   });
 
   it('nenhuma outra folha de estilo em src/ui tem cor fora dos tokens', () => {

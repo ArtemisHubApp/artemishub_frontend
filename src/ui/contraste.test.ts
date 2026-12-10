@@ -153,6 +153,17 @@ describe('paleta', () => {
     expect(contraste(corDoToken(cor, 'escuro'), corDoToken(fundo, 'escuro'))).toBeGreaterThanOrEqual(3);
   });
 
+  it.each([
+    ['texto', 'fundo', 16.8],
+    ['texto', 'superficie', 14.9],
+    ['texto-suave', 'fundo', 8.8],
+    ['texto-suave', 'superficie-suave', 6.7],
+    ['borda-campo', 'superficie', 4.8],
+    ['borda-campo', 'superficie-suave', 4.1],
+  ] as const)('no escuro neutro, %s sobre %s dá %s:1', (cor, fundo, esperado) => {
+    expect(contraste(corDoToken(cor, 'escuro'), corDoToken(fundo, 'escuro'))).toBeCloseTo(esperado, 1);
+  });
+
   it('no claro a borda das peças é transparente: o tema claro não muda', () => {
     expect(corDoToken('borda-peca', 'claro')).toBe('transparent');
   });

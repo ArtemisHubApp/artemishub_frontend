@@ -29,6 +29,6 @@ describe('tema', () => {
   it('as opções vêm na ordem de Aparência, a chave e as cores da barra são as combinadas', () => {
     expect(PREFERENCIAS).toEqual(['automatico', 'claro', 'escuro']);
     expect(CHAVE_DO_TEMA).toBe('artemis:tema');
-    expect(COR_DA_BARRA).toEqual({ claro: '#f5f2e9', escuro: '#140a13' });
+    expect(COR_DA_BARRA).toEqual({ claro: '#f5f2e9', escuro: '#121214' });
   });
 });

@@ -17,7 +17,7 @@
   var tema = preferencia === 'automatico' ? (sistemaEscuro ? 'escuro' : 'claro') : preferencia;
   document.documentElement.dataset.tema = tema;
   var barra = document.querySelector('meta[name="theme-color"]');
-  if (barra) barra.setAttribute('content', tema === 'escuro' ? '#140a13' : '#f5f2e9');
+  if (barra) barra.setAttribute('content', tema === 'escuro' ? '#121214' : '#f5f2e9');
   var icone = document.querySelector('link[rel="icon"]');
   if (icone) icone.setAttribute('href', tema === 'escuro' ? '/marca/favicon-escuro.png' : '/marca/favicon.png');
 })();

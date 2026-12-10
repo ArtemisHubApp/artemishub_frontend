@@ -12,7 +12,7 @@ export const PREFERENCIAS: readonly Preferencia[] = ['automatico', 'claro', 'esc
 export const CHAVE_DO_TEMA = 'artemis:tema';
 
 /** `theme-color` do navegador e do app instalado: o token `fundo` de cada tema. */
-export const COR_DA_BARRA: Readonly<Record<Tema, string>> = { claro: '#f5f2e9', escuro: '#140a13' };
+export const COR_DA_BARRA: Readonly<Record<Tema, string>> = { claro: '#f5f2e9', escuro: '#121214' };
 
 export function lerPreferencia(guardado: string | null): Preferencia {
   return PREFERENCIAS.find((preferencia) => preferencia === guardado) ?? 'automatico';
