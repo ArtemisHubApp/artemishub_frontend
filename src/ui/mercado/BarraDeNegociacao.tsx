@@ -16,7 +16,7 @@ export function BarraDeNegociacao() {
       <ol className="flex flex-[1_1_24rem] flex-wrap gap-x-6 gap-y-3">
         {PASSOS.map((passo, indice) => (
           <li key={passo} className="flex flex-[1_1_9rem] items-baseline gap-2.5">
-            <span aria-hidden="true" className="font-titulo text-2xl leading-none text-acao">
+            <span aria-hidden="true" className="font-titulo text-2xl leading-none text-titulo">
               {indice + 1}
             </span>
             <span className="text-[0.9375rem] leading-snug">{passo}</span>

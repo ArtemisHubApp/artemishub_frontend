@@ -29,7 +29,7 @@ export function CartaoDaVaga({ vaga, agora, ufDaFaixa, faixa, aoSalvar }: Props)
     >
       <div className="flex min-w-0 flex-[1_1_26rem] flex-col gap-2.5">
         <ul className="flex flex-wrap gap-2" aria-label="Etiquetas">
-          {vaga.afirmativa && <li className={`${ETIQUETA} bg-superficie-suave text-acao`}>Afirmativa para mulheres</li>}
+          {vaga.afirmativa && <li className={`${ETIQUETA} bg-superficie-suave text-acao-texto`}>Afirmativa para mulheres</li>}
           {vaga.nivel && <li className={`${ETIQUETA} bg-fundo text-marca`}>{rotuloDoNivel(vaga.nivel)}</li>}
           {vaga.modelo && <li className={`${ETIQUETA} bg-fundo text-marca`}>{rotuloDoModelo(vaga.modelo)}</li>}
         </ul>

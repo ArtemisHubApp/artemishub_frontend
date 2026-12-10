@@ -61,7 +61,7 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
           ref={caixa}
           className={
             'flex flex-wrap items-end justify-end gap-2 rounded-campo bg-superficie p-1.5 has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-offset-2 ' +
-            (longa ? 'border-2 border-acao' : 'border border-borda-campo')
+            (longa ? 'border-2 border-erro' : 'border border-borda-campo')
           }
         >
           <textarea
@@ -81,12 +81,12 @@ export function CampoDePergunta({ valor, aoMudar, aoEnviar, esperando, bloqueado
           <BotaoDeIcone rotulo="Enviar mensagem" icone="aviao" variante="enviar" carregando={esperando} disabled={naoEnvia} />
         </div>
         {/* Na parte fixa, para ela o ver enquanto escreve; pequeno, para ocupar pouco da leitura. */}
-        <p id={`${id}-contador`} className={`self-end text-sm leading-none ${longa ? 'font-bold text-acao' : 'text-texto-suave'}`}>
+        <p id={`${id}-contador`} className={`self-end text-sm leading-none ${longa ? 'font-bold text-erro' : 'text-texto-suave'}`}>
           {caracteres}/{PERGUNTA_MAXIMA}
           <span className="sr-only"> caracteres</span>
         </p>
         {longa && (
-          <p role="alert" className="text-base font-bold text-acao">
+          <p role="alert" className="text-base font-bold text-erro">
             A pergunta passa de 1.000 caracteres.
           </p>
         )}

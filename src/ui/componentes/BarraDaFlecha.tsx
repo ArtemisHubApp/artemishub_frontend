@@ -22,17 +22,17 @@ export function BarraDaFlecha({ atual, total, acertou }: PropsDaBarraDaFlecha) {
           style={{ width: `${largura}%` }}
         />
         <span
-          className="absolute top-1/2 -translate-x-full -translate-y-1/2 text-acao transition-[left] duration-(--duracao-flecha) ease-(--ease-saida)"
+          className="absolute top-1/2 -translate-x-full -translate-y-1/2 text-acao-texto transition-[left] duration-(--duracao-flecha) ease-(--ease-saida)"
           style={{ left: `${largura}%` }}
         >
           <svg viewBox="0 0 24 20" className="h-4 w-5">
             <path d="M2 10h18M13 3l8 7-8 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
         </span>
-        <span className="relative ml-2 grid size-6 shrink-0 place-items-center rounded-full border-2 border-acao">
+        <span className="relative ml-2 grid size-6 shrink-0 place-items-center rounded-full border-2 border-acao-texto">
           <span className={`size-2 rounded-full ${acertou || extra ? 'bg-acao' : 'bg-destaque'}`} />
           {acertou && (
-            <span className="absolute inset-0 animate-[anel_var(--duracao-flecha)_var(--ease-saida)_2] rounded-full border-2 border-acao opacity-0" />
+            <span className="absolute inset-0 animate-[anel_var(--duracao-flecha)_var(--ease-saida)_2] rounded-full border-2 border-acao-texto opacity-0" />
           )}
         </span>
       </div>

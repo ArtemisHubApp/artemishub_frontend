@@ -149,7 +149,7 @@ export function Vagas() {
           </div>
         )}
       </div>
-      <p role="status" className="font-bold text-acao empty:sr-only">
+      <p role="status" className="font-bold text-acao-texto empty:sr-only">
         {lista.erroAoSalvar ? 'Não deu para salvar. Tente de novo.' : ''}
       </p>
       {estado.carga === 'carregando' && <EsqueletoDosCartoes />}

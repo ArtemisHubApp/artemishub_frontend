@@ -46,7 +46,7 @@ export function CartaoDaOportunidade({ oportunidade: o, agora, aoSalvar }: Props
           {presencial && ` · ${local(o)}`}
         </p>
         <ul className="flex flex-wrap gap-1.5" aria-label="Etiquetas">
-          {o.afirmativa && <li className={`${ETIQUETA} bg-superficie-suave text-acao`}>Afirmativa para mulheres</li>}
+          {o.afirmativa && <li className={`${ETIQUETA} bg-superficie-suave text-acao-texto`}>Afirmativa para mulheres</li>}
           {o.formato && <li className={`${ETIQUETA} bg-fundo text-marca`}>{rotuloDoFormato(o.formato)}</li>}
           <li className={`${ETIQUETA} bg-fundo text-marca`}>{o.gratuito ? 'Gratuito' : 'Pago'}</li>
         </ul>

@@ -8,7 +8,7 @@ import { SobretituloDoBloco } from './SobretituloDoBloco';
 
 const plural = (n: number, singular: string, mais: string) => `${n} ${n === 1 ? singular : mais}`;
 
-const LINK = 'inline-flex min-h-11 w-fit items-center font-bold text-acao underline underline-offset-4';
+const LINK = 'inline-flex min-h-11 w-fit items-center font-bold text-acao-texto underline underline-offset-4';
 
 function Cartao({ publicacao }: { publicacao: Publicacao }) {
   const { autora } = publicacao;

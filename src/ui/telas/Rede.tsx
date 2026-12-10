@@ -146,7 +146,7 @@ export function Rede() {
             aoCancelar={fecharCriacao}
           />
         )}
-        <p role="status" className="font-bold text-acao empty:sr-only">
+        <p role="status" className="font-bold text-acao-texto empty:sr-only">
           {feed.erroAoSalvar ? 'Não deu para salvar. Tente de novo.' : ''}
         </p>
         <Toast mensagem={aviso} aoFechar={fecharAviso} />
@@ -208,7 +208,7 @@ export function Rede() {
               Carregar mais
             </Botao>
             {estado.falhaAoCarregarMais && (
-              <p role="alert" className="font-bold text-acao">
+              <p role="alert" className="font-bold text-erro">
                 Não deu para carregar mais. Tente de novo.
               </p>
             )}

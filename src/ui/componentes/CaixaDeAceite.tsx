@@ -47,7 +47,7 @@ export function CaixaDeAceite({ texto, documento, para, name, marcada, aoMudar, 
         </p>
       </div>
       {erro && (
-        <p id={idDoErro} role="alert" className="ml-8.5 text-sm font-bold text-acao">
+        <p id={idDoErro} role="alert" className="ml-8.5 text-sm font-bold text-erro">
           {erro}
         </p>
       )}

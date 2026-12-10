@@ -45,7 +45,7 @@ function Salarios({ compacta }: { compacta: boolean }) {
   return (
     <div className={`${cartao(compacta, 'rotate-[-1.5deg]')} ${compacta ? 'gap-2 p-4.5' : 'gap-4 p-7'}`}>
       <span className={`font-bold text-texto-suave ${pequeno}`}>Analista de dados · Bahia</span>
-      <span className={`font-titulo leading-none text-acao ${compacta ? 'text-[1.875rem]' : 'text-[2.5rem]'}`}>
+      <span className={`font-titulo leading-none text-titulo ${compacta ? 'text-[1.875rem]' : 'text-[2.5rem]'}`}>
         R$ 4.800
       </span>
       {!compacta && <span className="text-[0.9375rem] text-texto-suave">mediana do cargo</span>}
@@ -107,7 +107,7 @@ function Rede({ compacta }: { compacta: boolean }) {
           ? 'Consegui um reajuste levando a faixa da RAIS e minhas entregas em números.'
           : 'Consegui um reajuste levando a faixa da RAIS e minhas entregas em números para a conversa.'}
       </span>
-      {!compacta && <span className="text-sm font-bold text-acao">12 curtidas · 2 comentários</span>}
+      {!compacta && <span className="text-sm font-bold text-acao-texto">12 curtidas · 2 comentários</span>}
     </div>
   );
 }

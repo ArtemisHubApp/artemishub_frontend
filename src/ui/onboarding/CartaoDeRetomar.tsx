@@ -69,7 +69,7 @@ export function CartaoDeRetomar() {
             </span>
           )}
         </span>
-        <svg aria-hidden="true" viewBox="0 0 24 20" className={'h-4 w-5 shrink-0 text-acao' + (recomecando ? ' self-end' : '')}>
+        <svg aria-hidden="true" viewBox="0 0 24 20" className={'h-4 w-5 shrink-0 text-acao-texto' + (recomecando ? ' self-end' : '')}>
           <path d="M2 10h18M13 3l8 7-8 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
         </svg>
       </Link>

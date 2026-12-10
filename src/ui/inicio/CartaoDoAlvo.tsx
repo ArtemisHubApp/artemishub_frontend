@@ -14,7 +14,7 @@ export function CartaoDoAlvo() {
   const rotulo = ALVOS.find((a) => a.codigo === alvo)?.rotulo ?? '';
   return (
     <section aria-label="Alvo ativo" className="mb-3 flex flex-col gap-2 rounded-campo bg-superficie-suave p-4">
-      <p className="text-xs font-extrabold tracking-widest text-acao uppercase">Alvo ativo</p>
+      <p className="text-xs font-extrabold tracking-widest text-acao-texto uppercase">Alvo ativo</p>
       <p className="font-bold text-marca">{rotulo}</p>
       {/* A barra repete o texto para quem vê; o leitor de tela já leu "N de 3". */}
       <span aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-pilula bg-destaque">

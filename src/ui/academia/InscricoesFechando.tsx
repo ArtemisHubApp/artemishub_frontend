@@ -30,7 +30,7 @@ export function InscricoesFechando({ oportunidades, agora, comSetas }: Props) {
     <section aria-labelledby={idDoTitulo} className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="flex flex-col gap-1.5">
-          <p className="text-sm font-bold tracking-[0.08em] text-acao uppercase">Não deixe passar</p>
+          <p className="text-sm font-bold tracking-[0.08em] text-acao-texto uppercase">Não deixe passar</p>
           <h2 id={idDoTitulo} className="font-titulo text-3xl leading-tight text-marca sm:text-4xl">
             Inscrições fechando
           </h2>

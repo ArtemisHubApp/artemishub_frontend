@@ -10,7 +10,7 @@ export function ColunaDasConversas({ atual }: { atual?: string }) {
         </h2>
         <SuasConversas atual={atual} />
       </section>
-      <p className="rounded-cartao bg-superficie-suave p-6 font-titulo text-2xl leading-tight text-acao">
+      <p className="rounded-cartao bg-superficie-suave p-6 font-titulo text-2xl leading-tight text-titulo">
         Você não precisa soar “perfeita”. Precisa soar dona do que fez.
       </p>
     </div>

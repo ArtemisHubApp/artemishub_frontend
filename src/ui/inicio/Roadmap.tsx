@@ -37,7 +37,7 @@ function Circulo({ numero, estado, atual }: { numero: number; estado: EstadoDaEt
     <span
       aria-hidden="true"
       className={`flex size-10 shrink-0 items-center justify-center rounded-pilula border-2 font-bold ${
-        atual ? 'border-acao text-acao' : 'border-borda-campo text-texto-suave'
+        atual ? 'border-acao-texto text-acao-texto' : 'border-borda-campo text-texto-suave'
       }`}
     >
       {numero}
@@ -77,7 +77,7 @@ export function Roadmap({ alvo, estados, aoAbrirEtapa, aoMudar }: Props) {
                   <Link
                     to={etapa.destino}
                     onClick={() => aoAbrirEtapa(i)}
-                    className="mt-1 inline-flex min-h-11 w-fit items-center font-bold text-acao underline underline-offset-4"
+                    className="mt-1 inline-flex min-h-11 w-fit items-center font-bold text-acao-texto underline underline-offset-4"
                   >
                     {etapa.acao}
                   </Link>

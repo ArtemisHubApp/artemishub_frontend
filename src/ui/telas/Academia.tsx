@@ -114,7 +114,7 @@ export function Academia() {
 
       <section aria-labelledby={idDaLista} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
-          <p className="text-sm font-bold tracking-[0.08em] text-acao uppercase">Para você</p>
+          <p className="text-sm font-bold tracking-[0.08em] text-acao-texto uppercase">Para você</p>
           <h2 id={idDaLista} className="font-titulo text-3xl leading-tight text-marca sm:text-4xl">
             Todas as oportunidades
           </h2>
@@ -146,7 +146,7 @@ export function Academia() {
         <p role="status" aria-label="Total de oportunidades" className="text-lg empty:hidden">
           {total === null ? '' : oportunidades(total)}
         </p>
-        <p role="status" className="font-bold text-acao empty:sr-only">
+        <p role="status" className="font-bold text-acao-texto empty:sr-only">
           {lista.erroAoSalvar ? 'Não deu para salvar. Tente de novo.' : ''}
         </p>
         {estado.carga === 'carregando' && <EsqueletoDosCartoes />}

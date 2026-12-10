@@ -82,7 +82,7 @@ export function Opcoes<T extends string>({
           return (
             <label
               key={opcao.codigo}
-              className={`group flex cursor-pointer items-center gap-3 border bg-superficie text-texto transition-colors duration-(--duracao-estado) ease-(--ease-saida) has-checked:border-acao has-checked:bg-superficie-suave has-disabled:cursor-not-allowed has-disabled:text-texto-suave has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-foco ${
+              className={`group flex cursor-pointer items-center gap-3 border bg-superficie text-texto transition-colors duration-(--duracao-estado) ease-(--ease-saida) has-checked:border-acao-texto has-checked:bg-superficie-suave has-disabled:cursor-not-allowed has-disabled:text-texto-suave has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-foco ${
                 lista
                   ? 'min-h-14 rounded-campo border-borda-campo px-4 py-3'
                   : 'min-h-11 rounded-pilula border-borda-campo px-4 py-2'

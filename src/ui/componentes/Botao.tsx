@@ -9,7 +9,7 @@ const BASE =
 
 const VARIANTES: Record<VarianteDoBotao, string> = {
   primario: 'bg-acao text-texto-sobre-acao enabled:hover:bg-marca',
-  contorno: 'border border-borda-acao bg-superficie text-acao enabled:hover:bg-superficie-suave',
+  contorno: 'border border-borda-acao bg-superficie text-acao-texto enabled:hover:bg-superficie-suave',
   suave: 'border border-borda-acao bg-fundo text-marca enabled:hover:bg-destaque',
 };
 

@@ -30,7 +30,7 @@ export function BlocoEscuro({ secao, titulo, carregando = false, children, link 
       {link && !carregando && (
         <Link
           to={link.destino}
-          className="mt-auto inline-flex min-h-11 w-fit items-center font-bold text-acao underline underline-offset-4"
+          className="mt-auto inline-flex min-h-11 w-fit items-center font-bold text-acao-texto underline underline-offset-4"
         >
           {link.rotulo}
         </Link>

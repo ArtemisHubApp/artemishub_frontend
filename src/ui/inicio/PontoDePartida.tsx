@@ -41,7 +41,7 @@ export function PontoDePartida({ perfil }: { perfil: Perfil }) {
       {faltam.length > 0 && <p className="text-texto-suave">Falta: {faltam.join(', ')}</p>}
       <Link
         to={CAMINHO_DA_CONTA}
-        className="mt-auto inline-flex min-h-11 w-fit items-center font-bold text-acao underline underline-offset-4"
+        className="mt-auto inline-flex min-h-11 w-fit items-center font-bold text-acao-texto underline underline-offset-4"
       >
         {faltam.length > 0 ? 'Completar em Minha conta' : 'Ajustar em Minha conta'}
       </Link>

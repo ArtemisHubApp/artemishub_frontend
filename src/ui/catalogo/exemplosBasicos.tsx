@@ -212,7 +212,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
           itens={['Um', 'Dois', 'Três'].map((nome) => ({
             chave: nome,
             titulo: `Destaque ${nome}`,
-            conteudo: <p className="font-titulo text-3xl text-acao">Destaque {nome}</p>,
+            conteudo: <p className="font-titulo text-3xl text-titulo">Destaque {nome}</p>,
           }))}
         />
       </div>

@@ -34,7 +34,7 @@ export function SeuSalario({ faixa, texto, salario, aoDigitar }: PropsDoSeuSalar
           {resultado ? (
             <p role="status" className="font-titulo text-2xl leading-tight text-marca">
               Você está{' '}
-              <mark className="rounded-lg bg-destaque px-2 text-acao [box-decoration-break:clone]">{resultado.destaque}</mark>
+              <mark className="rounded-lg bg-destaque px-2 text-acao-texto [box-decoration-break:clone]">{resultado.destaque}</mark>
               {resultado.resto}
             </p>
           ) : (

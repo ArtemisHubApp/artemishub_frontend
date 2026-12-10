@@ -157,7 +157,7 @@ export function NovaPublicacao({ apelido, area, temaInicial = null, aoPublicar, 
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="imagem-da-publicacao"
-              className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-pilula border border-borda-acao px-4 font-bold text-acao focus-within:outline-2"
+              className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-pilula border border-borda-acao px-4 font-bold text-acao-texto focus-within:outline-2"
             >
               <Icone nome="imagem" />
               Adicionar imagem
@@ -180,7 +180,7 @@ export function NovaPublicacao({ apelido, area, temaInicial = null, aoPublicar, 
             {previa && <img src={previa} alt="" className="max-h-60 w-fit max-w-full rounded-campo object-contain" />}
             <div className="flex flex-wrap items-center gap-3">
               <span className="min-w-0 break-all text-texto-suave">{imagem.name}</span>
-              <button type="button" onClick={remover} className="min-h-11 px-2 font-bold text-acao">
+              <button type="button" onClick={remover} className="min-h-11 px-2 font-bold text-acao-texto">
                 Remover imagem
               </button>
             </div>
@@ -198,7 +198,7 @@ export function NovaPublicacao({ apelido, area, temaInicial = null, aoPublicar, 
           colegas, empresa com salário nem dados pessoais, e confira se a imagem não mostra nomes, e-mails ou
           documentos.
         </p>
-        <p role="status" className="font-bold text-acao empty:sr-only">
+        <p role="status" className="font-bold text-acao-texto empty:sr-only">
           {aviso}
         </p>
       </div>

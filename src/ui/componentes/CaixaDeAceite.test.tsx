@@ -58,7 +58,7 @@ describe('CaixaDeAceite', () => {
     expect(link.className).toContain('underline');
     expect(link.className).toContain('font-normal');
     expect(link.className).toContain('text-texto');
-    expect(link.className).not.toMatch(/font-bold|text-acao/);
+    expect(link.className).not.toMatch(/font-bold|text-acao|text-erro/);
     expect(link.parentElement?.className).toContain('text-[0.9375rem]');
   });
 
@@ -89,7 +89,7 @@ describe('CaixaDeAceite', () => {
     const caixa = screen.getByRole('checkbox');
     const mensagem = screen.getByRole('alert');
     expect(mensagem.textContent).toBe('Marque o aceite.');
-    expect(mensagem.className).toMatch(/text-acao/);
+    expect(mensagem.className).toMatch(/text-erro/);
     expect(mensagem.className).toMatch(/font-bold/);
     expect(caixa.getAttribute('aria-invalid')).toBe('true');
     expect(caixa.getAttribute('aria-describedby')).toBe(mensagem.id);

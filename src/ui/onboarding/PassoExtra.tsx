@@ -41,7 +41,7 @@ export function PassoExtra({ impacto, aoSeguir, rotuloDePular = 'Pular esta part
       <BarraDaFlecha atual={7} total={6} acertou />
       <div className="grid animate-[entrar_var(--duracao-elemento)_var(--ease-saida)_both] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16">
         <div className="flex min-w-0 flex-col gap-4">
-          <p className="text-sm font-bold tracking-widest text-acao uppercase">Extra · opcional</p>
+          <p className="text-sm font-bold tracking-widest text-acao-texto uppercase">Extra · opcional</p>
           <h1
             tabIndex={-1}
             className="font-titulo text-3xl leading-tight font-normal break-words text-marca outline-none sm:text-4xl lg:text-5xl"

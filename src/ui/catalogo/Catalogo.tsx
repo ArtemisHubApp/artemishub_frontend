@@ -10,7 +10,7 @@ export function Catalogo() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-10 sm:px-8">
       <header className="flex flex-col gap-3">
-        <h1 className="font-titulo text-5xl text-acao">Design system Artemis</h1>
+        <h1 className="font-titulo text-5xl text-titulo">Design system Artemis</h1>
         <p className="max-w-160 leading-relaxed text-texto-suave">
           Tokens em src/ui/estilo.css e componentes de src/ui/componentes. Telas só usam o que está aqui. Veja
           docs/design-system.md.

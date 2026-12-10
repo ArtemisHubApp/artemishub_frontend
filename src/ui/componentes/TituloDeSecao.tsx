@@ -24,14 +24,14 @@ export function TituloDeSecao({ titulo, sobretitulo, descricao, nivel = 1, taman
   return (
     <div className="flex flex-col gap-3">
       {sobretitulo && (
-        <p className="flex items-center gap-2 text-sm font-bold tracking-widest text-acao uppercase">
+        <p className="flex items-center gap-2 text-sm font-bold tracking-widest text-acao-texto uppercase">
           <Icone nome="oraculo" tamanho={16} />
           {sobretitulo}
         </p>
       )}
       <Titulo
         tabIndex={nivel === 1 ? -1 : undefined}
-        className={`font-titulo font-normal text-acao outline-none ${tamanho ?? `leading-none ${TAMANHO_POR_NIVEL[nivel]}`}`}
+        className={`font-titulo font-normal text-titulo outline-none ${tamanho ?? `leading-none ${TAMANHO_POR_NIVEL[nivel]}`}`}
       >
         {titulo}
       </Titulo>

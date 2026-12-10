@@ -7,6 +7,12 @@ const outrasFolhas = import.meta.glob<string>(['./**/*.css', '!./estilo.css'], {
   eager: true,
 });
 
+const componentes = import.meta.glob<string>(['./**/*.{ts,tsx}', '!./**/*.test.{ts,tsx}'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
 const COR_LITERAL = /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch|oklab|lab|lch)\(/i;
 
 function bloco(seletor: string): string {
@@ -51,6 +57,16 @@ describe('estilo.css', () => {
   it('no escuro o fundo é uma cor sólida, sem degradê, e os controles nativos ficam escuros', () => {
     expect(bloco("[data-tema='escuro'] {")).toContain('color-scheme: dark');
     expect(estilo).not.toMatch(/gradient|--imagem-do-fundo/);
+  });
+
+  it('nenhum componente usa o vermelho de ação como texto nem como borda solta (no escuro ele some)', () => {
+    for (const [arquivo, conteudo] of Object.entries(componentes)) {
+      expect(conteudo, arquivo).not.toMatch(/\b(text|ring|outline|decoration)-acao(?![-\w])/);
+      // A borda vermelha só vale junto do fundo vermelho (o círculo marcado das opções).
+      for (const linha of conteudo.split('\n').filter((l) => /\bborder-acao(?![-\w])/.test(l))) {
+        expect(linha, arquivo).toMatch(/\bbg-acao\b/);
+      }
+    }
   });
 
   it('nenhuma outra folha de estilo em src/ui tem cor fora dos tokens', () => {

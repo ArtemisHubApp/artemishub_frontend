@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 const VARIANTES = {
-  destaque: 'font-bold text-acao',
+  destaque: 'font-bold text-acao-texto',
   discreto: 'font-normal text-texto',
 } as const;
 

@@ -14,7 +14,7 @@ export function CarregarMais({ carregando, falhou, aoCarregar }: Props) {
         Carregar mais
       </Botao>
       {falhou && (
-        <p role="alert" className="font-bold text-acao">
+        <p role="alert" className="font-bold text-erro">
           Não deu para carregar mais. Tente de novo.
         </p>
       )}

@@ -26,7 +26,7 @@ export function LinkDeAlterar({
     <Link
       to={alterar(numero)}
       aria-label={`${texto} ${rotulo.toLowerCase()}`}
-      className="inline-flex min-h-11 shrink-0 items-center px-2 font-bold text-acao underline-offset-4 hover:underline"
+      className="inline-flex min-h-11 shrink-0 items-center px-2 font-bold text-acao-texto underline-offset-4 hover:underline"
     >
       {texto}
     </Link>

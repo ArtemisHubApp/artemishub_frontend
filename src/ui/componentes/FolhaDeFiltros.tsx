@@ -51,7 +51,7 @@ export function FolhaDeFiltros({ rotuloDoBotao, aoLimpar, aoFechar, children }: 
           <button
             type="button"
             onClick={aoLimpar}
-            className="min-h-11 px-1 font-bold text-acao underline underline-offset-4"
+            className="min-h-11 px-1 font-bold text-acao-texto underline underline-offset-4"
           >
             Limpar
           </button>

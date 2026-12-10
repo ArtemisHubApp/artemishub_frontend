@@ -71,7 +71,7 @@ export function GraficoDaFaixa({ faixa, salario }: { faixa: Percentis; salario: 
               width="16"
               height="50"
               viewBox="0 0 16 50"
-              className="absolute top-9 -ml-2 text-acao"
+              className="absolute top-9 -ml-2 text-acao-texto"
               style={{ left: `${pos.salario}%` }}
             >
               <path d="M8 0V40" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
