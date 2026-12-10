@@ -19,9 +19,9 @@ function Valores({ recorte, ufUsada }: { recorte: Recorte; ufUsada: string }) {
       <span className="text-lg font-bold text-texto tabular-nums">
         {formatarReais(recorte.p25)} a {formatarReais(recorte.p75)}
       </span>
-      <span aria-hidden="true" className="relative h-2.5 rounded-pilula bg-destaque">
+      <span aria-hidden="true" className="relative h-2.5 rounded-pilula bg-grafico-trilho">
         <span
-          className="absolute -top-0.75 h-4 w-1 -translate-x-1/2 rounded-sm bg-marca"
+          className="absolute -top-0.75 h-4 w-1 -translate-x-1/2 rounded-sm bg-grafico-traco-mediana ring-[1.5px] ring-grafico-contorno-mediana"
           style={{ left: `${mediana}%` }}
         />
       </span>

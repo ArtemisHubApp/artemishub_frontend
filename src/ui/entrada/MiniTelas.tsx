@@ -31,11 +31,11 @@ function cartao(compacta: boolean, giro: string): string {
 function Faixa({ compacta }: { compacta: boolean }) {
   return (
     <div className={`relative ${compacta ? 'h-5.5' : 'h-7'}`}>
-      <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-destaque" />
+      <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-grafico-trilho" />
       <div
         className={`absolute top-1/2 left-[22%] w-[46%] -translate-y-1/2 rounded-pilula bg-faixa-meio ${compacta ? 'h-2.5' : 'h-3'}`}
       />
-      <div className="absolute inset-y-0 left-[40%] w-0.75 bg-acao" />
+      <div className="absolute inset-y-0 left-[40%] w-0.75 bg-grafico-forte" />
     </div>
   );
 }

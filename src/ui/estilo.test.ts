@@ -93,6 +93,27 @@ describe('estilo.css', () => {
     }
   });
 
+  it('gráficos e barras de progresso só usam tokens grafico- e faixa- (no escuro, 3:1 contra o cartão)', () => {
+    const graficos = [
+      './mercado/GraficoDaFaixa.tsx',
+      './mercado/MulheresEHomens.tsx',
+      './vagas/FaixaDaVaga.tsx',
+      './inicio/CartaoDoAlvo.tsx',
+      './onboarding/CartaoDeRetomar.tsx',
+      './componentes/BarraDaFlecha.tsx',
+      './entrada/MiniTelas.tsx',
+    ];
+    for (const arquivo of graficos) {
+      const conteudo = componentes[arquivo] ?? '';
+      expect(conteudo, arquivo).not.toBe('');
+      // Peça com texto (etiqueta, balão) e cartão em volta não são gráfico.
+      const pecas = conteudo.split('\n').filter((l) => !/\btext-|rounded-cartao/.test(l));
+      for (const linha of pecas) {
+        expect(linha, arquivo).not.toMatch(/\bbg-(acao|marca|destaque|superficie)(?![-\w])|\bborder-(acao|marca|destaque)(?![-\w])|from-superficie-suave/);
+      }
+    }
+  });
+
   it('nenhuma outra folha de estilo em src/ui tem cor fora dos tokens', () => {
     for (const [arquivo, conteudo] of Object.entries(outrasFolhas)) {
       expect(conteudo, arquivo).not.toMatch(COR_LITERAL);

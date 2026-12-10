@@ -16,9 +16,9 @@ export function BarraDaFlecha({ atual, total, acertou }: PropsDaBarraDaFlecha) {
         {extra ? 'Extra, opcional' : `Pergunta ${atual} de ${total}`}
       </p>
       <div aria-hidden="true" className="relative flex h-6 min-w-0 flex-1 items-center">
-        <div className="h-0.5 w-full rounded-pilula bg-destaque" />
+        <div className="h-0.5 w-full rounded-pilula bg-grafico-trilho" />
         <div
-          className="absolute top-1/2 left-0 h-0.5 -translate-y-1/2 rounded-pilula bg-acao transition-[width] duration-(--duracao-flecha) ease-(--ease-saida)"
+          className="absolute top-1/2 left-0 h-0.5 -translate-y-1/2 rounded-pilula bg-grafico-forte transition-[width] duration-(--duracao-flecha) ease-(--ease-saida)"
           style={{ width: `${largura}%` }}
         />
         <span
@@ -30,7 +30,7 @@ export function BarraDaFlecha({ atual, total, acertou }: PropsDaBarraDaFlecha) {
           </svg>
         </span>
         <span className="relative ml-2 grid size-6 shrink-0 place-items-center rounded-full border-2 border-acao-texto">
-          <span className={`size-2 rounded-full ${acertou || extra ? 'bg-acao' : 'bg-destaque'}`} />
+          <span className={`size-2 rounded-full ${acertou || extra ? 'bg-grafico-forte' : 'bg-grafico-trilho'}`} />
           {acertou && (
             <span className="absolute inset-0 animate-[anel_var(--duracao-flecha)_var(--ease-saida)_2] rounded-full border-2 border-acao-texto opacity-0" />
           )}

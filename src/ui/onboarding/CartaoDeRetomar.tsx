@@ -64,8 +64,8 @@ export function CartaoDeRetomar() {
           </span>
           {!recomecando && (
             /* Repete o texto para quem vê; o leitor de tela já leu quantas faltam. */
-            <span aria-hidden="true" className="mt-3 block h-1.5 w-full overflow-hidden rounded-pilula bg-destaque">
-              <span data-progresso className="block h-full rounded-pilula bg-acao" style={{ width: `${preenchido}%` }} />
+            <span aria-hidden="true" className="mt-3 block h-1.5 w-full overflow-hidden rounded-pilula bg-grafico-trilho">
+              <span data-progresso className="block h-full rounded-pilula bg-grafico-forte" style={{ width: `${preenchido}%` }} />
             </span>
           )}
         </span>
