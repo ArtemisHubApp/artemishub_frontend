@@ -13,7 +13,9 @@
   } catch {
     // Sem acesso ao armazenamento (modo privado): vale o Automático.
   }
-  var sistemaEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  // Sem matchMedia (navegador antigo ou ambiente limitado): o sistema conta como claro, como no adaptador.
+  var sistemaEscuro =
+    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
   var tema = preferencia === 'automatico' ? (sistemaEscuro ? 'escuro' : 'claro') : preferencia;
   document.documentElement.dataset.tema = tema;
   var barra = document.querySelector('meta[name="theme-color"]');

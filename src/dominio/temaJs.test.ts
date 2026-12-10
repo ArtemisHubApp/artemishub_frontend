@@ -44,4 +44,11 @@ describe('public/tema.js', () => {
     expect(() => rodar(true)).not.toThrow();
     expect(document.documentElement.dataset.tema).toBe('escuro');
   });
+
+  it.each([null, 'escuro'])('sem matchMedia (navegador antigo), com guardado %j, aplica o tema sem quebrar', (guardado) => {
+    if (guardado !== null) localStorage.setItem(CHAVE_DO_TEMA, guardado);
+    vi.stubGlobal('matchMedia', undefined);
+    expect(() => new Function(codigo)()).not.toThrow();
+    expect(document.documentElement.dataset.tema).toBe(guardado ?? 'claro');
+  });
 });
