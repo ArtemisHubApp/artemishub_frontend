@@ -1,7 +1,9 @@
 import { EXEMPLOS_BASICOS } from './exemplosBasicos';
 import { EXEMPLOS_DE_FILTROS } from './exemplosDeFiltros';
 import { EXEMPLOS_DE_NAVEGACAO } from './exemplosDeNavegacao';
+import { TemaFixo } from './TemaFixo';
 import { Tokens } from './Tokens';
+import { TEMAS_DO_CATALOGO } from './temasDoCatalogo';
 
 const EXEMPLOS = [...EXEMPLOS_BASICOS, ...EXEMPLOS_DE_FILTROS, ...EXEMPLOS_DE_NAVEGACAO];
 
@@ -23,7 +25,21 @@ export function Catalogo() {
             {nome}
           </h2>
           <p className="text-texto-suave">{descricao}</p>
-          <div className="rounded-cartao border border-dashed border-borda-campo bg-superficie p-4 sm:p-6">{exemplo}</div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {TEMAS_DO_CATALOGO.map((tema) => (
+              // A cópia escura é só para ver: fora do Tab e do leitor de tela, para não repetir landmarks e controles.
+              <TemaFixo key={tema} tema={tema}>
+                <div
+                  data-tema={tema}
+                  inert={tema === 'escuro'}
+                  aria-hidden={tema === 'escuro' || undefined}
+                  className="min-w-0 rounded-cartao border border-dashed border-borda-campo bg-fundo p-4 text-texto sm:p-6"
+                >
+                  {exemplo}
+                </div>
+              </TemaFixo>
+            ))}
+          </div>
         </section>
       ))}
     </main>

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import estilo from '../estilo.css?raw';
+import { TEMAS_DO_CATALOGO } from './temasDoCatalogo';
 
 type Grupo = 'color' | 'font' | 'radius' | 'shadow' | 'spacing';
 
@@ -19,7 +20,6 @@ const TOKENS = [
   return { grupo: grupo as Grupo, token: `--${grupo}-${nome}` };
 });
 
-const TEMAS = ['claro', 'escuro'] as const;
 
 function Amostra({ grupo, token }: { grupo: Grupo; token: string }) {
   return (
@@ -47,7 +47,7 @@ export function Tokens() {
               <li key={token} className="flex items-center gap-3 text-sm">
                 {grupo === 'color' ? (
                   // A cor no claro e no escuro: cada amostra lê o valor do tema em volta.
-                  TEMAS.map((tema) => (
+                  TEMAS_DO_CATALOGO.map((tema) => (
                     <span key={tema} data-tema={tema} title={tema} className="rounded-campo bg-fundo p-1">
                       <Amostra grupo={grupo} token={token} />
                     </span>
