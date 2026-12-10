@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { BotaoDoTema } from './BotaoDoTema';
 import { Marca } from './Marca';
 
 interface PropsDaEstruturaComBarra {
@@ -10,8 +11,8 @@ interface PropsDaEstruturaComBarra {
 }
 
 /**
- * Moldura dos formulários públicos no celular (quadros 22 e 24): a barra com a seta à esquerda e a marca pequena no
- * centro, o formulário direto no fundo e o rodapé no pé. Abaixo de `lg`; no computador, a `EstruturaComPainel`.
+ * Moldura dos formulários públicos no celular (quadros 22 e 24): a barra com a seta à esquerda, a marca pequena no
+ * centro e o atalho do tema à direita, o formulário direto no fundo e o rodapé no pé. Abaixo de `lg`; no computador, a `EstruturaComPainel`.
  */
 export function EstruturaComBarra({ voltar, children, rodape }: PropsDaEstruturaComBarra) {
   return (
@@ -24,6 +25,9 @@ export function EstruturaComBarra({ voltar, children, rodape }: PropsDaEstrutura
         {voltar}
         <span className="justify-self-center">
           <Marca tamanho="pequena" />
+        </span>
+        <span className="justify-self-end">
+          <BotaoDoTema />
         </span>
       </div>
       <div className="flex-1">{children}</div>

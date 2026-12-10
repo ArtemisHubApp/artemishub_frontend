@@ -1,5 +1,6 @@
 import type { Ref } from 'react';
 import { Botao, BotaoLink } from '../componentes/Botao';
+import { BotaoDoTema } from '../componentes/BotaoDoTema';
 import { Marca } from '../componentes/Marca';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { CAMINHO_DE_CRIAR_CONTA } from '../navegacao/caminhos';
@@ -24,8 +25,9 @@ export function BoasVindas({ aoEntrar, botaoRef }: PropsDasBoasVindas) {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] outline-none"
     >
-      <div className="px-5">
+      <div className="flex items-center justify-between gap-4 px-5">
         <Marca tamanho="media" />
+        <BotaoDoTema />
       </div>
       <div className="my-auto flex flex-col gap-7">
         <div className="px-5">

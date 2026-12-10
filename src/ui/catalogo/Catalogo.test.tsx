@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import estilo from '../estilo.css?raw';
 import { Catalogo } from './Catalogo';
+import { renderComTema as render } from '../../testes/tema';
 
 const arquivosDeComponentes = Object.keys(
   import.meta.glob(['../componentes/*.tsx', '!../componentes/*.test.tsx']),

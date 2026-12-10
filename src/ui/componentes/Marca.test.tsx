@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { renderComTema as render } from '../../testes/tema';
 import { Marca } from './Marca';
 
 describe('Marca', () => {
@@ -14,5 +15,15 @@ describe('Marca', () => {
     const { container } = render(<Marca tamanho="pequena" />);
     const fontes = [...container.querySelectorAll('img')].map((imagem) => imagem.getAttribute('src'));
     expect(fontes).toEqual([`${import.meta.env.BASE_URL}marca/emblema.png`, `${import.meta.env.BASE_URL}marca/nome.png`]);
+  });
+
+  it('no escuro, o emblema fica num círculo creme e o nome vem em texto, com um só "Artemis Hub"', () => {
+    const { container } = render(<Marca />, { tema: 'escuro' });
+    const imagens = container.querySelectorAll('img');
+    expect(imagens).toHaveLength(1);
+    expect(imagens[0]?.getAttribute('alt')).toBe('');
+    expect(imagens[0]?.parentElement?.className).toMatch(/rounded-full.*bg-texto-sobre-acao|bg-texto-sobre-acao.*rounded-full/);
+    expect(screen.getByText('Artemis Hub')).toBeTruthy();
+    expect(container.textContent).toBe('Artemis Hub');
   });
 });

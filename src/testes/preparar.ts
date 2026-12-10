@@ -1,10 +1,16 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { definirLargura } from './largura';
+import { definirLargura, definirSistemaEscuro } from './largura';
 
-beforeEach(() => definirLargura(375));
+beforeEach(() => {
+  definirSistemaEscuro(false);
+  definirLargura(375);
+});
 afterEach(() => {
   cleanup();
+  // A escolha do tema fica no aparelho; entre um teste e outro, o aparelho volta ao começo.
+  localStorage.clear();
+  delete document.documentElement.dataset.tema;
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });

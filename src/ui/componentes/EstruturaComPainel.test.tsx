@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { EstruturaComPainel } from './EstruturaComPainel';
+import { renderComTema as render } from '../../testes/tema';
 
 function montar() {
   return render(

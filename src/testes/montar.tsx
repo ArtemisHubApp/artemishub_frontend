@@ -10,6 +10,7 @@ import { criarPerfilHttp } from '../adaptadores/perfilHttp';
 import { criarPlanoHttp } from '../adaptadores/planoHttp';
 import { criarRedeHttp } from '../adaptadores/redeHttp';
 import { criarSessaoHttp } from '../adaptadores/sessaoHttp';
+import { criarTemaNoNavegador } from '../adaptadores/temaNoNavegador';
 import { MercadoProvider } from '../aplicacao/mercado/MercadoProvider';
 import { OportunidadesProvider } from '../aplicacao/oportunidades/OportunidadesProvider';
 import { OraculoProvider } from '../aplicacao/oraculo/OraculoProvider';
@@ -17,6 +18,7 @@ import { PerfilProvider } from '../aplicacao/perfil/PerfilProvider';
 import { PlanoProvider } from '../aplicacao/plano/PlanoProvider';
 import { RedeProvider } from '../aplicacao/rede/RedeProvider';
 import { SessaoProvider, useSessao } from '../aplicacao/sessao/Sessao';
+import { TemaProvider } from '../aplicacao/tema/TemaProvider';
 import { App } from '../ui/App';
 
 interface Observado {
@@ -52,39 +54,41 @@ export function montar(caminho: string, estado?: unknown) {
   const curriculo = criarCurriculoHttp(api);
   const tela = render(
     <StrictMode>
-      <MemoryRouter
-        initialEntries={[
-          {
-            pathname: caminho.split('?')[0],
-            search: caminho.includes('?') ? `?${caminho.split('?')[1]}` : '',
-            state: estado,
-          },
-        ]}
-      >
-        <SessaoProvider porta={porta}>
-          <OraculoProvider porta={conversas} curriculo={curriculo}>
-            <PerfilProvider porta={criarPerfilHttp(api)}>
-              <MercadoProvider porta={criarMercadoHttp(api)}>
-                <RedeProvider porta={criarRedeHttp(api)}>
-                  <PlanoProvider porta={criarPlanoHttp(api)}>
-                    <OportunidadesProvider porta={criarOportunidadesHttp(api)}>
-                      <App />
-                      <Sonda
-                        aoRender={(observado) => {
-                          sessao = observado.sessao;
-                          navegar = observado.navegar;
-                          endereco = observado.endereco;
-                          estadosDeRota.add(observado.estadoDaRota);
-                        }}
-                      />
-                    </OportunidadesProvider>
-                  </PlanoProvider>
-                </RedeProvider>
-              </MercadoProvider>
-            </PerfilProvider>
-          </OraculoProvider>
-        </SessaoProvider>
-      </MemoryRouter>
+      <TemaProvider porta={criarTemaNoNavegador()}>
+        <MemoryRouter
+          initialEntries={[
+            {
+              pathname: caminho.split('?')[0],
+              search: caminho.includes('?') ? `?${caminho.split('?')[1]}` : '',
+              state: estado,
+            },
+          ]}
+        >
+          <SessaoProvider porta={porta}>
+            <OraculoProvider porta={conversas} curriculo={curriculo}>
+              <PerfilProvider porta={criarPerfilHttp(api)}>
+                <MercadoProvider porta={criarMercadoHttp(api)}>
+                  <RedeProvider porta={criarRedeHttp(api)}>
+                    <PlanoProvider porta={criarPlanoHttp(api)}>
+                      <OportunidadesProvider porta={criarOportunidadesHttp(api)}>
+                        <App />
+                        <Sonda
+                          aoRender={(observado) => {
+                            sessao = observado.sessao;
+                            navegar = observado.navegar;
+                            endereco = observado.endereco;
+                            estadosDeRota.add(observado.estadoDaRota);
+                          }}
+                        />
+                      </OportunidadesProvider>
+                    </PlanoProvider>
+                  </RedeProvider>
+                </MercadoProvider>
+              </PerfilProvider>
+            </OraculoProvider>
+          </SessaoProvider>
+        </MemoryRouter>
+      </TemaProvider>
     </StrictMode>,
   );
   return {

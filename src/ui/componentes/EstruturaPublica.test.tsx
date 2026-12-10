@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { EstruturaPublica } from './EstruturaPublica';
+import { renderComTema as render } from '../../testes/tema';
 
 describe('EstruturaPublica', () => {
   it('põe a marca e o conteúdo dentro do main, com a área segura', async () => {

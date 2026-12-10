@@ -4,6 +4,7 @@ import { CAMINHO_DO_INICIO, type Aba } from '../navegacao/abas';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
 import { useTeclado } from '../navegacao/useTeclado';
 import { AtalhoDaConta } from './AtalhoDaConta';
+import { BotaoDoTema } from './BotaoDoTema';
 import { Marca } from './Marca';
 import { MenuLateral } from './MenuLateral';
 import { NavegacaoInferior } from './NavegacaoInferior';
@@ -50,19 +51,23 @@ export function Estrutura({ abas, titulo, iniciais, cartaoDoMenu, children }: Pr
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         {telaLarga ? (
-          <header className="flex min-h-16 items-center border-b border-borda px-seguro">
+          <header className="flex min-h-16 items-center justify-between gap-4 border-b border-borda px-seguro">
             <p className="flex items-center gap-2 text-sm text-texto-suave">
               <span>Artemis Hub</span>
               <span aria-hidden="true">›</span>
               <strong className="text-marca">{titulo}</strong>
             </p>
+            <BotaoDoTema />
           </header>
         ) : (
           <header className="flex min-h-14 items-center justify-between gap-3 border-b border-borda bg-superficie px-seguro pt-[env(safe-area-inset-top)]">
             <Link to={CAMINHO_DO_INICIO} aria-label="Artemis Hub, ir para o início" className="rounded-campo">
               <Marca tamanho="pequena" />
             </Link>
-            <AtalhoDaConta iniciais={iniciais} formato="topo" />
+            <span className="flex items-center gap-2">
+              <BotaoDoTema />
+              <AtalhoDaConta iniciais={iniciais} formato="topo" />
+            </span>
           </header>
         )}
         <main

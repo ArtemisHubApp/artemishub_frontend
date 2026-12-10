@@ -4,6 +4,7 @@ import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { AvisoDeNovaVersao } from '../componentes/AvisoDeNovaVersao';
 import { Botao, BotaoLink } from '../componentes/Botao';
 import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
+import { BotaoDoTema } from '../componentes/BotaoDoTema';
 import { AREAS } from '../../dominio/perfil';
 import { BarraDaFlecha } from '../componentes/BarraDaFlecha';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
@@ -60,6 +61,12 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <BotaoDeIcone rotulo="Voltar" icone="voltar" variante="barra" />
       </div>
     ),
+  },
+  {
+    nome: 'BotaoDoTema',
+    descricao:
+      'Atalho do tema no topo, de 44 px, só com ícone e borda fina: a lua ativa o modo escuro e o sol, o claro. Fica no topo das telas logadas, de Entrar e de Criar conta; a escolha completa (Automático) fica em Minha conta.',
+    exemplo: <BotaoDoTema />,
   },
   {
     nome: 'Dado',
