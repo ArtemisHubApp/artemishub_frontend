@@ -6,7 +6,7 @@ todos os componentes, o PWA e a CI de acessibilidade), risco R1 (visual, revers�
 Referência visual: canvas "Artemis: telas mínimas", seção "Modo noturno: todas as telas" (cada quadro "· noturno" é a
 versão escura do quadro claro na mesma posição), quadro 26 (tokens, regras e contrastes) e quadro 4 (Minha conta com
 Aparência). As decisões abaixo (seções 1 a 8 do pedido) já foram aprovadas e não são reabertas aqui; esta spec diz
-**como** elas entram no código e o que o código mostrou que ainda falta decidir (seção "Pendências").
+**como** elas entram no código e o que o código mostrou que ainda falta decidir. As decisões da revisão estão na seção "Decisões da revisão"; a única pendência é a das cores dos gráficos.
 
 ## Objetivos
 
@@ -70,8 +70,14 @@ Os valores do pedido (seção 2), sem reabrir. O que o código obriga a ajustar:
 | `marca-escura` | `#25031a` → **`#53063a`** | `#53063a` | Valor claro muda, como aprovado. Hoje só a sombra do `dialog` (`backdrop:bg-marca-escura/50`) usa; ela fica um pouco mais clara. |
 | `acao-texto` (novo) | `#a60c0b` | `#f2c2d2` | Aprovado. |
 | `borda-acao` | `#a60c0b59` | `#a60c0b59` | O quadro noturno da Pílula usa o mesmo valor. |
-| `faixa-meio` | `#d08a98` | `#d08a98` | Aprovado (faixa P25–P75). |
-| `faixa-fim`, `detalhe` | iguais | iguais | Decorativos, nunca texto. |
+| `faixa-meio` | `#d08a98` | `#d08a98` | Aprovado (meio do degradê da faixa). |
+| `titulo` (novo) | `#a60c0b` | `#f6f0f4` | Todos os títulos em serifa. Decisão 1. |
+| `erro` (novo) | `#a60c0b` | `#ff9a8f` | Texto de erro, sempre com ícone e mensagem. Decisão 2. |
+| `item-ativo` (novo) | `#a60c0b` | `#53063a` | Fundo do item ativo dos menus; texto `texto-sobre-acao`. Decisão 3. |
+| `borda-peca` (novo) | `transparent` | `#927f8d` | Borda de etiqueta, pílula, balão e cartão sobre fundo parecido. Decisão 4. |
+| `faixa-fim` | `#6e1a1a` | **`#d6302e`** | Fim do degradê da faixa (regra de gráficos). |
+| `detalhe` | `#ff6b5e` | `#ff6b5e` | Decorativo, nunca texto. |
+| gráficos | — | — | Ver "Gráficos" e "Pendência: cores dos gráficos": a regra aprovada pede cores que nenhum token tem hoje. |
 | sombras | ameixa | iguais | No escuro somem no fundo, sem prejuízo; ficam como estão. |
 
 ### Regras levadas para as classes
@@ -85,15 +91,47 @@ A troca de valores não basta onde hoje o mesmo token faz dois papéis. Cada cas
    `fundo` no lugar de `texto-sobre-acao` (mesma cor no claro, `#f5f2e9`; no escuro vira rosa claro com texto quase preto,
    como no quadro noturno da Pílula).
 3. **Vermelho como texto** (`text-acao`, 57 usos): links, sobretítulos, aba ativa como texto, mediana do gráfico e ícones
-   sobre fundo claro → `acao-texto`. Títulos em serifa e erro: ver Pendências 1 e 2.
+   sobre fundo claro → `acao-texto`; títulos em serifa → `titulo`; erro → `erro`.
 4. **Vermelho como fundo** (`bg-acao`): continua `acao` (botão principal, "pular para o conteúdo", etiqueta de prazo
    urgente, barras de progresso). Ícone sobre ele usa `texto-sobre-acao`.
-5. **Gráficos e `style` calculado**: o `style` só leva posição e largura (conferido: nenhuma cor). SVG usa
-   `currentColor` ou `var(--color-…)` (`BoasVindas` do onboarding já usa `var(--color-destaque)`). A mediana do
-   `GraficoDaFaixa` passa a `acao-texto`; a marca da mediana em `FaixaDaVaga` também.
+5. **`style` calculado e SVG**: o `style` só leva posição e largura (conferido: nenhuma cor). SVG usa `currentColor`
+   ou `var(--color-…)` (`BoasVindas` do onboarding já usa `var(--color-destaque)`). As cores dos gráficos saem da seção
+   abaixo.
 6. **Logo**: `Marca` lê o tema resolvido (`useTema`) e, no escuro, mostra o emblema dentro de um círculo
    `texto-sobre-acao` (creme nos dois temas) e o nome "Artemis Hub" em texto (`font-titulo`, cor `texto`); o texto
    alternativo continua um só.
+
+### Gráficos
+
+Referência: Mercado › Salários · noturno. No escuro, toda barra e toda faixa passa de 3:1 contra o cartão (`#22141f`).
+Nenhuma barra usa ameixa, o vermelho da marca (`#a60c0b` dá 2,3:1) nem `destaque`; o vermelho dos gráficos é `#d6302e`
+(3,6:1). Os gráficos são decorativos (`aria-hidden`), e o texto ao lado diz os números.
+
+| Peça (arquivo) | Claro hoje | Escuro |
+|---|---|---|
+| Faixa de mercado (`GraficoDaFaixa`) | degradê `superficie-suave` → `faixa-meio` → `faixa-fim` | `#9a6a8c` → `#d08a98` → `#d6302e` |
+| Mediana da faixa (`GraficoDaFaixa`) | círculo `marca`, borda 4 px `superficie` | círculo `#f6f0f4`, borda 4 px `#22141f` (`superficie`) |
+| P25 e P75 (`GraficoDaFaixa`) | traço `superficie` com anel `borda-campo` | traço `#140a13` com contorno claro de 1,5 px |
+| Faixa fina da vaga (`FaixaDaVaga`) e marca da mediana | barra `destaque`, traço `marca` | barra `#9a6a8c`, traço `#140a13` com contorno claro de 1,5 px |
+| Mulheres e homens (`MulheresEHomens`) | as duas barras `acao` (o quadro claro tem Homens em `#53063a`) | Mulheres `#d6302e`, Homens `#9a6a8c` |
+| Barras de progresso (`CartaoDoAlvo`, `CartaoDeRetomar`, linha da `BarraDaFlecha`) | `acao` | `#d6302e` |
+| Barras da experiência | não existem no código hoje | selecionada `#d6302e`, as outras `#9a6a8c` (quando a tela entrar) |
+| Ícone sobre fundo colorido (✓ da etapa concluída no `Roadmap`) | `texto-sobre-acao` sobre `acao` | a cor que dá contraste com o fundo da etapa |
+
+Contrastes conferidos contra `#22141f`: `#9a6a8c` 4,05:1, `#d08a98` 6,54:1, `#d6302e` 3,64:1, `#f6f0f4` 15,7:1. O traço
+`#140a13` dá 4,45:1 sobre `#9a6a8c` e 3,99:1 sobre `#d6302e`, e o contorno `#f6f0f4` separa o traço do cartão.
+
+### Bordas das peças
+
+Etiqueta (`EtiquetaDoPrazo`), `Pilula`, `FiltroSuspenso`, balão (`Mensagem`), `Cartao` e os cartões de Vagas, Academia,
+Rede, Mercado e Início levam a `borda-peca`. No claro ela é transparente, então o claro não muda; no escuro passa de 3:1.
+
+- Peça sem borda hoje: `border border-borda-peca`. A borda transparente ocupa 1 px no claro; para não mexer no tamanho,
+  ela entra como `ring-1 ring-inset ring-borda-peca` (sombra, sem espaço no layout).
+- Peça que já tem borda própria no claro (`border-borda` dos cartões): a borda própria fica e o anel
+  `ring-1 ring-inset ring-borda-peca` é desenhado logo dentro dela. No claro o anel é transparente; no escuro a linha
+  visível é a de `#927f8d`, como nos quadros noturnos.
+- A `Pilula` desligada segue o quadro noturno dela: borda `borda-acao`, sem `borda-peca`. A ligada também não precisa dela: o rosa claro já contrasta com o fundo.
 
 ### Aparência em Minha conta
 
@@ -129,7 +167,10 @@ Onde fica:
 `src/ui/contraste.test.ts` passa a ler os dois blocos de `estilo.css` e roda cada par nos dois temas, com os pares novos:
 `acao-texto` sobre `fundo`, `superficie` e `superficie-suave`; `texto-sobre-acao` sobre `marca-escura`; `fundo` sobre
 `marca` (estado ligado); `texto` sobre `destaque`; o foco sobre todo fundo; `borda-campo` sobre `superficie` e
-`superficie-suave` (3:1); e o par de erro. Um teste também confere que nenhum token do escuro ficou sem valor (todo
+`superficie-suave` (3:1); `titulo` sobre `fundo`, `superficie` e `superficie-suave`; `erro` sobre `fundo`, `superficie` e
+`superficie-suave`; `texto-sobre-acao` sobre `item-ativo`; `borda-peca` sobre `fundo`, `superficie` e `superficie-suave`
+(3:1, só no escuro: no claro ela é transparente); e, só no escuro, cada cor de gráfico contra `superficie` (3:1) e o traço contra
+as barras (3:1). Um teste também confere que nenhum token do escuro ficou sem valor (todo
 `--color-*` do claro existe no bloco escuro ou está numa lista explícita de "igual nos dois").
 
 ### Catálogo
@@ -143,8 +184,7 @@ Onde fica:
 ### PWA
 
 - `index.html`: `<meta name="theme-color" content="#f5f2e9">` continua (o `tema.js` troca para `#140a13`).
-- Manifesto: `theme_color` e `background_color` continuam do claro, porque o manifesto não varia com o tema (ver
-  Pendência 4). `testes/build.test.ts` passa a conferir também o par escuro contra o token.
+- Manifesto: `theme_color` e `background_color` continuam do claro, porque o manifesto não varia com o tema (decisão 5). `testes/build.test.ts` passa a conferir também o par escuro contra o token.
 - Favicon: o `tema.js` e o adaptador trocam o `href` para `marca/favicon-escuro.png` no escuro.
 
 ## Inventário (tirado do código, `origin/staging` em 8406d75)
@@ -174,7 +214,7 @@ Cada item é conferido nos dois temas no catálogo ou no e2e; o plano agrupa os 
 
 `Estrutura` (cabeçalho do computador e do celular, link "Pular para o conteúdo"), `EstruturaPublica`,
 `EstruturaComPainel`, `EstruturaComBarra`, `EstruturaDoOnboarding`, `MenuLateral`, `NavegacaoInferior`,
-`classesDoItem` (item ativo: ver Pendência 3), `AtalhoDaConta`, `estiloDaBarra`.
+`classesDoItem` (item ativo em `item-ativo`), `AtalhoDaConta`, `estiloDaBarra`.
 
 ### Componentes de `src/ui/componentes` (todos)
 
@@ -217,22 +257,39 @@ Cada item é conferido nos dois temas no catálogo ou no e2e; o plano agrupa os 
 - ADR: não proposto. É uma funcionalidade de interface dentro do design system existente, sem mudança de arquitetura, stack
   ou processo. Se a equipe achar que a regra "preferência só no aparelho" merece registro, entra como ADR curto no PR do docs.
 
-## Pendências: preciso da sua decisão antes do plano
+## Decisões da revisão (10/12/2026)
 
-O pedido diz para perguntar antes de criar token além de `acao-texto`. O código mostrou quatro lugares onde a troca só de
-valores não alcança o que foi aprovado sem um token novo:
+1. **`titulo`** (novo): `#a60c0b` / `#f6f0f4`, em todos os títulos em serifa.
+2. **`erro`** (novo, a linha "erro (texto)" da tabela): `#a60c0b` / `#ff9a8f`. Sempre com ícone e mensagem escrita, nunca
+   só a cor.
+3. **`item-ativo`** (novo): `#a60c0b` / `#53063a`, com o texto do item em `texto-sobre-acao` nos dois temas.
+4. **`borda-peca`** (novo): `transparent` / `#927f8d`. O claro não muda; `borda-campo` não é usada nos dois temas no lugar
+   dela.
+5. **Ícone e favicon:** o manifesto continua claro (ícone instalado e tela de abertura). Só o favicon e o `theme-color`
+   mudam. Favicon escuro: emblema no círculo creme sobre `#140a13` (`public/marca/favicon-escuro.png`). **O ícone escuro do
+   app instalado fica para quando existir a versão do logo para fundo escuro** (fora de escopo, seção 8).
+6. `public/tema.js` externo e bloqueante no `<head>`, sem script inline: aprovado.
+7. Painéis e hover dos botões vermelhos em `marca-escura`; texto do estado ligado em `fundo`: aprovado.
 
-1. **Títulos em serifa.** Hoje são `text-acao` (vermelho) no claro; no escuro a regra manda `texto`. Nenhum token existente
-   é vermelho no claro e quase branco no escuro. Proposta: token **`titulo`** (`#a60c0b` / `#f6f0f4`). Alternativa sem
-   token: títulos em `acao-texto` (rosa claro `#f2c2d2` no escuro), o que contraria a regra 3.
-2. **Erro.** A tabela aprovada tem a linha "erro (texto)" (`#a60c0b` / `#ff9a8f`), mas hoje o erro usa `text-acao`.
-   Proposta: token **`erro`** com esses valores. Confirma que essa linha já vale como token aprovado?
-3. **Item ativo do menu.** `classesDoItem` usa `bg-acao` no claro; no escuro a regra manda `marca-escura`. Proposta: token
-   **`item-ativo`** (`#a60c0b` / `#53063a`).
-4. **Borda das peças sobre fundo parecido** (etiqueta, pílula, balão, cartão). A regra manda `borda-campo` só no escuro; no
-   claro essas peças não têm borda. Proposta: token **`borda-peca`** (`transparent` / `#927f8d`), para não mudar o claro.
-   Alternativa sem token: borda `borda-campo` nos dois temas, o que muda o visual do claro.
-5. **Ícone do app instalado.** O manifesto do PWA não varia com o tema: o ícone na tela inicial e a cor da janela de
-   abertura ficam os do claro. O que dá para trocar é o favicon (aba do navegador) e o `theme-color` (barra do navegador e
-   do app aberto). Proponho isso, com um `favicon-escuro.png` feito do emblema dentro do círculo creme sobre `#140a13`
-   (o mesmo tratamento provisório da `Marca`). Serve?
+Princípio que vale para todo o resto: **o tema claro não muda.**
+
+## Pendência: cores dos gráficos
+
+A regra aprovada usa `#d6302e`, `#9a6a8c`, `#f6f0f4` e `#140a13` em papéis que nenhum token cobre nos dois temas. Proposta
+com o claro **idêntico** ao de hoje (claro / escuro):
+
+| Token | Claro (hoje) | Escuro | Onde |
+|---|---|---|---|
+| `grafico-forte` | `#a60c0b` | `#d6302e` | Mulheres, experiência selecionada, barras de progresso |
+| `grafico-suave` | `#a60c0b` | `#9a6a8c` | Homens (no claro as duas barras são vermelhas hoje e continuam) |
+| `grafico-trilho` | `#e9cfd9` | `#9a6a8c` | Faixa fina da vaga, experiência não selecionada |
+| `faixa-inicio` | `#f2e2e8` | `#9a6a8c` | Começo do degradê da faixa (hoje `superficie-suave`) |
+| `grafico-ponto` | `#53063a` | `#f6f0f4` | Círculo da mediana (a borda segue `superficie`) |
+| `grafico-traco` | `#ffffff` | `#140a13` | Traços de P25 e P75 |
+| `grafico-contorno` | `#8a6a78` | `#f6f0f4` | Contorno dos traços de P25 e P75 |
+| `grafico-traco-mediana` | `#53063a` | `#140a13` | Traço da mediana na faixa fina da vaga |
+| `grafico-contorno-mediana` | `transparent` | `#f6f0f4` | Contorno desse traço (no claro ele não tem) |
+
+São nove tokens porque, no claro, os traços de P25/P75 (brancos com anel) e o da mediana da vaga (ameixa, sem anel) são
+diferentes, e no escuro a regra os iguala. Se a equipe aceitar que o traço da mediana da vaga fique, no claro, igual aos de
+P25 e P75, os dois últimos tokens saem. Mantendo a regra "o claro não muda", sigo com os nove.
