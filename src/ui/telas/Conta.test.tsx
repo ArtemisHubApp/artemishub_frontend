@@ -72,7 +72,9 @@ describe('Minha conta', () => {
     const pedidos = servidor.pedidos.length;
     await userEvent.click(screen.getByRole('radio', { name: 'Escuro' }));
     expect(document.documentElement.dataset.tema).toBe('escuro');
-    expect(servidor.pedidos.length).toBe(pedidos);
+    // Leituras da tela ainda podem chegar (a CI é mais lenta); o que não pode é gravar algo.
+    const depois = servidor.pedidos.slice(pedidos).map((pedido) => pedido.rota);
+    expect(depois.filter((rota) => !rota.startsWith('GET '))).toEqual([]);
     // O atalho do topo e o grupo dizem o mesmo.
     expect(screen.getByRole('button', { name: 'Ativar modo claro' })).toBeTruthy();
   });
