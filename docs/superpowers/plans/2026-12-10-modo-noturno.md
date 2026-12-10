@@ -39,7 +39,7 @@ tema antes do CSS. As cores trocam só pelos valores dos tokens num bloco `[data
 
 ---
 
-### Tarefa 1: tokens dos dois temas e contraste
+### Task 1: tokens dos dois temas e contraste
 
 **Arquivos:**
 - Modificar: `src/ui/estilo.css`, `src/ui/catalogo/Tokens.tsx`, `docs/design-system.md` (só a seção Tokens)
@@ -78,7 +78,7 @@ tema antes do CSS. As cores trocam só pelos valores dos tokens num bloco `[data
   `titulo`, `erro`, `item-ativo` e `borda-peca`.
 - [ ] **Passo 6: commit** `feat: tokens do tema escuro e contraste nos dois temas`.
 
-### Tarefa 2: domínio do tema
+### Task 2: domínio do tema
 
 **Arquivos:** Criar `src/dominio/tema.ts`; Teste `src/dominio/tema.test.ts`
 
@@ -102,7 +102,7 @@ export function alternar(tema: Tema): Preferencia;        // claro → 'escuro',
 - [ ] **Passo 4:** passa.
 - [ ] **Passo 5: commit** `feat: regra do tema no domínio`.
 
-### Tarefa 3: `tema.js` antes da primeira pintura, `theme-color` e favicon
+### Task 3: `tema.js` antes da primeira pintura, `theme-color` e favicon
 
 **Arquivos:**
 - Criar: `public/tema.js`, `public/marca/favicon-escuro.png`, `src/dominio/temaJs.test.ts`
@@ -126,7 +126,7 @@ export function alternar(tema: Tema): Preferencia;        // claro → 'escuro',
 - [ ] **Passo 4:** os testes passam; `npm run build` e `build.test.ts` verdes.
 - [ ] **Passo 5: commit** `feat: tema aplicado antes da primeira pintura, com theme-color e favicon`.
 
-### Tarefa 4: aplicação e adaptador do tema
+### Task 4: aplicação e adaptador do tema
 
 **Arquivos:**
 - Criar: `src/aplicacao/tema/PortaDoTema.ts`, `src/aplicacao/tema/TemaProvider.tsx`, `src/adaptadores/temaNoNavegador.ts`
@@ -164,7 +164,7 @@ export function criarTemaNoNavegador(janela?: Window): PortaDoTema;
 - [ ] **Passo 5:** passam; suíte inteira verde.
 - [ ] **Passo 6: commit** `feat: preferência de tema no aparelho, com Automático seguindo o sistema`.
 
-### Tarefa 5: vermelho como texto, títulos, erro e item ativo
+### Task 5: vermelho como texto, títulos, erro e item ativo
 
 **Arquivos:** os 45 arquivos de `src/ui` com `text-acao` (lista: `grep -rl 'text-acao' src/ui --include=*.tsx`),
 `src/ui/navegacao/classesDoItem.ts`; Teste: `src/ui/estilo.test.ts`, `src/ui/navegacao/classesDoItem.test.ts` (se existir; senão crie).
@@ -182,7 +182,7 @@ export function criarTemaNoNavegador(janela?: Window): PortaDoTema;
 - [ ] **Passo 4:** passam; suíte verde; o claro idêntico (os valores claros são os mesmos).
 - [ ] **Passo 5: commit** `feat: títulos, erros, links e item ativo com tokens próprios para o escuro`.
 
-### Tarefa 6: painéis da marca e estado ligado
+### Task 6: painéis da marca e estado ligado
 
 **Arquivos:** `EstruturaComPainel`, `entrada/PainelDeDestaques`, `Toast`, `rede/LateralDaRede`, `Botao`, `BotaoDeIcone`,
 `BotaoDoSite`, `telas/Rede.tsx` (botão de publicar), `Pilula`, `FiltroSuspenso`, `onboarding/CartaoDeAlvo`,
@@ -197,7 +197,7 @@ export function criarTemaNoNavegador(janela?: Window): PortaDoTema;
 - [ ] **Passo 4:** passa; suíte verde.
 - [ ] **Passo 5: commit** `feat: painéis da marca e estado ligado nos dois temas`.
 
-### Tarefa 7: borda das peças
+### Task 7: borda das peças
 
 **Arquivos:** `EtiquetaDoPrazo`, `Mensagem`, `Cartao`, `academia/CartaoDaOportunidade`, `academia/InscricoesFechando`,
 `vagas/CartaoDaVaga`, `rede/Publicacao`, `rede/NovaPublicacao`, `mercado/*` (cartões), `inicio/*` (cartões e blocos),
@@ -210,7 +210,7 @@ export function criarTemaNoNavegador(janela?: Window): PortaDoTema;
 - [ ] **Passo 4:** passa.
 - [ ] **Passo 5: commit** `feat: borda das peças sobre fundo parecido no escuro`.
 
-### Tarefa 8: logo no escuro e atalho do tema
+### Task 8: logo no escuro e atalho do tema
 
 **Arquivos:**
 - Criar: `src/ui/componentes/BotaoDoTema.tsx`, `BotaoDoTema.test.tsx`
@@ -235,7 +235,7 @@ export function criarTemaNoNavegador(janela?: Window): PortaDoTema;
 - [ ] **Passo 4:** passam; `testes/telas-e2e.test.ts` e `Catalogo.test.tsx` verdes.
 - [ ] **Passo 5: commit** `feat: atalho do tema no topo e logo provisório no escuro`.
 
-### Tarefa 9: Aparência em Minha conta
+### Task 9: Aparência em Minha conta
 
 **Arquivos:** Criar `src/ui/conta/Aparencia.tsx`, `src/ui/conta/Aparencia.test.tsx`; Modificar `src/ui/telas/Conta.tsx`.
 
@@ -251,7 +251,7 @@ export function criarTemaNoNavegador(janela?: Window): PortaDoTema;
 - [ ] **Passo 4:** passam.
 - [ ] **Passo 5: commit** `feat: Aparência em Minha conta`.
 
-### Tarefa 10: catálogo nos dois temas
+### Task 10: catálogo nos dois temas
 
 **Arquivos:** `src/ui/catalogo/Catalogo.tsx`, `RotasDoCatalogo.tsx`, `ExemploDePainel.tsx`, `Catalogo.test.tsx`.
 
@@ -264,7 +264,7 @@ export function criarTemaNoNavegador(janela?: Window): PortaDoTema;
 - [ ] **Passo 4:** passa.
 - [ ] **Passo 5: commit** `feat: catálogo mostra cada componente nos dois temas`.
 
-### Tarefa 11: gráficos (classes)
+### Task 11: gráficos (classes)
 
 **Arquivos:** `src/ui/estilo.test.ts`, `mercado/GraficoDaFaixa.tsx`, `mercado/MulheresEHomens.tsx`,
 `vagas/FaixaDaVaga.tsx`, `inicio/CartaoDoAlvo.tsx`, `onboarding/CartaoDeRetomar.tsx`, `componentes/BarraDaFlecha.tsx`,
@@ -279,7 +279,7 @@ Consome os nove `grafico-*` da Tarefa 1 (já com contraste testado).
 - [ ] **Passo 4:** passam.
 - [ ] **Passo 5: commit** `feat: gráficos com 3:1 no escuro`.
 
-### Tarefa 12: acessibilidade na CI nos dois temas
+### Task 12: acessibilidade na CI nos dois temas
 
 **Arquivos:** `e2e/fixture.ts`, `e2e/axe.spec.ts`, `e2e/wcag22.spec.ts`, `e2e/layout.spec.ts`, `e2e/axe.ts`.
 
@@ -292,7 +292,7 @@ Consome os nove `grafico-*` da Tarefa 1 (já com contraste testado).
   token ou classe na tarefa dona, nunca exceção sem regra, tela, tema e motivo.
 - [ ] **Passo 3: commit** `test: axe, WCAG 2.2 e layout nos dois temas`.
 
-### Tarefa 13: documentação, PRs e revisão final
+### Task 13: documentação, PRs e revisão final
 
 **Arquivos:** `docs/design-system.md`, `AGENTS.md`, `README.md` (se citar cores).
 

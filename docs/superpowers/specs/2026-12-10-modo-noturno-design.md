@@ -75,6 +75,7 @@ Os valores do pedido (seção 2), sem reabrir. O que o código obriga a ajustar:
 | `erro` (novo) | `#a60c0b` | `#ff9a8f` | Texto de erro, sempre com ícone e mensagem. Decisão 2. |
 | `item-ativo` (novo) | `#a60c0b` | `#53063a` | Fundo do item ativo dos menus; texto `texto-sobre-acao`. Decisão 3. |
 | `borda-peca` (novo) | `transparent` | `#927f8d` | Borda de etiqueta, pílula, balão e cartão sobre fundo parecido. Decisão 4. |
+| `texto-sobre-marca-suave` (novo) | `#e9cfd9` | `#e9cfd9` | Texto secundário sobre o painel da marca (`PainelDeDestaques`, `Carrossel`), que hoje usa `destaque` e sumiria no escuro. Aprovado em 10/12/2026. |
 | `faixa-fim` | `#6e1a1a` | **`#d6302e`** | Fim do degradê da faixa (regra de gráficos). |
 | `detalhe` | `#ff6b5e` | `#ff6b5e` | Decorativo, nunca texto. |
 | gráficos | — | — | Família `grafico-`: ver "Cores dos gráficos". |

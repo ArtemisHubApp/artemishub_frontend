@@ -24,19 +24,40 @@
   /* Gradiente da faixa salarial (Salários & Mercado): do rosa ao vermelho escuro. */
   --color-faixa-meio: #d08a98;
   --color-faixa-fim: #6e1a1a;
+  /* Gráficos: no claro, os valores de sempre; no escuro, tudo passa de 3:1 contra o cartão. */
+  --color-grafico-forte: #a60c0b;
+  --color-grafico-suave: #a60c0b;
+  --color-grafico-trilho: #e9cfd9;
+  --color-grafico-faixa-inicio: #f2e2e8;
+  --color-grafico-ponto: #53063a;
+  --color-grafico-traco: #ffffff;
+  --color-grafico-contorno: #8a6a78;
+  --color-grafico-traco-mediana: #53063a;
+  --color-grafico-contorno-mediana: transparent;
 
   --color-texto: #2a1020;
   --color-texto-suave: #5a4650;
   --color-marca: #53063a;
-  --color-marca-escura: #25031a;
+  /* Painéis da marca (Entrar, Toast, Rede) e hover dos botões vermelhos: ameixa nos dois temas. */
+  --color-marca-escura: #53063a;
+  /* Texto secundário sobre o painel da marca: rosa claro nos dois temas. */
+  --color-texto-sobre-marca-suave: #e9cfd9;
   --color-acao: #a60c0b;
   --color-texto-sobre-acao: #f5f2e9;
+  /* O vermelho quando é texto (links, sobretítulos, aba ativa), títulos em serifa e erro: no escuro, nenhum é vermelho. */
+  --color-acao-texto: #a60c0b;
+  --color-titulo: #a60c0b;
+  --color-erro: #a60c0b;
+  /* Fundo do item ativo dos menus. */
+  --color-item-ativo: #a60c0b;
   /* Coral: só detalhe decorativo, nunca texto (2,5:1 sobre o creme). */
   --color-detalhe: #ff6b5e;
 
   --color-borda: #53063a1a;
   --color-borda-acao: #a60c0b59;
   --color-borda-campo: #8a6a78;
+  /* Borda de etiqueta, pílula, balão e cartão sobre fundo parecido: só aparece no escuro. */
+  --color-borda-peca: transparent;
   --color-foco: #53063a;
 
   --font-texto: 'DM Sans', system-ui, sans-serif;
@@ -61,6 +82,84 @@
   --duracao-estado: 180ms;
   --duracao-elemento: 400ms;
   --duracao-flecha: 900ms;
+}
+
+/*
+ * Temas. O @theme acima é o claro e gera as classes; o claro se repete aqui para valer também dentro de um
+ * elemento com data-tema="claro" numa página escura (o catálogo mostra os dois lado a lado). O escuro só troca
+ * valores: nenhum componente escolhe cor por tema. O tema vem do public/tema.js, antes da primeira pintura.
+ */
+@layer base {
+  :root,
+  [data-tema='claro'] {
+    color-scheme: light;
+    --imagem-do-fundo: none;
+    --color-fundo: #f5f2e9;
+    --color-fundo-alternativo: #ece6d6;
+    --color-superficie: #ffffff;
+    --color-superficie-suave: #f2e2e8;
+    --color-destaque: #e9cfd9;
+    --color-faixa-meio: #d08a98;
+    --color-faixa-fim: #6e1a1a;
+    --color-grafico-forte: #a60c0b;
+    --color-grafico-suave: #a60c0b;
+    --color-grafico-trilho: #e9cfd9;
+    --color-grafico-faixa-inicio: #f2e2e8;
+    --color-grafico-ponto: #53063a;
+    --color-grafico-traco: #ffffff;
+    --color-grafico-contorno: #8a6a78;
+    --color-grafico-traco-mediana: #53063a;
+    --color-grafico-contorno-mediana: transparent;
+    --color-texto: #2a1020;
+    --color-texto-suave: #5a4650;
+    --color-marca: #53063a;
+    --color-marca-escura: #53063a;
+    --color-texto-sobre-marca-suave: #e9cfd9;
+    --color-acao: #a60c0b;
+    --color-texto-sobre-acao: #f5f2e9;
+    --color-acao-texto: #a60c0b;
+    --color-titulo: #a60c0b;
+    --color-erro: #a60c0b;
+    --color-item-ativo: #a60c0b;
+    --color-detalhe: #ff6b5e;
+    --color-borda: #53063a1a;
+    --color-borda-acao: #a60c0b59;
+    --color-borda-campo: #8a6a78;
+    --color-borda-peca: transparent;
+    --color-foco: #53063a;
+  }
+
+  [data-tema='escuro'] {
+    color-scheme: dark;
+    /* Brilho roxo no alto do fundo quase preto. */
+    --imagem-do-fundo: radial-gradient(1200px 700px at 85% -10%, #3a0a2c 0%, #140a13 60%);
+    --color-fundo: #140a13;
+    --color-fundo-alternativo: #1b0f19;
+    --color-superficie: #22141f;
+    --color-superficie-suave: #2e1c2a;
+    --color-destaque: #3b1530;
+    --color-faixa-fim: #d6302e;
+    --color-grafico-forte: #d6302e;
+    --color-grafico-suave: #9a6a8c;
+    --color-grafico-trilho: #9a6a8c;
+    --color-grafico-faixa-inicio: #9a6a8c;
+    --color-grafico-ponto: #f6f0f4;
+    --color-grafico-traco: #140a13;
+    --color-grafico-contorno: #f6f0f4;
+    --color-grafico-traco-mediana: #140a13;
+    --color-grafico-contorno-mediana: #f6f0f4;
+    --color-texto: #f6f0f4;
+    --color-texto-suave: #bfaebb;
+    --color-marca: #e9cfd9;
+    --color-acao-texto: #f2c2d2;
+    --color-titulo: #f6f0f4;
+    --color-erro: #ff9a8f;
+    --color-item-ativo: #53063a;
+    --color-borda: #e9cfd929;
+    --color-borda-campo: #927f8d;
+    --color-borda-peca: #927f8d;
+    --color-foco: #f2c2d2;
+  }
 }
 
 /* Entrada de um passo do onboarding: sobe 24 px com opacidade, em grupo. */
@@ -93,6 +192,8 @@
 @layer base {
   body {
     background-color: var(--color-fundo);
+    background-image: var(--imagem-do-fundo);
+    background-repeat: no-repeat;
     color: var(--color-texto);
     font-family: var(--font-texto);
     -webkit-text-size-adjust: 100%;

@@ -43,6 +43,19 @@ describe('estilo.css', () => {
     ]);
   });
 
+  it('o bloco claro repete o @theme, cor por cor, para o catálogo mostrar o claro dentro de uma página escura', () => {
+    const cores = (texto: string) => [...texto.matchAll(/--color-[a-z-]+:\s*[^;]+;/g)].map(([linha]) => linha);
+    expect(cores(bloco(":root,\n  [data-tema='claro'] {"))).toEqual(cores(bloco('@theme static {')));
+  });
+
+  it('no escuro o body usa o brilho roxo e os controles nativos ficam escuros', () => {
+    const escuro = bloco("[data-tema='escuro'] {");
+    expect(escuro).toContain('color-scheme: dark');
+    expect(escuro).toContain('--imagem-do-fundo: radial-gradient(1200px 700px at 85% -10%, #3a0a2c 0%, #140a13 60%)');
+    expect(bloco(":root,\n  [data-tema='claro'] {")).toContain('--imagem-do-fundo: none');
+    expect(bloco('  body {')).toContain('background-image: var(--imagem-do-fundo)');
+  });
+
   it('nenhuma outra folha de estilo em src/ui tem cor fora dos tokens', () => {
     for (const [arquivo, conteudo] of Object.entries(outrasFolhas)) {
       expect(conteudo, arquivo).not.toMatch(COR_LITERAL);
