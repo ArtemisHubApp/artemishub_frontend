@@ -37,7 +37,7 @@ function Circulo({ numero, estado, atual }: { numero: number; estado: EstadoDaEt
     <span
       aria-hidden="true"
       className={`flex size-10 shrink-0 items-center justify-center rounded-pilula border-2 font-bold ${
-        atual ? 'border-acao text-acao' : 'border-borda-campo text-texto-suave'
+        atual ? 'border-acao-texto text-acao-texto' : 'border-borda-campo text-texto-suave'
       }`}
     >
       {numero}
@@ -50,10 +50,10 @@ export function Roadmap({ alvo, estados, aoAbrirEtapa, aoMudar }: Props) {
   const textos = TEXTOS_DOS_ALVOS[alvo];
   const atual = etapaAtual(estados);
   return (
-    <section className="flex w-full flex-col gap-4 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao sm:p-8">
+    <section className="flex w-full flex-col gap-4 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:p-8">
       <div className="flex flex-col gap-2">
         <SobretituloDoBloco texto="Roadmap de carreira" />
-        <h2 className="font-titulo text-3xl leading-tight text-marca">{textos.roadmap}</h2>
+        <h2 className="font-titulo text-3xl leading-tight text-titulo-marca">{textos.roadmap}</h2>
         <p className="text-texto-suave">{contagem(estados)}</p>
       </div>
       <ol aria-label="Etapas do roadmap" className="flex flex-col gap-3">
@@ -77,7 +77,7 @@ export function Roadmap({ alvo, estados, aoAbrirEtapa, aoMudar }: Props) {
                   <Link
                     to={etapa.destino}
                     onClick={() => aoAbrirEtapa(i)}
-                    className="mt-1 inline-flex min-h-11 w-fit items-center font-bold text-acao underline underline-offset-4"
+                    className="mt-1 inline-flex min-h-11 w-fit items-center font-bold text-acao-texto underline underline-offset-4"
                   >
                     {etapa.acao}
                   </Link>

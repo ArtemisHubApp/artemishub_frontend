@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { EstruturaComPainel } from './EstruturaComPainel';
+import { renderComTema as render } from '../../testes/tema';
 
 function montar() {
   return render(
@@ -25,7 +26,7 @@ describe('EstruturaComPainel', () => {
     montar();
     const principal = screen.getByRole('main');
     const painel = screen.getByRole('complementary');
-    expect(painel.className).toContain('bg-marca');
+    expect(painel.className).toContain('bg-marca-escura');
     expect(painel.className).toContain('rounded-[2rem]');
     expect(painel.textContent).toBe('Conteúdo do painel');
     expect(principal.compareDocumentPosition(painel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

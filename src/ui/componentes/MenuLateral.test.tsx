@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { ABAS } from '../navegacao/abas';
 import { MenuLateral } from './MenuLateral';
+import { renderComTema as render } from '../../testes/tema';
 
 describe('MenuLateral', () => {
   it('menu mostra as cinco abas, todas prontas', () => {

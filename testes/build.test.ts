@@ -40,6 +40,17 @@ describe('build de produção', () => {
     const html = readFileSync(join(saida, 'index.html'), 'utf8');
     expect(html).toContain('<link rel="icon" type="image/png" href="/marca/favicon.png" />');
     expect(statSync(join(saida, 'marca/favicon.png')).size).toBeLessThan(60_000);
+    expect(statSync(join(saida, 'marca/favicon-escuro.png')).size).toBeLessThan(60_000);
+  });
+
+  it('o tema entra antes da primeira pintura: /tema.js bloqueante, antes de toda folha de estilo', () => {
+    const html = ler('index.html');
+    const script = html.indexOf('<script src="/tema.js"></script>');
+    expect(script).toBeGreaterThan(-1);
+    const folhas = [...html.matchAll(/<link rel="stylesheet"|<style/g)].map((achado) => achado.index);
+    expect(folhas.length).toBeGreaterThan(0);
+    for (const folha of folhas) expect(script).toBeLessThan(folha);
+    expect(statSync(join(saida, 'tema.js')).size).toBeLessThan(2_000);
   });
 });
 
@@ -129,11 +140,13 @@ describe('service worker', () => {
   });
 
   it('guarda só o shell e os arquivos estáticos', () => {
-    expect(sw.precache).toEqual(expect.arrayContaining(['/index.html', '/marca/emblema.png', '/manifest.webmanifest']));
+    expect(sw.precache).toEqual(
+      expect.arrayContaining(['/index.html', '/tema.js', '/marca/emblema.png', '/marca/favicon-escuro.png', '/manifest.webmanifest']),
+    );
     expect(sw.precache.some((caminho) => /^\/assets\/.+\.js$/.test(caminho))).toBe(true);
     expect(sw.precache.some((caminho) => /^\/assets\/.+\.woff2$/.test(caminho))).toBe(true);
     for (const caminho of sw.precache) {
-      expect(caminho).toMatch(/^\/(index\.html|manifest\.webmanifest|(assets|marca|icones)\/[\w.-]+\.(js|css|woff2|png))$/);
+      expect(caminho).toMatch(/^\/(index\.html|manifest\.webmanifest|tema\.js|(assets|marca|icones)\/[\w.-]+\.(js|css|woff2|png))$/);
     }
   });
 });
@@ -152,8 +165,21 @@ function medidas(arquivo: string): string {
 
 describe('instalação', () => {
   const manifesto = () => JSON.parse(ler('manifest.webmanifest')) as Record<string, unknown> & { icons: Icone[] };
-  const token = (nome: string) =>
-    readFileSync(resolve(raiz, 'src/ui/estilo.css'), 'utf8').match(new RegExp(`--color-${nome}: (#\\w+);`))?.[1];
+  const estilo = () => readFileSync(resolve(raiz, 'src/ui/estilo.css'), 'utf8');
+  const token = (nome: string) => estilo().match(new RegExp(`--color-${nome}: (#\\w+);`))?.[1];
+  const tokenEscuro = (nome: string) =>
+    estilo()
+      .slice(estilo().indexOf("[data-tema='escuro'] {"))
+      .match(new RegExp(`--color-${nome}: (#\\w+);`))?.[1];
+
+  it('a cor da barra de cada tema (dominio/tema.ts e tema.js) é o token fundo do tema', () => {
+    const dominio = readFileSync(resolve(raiz, 'src/dominio/tema.ts'), 'utf8');
+    const temaJs = readFileSync(resolve(raiz, 'public/tema.js'), 'utf8');
+    for (const codigo of [dominio, temaJs]) {
+      expect(codigo).toContain(`'${token('fundo')}'`);
+      expect(codigo).toContain(`'${tokenEscuro('fundo')}'`);
+    }
+  });
 
   it('o manifest tem o nome, o idioma, a janela própria e as cores dos tokens', () => {
     expect(manifesto()).toMatchObject({

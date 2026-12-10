@@ -25,15 +25,15 @@ export function CartaoDaVaga({ vaga, agora, ufDaFaixa, faixa, aoSalvar }: Props)
   return (
     <article
       aria-labelledby={idDoCargo}
-      className="flex flex-wrap gap-x-8 gap-y-5 rounded-cartao bg-superficie p-5 shadow-cartao sm:px-7 sm:py-6"
+      className="flex flex-wrap gap-x-8 gap-y-5 rounded-cartao bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:px-7 sm:py-6"
     >
       <div className="flex min-w-0 flex-[1_1_26rem] flex-col gap-2.5">
         <ul className="flex flex-wrap gap-2" aria-label="Etiquetas">
-          {vaga.afirmativa && <li className={`${ETIQUETA} bg-superficie-suave text-acao`}>Afirmativa para mulheres</li>}
+          {vaga.afirmativa && <li className={`${ETIQUETA} bg-superficie-suave text-acao-texto`}>Afirmativa para mulheres</li>}
           {vaga.nivel && <li className={`${ETIQUETA} bg-fundo text-marca`}>{rotuloDoNivel(vaga.nivel)}</li>}
           {vaga.modelo && <li className={`${ETIQUETA} bg-fundo text-marca`}>{rotuloDoModelo(vaga.modelo)}</li>}
         </ul>
-        <h2 id={idDoCargo} className="font-titulo text-2xl leading-tight break-words text-marca">
+        <h2 id={idDoCargo} className="font-titulo text-2xl leading-tight break-words text-titulo-marca">
           {vaga.titulo}
         </h2>
         <p className="break-words">

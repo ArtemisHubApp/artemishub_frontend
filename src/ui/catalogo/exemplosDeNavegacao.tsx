@@ -3,6 +3,7 @@ import { AtalhoDaConta } from '../componentes/AtalhoDaConta';
 import { MenuLateral } from '../componentes/MenuLateral';
 import { NavegacaoInferior } from '../componentes/NavegacaoInferior';
 import type { ExemploDoCatalogo } from './tipos';
+import { Moldura } from './TemaFixo';
 
 export const EXEMPLOS_DE_NAVEGACAO: ExemploDoCatalogo[] = [
   {
@@ -42,11 +43,11 @@ export const EXEMPLOS_DE_NAVEGACAO: ExemploDoCatalogo[] = [
       'O próprio app numa moldura: até 375 px (navegação inferior) e em 1200 px reduzido a 20% ou 40% (menu lateral, só para ver).',
     exemplo: (
       <div className="flex flex-wrap gap-5">
-        <iframe src="/catalogo/estrutura" title="Estrutura no celular" className="h-160 w-full max-w-[375px] rounded-campo border border-borda" />
+        <Moldura caminho="/catalogo/estrutura" titulo="Estrutura no celular" className="h-160 w-full max-w-[375px] rounded-campo border border-borda" />
         <div className="h-40 w-60 overflow-hidden rounded-campo border border-borda sm:h-80 sm:w-120">
-          <iframe
-            src="/catalogo/estrutura"
-            title="Estrutura no computador, reduzida"
+          <Moldura
+            caminho="/catalogo/estrutura"
+            titulo="Estrutura no computador, reduzida"
             inert
             className="h-[800px] w-[1200px] origin-top-left scale-20 sm:scale-40"
           />
@@ -58,7 +59,7 @@ export const EXEMPLOS_DE_NAVEGACAO: ExemploDoCatalogo[] = [
     nome: 'EstruturaPublica',
     descricao: 'Moldura das telas sem menu (entrar, criar conta e aviso), com a marca no topo.',
     exemplo: (
-      <iframe src="/catalogo/estrutura-publica" title="Estrutura pública no celular" className="h-120 w-full max-w-[375px] rounded-campo border border-borda" />
+      <Moldura caminho="/catalogo/estrutura-publica" titulo="Estrutura pública no celular" className="h-120 w-full max-w-[375px] rounded-campo border border-borda" />
     ),
   },
 ];

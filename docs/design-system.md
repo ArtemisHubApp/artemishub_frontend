@@ -9,22 +9,44 @@ O Tailwind 4 gera as classes a partir do `@theme`. O prefixo do token é o do Ta
 `--radius-`, `--shadow-`) e o resto é o nome pelo uso: `--color-acao` vira `bg-acao`, `text-acao` e `border-acao`.
 As cores padrão do Tailwind foram removidas, então só existem as do Artemis.
 
-| Token | Uso | Valor |
-|---|---|---|
-| `fundo` | fundo da página (creme) | `#f5f2e9` |
-| `fundo-alternativo` | campo desabilitado, faixas (creme escuro) | `#ece6d6` |
-| `superficie` | cartões, menu, campos | `#ffffff` |
-| `superficie-suave` | cartão suave, hover do botão de contorno | `#f2e2e8` |
-| `destaque` | realce rosado: hover do botão suave, conversa aberta e balão da usuária | `#e9cfd9` |
-| `texto` | texto principal (tinta) | `#2a1020` |
-| `texto-suave` | texto secundário | `#5a4650` |
-| `marca` | nomes do menu, rótulos (ameixa) | `#53063a` |
-| `marca-escura` | reserva para fundos escuros | `#25031a` |
-| `acao` | botão principal, aba ativa, títulos, erro (vermelho) | `#a60c0b` |
-| `texto-sobre-acao` | texto sobre `acao` ou `marca` | `#f5f2e9` |
-| `detalhe` | coral, só decoração, nunca texto | `#ff6b5e` |
-| `borda`, `borda-acao`, `borda-campo` | bordas (a do campo tem 3:1 sobre a superfície) | ameixa a 10%, vermelho a 35%, `#8a6a78` |
-| `foco` | contorno de foco (`:focus-visible`) | `#53063a` |
+| Token | Uso | Claro | Escuro |
+|---|---|---|---|
+| `fundo` | fundo da página (creme; no escuro, grafite quase preto, cor sólida, sem degradê) | `#f5f2e9` | `#121214` |
+| `fundo-alternativo` | campo desabilitado, faixas | `#ece6d6` | `#18181b` |
+| `superficie` | cartões, menu, campos | `#ffffff` | `#1e1e22` |
+| `superficie-suave` | cartão suave, hover do botão de contorno | `#f2e2e8` | `#2a2a30` |
+| `destaque` | realce rosado: hover do botão suave, conversa aberta e balão da usuária | `#e9cfd9` | `#3b1530` |
+| `texto` | texto principal | `#2a1020` | `#f4f2f3` |
+| `texto-suave` | texto secundário | `#5a4650` | `#b4b0b6` |
+| `marca` | nomes do menu, rótulos; fundo do estado ligado (com texto `fundo`) | `#53063a` | `#e9cfd9` |
+| `marca-escura` | painéis da marca (Entrar, Toast, Rede) e hover dos botões vermelhos | `#53063a` | `#53063a` |
+| `texto-sobre-marca-suave` | texto secundário sobre `marca-escura` | `#e9cfd9` | `#e9cfd9` |
+| `acao` | só fundo: botão principal, etiqueta urgente | `#a60c0b` | `#a60c0b` |
+| `texto-sobre-acao` | texto sobre `acao`, `marca-escura` e `item-ativo` | `#f5f2e9` | `#f5f2e9` |
+| `acao-texto` | o vermelho como texto: links, sobretítulos, aba ativa | `#a60c0b` | `#f2c2d2` |
+| `titulo` | títulos em serifa | `#a60c0b` | `#f4f2f3` |
+| `titulo-marca` | títulos em serifa de seção e de cartão que são ameixa no claro | `#53063a` | `#f4f2f3` |
+| `erro` | texto e borda de erro, sempre com ícone ou mensagem escrita | `#a60c0b` | `#ff9a8f` |
+| `item-ativo` | fundo do item ativo dos menus | `#a60c0b` | `#53063a` |
+| `detalhe` | coral, só decoração, nunca texto | `#ff6b5e` | `#ff6b5e` |
+| `borda`, `borda-acao`, `borda-campo` | bordas (a do campo tem 3:1 sobre a superfície) | ameixa a 10%, vermelho a 35%, `#8a6a78` | `#ffffff1f`, vermelho a 35%, `#8c8892` |
+| `borda-peca` | borda de etiqueta, pílula, balão e cartão sobre fundo parecido; só aparece no escuro | `transparent` | `#8c8892` |
+| `foco` | contorno de foco (`:focus-visible`) | `#53063a` | `#f2c2d2` |
+| `tipo-curso`, `tipo-programa`, `tipo-projeto`, `tipo-evento` | só na Academia: fundo do cartão do carrossel e faixa do topo do cartão da grade, pelo mapa único `src/ui/academia/coresDoTipo.ts`; o nome do tipo continua escrito | `#f6dde6`, `#efdcef`, `#e6e4e8`, `#f2ebdf` | `#6b2a4f`, `#552558`, `#44444c`, `#5c4458` |
+| `tipo-texto`, `tipo-titulo` | nome do tipo e título sobre a cor do tipo (no escuro, sem rosa) | `#a60c0b`, `#53063a` | `#f4f2f3`, `#ffffff` |
+| `tipo-anel` | anel de 2 px do botão redondo "Ver no site" no carrossel, para o vermelho se separar do cartão escuro | `transparent` | `#f4f2f3` |
+| `faixa-meio`, `faixa-fim` | meio e fim do degradê da faixa salarial | `#d08a98`, `#6e1a1a` | `#d08a98`, `#d6302e` |
+| `grafico-faixa-inicio` | começo do degradê da faixa salarial | `#f2e2e8` | `#9a6a8c` |
+| `grafico-forte` | Mulheres, experiência selecionada, barras de progresso | `#a60c0b` | `#d6302e` |
+| `grafico-suave` | Homens | `#a60c0b` | `#9a6a8c` |
+| `grafico-trilho` | faixa fina da vaga, experiência não selecionada | `#e9cfd9` | `#9a6a8c` |
+| `grafico-ponto` | círculo da mediana | `#53063a` | `#f4f2f3` |
+| `grafico-traco`, `grafico-contorno` | traços de P25 e P75 e o contorno deles | `#ffffff`, `#8a6a78` | `#121214`, `#f4f2f3` |
+| `grafico-traco-mediana`, `grafico-contorno-mediana` | traço da mediana na faixa da vaga e o contorno dele | `#53063a`, `transparent` | `#121214`, `#f4f2f3` |
+
+Os valores do escuro ficam no bloco `[data-tema='escuro']` de `estilo.css`; o claro se repete em `[data-tema='claro']`
+(um teste confere que é igual ao `@theme`). O tema é o atributo `data-tema` do `<html>`. Nenhum componente escolhe cor
+por tema: trocam só os valores. No escuro, nenhum texto é vermelho (2,4:1 no fundo).
 
 Fontes: `font-texto` (DM Sans 400, 500 e 700) e `font-titulo` (DM Serif Display), servidas pelo app.
 Raios: `rounded-campo` (16 px), `rounded-cartao` (24 px) e `rounded-pilula`. Sombras: `shadow-cartao`, `shadow-flutuante` e `shadow-painel` (preta, só para as mini telas sobre o painel `marca` de Entrar, onde a sombra roxa some).
@@ -47,7 +69,37 @@ Foco no painel `marca`: o contorno padrão tem a cor `foco`, igual ao fundo `mar
 Utilitários: `rodape-do-onboarding` (botões do onboarding fixos no rodapé abaixo de 64rem, acima da área segura; rolam com a página em tela baixa), `rodape-do-chat` (o campo de pergunta fica fixo acima da navegação em telas com 32rem de altura ou mais; com o teclado do celular aberto, a `Estrutura` tira a navegação e põe em `--fundo-do-chat` a altura que o teclado cobre, medida por `useTeclado`),
 `px-seguro` (margem lateral de 16 px, 32 px a partir de `sm`, ou a área segura, se maior) e `inset-x-seguro` (a navegação inferior longe do recorte com o celular deitado).
 
-Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e fundo usados. Par novo entra lá.
+Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e fundo usados, nos dois temas, e 3:1 nas bordas e nos gráficos do escuro. Par novo entra lá. Token de cor novo precisa do valor escuro (ou entrar na lista dos iguais nos dois temas).
+
+## Modo noturno
+
+Cada token de cor tem um valor no claro (`@theme`) e outro no escuro (bloco `[data-tema='escuro']` de `estilo.css`). O
+app põe `data-tema="claro"` ou `"escuro"` no `<html>`; nenhum componente escolhe cor por tema (nada de `dark:`).
+
+- **Preferência:** Automático (segue o sistema), Claro ou Escuro, no aparelho (`localStorage`, chave `artemis:tema`),
+  nunca na conta. `public/tema.js` aplica o tema, a `theme-color` e o favicon antes da primeira pintura e repete a regra
+  de `src/dominio/tema.ts` (o `temaJs.test.ts` confere que dizem o mesmo). Depois, quem aplica é o `TemaProvider`
+  (`useTema`), pelo adaptador `temaNoNavegador`. Sair da conta não apaga a escolha.
+- **Onde ela escolhe:** `Aparencia` em Minha conta (depois de Sessão) e o `BotaoDoTema` no topo das telas logadas, de
+  Entrar e de Criar conta (lua ativa o escuro, sol ativa o claro).
+- **Fundo neutro:** no escuro, fundos e superfícies são grafite (`#121214`, `#18181b`, `#1e1e22`, `#2a2a30`), sem
+  degradê; o rosa e o vinho ficam nos acentos.
+- **Vermelho só como fundo:** `acao` é fundo de botão (e o vermelho `#d6302e` dos gráficos). Texto vermelho no claro usa
+  `acao-texto` (links, sobretítulos, ícones), `titulo` ou `erro`; no escuro eles ficam rosa claro, quase branco ou
+  salmão. O `estilo.test.ts` reprova `text-acao`.
+- **Títulos em serifa:** `titulo` ou `titulo-marca`, quase brancos no escuro; nunca `text-marca` (teste de guarda).
+- **Erro** nunca só por cor: sempre com a mensagem escrita.
+- **Painéis da marca, toast e hover dos botões vermelhos:** `marca-escura` (vinho nos dois temas), com texto
+  `texto-sobre-acao` e o secundário em `texto-sobre-marca-suave`. **Estado ligado** (pílula, cartão de alvo): `bg-marca
+  text-fundo`. **Item ativo do menu:** `item-ativo`.
+- **Bordas das peças:** cartões, balões e etiquetas levam `ring-1 ring-inset ring-borda-peca`, transparente no claro.
+- **Gráficos:** só `grafico-*` e `faixa-*`, com 3:1 contra o cartão no escuro (teste de guarda).
+- **Academia:** cor por tipo (`tipo-*`) num mapa único, `src/ui/academia/coresDoTipo.ts`.
+- **Logo no escuro:** as mesmas peças do claro em versão clara (`marca/emblema-escuro.png`, `emblema-grande-escuro.png`
+  e `nome-escuro.png`): o creme no lugar do ameixa, e o vermelho fica. O manifesto do app instalado continua claro.
+
+Como conferir: o catálogo mostra cada peça nos dois temas, lado a lado (a cópia escura é só para ver), e as molduras em
+iframe aceitam `?tema=escuro`; `npm run a11y` abre cada tela no claro e no escuro.
 
 ## Componentes
 

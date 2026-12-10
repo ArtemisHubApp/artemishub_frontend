@@ -5,6 +5,7 @@ import { Aviso } from '../componentes/Aviso';
 import { Botao } from '../componentes/Botao';
 import { Cartao } from '../componentes/Cartao';
 import { Dado } from '../componentes/Dado';
+import { Aparencia } from '../conta/Aparencia';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { MinhasConversas } from '../conversas/MinhasConversas';
 import { MeuCurriculo } from '../curriculo/MeuCurriculo';
@@ -61,6 +62,7 @@ export function Conta() {
           Sair
         </Botao>
       </Cartao>
+      <Aparencia />
     </div>
   );
 }

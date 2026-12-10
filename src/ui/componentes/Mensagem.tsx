@@ -36,7 +36,7 @@ export function Mensagem({ autora, texto }: PropsDaMensagem) {
   return (
     <div className={`flex flex-col gap-1 ${lado}`}>
       <span className="text-sm font-bold text-texto-suave">{nome}</span>
-      <div className={`rounded-campo p-4 text-[0.9375rem] leading-relaxed wrap-anywhere ${balao}`}>
+      <div className={`rounded-campo p-4 ring-1 ring-inset ring-borda-peca text-[0.9375rem] leading-relaxed wrap-anywhere ${balao}`}>
         <Conteudo texto={texto} />
       </div>
     </div>

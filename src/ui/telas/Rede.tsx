@@ -130,7 +130,7 @@ export function Rede() {
               type="button"
               aria-label="Criar publicação"
               onClick={abrirCriacao}
-              className="grid size-12 shrink-0 place-items-center rounded-pilula bg-acao text-texto-sobre-acao shadow-cartao hover:bg-marca"
+              className="grid size-12 shrink-0 place-items-center rounded-pilula bg-acao text-texto-sobre-acao shadow-cartao hover:bg-marca-escura"
             >
               <Icone nome="mais" tamanho={24} />
             </button>
@@ -146,7 +146,7 @@ export function Rede() {
             aoCancelar={fecharCriacao}
           />
         )}
-        <p role="status" className="font-bold text-acao empty:sr-only">
+        <p role="status" className="font-bold text-acao-texto empty:sr-only">
           {feed.erroAoSalvar ? 'Não deu para salvar. Tente de novo.' : ''}
         </p>
         <Toast mensagem={aviso} aoFechar={fecharAviso} />
@@ -163,7 +163,7 @@ export function Rede() {
         )}
         {estado.carga === 'pronta' && visiveis.length === 0 && (
           <div className="flex flex-col items-start gap-3 rounded-cartao bg-superficie-suave p-6">
-            <p className="font-titulo text-2xl text-marca">
+            <p className="font-titulo text-2xl text-titulo-marca">
               {filtro.busca
                 ? `Nada sobre “${filtro.busca}” ainda.`
                 : filtro.tipo === 'salvas'
@@ -208,7 +208,7 @@ export function Rede() {
               Carregar mais
             </Botao>
             {estado.falhaAoCarregarMais && (
-              <p role="alert" className="font-bold text-acao">
+              <p role="alert" className="font-bold text-erro">
                 Não deu para carregar mais. Tente de novo.
               </p>
             )}

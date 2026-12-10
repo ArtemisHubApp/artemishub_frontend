@@ -24,20 +24,52 @@
   /* Gradiente da faixa salarial (Salários & Mercado): do rosa ao vermelho escuro. */
   --color-faixa-meio: #d08a98;
   --color-faixa-fim: #6e1a1a;
+  /* Gráficos: no claro, os valores de sempre; no escuro, tudo passa de 3:1 contra o cartão. */
+  --color-grafico-forte: #a60c0b;
+  --color-grafico-suave: #a60c0b;
+  --color-grafico-trilho: #e9cfd9;
+  --color-grafico-faixa-inicio: #f2e2e8;
+  --color-grafico-ponto: #53063a;
+  --color-grafico-traco: #ffffff;
+  --color-grafico-contorno: #8a6a78;
+  --color-grafico-traco-mediana: #53063a;
+  --color-grafico-contorno-mediana: transparent;
 
   --color-texto: #2a1020;
   --color-texto-suave: #5a4650;
   --color-marca: #53063a;
-  --color-marca-escura: #25031a;
+  /* Painéis da marca (Entrar, Toast, Rede) e hover dos botões vermelhos: ameixa nos dois temas. */
+  --color-marca-escura: #53063a;
+  /* Texto secundário sobre o painel da marca: rosa claro nos dois temas. */
+  --color-texto-sobre-marca-suave: #e9cfd9;
   --color-acao: #a60c0b;
   --color-texto-sobre-acao: #f5f2e9;
+  /* O vermelho quando é texto (links, sobretítulos, aba ativa), títulos em serifa e erro: no escuro, nenhum é vermelho. */
+  --color-acao-texto: #a60c0b;
+  --color-titulo: #a60c0b;
+  /* Títulos em serifa que são ameixa no claro; no escuro, quase brancos como titulo. */
+  --color-titulo-marca: #53063a;
+  --color-erro: #a60c0b;
+  /* Fundo do item ativo dos menus. */
+  --color-item-ativo: #a60c0b;
   /* Coral: só detalhe decorativo, nunca texto (2,5:1 sobre o creme). */
   --color-detalhe: #ff6b5e;
 
   --color-borda: #53063a1a;
   --color-borda-acao: #a60c0b59;
   --color-borda-campo: #8a6a78;
+  /* Borda de etiqueta, pílula, balão e cartão sobre fundo parecido: só aparece no escuro. */
+  --color-borda-peca: transparent;
   --color-foco: #53063a;
+  /* Academia: a cor de cada tipo de oportunidade (o nome do tipo continua escrito), o texto sobre ela e o anel do
+     botão redondo, que só aparece no escuro. Exclusivas da Academia. */
+  --color-tipo-curso: #f6dde6;
+  --color-tipo-programa: #efdcef;
+  --color-tipo-projeto: #e6e4e8;
+  --color-tipo-evento: #f2ebdf;
+  --color-tipo-texto: #a60c0b;
+  --color-tipo-titulo: #53063a;
+  --color-tipo-anel: transparent;
 
   --font-texto: 'DM Sans', system-ui, sans-serif;
   --font-titulo: 'DM Serif Display', Georgia, serif;
@@ -61,6 +93,101 @@
   --duracao-estado: 180ms;
   --duracao-elemento: 400ms;
   --duracao-flecha: 900ms;
+}
+
+/*
+ * Temas. O @theme acima é o claro e gera as classes; o claro se repete aqui para valer também dentro de um
+ * elemento com data-tema="claro" numa página escura (o catálogo mostra os dois lado a lado). O escuro só troca
+ * valores: nenhum componente escolhe cor por tema. O tema vem do public/tema.js, antes da primeira pintura.
+ */
+@layer base {
+  :root,
+  [data-tema='claro'] {
+    color-scheme: light;
+    --color-fundo: #f5f2e9;
+    --color-fundo-alternativo: #ece6d6;
+    --color-superficie: #ffffff;
+    --color-superficie-suave: #f2e2e8;
+    --color-destaque: #e9cfd9;
+    --color-faixa-meio: #d08a98;
+    --color-faixa-fim: #6e1a1a;
+    --color-grafico-forte: #a60c0b;
+    --color-grafico-suave: #a60c0b;
+    --color-grafico-trilho: #e9cfd9;
+    --color-grafico-faixa-inicio: #f2e2e8;
+    --color-grafico-ponto: #53063a;
+    --color-grafico-traco: #ffffff;
+    --color-grafico-contorno: #8a6a78;
+    --color-grafico-traco-mediana: #53063a;
+    --color-grafico-contorno-mediana: transparent;
+    --color-texto: #2a1020;
+    --color-texto-suave: #5a4650;
+    --color-marca: #53063a;
+    --color-marca-escura: #53063a;
+    --color-texto-sobre-marca-suave: #e9cfd9;
+    --color-acao: #a60c0b;
+    --color-texto-sobre-acao: #f5f2e9;
+    --color-acao-texto: #a60c0b;
+    --color-titulo: #a60c0b;
+    /* Títulos em serifa que são ameixa no claro; no escuro, quase brancos como titulo. */
+    --color-titulo-marca: #53063a;
+    --color-erro: #a60c0b;
+    --color-item-ativo: #a60c0b;
+    --color-detalhe: #ff6b5e;
+    --color-borda: #53063a1a;
+    --color-borda-acao: #a60c0b59;
+    --color-borda-campo: #8a6a78;
+    --color-borda-peca: transparent;
+    --color-foco: #53063a;
+    /* Academia: a cor de cada tipo de oportunidade (o nome do tipo continua escrito), o texto sobre ela e o anel do
+       botão redondo, que só aparece no escuro. Exclusivas da Academia. */
+    --color-tipo-curso: #f6dde6;
+    --color-tipo-programa: #efdcef;
+    --color-tipo-projeto: #e6e4e8;
+    --color-tipo-evento: #f2ebdf;
+    --color-tipo-texto: #a60c0b;
+    --color-tipo-titulo: #53063a;
+    --color-tipo-anel: transparent;
+  }
+
+  [data-tema='escuro'] {
+    color-scheme: dark;
+    /* Fundo neutro e sólido: o rosa e o vinho ficam para os acentos. */
+    --color-fundo: #121214;
+    --color-fundo-alternativo: #18181b;
+    --color-superficie: #1e1e22;
+    --color-superficie-suave: #2a2a30;
+    --color-destaque: #3b1530;
+    --color-faixa-fim: #d6302e;
+    --color-grafico-forte: #d6302e;
+    --color-grafico-suave: #9a6a8c;
+    --color-grafico-trilho: #9a6a8c;
+    --color-grafico-faixa-inicio: #9a6a8c;
+    --color-grafico-ponto: #f4f2f3;
+    --color-grafico-traco: #121214;
+    --color-grafico-contorno: #f4f2f3;
+    --color-grafico-traco-mediana: #121214;
+    --color-grafico-contorno-mediana: #f4f2f3;
+    --color-texto: #f4f2f3;
+    --color-texto-suave: #b4b0b6;
+    --color-marca: #e9cfd9;
+    --color-acao-texto: #f2c2d2;
+    --color-titulo: #f4f2f3;
+    --color-titulo-marca: #f4f2f3;
+    --color-erro: #ff9a8f;
+    --color-item-ativo: #53063a;
+    --color-borda: #ffffff1f;
+    --color-borda-campo: #8c8892;
+    --color-borda-peca: #8c8892;
+    --color-foco: #f2c2d2;
+    --color-tipo-curso: #6b2a4f;
+    --color-tipo-programa: #552558;
+    --color-tipo-projeto: #44444c;
+    --color-tipo-evento: #5c4458;
+    --color-tipo-texto: #f4f2f3;
+    --color-tipo-titulo: #ffffff;
+    --color-tipo-anel: #f4f2f3;
+  }
 }
 
 /* Entrada de um passo do onboarding: sobe 24 px com opacidade, em grupo. */

@@ -39,7 +39,7 @@ export function Carrossel({ rotulo, rotuloVisivel = false, itens }: PropsDoCarro
       className="flex flex-1 flex-col gap-8 text-texto-sobre-acao"
     >
       {rotuloVisivel && (
-        <p id={idDoRotulo} className="text-[0.8125rem] font-extrabold tracking-[0.12em] text-destaque uppercase">
+        <p id={idDoRotulo} className="text-[0.8125rem] font-extrabold tracking-[0.12em] text-texto-sobre-marca-suave uppercase">
           {rotulo}
         </p>
       )}
@@ -84,7 +84,7 @@ export function Carrossel({ rotulo, rotuloVisivel = false, itens }: PropsDoCarro
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <span className="mr-2 text-[0.9375rem] font-bold whitespace-nowrap text-destaque">{`${indice + 1} de ${total}`}</span>
+          <span className="mr-2 text-[0.9375rem] font-bold whitespace-nowrap text-texto-sobre-marca-suave">{`${indice + 1} de ${total}`}</span>
           <button
             type="button"
             onClick={() => ir(indice - 1)}

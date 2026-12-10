@@ -31,11 +31,11 @@ function cartao(compacta: boolean, giro: string): string {
 function Faixa({ compacta }: { compacta: boolean }) {
   return (
     <div className={`relative ${compacta ? 'h-5.5' : 'h-7'}`}>
-      <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-destaque" />
+      <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-grafico-trilho" />
       <div
         className={`absolute top-1/2 left-[22%] w-[46%] -translate-y-1/2 rounded-pilula bg-faixa-meio ${compacta ? 'h-2.5' : 'h-3'}`}
       />
-      <div className="absolute inset-y-0 left-[40%] w-0.75 bg-acao" />
+      <div className="absolute inset-y-0 left-[40%] w-0.75 bg-grafico-forte" />
     </div>
   );
 }
@@ -45,7 +45,7 @@ function Salarios({ compacta }: { compacta: boolean }) {
   return (
     <div className={`${cartao(compacta, 'rotate-[-1.5deg]')} ${compacta ? 'gap-2 p-4.5' : 'gap-4 p-7'}`}>
       <span className={`font-bold text-texto-suave ${pequeno}`}>Analista de dados · Bahia</span>
-      <span className={`font-titulo leading-none text-acao ${compacta ? 'text-[1.875rem]' : 'text-[2.5rem]'}`}>
+      <span className={`font-titulo leading-none text-titulo ${compacta ? 'text-[1.875rem]' : 'text-[2.5rem]'}`}>
         R$ 4.800
       </span>
       {!compacta && <span className="text-[0.9375rem] text-texto-suave">mediana do cargo</span>}
@@ -107,7 +107,7 @@ function Rede({ compacta }: { compacta: boolean }) {
           ? 'Consegui um reajuste levando a faixa da RAIS e minhas entregas em números.'
           : 'Consegui um reajuste levando a faixa da RAIS e minhas entregas em números para a conversa.'}
       </span>
-      {!compacta && <span className="text-sm font-bold text-acao">12 curtidas · 2 comentários</span>}
+      {!compacta && <span className="text-sm font-bold text-acao-texto">12 curtidas · 2 comentários</span>}
     </div>
   );
 }

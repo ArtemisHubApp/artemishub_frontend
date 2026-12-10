@@ -41,7 +41,7 @@ export function FolhaDeFiltros({ rotuloDoBotao, aoLimpar, aoFechar, children }: 
       <div className="fixed inset-x-0 top-8 bottom-0 z-30 flex flex-col rounded-t-cartao bg-superficie shadow-flutuante">
         <span aria-hidden="true" className="mx-auto mt-2.5 h-1 w-10 rounded-pilula bg-borda-acao" />
         <div className="flex items-center justify-between gap-3 border-b border-borda px-4 pt-1 pb-3">
-          <h2 id="titulo-dos-filtros" className="font-titulo text-2xl text-marca">
+          <h2 id="titulo-dos-filtros" className="font-titulo text-2xl text-titulo-marca">
             Filtros
           </h2>
           <BotaoDeIcone ref={fechar} rotulo="Fechar filtros" icone="fechar" onClick={aoFechar} />
@@ -51,7 +51,7 @@ export function FolhaDeFiltros({ rotuloDoBotao, aoLimpar, aoFechar, children }: 
           <button
             type="button"
             onClick={aoLimpar}
-            className="min-h-11 px-1 font-bold text-acao underline underline-offset-4"
+            className="min-h-11 px-1 font-bold text-acao-texto underline underline-offset-4"
           >
             Limpar
           </button>

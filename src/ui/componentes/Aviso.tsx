@@ -3,7 +3,7 @@ import type { ReactNode, Ref } from 'react';
 export type VarianteDoAviso = 'erro' | 'informacao';
 
 const ESTILOS: Record<VarianteDoAviso, string> = {
-  erro: 'text-acao',
+  erro: 'text-erro',
   // Vazio, continua na árvore de acessibilidade (região viva) sem ocupar espaço.
   informacao: 'text-marca empty:sr-only',
 };

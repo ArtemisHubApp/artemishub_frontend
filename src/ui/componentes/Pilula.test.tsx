@@ -25,7 +25,7 @@ describe('Pilula', () => {
     await userEvent.click(pilula);
     expect(pilula.getAttribute('aria-pressed')).toBe('true');
     expect(pilula.className).toContain('bg-marca');
-    expect(pilula.className).toContain('text-texto-sobre-acao');
+    expect(pilula.className).toContain('text-fundo');
     await userEvent.click(pilula);
     expect(pilula.getAttribute('aria-pressed')).toBe('false');
   });

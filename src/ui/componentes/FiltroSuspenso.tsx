@@ -116,7 +116,7 @@ export function FiltroSuspenso({
           <button
             type="button"
             onClick={() => aoMudar([])}
-            className="min-h-11 self-start px-1 font-bold text-acao underline underline-offset-4"
+            className="min-h-11 self-start px-1 font-bold text-acao-texto underline underline-offset-4"
           >
             Limpar
           </button>

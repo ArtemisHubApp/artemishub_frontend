@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +7,7 @@ import { simularJanelaVisual } from '../../testes/janelaVisual';
 import { definirLargura } from '../../testes/largura';
 import { ABAS } from '../navegacao/abas';
 import { Estrutura } from './Estrutura';
+import { renderComTema as render } from '../../testes/tema';
 
 function renderizar(caminho = '/oraculo') {
   return render(

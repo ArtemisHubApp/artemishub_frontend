@@ -11,4 +11,9 @@ describe('EtiquetaDoPrazo', () => {
     rerender(<EtiquetaDoPrazo prazo={{ urgente: false, texto: 'Inscrições até 20 dez' }} sobreCor />);
     expect(screen.getByText('Inscrições até 20 dez').className).toContain('bg-superficie');
   });
+
+  it('a etiqueta neutra leva a borda das peças (só aparece no escuro)', () => {
+    render(<EtiquetaDoPrazo prazo={{ urgente: false, texto: 'Inscrições até 20 dez' }} />);
+    expect(screen.getByText('Inscrições até 20 dez').className).toContain('ring-1 ring-inset ring-borda-peca');
+  });
 });

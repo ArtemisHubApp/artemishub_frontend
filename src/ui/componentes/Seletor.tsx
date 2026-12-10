@@ -33,7 +33,7 @@ export function Seletor({ rotulo, opcoes, vazio, dica, erro, ...resto }: PropsDo
           aria-describedby={descricao ? idDaDescricao : undefined}
           className={
             'min-h-12 w-full appearance-none rounded-campo border bg-superficie pr-12 pl-4 text-base text-texto disabled:bg-fundo-alternativo ' +
-            (erro ? 'border-2 border-acao' : 'border-borda-campo')
+            (erro ? 'border-2 border-erro' : 'border-borda-campo')
           }
         >
           {vazio !== undefined && <option value="">{vazio}</option>}
@@ -48,7 +48,7 @@ export function Seletor({ rotulo, opcoes, vazio, dica, erro, ...resto }: PropsDo
         </span>
       </div>
       {descricao && (
-        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-base font-bold text-acao' : 'text-base text-texto-suave'}>
+        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-base font-bold text-erro' : 'text-base text-texto-suave'}>
           {descricao}
         </p>
       )}

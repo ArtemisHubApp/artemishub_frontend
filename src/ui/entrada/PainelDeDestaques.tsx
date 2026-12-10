@@ -16,7 +16,7 @@ interface PropsDoPainelDeDestaques {
  */
 function itemDe(destaque: Destaque, compacto: boolean): ItemDoCarrossel {
   const moldura = compacto
-    ? 'relative flex h-full min-h-85 flex-col gap-2 rounded-[1.75rem] bg-marca px-5 py-5.5 text-texto-sobre-acao [--exemplo-lado:1.25rem] [--exemplo-topo:1.25rem]'
+    ? 'relative flex h-full min-h-85 flex-col gap-2 rounded-[1.75rem] bg-marca-escura px-5 py-5.5 text-texto-sobre-acao [--exemplo-lado:1.25rem] [--exemplo-topo:1.25rem]'
     : 'relative flex flex-1 flex-col gap-8 [--exemplo-lado:0px] [--exemplo-topo:0px]';
   return {
     chave: destaque.chave,
@@ -24,13 +24,13 @@ function itemDe(destaque: Destaque, compacto: boolean): ItemDoCarrossel {
     conteudo: (
       <div className={moldura}>
         <div className={`flex flex-col ${compacto ? 'gap-2' : 'max-w-130 gap-3.5'}`}>
-          <p className="pr-24 text-sm font-bold text-destaque">{destaque.secao}</p>
+          <p className="pr-24 text-sm font-bold text-texto-sobre-marca-suave">{destaque.secao}</p>
           <h2
             className={`font-titulo font-normal text-balance text-texto-sobre-acao ${compacto ? 'text-[1.625rem] leading-[1.05]' : 'text-5xl leading-[1.02]'}`}
           >
             {destaque.titulo}
           </h2>
-          <p className={`text-destaque ${compacto ? 'text-[0.9375rem] leading-[1.45]' : 'text-lg leading-[1.55]'}`}>
+          <p className={`text-texto-sobre-marca-suave ${compacto ? 'text-[0.9375rem] leading-[1.45]' : 'text-lg leading-[1.55]'}`}>
             {compacto ? destaque.textoCurto : destaque.texto}
           </p>
         </div>

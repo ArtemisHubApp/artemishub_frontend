@@ -79,7 +79,7 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-superficie p-0 text-texto backdrop:bg-marca-escura/50 sm:m-auto sm:h-fit sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-cartao"
     >
       <div className="flex flex-col gap-4 px-seguro pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <h2 id={id} ref={titulo} tabIndex={-1} className="font-titulo text-3xl text-acao outline-none">
+        <h2 id={id} ref={titulo} tabIndex={-1} className="font-titulo text-3xl text-titulo outline-none">
           Confira o texto
         </h2>
         <p>Corrija o que foi lido errado. Nada foi guardado ainda.</p>
@@ -105,7 +105,7 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
                 <span className="min-w-0">{`${CATEGORIAS[trecho.categoria]}: ${trecho.texto}`}</span>
               </label>
               {marcados.has(trecho.texto) && !texto.includes(trecho.texto) && (
-                <p className="font-bold wrap-anywhere text-acao">
+                <p className="font-bold wrap-anywhere text-erro">
                   {`"${trecho.texto}" não está mais no texto como foi lido. Se mudou esse trecho, apague-o à mão.`}
                 </p>
               )}
@@ -121,7 +121,7 @@ export function PainelDeConferencia({ leitura, guardando, bloqueado, falha, aoGu
           {sempre
             .filter((trecho) => !texto.includes(trecho.texto))
             .map((trecho) => (
-              <p key={trecho.texto} className="font-bold wrap-anywhere text-acao">
+              <p key={trecho.texto} className="font-bold wrap-anywhere text-erro">
                 {`"${trecho.texto}" não está mais no texto como foi lido. Se você mudou esse dado, apague-o à mão antes de guardar.`}
               </p>
             ))}

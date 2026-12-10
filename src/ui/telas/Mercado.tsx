@@ -72,16 +72,16 @@ export function Mercado() {
       <form
         aria-label="O que comparar"
         onSubmit={(evento) => evento.preventDefault()}
-        className="grid gap-4 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao sm:grid-cols-[2fr_1fr] sm:px-6"
+        className="grid gap-4 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:grid-cols-[2fr_1fr] sm:px-6"
       >
         <CampoDeCargo escolhida={ocupacao} aoEscolher={setOcupacao} />
         <Seletor rotulo="Estado" opcoes={ESTADOS} value={uf} onChange={(evento) => setUf(evento.target.value)} />
       </form>
       <section
         aria-labelledby="titulo-faixa"
-        className="flex min-w-0 flex-col gap-7 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao sm:p-9"
+        className="flex min-w-0 flex-col gap-7 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:p-9"
       >
-        <h2 id="titulo-faixa" className="font-titulo text-3xl text-marca">
+        <h2 id="titulo-faixa" className="font-titulo text-3xl text-titulo-marca">
           Faixa de mercado
         </h2>
         {estado.carga === 'sem-cargo' && <p className="text-texto-suave">Escolha um cargo para ver a faixa.</p>}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { BotaoDoTema } from './BotaoDoTema';
 import { Marca } from './Marca';
 
 interface PropsDaEstruturaComPainel {
@@ -23,13 +24,16 @@ export function EstruturaComPainel({ children, painel, rodape }: PropsDaEstrutur
         tabIndex={-1}
         className="flex min-w-0 flex-[1_1_440px] flex-col gap-10 px-12 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] outline-none"
       >
-        <Marca />
+        <div className="flex items-center justify-between gap-4">
+          <Marca />
+          <BotaoDoTema />
+        </div>
         <div className="flex flex-1 items-center">
           <div className="mx-auto w-full max-w-100">{children}</div>
         </div>
         {rodape}
       </main>
-      <aside className="m-5 flex min-w-0 flex-[1_1_560px] flex-col rounded-[2rem] bg-marca p-12 text-texto-sobre-acao">
+      <aside className="m-5 flex min-w-0 flex-[1_1_560px] flex-col rounded-[2rem] bg-marca-escura p-12 text-texto-sobre-acao">
         {painel}
       </aside>
     </div>

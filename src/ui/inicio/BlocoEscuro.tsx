@@ -19,7 +19,7 @@ export function BlocoEscuro({ secao, titulo, carregando = false, children, link 
       className="flex flex-col gap-3 rounded-cartao bg-superficie-suave p-5 text-texto sm:p-6"
     >
       <SobretituloDoBloco texto={secao} />
-      <h2 id="titulo-bloco-escuro" className="font-titulo text-3xl leading-tight text-marca">
+      <h2 id="titulo-bloco-escuro" className="font-titulo text-3xl leading-tight text-titulo-marca">
         {titulo}
       </h2>
       {carregando ? (
@@ -30,7 +30,7 @@ export function BlocoEscuro({ secao, titulo, carregando = false, children, link 
       {link && !carregando && (
         <Link
           to={link.destino}
-          className="mt-auto inline-flex min-h-11 w-fit items-center font-bold text-acao underline underline-offset-4"
+          className="mt-auto inline-flex min-h-11 w-fit items-center font-bold text-acao-texto underline underline-offset-4"
         >
           {link.rotulo}
         </Link>

@@ -127,6 +127,23 @@ describe('Academia no computador', () => {
     expect(rolar.mock.calls.at(1)?.[0].left).toBeLessThan(0);
   });
 
+  it('a cor do tipo pinta o cartão do carrossel e a faixa da grade, e o tipo continua escrito', async () => {
+    await abrir();
+    await cartoes();
+    const [primeiro, segundo] = within(fechando() as HTMLElement).getAllByRole('listitem') as [HTMLElement, HTMLElement];
+    expect(primeiro.className).toContain('bg-tipo-curso');
+    expect(segundo.className).toContain('bg-tipo-evento');
+    expect(within(primeiro).getByText('Curso').className).toContain('text-tipo-texto');
+    expect(within(primeiro).getByRole('heading').className).toContain('text-tipo-titulo');
+    expect(within(primeiro).getByRole('link', { name: /^Ver no site/ }).className).toContain('ring-tipo-anel');
+
+    const curso = cartao('Python para análise de dados');
+    expect(curso.className).toContain('bg-tipo-curso');
+    expect(cartao('Formação em dados para mulheres').className).toContain('bg-tipo-programa');
+    expect(cartao('Projeto de código aberto com mentoria').className).toContain('bg-tipo-projeto');
+    expect(within(curso).getByText('Curso').className).toContain('text-tipo-texto');
+  });
+
   it('sem nada fechando em 14 dias, a seção não aparece', async () => {
     await abrir('/academia', { [ACADEMIA]: responder(200, pagina([PROJETO_PAGO])) });
     await cartoes();

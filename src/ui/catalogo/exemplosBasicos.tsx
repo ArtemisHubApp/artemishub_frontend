@@ -4,6 +4,7 @@ import { AvisoAnunciado } from '../componentes/AvisoAnunciado';
 import { AvisoDeNovaVersao } from '../componentes/AvisoDeNovaVersao';
 import { Botao, BotaoLink } from '../componentes/Botao';
 import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
+import { BotaoDoTema } from '../componentes/BotaoDoTema';
 import { AREAS } from '../../dominio/perfil';
 import { BarraDaFlecha } from '../componentes/BarraDaFlecha';
 import { CaixaDeAceite } from '../componentes/CaixaDeAceite';
@@ -60,6 +61,12 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
         <BotaoDeIcone rotulo="Voltar" icone="voltar" variante="barra" />
       </div>
     ),
+  },
+  {
+    nome: 'BotaoDoTema',
+    descricao:
+      'Atalho do tema no topo, de 44 px, só com ícone e borda fina: a lua ativa o modo escuro e o sol, o claro. Fica no topo das telas logadas, de Entrar e de Criar conta; a escolha completa (Automático) fica em Minha conta.',
+    exemplo: <BotaoDoTema />,
   },
   {
     nome: 'Dado',
@@ -188,7 +195,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
     descricao:
       'Um destaque por vez, sem troca automática: setas que dão a volta, pontos de 44 px e contador. A troca é anunciada numa região viva e o foco fica no botão clicado. Com `rotuloVisivel`, o rótulo vira o sobretítulo do topo e nomeia a região. Para fundo marca.',
     exemplo: (
-      <div className="max-w-lg rounded-[2rem] bg-marca p-8">
+      <div className="max-w-lg rounded-[2rem] bg-marca-escura p-8">
         <Carrossel
           rotulo="Exemplo de carrossel"
           rotuloVisivel
@@ -212,7 +219,7 @@ export const EXEMPLOS_BASICOS: ExemploDoCatalogo[] = [
           itens={['Um', 'Dois', 'Três'].map((nome) => ({
             chave: nome,
             titulo: `Destaque ${nome}`,
-            conteudo: <p className="font-titulo text-3xl text-acao">Destaque {nome}</p>,
+            conteudo: <p className="font-titulo text-3xl text-titulo">Destaque {nome}</p>,
           }))}
         />
       </div>

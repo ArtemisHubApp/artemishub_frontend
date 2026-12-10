@@ -26,6 +26,10 @@ O lint não pega import por caminho montado em tempo de execução nem tipos que
 - Cores, fontes, raios, sombras e espaços próprios só como tokens em `src/ui/estilo.css`.
 - Peça nova entra primeiro no catálogo (`/catalogo`, só em desenvolvimento); um teste falha se faltar algum componente ou token nele.
 - Detalhes em [docs/design-system.md](docs/design-system.md).
+- **Modo noturno:** todo token de cor tem valor no escuro (o `contraste.test.ts` cobra). Vermelho de ação só como fundo:
+  `text-acao` é reprovado pelo `estilo.test.ts` (use `acao-texto`, `titulo`, `titulo-marca` ou `erro`). Título em serifa
+  não usa `text-marca`. `public/tema.js` repete `src/dominio/tema.ts`: mudou um, mude o outro (o `temaJs.test.ts` confere).
+  A CI de acessibilidade roda cada tela nos dois temas.
 
 ## Comandos
 
