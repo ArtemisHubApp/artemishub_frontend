@@ -31,6 +31,9 @@ As cores padrão do Tailwind foram removidas, então só existem as do Artemis.
 | `borda`, `borda-acao`, `borda-campo` | bordas (a do campo tem 3:1 sobre a superfície) | ameixa a 10%, vermelho a 35%, `#8a6a78` | `#ffffff1f`, vermelho a 35%, `#8c8892` |
 | `borda-peca` | borda de etiqueta, pílula, balão e cartão sobre fundo parecido; só aparece no escuro | `transparent` | `#8c8892` |
 | `foco` | contorno de foco (`:focus-visible`) | `#53063a` | `#f2c2d2` |
+| `tipo-curso`, `tipo-programa`, `tipo-projeto`, `tipo-evento` | só na Academia: fundo do cartão do carrossel e faixa do topo do cartão da grade, pelo mapa único `src/ui/academia/coresDoTipo.ts`; o nome do tipo continua escrito | `#f6dde6`, `#efdcef`, `#e6e4e8`, `#f2ebdf` | `#6b2a4f`, `#552558`, `#44444c`, `#5c4458` |
+| `tipo-texto`, `tipo-titulo` | nome do tipo e título sobre a cor do tipo (no escuro, sem rosa) | `#a60c0b`, `#53063a` | `#f4f2f3`, `#ffffff` |
+| `tipo-anel` | anel de 2 px do botão redondo "Ver no site" no carrossel, para o vermelho se separar do cartão escuro | `transparent` | `#f4f2f3` |
 | `faixa-meio`, `faixa-fim` | meio e fim do degradê da faixa salarial | `#d08a98`, `#6e1a1a` | `#d08a98`, `#d6302e` |
 | `grafico-faixa-inicio` | começo do degradê da faixa salarial | `#f2e2e8` | `#9a6a8c` |
 | `grafico-forte` | Mulheres, experiência selecionada, barras de progresso | `#a60c0b` | `#d6302e` |

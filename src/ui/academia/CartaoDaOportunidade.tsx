@@ -7,26 +7,17 @@ import {
   rotuloDoFormato,
   rotuloDoTipo,
   type Oportunidade,
-  type TipoDeOportunidade,
 } from '../../dominio/oportunidades';
 import { BotaoDoSite } from '../componentes/BotaoDoSite';
 import { BotaoSalvar } from '../componentes/BotaoSalvar';
 import { EtiquetaDoPrazo } from '../componentes/EtiquetaDoPrazo';
+import { COR_DO_TIPO } from './coresDoTipo';
 
 interface Props {
   oportunidade: Oportunidade;
   agora: Date;
   aoSalvar: () => void;
 }
-
-/** A cor da faixa do topo diz o tipo, que também vem escrito. */
-const FAIXA: Record<TipoDeOportunidade, string> = {
-  vaga: 'bg-superficie-suave',
-  curso: 'bg-superficie-suave',
-  programa: 'bg-destaque',
-  projeto: 'bg-fundo-alternativo',
-  evento: 'bg-superficie-suave',
-};
 
 const ETIQUETA = 'rounded-pilula px-2.5 py-1 text-sm font-bold';
 
@@ -36,9 +27,9 @@ export function CartaoDaOportunidade({ oportunidade: o, agora, aoSalvar }: Props
   const endereco = urlSegura(o.url);
   const presencial = o.formato !== 'online' && (o.cidade || o.uf);
   return (
-    <article aria-labelledby={idDoTitulo} className={`flex flex-col rounded-cartao shadow-cartao ${FAIXA[o.tipo]}`}>
+    <article aria-labelledby={idDoTitulo} className={`flex flex-col rounded-cartao shadow-cartao ${COR_DO_TIPO[o.tipo]}`}>
       <div className="flex min-h-16 items-center justify-between gap-3 px-5.5 py-4">
-        <span className="text-sm font-bold text-marca">{rotuloDoTipo(o.tipo)}</span>
+        <span className="text-sm font-bold text-tipo-texto">{rotuloDoTipo(o.tipo)}</span>
         {o.dataDoEvento && (
           <span className="rounded-pilula bg-superficie px-3 py-1.5 text-sm font-bold text-marca">
             <span aria-hidden="true">Dia {diaCurto(o.dataDoEvento)}</span>

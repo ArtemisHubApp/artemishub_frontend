@@ -164,6 +164,27 @@ describe('paleta', () => {
     expect(contraste(corDoToken(cor, 'escuro'), corDoToken(fundo, 'escuro'))).toBeCloseTo(esperado, 1);
   });
 
+  const CORES_DE_TIPO = ['tipo-curso', 'tipo-programa', 'tipo-projeto', 'tipo-evento'];
+  it.each(
+    CORES_DE_TIPO.flatMap((fundo) => [
+      ['tipo-titulo', fundo, 'claro', 11],
+      ['tipo-texto', fundo, 'claro', 6],
+      ['tipo-titulo', fundo, 'escuro', 8],
+      // 7,8:1 arredondado: #f4f2f3 sobre o evento dá 7,78.
+      ['tipo-texto', fundo, 'escuro', 7.75],
+    ] as const),
+  )('na Academia, %s sobre %s no %s passa de %s:1', (texto, fundo, tema, minimo) => {
+    expect(contraste(corDoToken(texto, tema), corDoToken(fundo, tema))).toBeGreaterThanOrEqual(minimo);
+  });
+
+  it.each(CORES_DE_TIPO)('no escuro, o anel do botão "Ver no site" tem 3:1 sobre %s', (fundo) => {
+    expect(contraste(corDoToken('tipo-anel', 'escuro'), corDoToken(fundo, 'escuro'))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('no claro o anel do botão "Ver no site" é transparente: o tema claro não muda', () => {
+    expect(corDoToken('tipo-anel', 'claro')).toBe('transparent');
+  });
+
   it('no claro a borda das peças é transparente: o tema claro não muda', () => {
     expect(corDoToken('borda-peca', 'claro')).toBe('transparent');
   });

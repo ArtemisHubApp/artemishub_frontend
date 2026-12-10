@@ -11,6 +11,8 @@ interface Props {
    * para o leitor de tela em todos.
    */
   forma?: 'texto' | 'compacto' | 'redondo';
+  /** Anel claro em volta, para o botão vermelho se separar de um cartão escuro (só aparece no tema escuro). */
+  comAnel?: boolean;
 }
 
 const FORMAS = {
@@ -20,14 +22,14 @@ const FORMAS = {
 };
 
 /** Botão-link para o site de quem anunciou (vaga, curso, evento): abre em nova aba e avisa isso ao leitor de tela. */
-export function BotaoDoSite({ url, rotulo, complemento, forma = 'texto' }: Props) {
+export function BotaoDoSite({ url, rotulo, complemento, forma = 'texto', comAnel = false }: Props) {
   const { botao, rotulo: classeDoRotulo } = FORMAS[forma];
   return (
     <a
       href={url.href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center justify-center gap-2 rounded-pilula bg-acao font-bold text-texto-sobre-acao hover:bg-marca ${botao}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-pilula bg-acao font-bold text-texto-sobre-acao hover:bg-marca ${botao}${comAnel ? ' ring-2 ring-tipo-anel' : ''}`}
     >
       <span className={classeDoRotulo}>{rotulo}</span>
       {complemento && <span className="sr-only"> {complemento}</span>}

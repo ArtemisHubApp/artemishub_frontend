@@ -59,6 +59,15 @@
   /* Borda de etiqueta, pílula, balão e cartão sobre fundo parecido: só aparece no escuro. */
   --color-borda-peca: transparent;
   --color-foco: #53063a;
+  /* Academia: a cor de cada tipo de oportunidade (o nome do tipo continua escrito), o texto sobre ela e o anel do
+     botão redondo, que só aparece no escuro. Exclusivas da Academia. */
+  --color-tipo-curso: #f6dde6;
+  --color-tipo-programa: #efdcef;
+  --color-tipo-projeto: #e6e4e8;
+  --color-tipo-evento: #f2ebdf;
+  --color-tipo-texto: #a60c0b;
+  --color-tipo-titulo: #53063a;
+  --color-tipo-anel: transparent;
 
   --font-texto: 'DM Sans', system-ui, sans-serif;
   --font-titulo: 'DM Serif Display', Georgia, serif;
@@ -126,6 +135,15 @@
     --color-borda-campo: #8a6a78;
     --color-borda-peca: transparent;
     --color-foco: #53063a;
+    /* Academia: a cor de cada tipo de oportunidade (o nome do tipo continua escrito), o texto sobre ela e o anel do
+       botão redondo, que só aparece no escuro. Exclusivas da Academia. */
+    --color-tipo-curso: #f6dde6;
+    --color-tipo-programa: #efdcef;
+    --color-tipo-projeto: #e6e4e8;
+    --color-tipo-evento: #f2ebdf;
+    --color-tipo-texto: #a60c0b;
+    --color-tipo-titulo: #53063a;
+    --color-tipo-anel: transparent;
   }
 
   [data-tema='escuro'] {
@@ -157,6 +175,13 @@
     --color-borda-campo: #8c8892;
     --color-borda-peca: #8c8892;
     --color-foco: #f2c2d2;
+    --color-tipo-curso: #6b2a4f;
+    --color-tipo-programa: #552558;
+    --color-tipo-projeto: #44444c;
+    --color-tipo-evento: #5c4458;
+    --color-tipo-texto: #f4f2f3;
+    --color-tipo-titulo: #ffffff;
+    --color-tipo-anel: #f4f2f3;
   }
 }
 
