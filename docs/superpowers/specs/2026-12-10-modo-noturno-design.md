@@ -104,7 +104,7 @@ A troca de valores não basta onde hoje o mesmo token faz dois papéis. Cada cas
 
 Referência: Mercado › Salários · noturno. No escuro, toda barra e toda faixa passa de 3:1 contra o cartão (`#1e1e22`).
 Nenhuma barra usa ameixa, o vermelho da marca (`#a60c0b` dá 2,3:1) nem `destaque`; o vermelho dos gráficos é `#d6302e`
-(3,6:1). Os gráficos são decorativos (`aria-hidden`), e o texto ao lado diz os números.
+(3,42:1). Os gráficos são decorativos (`aria-hidden`), e o texto ao lado diz os números.
 
 | Peça (arquivo) | Claro hoje | Escuro |
 |---|---|---|
@@ -320,3 +320,6 @@ Pedidos depois da aprovação do plano; os valores acima já estão trocados.
   site" no escuro). O título da grade fica no corpo (`superficie`), como está. Contraste: no claro, `#53063a` ≥ 11:1 e
   `#a60c0b` ≥ 6:1 sobre as 4 cores; no escuro, `#ffffff` ≥ 8:1 e `#f4f2f3` ≥ 7,8:1 (7,78 sobre o evento, por isso o
   teste aceita 7,75).
+- **Títulos em serifa de seção e de cartão** (aprovado na revisão das telas): os que usavam `text-marca` passam a
+  `titulo-marca`, `#53063a` no claro (como hoje) e `#f4f2f3` no escuro. O token `titulo` (`#a60c0b`/`#f4f2f3`) segue nos
+  títulos que já eram vermelhos no claro. O avatar com a inicial, num círculo, continua `marca`.

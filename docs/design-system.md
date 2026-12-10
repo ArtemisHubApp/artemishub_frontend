@@ -71,6 +71,36 @@ Utilitários: `rodape-do-onboarding` (botões do onboarding fixos no rodapé aba
 
 Contraste: `src/ui/contraste.test.ts` confere 4,5:1 em todos os pares de texto e fundo usados, nos dois temas, e 3:1 nas bordas e nos gráficos do escuro. Par novo entra lá. Token de cor novo precisa do valor escuro (ou entrar na lista dos iguais nos dois temas).
 
+## Modo noturno
+
+Cada token de cor tem um valor no claro (`@theme`) e outro no escuro (bloco `[data-tema='escuro']` de `estilo.css`). O
+app põe `data-tema="claro"` ou `"escuro"` no `<html>`; nenhum componente escolhe cor por tema (nada de `dark:`).
+
+- **Preferência:** Automático (segue o sistema), Claro ou Escuro, no aparelho (`localStorage`, chave `artemis:tema`),
+  nunca na conta. `public/tema.js` aplica o tema, a `theme-color` e o favicon antes da primeira pintura e repete a regra
+  de `src/dominio/tema.ts` (o `temaJs.test.ts` confere que dizem o mesmo). Depois, quem aplica é o `TemaProvider`
+  (`useTema`), pelo adaptador `temaNoNavegador`. Sair da conta não apaga a escolha.
+- **Onde ela escolhe:** `Aparencia` em Minha conta (depois de Sessão) e o `BotaoDoTema` no topo das telas logadas, de
+  Entrar e de Criar conta (lua ativa o escuro, sol ativa o claro).
+- **Fundo neutro:** no escuro, fundos e superfícies são grafite (`#121214`, `#18181b`, `#1e1e22`, `#2a2a30`), sem
+  degradê; o rosa e o vinho ficam nos acentos.
+- **Vermelho só como fundo:** `acao` é fundo de botão (e o vermelho `#d6302e` dos gráficos). Texto vermelho no claro usa
+  `acao-texto` (links, sobretítulos, ícones), `titulo` ou `erro`; no escuro eles ficam rosa claro, quase branco ou
+  salmão. O `estilo.test.ts` reprova `text-acao`.
+- **Títulos em serifa:** `titulo` ou `titulo-marca`, quase brancos no escuro; nunca `text-marca` (teste de guarda).
+- **Erro** nunca só por cor: sempre com a mensagem escrita.
+- **Painéis da marca, toast e hover dos botões vermelhos:** `marca-escura` (vinho nos dois temas), com texto
+  `texto-sobre-acao` e o secundário em `texto-sobre-marca-suave`. **Estado ligado** (pílula, cartão de alvo): `bg-marca
+  text-fundo`. **Item ativo do menu:** `item-ativo`.
+- **Bordas das peças:** cartões, balões e etiquetas levam `ring-1 ring-inset ring-borda-peca`, transparente no claro.
+- **Gráficos:** só `grafico-*` e `faixa-*`, com 3:1 contra o cartão no escuro (teste de guarda).
+- **Academia:** cor por tipo (`tipo-*`) num mapa único, `src/ui/academia/coresDoTipo.ts`.
+- **Logo provisório no escuro:** emblema num círculo creme e o nome em texto, até existir o logo para fundo escuro. O
+  manifesto do app instalado continua claro.
+
+Como conferir: o catálogo mostra cada peça nos dois temas, lado a lado (a cópia escura é só para ver), e as molduras em
+iframe aceitam `?tema=escuro`; `npm run a11y` abre cada tela no claro e no escuro.
+
 ## Componentes
 
 | Componente | Variantes e estados |

@@ -99,7 +99,7 @@ O `contratos/openapi.json` é cópia do arquivo de mesmo nome no backend, que é
 
 ### Acessibilidade na CI
 
-O job `acessibilidade` do CI (e `npm run a11y`) faz o build, serve com `vite preview` e abre cada tela no Chromium (celular 390×844 e desktop 1280×800) e no WebKit, o motor do Safari (iPhone 14 e Desktop Safari, nos mesmos tamanhos), com a API simulada (`e2e/api.ts`; não precisa de backend). Reprova o PR se:
+O job `acessibilidade` do CI (e `npm run a11y`) faz o build, serve com `vite preview` e abre cada tela no Chromium (celular 390×844 e desktop 1280×800) e no WebKit, o motor do Safari (iPhone 14 e Desktop Safari, nos mesmos tamanhos), no tema claro e no escuro (pelo tema do sistema; o Lighthouse só no claro), com a API simulada (`e2e/api.ts`; não precisa de backend). Reprova o PR se:
 
 - o axe achar violação `critical` ou `serious` (em Chromium e em WebKit) das regras WCAG 2.0, 2.1 e 2.2, níveis A e AA, **inclusive contraste** (o axe dos testes de unidade roda no jsdom e não mede cor). `moderate` e `minor` aparecem como anotação no relatório;
 - a nota de acessibilidade do Lighthouse ficar abaixo de 90 (só Chromium);
