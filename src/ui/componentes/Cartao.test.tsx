@@ -14,4 +14,9 @@ describe('Cartao', () => {
     const { container } = render(<Cartao variante="suave">x</Cartao>);
     expect(container.firstElementChild?.className).toContain('bg-superficie-suave');
   });
+
+  it.each(['superficie', 'suave'] as const)('na variante %s, leva a borda das peças (só aparece no escuro)', (variante) => {
+    const { container } = render(<Cartao variante={variante}>x</Cartao>);
+    expect(container.firstElementChild?.className).toContain('ring-1 ring-inset ring-borda-peca');
+  });
 });

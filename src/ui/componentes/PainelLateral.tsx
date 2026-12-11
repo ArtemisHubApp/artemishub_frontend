@@ -46,7 +46,7 @@ export function PainelLateral({ titulo, rotuloDeFechar, aoFechar, children }: Pr
     >
       <div className="flex min-h-full flex-col gap-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 id={id} className="font-titulo text-2xl text-acao">
+          <h2 id={id} className="font-titulo text-2xl text-titulo">
             {titulo}
           </h2>
           <BotaoDeIcone rotulo={rotuloDeFechar} icone="fechar" onClick={aoFechar} />

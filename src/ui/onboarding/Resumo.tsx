@@ -27,10 +27,10 @@ export function Resumo({ nome, perfil, impactoCompartilhado, carregando, aoAlter
   return (
     <section className="grid animate-[entrar_var(--duracao-elemento)_var(--ease-saida)_both] gap-10 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:py-12">
       <div className="flex min-w-0 flex-col gap-6">
-        <p className="text-sm font-bold tracking-widest text-acao uppercase">Tudo pronto</p>
+        <p className="text-sm font-bold tracking-widest text-acao-texto uppercase">Tudo pronto</p>
         <h1
           tabIndex={-1}
-          className="font-titulo text-5xl leading-none font-normal break-words text-acao outline-none lg:text-7xl"
+          className="font-titulo text-5xl leading-none font-normal break-words text-titulo outline-none lg:text-7xl"
         >
           Seu ponto de partida, {nome}.
         </h1>
@@ -58,7 +58,7 @@ export function Resumo({ nome, perfil, impactoCompartilhado, carregando, aoAlter
                 type="button"
                 onClick={() => aoAlterar(linha.numero)}
                 aria-label={`Alterar ${linha.rotulo.toLowerCase()}`}
-                className="min-h-11 shrink-0 px-2 font-bold text-acao"
+                className="min-h-11 shrink-0 px-2 font-bold text-acao-texto"
               >
                 Alterar
               </button>

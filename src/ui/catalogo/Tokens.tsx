@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import estilo from '../estilo.css?raw';
+import { TEMAS_DO_CATALOGO } from './temasDoCatalogo';
 
 type Grupo = 'color' | 'font' | 'radius' | 'shadow' | 'spacing';
 
@@ -11,10 +12,26 @@ const GRUPOS: Record<Grupo, { titulo: string; amostra: (variavel: string) => CSS
   spacing: { titulo: 'Espaços', amostra: (v) => ({ height: v }) },
 };
 
-/** Lido do próprio estilo.css: token novo aparece aqui sem mexer no catálogo. */
-const TOKENS = [...estilo.matchAll(/^\s*--(color|font|radius|shadow|spacing)-([a-z-]+):/gm)].map(
-  ([, grupo, nome]) => ({ grupo: grupo as Grupo, token: `--${grupo}-${nome}` }),
-);
+/** Lido do próprio estilo.css (cada token uma vez, mesmo repetido nos blocos dos temas): token novo aparece aqui sozinho. */
+const TOKENS = [
+  ...new Set([...estilo.matchAll(/^\s*--(color|font|radius|shadow|spacing)-([a-z-]+):/gm)].map(([, grupo, nome]) => `${grupo}|${nome}`)),
+].map((chave) => {
+  const [grupo = '', nome = ''] = chave.split('|');
+  return { grupo: grupo as Grupo, token: `--${grupo}-${nome}` };
+});
+
+
+function Amostra({ grupo, token }: { grupo: Grupo; token: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-12 shrink-0 items-center justify-center overflow-hidden border border-borda bg-superficie"
+      style={GRUPOS[grupo].amostra(`var(${token})`)}
+    >
+      {grupo === 'font' && 'Aa'}
+    </span>
+  );
+}
 
 export function Tokens() {
   return (
@@ -28,13 +45,16 @@ export function Tokens() {
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {TOKENS.filter((item) => item.grupo === grupo).map(({ token }) => (
               <li key={token} className="flex items-center gap-3 text-sm">
-                <span
-                  aria-hidden="true"
-                  className="flex size-12 shrink-0 items-center justify-center overflow-hidden border border-borda bg-superficie"
-                  style={GRUPOS[grupo].amostra(`var(${token})`)}
-                >
-                  {grupo === 'font' && 'Aa'}
-                </span>
+                {grupo === 'color' ? (
+                  // A cor no claro e no escuro: cada amostra lê o valor do tema em volta.
+                  TEMAS_DO_CATALOGO.map((tema) => (
+                    <span key={tema} data-tema={tema} title={tema} className="rounded-campo bg-fundo p-1">
+                      <Amostra grupo={grupo} token={token} />
+                    </span>
+                  ))
+                ) : (
+                  <Amostra grupo={grupo} token={token} />
+                )}
                 <code className="break-all">{token}</code>
               </li>
             ))}

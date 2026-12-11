@@ -10,7 +10,7 @@ export function LateralDaRede() {
   return (
     <aside aria-label="Sobre a Rede" className="flex flex-col gap-5">
       <section aria-labelledby="combinados" className="flex flex-col gap-3 rounded-cartao bg-superficie-suave p-6">
-        <h2 id="combinados" className="font-titulo text-2xl text-marca">
+        <h2 id="combinados" className="font-titulo text-2xl text-titulo-marca">
           Um espaço de confiança, feito por nós
         </h2>
         <p className="leading-relaxed text-texto">
@@ -24,7 +24,7 @@ export function LateralDaRede() {
       </section>
       <section
         aria-labelledby="em-breve-rede"
-        className="flex flex-col gap-2 rounded-cartao bg-marca p-6 text-texto-sobre-acao"
+        className="flex flex-col gap-2 rounded-cartao bg-marca-escura p-6 text-texto-sobre-acao"
       >
         <p className="text-sm font-bold tracking-widest uppercase">Em breve</p>
         <h2 id="em-breve-rede" className="font-titulo text-2xl">

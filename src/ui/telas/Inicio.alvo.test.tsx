@@ -19,7 +19,7 @@ describe('Início sem alvo', () => {
   it('pede o alvo; escolher grava o perfil inteiro com o alvo e mostra o roadmap', async () => {
     const { servidor } = await abrir('/alvos', SEM_ALVO);
     await h1('Qual é o seu próximo alvo hoje?');
-    expect(screen.getAllByRole('button')).toHaveLength(3);
+    expect(within(screen.getByRole('main')).getAllByRole('button')).toHaveLength(3);
     await userEvent.click(screen.getByRole('button', { name: /Receber um salário justo/ }));
     await h1('Receber um salário justo');
     expect(screen.getByRole('heading', { level: 2, name: 'Da pesquisa à negociação' })).toBeTruthy();

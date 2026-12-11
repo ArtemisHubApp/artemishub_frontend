@@ -24,10 +24,10 @@ export function PontoDePartida({ perfil }: { perfil: Perfil }) {
   return (
     <section
       aria-labelledby="titulo-ponto-de-partida"
-      className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao sm:p-6"
+      className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:p-6"
     >
       <SobretituloDoBloco texto="Seu perfil" />
-      <h2 id="titulo-ponto-de-partida" className="font-titulo text-3xl leading-tight text-marca">
+      <h2 id="titulo-ponto-de-partida" className="font-titulo text-3xl leading-tight text-titulo-marca">
         Seu ponto de partida
       </h2>
       <dl className="flex flex-col gap-2">
@@ -41,7 +41,7 @@ export function PontoDePartida({ perfil }: { perfil: Perfil }) {
       {faltam.length > 0 && <p className="text-texto-suave">Falta: {faltam.join(', ')}</p>}
       <Link
         to={CAMINHO_DA_CONTA}
-        className="mt-auto inline-flex min-h-11 w-fit items-center font-bold text-acao underline underline-offset-4"
+        className="mt-auto inline-flex min-h-11 w-fit items-center font-bold text-acao-texto underline underline-offset-4"
       >
         {faltam.length > 0 ? 'Completar em Minha conta' : 'Ajustar em Minha conta'}
       </Link>

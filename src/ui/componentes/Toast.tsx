@@ -26,7 +26,7 @@ export function Toast({ mensagem, aoFechar }: PropsDoToast) {
       className="pointer-events-none fixed inset-x-seguro bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center lg:bottom-8"
     >
       {mensagem && (
-        <div className="pointer-events-auto flex items-center gap-2 rounded-pilula bg-marca py-1 pr-1 pl-5 font-bold text-texto-sobre-acao shadow-flutuante motion-safe:animate-[entrar_var(--duracao-elemento)_var(--ease-saida)_both]">
+        <div className="pointer-events-auto flex items-center gap-2 rounded-pilula bg-marca-escura py-1 pr-1 pl-5 font-bold text-texto-sobre-acao shadow-flutuante motion-safe:animate-[entrar_var(--duracao-elemento)_var(--ease-saida)_both]">
           <span>{mensagem}</span>
           <button
             type="button"

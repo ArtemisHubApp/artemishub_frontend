@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { quando, rotuloDoTema, textoAlternativo, type Publicacao as DadosDaPublicacao } from '../../dominio/rede';
 import { Botao } from '../componentes/Botao';
+import { BotaoDeIcone } from '../componentes/BotaoDeIcone';
+import { BotaoSalvar } from '../componentes/BotaoSalvar';
 import { Icone } from '../componentes/Icone';
 import { Comentarios } from './Comentarios';
 
@@ -39,7 +41,7 @@ export function Publicacao({ publicacao: p, aoCurtir, aoSalvar, aoExcluir, aoMud
   return (
     <article
       aria-labelledby={idDaAutora}
-      className="flex flex-col gap-4 rounded-cartao bg-superficie p-5 shadow-cartao sm:px-7 sm:py-6"
+      className="flex flex-col gap-4 rounded-cartao bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:px-7 sm:py-6"
     >
       <header className="flex items-center gap-3">
         <span
@@ -56,9 +58,13 @@ export function Publicacao({ publicacao: p, aoCurtir, aoSalvar, aoExcluir, aoMud
             {[p.autora.area, quando(p.criadaEm, new Date())].filter(Boolean).join(' · ')}
           </span>
         </div>
-        <span className="ml-auto shrink-0 rounded-pilula bg-superficie-suave px-3 py-1 text-sm font-bold text-marca">
-          {rotuloDoTema(p.tema)}
-        </span>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <span className="rounded-pilula bg-superficie-suave px-3 py-1 text-sm font-bold text-marca">{rotuloDoTema(p.tema)}</span>
+          {/* No topo, longe da lixeira dos comentários; parada enquanto a confirmação está aberta, para o tema não mudar de lugar. */}
+          {p.minha && (
+            <BotaoDeIcone rotulo="Excluir publicação" icone="lixeira" disabled={confirmando} onClick={() => setConfirmando(true)} />
+          )}
+        </div>
       </header>
       <p className="leading-relaxed break-words whitespace-pre-line">{p.texto}</p>
       {p.imagem && (
@@ -77,7 +83,7 @@ export function Publicacao({ publicacao: p, aoCurtir, aoSalvar, aoExcluir, aoMud
           onClick={aoCurtir}
           className={ACAO}
         >
-          <span className={p.curtida ? 'text-acao' : undefined}>
+          <span className={p.curtida ? 'text-acao-texto' : undefined}>
             <Icone nome="coracao" preenchido={p.curtida} />
           </span>
           {p.curtidas}
@@ -92,21 +98,8 @@ export function Publicacao({ publicacao: p, aoCurtir, aoSalvar, aoExcluir, aoMud
           <Icone nome="conversas" />
           {p.comentarios}
         </button>
-        <button
-          type="button"
-          aria-pressed={p.salva}
-          aria-label={`${p.salva ? 'Tirar das salvas' : 'Salvar'} a publicação de ${apelido}`}
-          onClick={aoSalvar}
-          className={ACAO}
-        >
-          <Icone nome="marcador" preenchido={p.salva} />
-          {p.salva ? 'Salva' : 'Salvar'}
-        </button>
-        {p.minha && !confirmando && (
-          <button type="button" onClick={() => setConfirmando(true)} className={`${ACAO} ml-auto text-acao`}>
-            Excluir
-          </button>
-        )}
+        {/* No celular fica só o ícone: o nome acessível vem do aria-label. */}
+        <BotaoSalvar salvo={p.salva} nome={`a publicação de ${apelido}`} aoClicar={aoSalvar} rotuloSoNaTelaLarga />
       </div>
       {confirmando && (
         <div
@@ -124,7 +117,7 @@ export function Publicacao({ publicacao: p, aoCurtir, aoSalvar, aoExcluir, aoMud
             Manter
           </Botao>
           {falhouExcluir && (
-            <p role="alert" className="w-full font-bold text-acao">
+            <p role="alert" className="w-full font-bold text-erro">
               Não deu para excluir. Tente de novo.
             </p>
           )}

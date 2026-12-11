@@ -2,17 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { usePerfilDaConta } from '../../aplicacao/perfil/PerfilDaConta';
 import type { NovaPublicacao as Nova } from '../../aplicacao/rede/PortaRede';
+import { useAtualizacaoPeriodica } from '../../aplicacao/rede/useAtualizacaoPeriodica';
 import { useFeed } from '../../aplicacao/rede/useFeed';
 import { useSessao } from '../../aplicacao/sessao/Sessao';
 import { AREAS } from '../../dominio/perfil';
-import { filtroDaUrl, rotuloDoTema, urlDoFiltro, type Filtro } from '../../dominio/rede';
+import { filtroDaUrl, rotuloDoTema, TAMANHO_DA_BUSCA, urlDoFiltro, type Filtro } from '../../dominio/rede';
 import { Botao } from '../componentes/Botao';
+import { CampoDeBusca } from '../componentes/CampoDeBusca';
 import { Icone } from '../componentes/Icone';
 import { Toast } from '../componentes/Toast';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
 import { useTelaLarga } from '../navegacao/useTelaLarga';
-import { BuscaDaRede } from '../rede/BuscaDaRede';
 import { FiltrosDaRede } from '../rede/FiltrosDaRede';
 import { LateralDaRede } from '../rede/LateralDaRede';
 import { NovaPublicacao } from '../rede/NovaPublicacao';
@@ -97,6 +98,7 @@ export function Rede() {
 
   const fecharAviso = useCallback(() => setAviso(''), []);
   const estado = feed.estado;
+  useAtualizacaoPeriodica(feed.atualizar, estado.carga === 'pronta');
   // Em Salvas, a que ela tirou das salvas sai da lista na hora (e volta se a chamada falhar).
   const visiveis =
     estado.carga === 'pronta' ? estado.publicacoes.filter((p) => filtro.tipo !== 'salvas' || p.salva) : [];
@@ -110,7 +112,12 @@ export function Rede() {
           descricao="Conte o que deu certo, pergunte o que ainda não sabe e ajude outra mulher a dar o próximo passo."
         />
         <div className="flex items-center gap-3">
-          <BuscaDaRede valor={filtro.busca} aoBuscar={buscar} />
+          <CampoDeBusca
+            rotulo="Buscar na Rede"
+            valor={filtro.busca}
+            aoBuscar={buscar}
+            tamanhoMaximo={TAMANHO_DA_BUSCA}
+          />
           {telaLarga ? (
             !criando && (
               <Botao ref={botaoCriar} onClick={abrirCriacao}>
@@ -123,7 +130,7 @@ export function Rede() {
               type="button"
               aria-label="Criar publicação"
               onClick={abrirCriacao}
-              className="grid size-12 shrink-0 place-items-center rounded-pilula bg-acao text-texto-sobre-acao shadow-cartao hover:bg-marca"
+              className="grid size-12 shrink-0 place-items-center rounded-pilula bg-acao text-texto-sobre-acao shadow-cartao hover:bg-marca-escura"
             >
               <Icone nome="mais" tamanho={24} />
             </button>
@@ -139,17 +146,24 @@ export function Rede() {
             aoCancelar={fecharCriacao}
           />
         )}
-        <p role="status" className="font-bold text-acao empty:sr-only">
+        <p role="status" className="font-bold text-acao-texto empty:sr-only">
           {feed.erroAoSalvar ? 'Não deu para salvar. Tente de novo.' : ''}
         </p>
         <Toast mensagem={aviso} aoFechar={fecharAviso} />
+        {estado.carga === 'pronta' && feed.quantasNovas > 0 && (
+          <div role="status">
+            <Botao variante="contorno" onClick={feed.mostrarNovas}>
+              {feed.quantasNovas === 1 ? 'Ver 1 nova publicação' : `Ver ${feed.quantasNovas} novas publicações`}
+            </Botao>
+          </div>
+        )}
         {estado.carga === 'carregando' && <Esqueleto />}
         {estado.carga === 'falha' && (
           <FalhaDeConexao mensagem="Não deu para carregar a Rede." aoTentar={feed.tentarDeNovo} />
         )}
         {estado.carga === 'pronta' && visiveis.length === 0 && (
           <div className="flex flex-col items-start gap-3 rounded-cartao bg-superficie-suave p-6">
-            <p className="font-titulo text-2xl text-marca">
+            <p className="font-titulo text-2xl text-titulo-marca">
               {filtro.busca
                 ? `Nada sobre “${filtro.busca}” ainda.`
                 : filtro.tipo === 'salvas'
@@ -162,7 +176,7 @@ export function Rede() {
               {filtro.busca
                 ? 'Que tal perguntar?'
                 : filtro.tipo === 'salvas'
-                  ? 'Toque em Salvar numa publicação para encontrá-la aqui depois.'
+                  ? 'Toque no marcador de uma publicação para encontrá-la aqui depois.'
                   : 'Que tal abrir a conversa?'}
             </p>
             {(filtro.busca || filtro.tipo !== 'salvas') && !criando && (
@@ -194,7 +208,7 @@ export function Rede() {
               Carregar mais
             </Botao>
             {estado.falhaAoCarregarMais && (
-              <p role="alert" className="font-bold text-acao">
+              <p role="alert" className="font-bold text-erro">
                 Não deu para carregar mais. Tente de novo.
               </p>
             )}

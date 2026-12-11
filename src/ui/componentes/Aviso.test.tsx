@@ -17,7 +17,7 @@ describe('Aviso', () => {
   });
 
   it.each([
-    ['erro', 'alert', 'text-acao'],
+    ['erro', 'alert', 'text-erro'],
     ['informacao', 'status', 'text-marca'],
   ] as const)('%s é texto simples, sem caixa, para não se confundir com um botão', (variante, papel, cor) => {
     render(<Aviso variante={variante}>x</Aviso>);

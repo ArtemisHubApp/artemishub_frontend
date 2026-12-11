@@ -57,14 +57,14 @@ describe('Início', () => {
   });
 
   it.each([
-    [375, 'Início', ['Academia, em breve']],
-    [1440, 'Meus Alvos', ['Academia Artemis, em breve']],
-  ])('com %i px, Início, Mercado e Rede deixam de ser "em breve" e sobra uma', async (largura, aba, emBreve) => {
+    [375, 'Início', 'Academia'],
+    [1440, 'Meus Alvos', 'Academia Artemis'],
+  ])('com %i px, nenhuma aba é mais "em breve"', async (largura, aba, academia) => {
     definirLargura(largura);
     await abrirAs(9);
     expect(screen.getByRole('link', { name: aba }).getAttribute('aria-current')).toBe('page');
-    expect(screen.getAllByRole('link', { name: /em breve/ }).map((link) => link.textContent)).toHaveLength(1);
-    for (const nome of emBreve) expect(screen.getByRole('link', { name: nome })).toBeTruthy();
+    expect(screen.queryAllByRole('link', { name: /em breve/ })).toHaveLength(0);
+    expect(screen.getByRole('link', { name: academia })).toBeTruthy();
   });
 });
 

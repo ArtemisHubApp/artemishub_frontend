@@ -1,7 +1,7 @@
 import { VitePWA } from 'vite-plugin-pwa';
 import { PREFIXO_DA_API } from './src/adaptadores/api/prefixo.ts';
 
-/** Token `fundo` de src/ui/estilo.css; testes/build.test.ts confere se continuam iguais. */
+/** Token `fundo` do claro (src/ui/estilo.css): o manifesto não varia com o tema, então o app instalado abre claro. testes/build.test.ts confere. */
 const FUNDO = '#f5f2e9';
 
 /** Tudo o que é da API, com ou sem consulta ("/apis" é do app). */

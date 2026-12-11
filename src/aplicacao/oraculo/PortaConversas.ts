@@ -22,4 +22,8 @@ export interface PortaConversas {
   usarCurriculo(id: string, usar: boolean): Promise<void>;
   /** Devolve a pergunta e a resposta gravadas; pode levar mais de um minuto. */
   perguntar(id: string, texto: string): Promise<Mensagem[]>;
+  /** Apagar o que já não existe não é erro. */
+  apagar(id: string): Promise<void>;
+  /** Todas as conversas da conta. */
+  apagarTodas(): Promise<void>;
 }

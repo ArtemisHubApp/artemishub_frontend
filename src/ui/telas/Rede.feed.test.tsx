@@ -65,7 +65,7 @@ describe('Rede Artemis: feed', () => {
   it('abrir direto em Salvas marca o filtro; vazio diz como salvar', async () => {
     await abrir('/rede?salvas=1', { 'GET /v1/rede/publicacoes?salvas=true': responder(200, pagina([])) });
     expect(await screen.findByText('Você ainda não salvou nenhuma publicação.')).toBeTruthy();
-    expect(screen.getByText('Toque em Salvar numa publicação para encontrá-la aqui depois.')).toBeTruthy();
+    expect(screen.getByText('Toque no marcador de uma publicação para encontrá-la aqui depois.')).toBeTruthy();
     expect(filtro('Salvas').getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -118,6 +118,9 @@ describe('Rede Artemis: feed', () => {
       'DELETE /v1/rede/publicacoes/p2/salva': responder(200, { salva: false }),
     });
     await screen.findByRole('article', { name: 'Ana' });
+    // No celular o botão mostra só o marcador; a palavra aparece a partir de sm.
+    const palavra = within(publicacao('Ana')).getByRole('button', { name: 'Salvar a publicação de Ana' }).querySelector('span');
+    expect(palavra?.className).toContain('hidden sm:inline');
     await userEvent.click(within(publicacao('Ana')).getByRole('button', { name: 'Salvar a publicação de Ana' }));
     expect(
       within(publicacao('Ana')).getByRole('button', { name: 'Tirar das salvas a publicação de Ana' }).textContent,
@@ -136,14 +139,14 @@ describe('Rede Artemis: feed', () => {
       'DELETE /v1/rede/publicacoes/p3': responder(204),
     });
     await screen.findByRole('article', { name: 'Juliana' });
-    expect(within(publicacao('Ana')).queryByRole('button', { name: 'Excluir' })).toBeNull();
-    await userEvent.click(within(publicacao('Juliana')).getByRole('button', { name: 'Excluir' }));
+    expect(within(publicacao('Ana')).queryByRole('button', { name: 'Excluir publicação' })).toBeNull();
+    await userEvent.click(within(publicacao('Juliana')).getByRole('button', { name: 'Excluir publicação' }));
     const confirmacao = screen.getByRole('alertdialog', { name: 'Excluir publicação' });
     expect(confirmacao.textContent).toContain('Excluir esta publicação? Ela e os comentários somem para todas.');
     await userEvent.click(within(confirmacao).getByRole('button', { name: 'Manter' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
 
-    await userEvent.click(within(publicacao('Juliana')).getByRole('button', { name: 'Excluir' }));
+    await userEvent.click(within(publicacao('Juliana')).getByRole('button', { name: 'Excluir publicação' }));
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Excluir' }));
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Juliana' })).toBeNull());
     expect(servidor.quantos('DELETE /v1/rede/publicacoes/p3')).toBe(1);
@@ -180,15 +183,12 @@ describe('Rede Artemis: feed', () => {
   });
 
   it.each([
-    [375, 'Rede', 'Academia, em breve'],
-    [1440, 'Rede Artemis', 'Academia Artemis, em breve'],
-  ])('com %i px, a Rede deixa de ser "em breve" e sobra só a Academia', async (largura, aba, emBreve) => {
+    [375, 'Rede'],
+    [1440, 'Rede Artemis'],
+  ])('com %i px, a Rede é uma aba de verdade e nenhuma sobra "em breve"', async (largura, aba) => {
     definirLargura(largura);
     await abrir();
     expect(screen.getByRole('link', { name: aba }).getAttribute('aria-current')).toBe('page');
-    expect(
-      screen.getAllByRole('link', { name: /em breve/ }).map((l) => l.getAttribute('aria-label') ?? l.textContent),
-    ).toHaveLength(1);
-    expect(screen.getByRole('link', { name: emBreve })).toBeTruthy();
+    expect(screen.queryAllByRole('link', { name: /em breve/ })).toHaveLength(0);
   });
 });

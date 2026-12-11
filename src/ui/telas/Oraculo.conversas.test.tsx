@@ -46,14 +46,13 @@ describe('Oráculo: suas conversas', () => {
     expect(document.activeElement).toBe(botaoDoPainel());
   });
 
-  it('no computador a lista fica ao lado, marca a aberta e não há botão de painel nem de apagar', async () => {
+  it('no computador a lista fica ao lado, marca a aberta e não há botão de painel', async () => {
     definirLargura(1440);
     await abrirOraculo(`/oraculo/${CONVERSA.id}`, { 'GET /v1/conversas': pagina([CONVERSA, { ...SEGUNDA, titulo: null }]) });
     const lista = listaLateral();
     await waitFor(() => expect(nomesDosLinks(lista)).toEqual(['Salário em SP', 'Conversa sem pergunta', 'Nova conversa']));
     expect(within(lista).getByRole('link', { name: 'Salário em SP' }).getAttribute('aria-current')).toBe('page');
     expect(screen.queryByRole('button', { name: 'Suas conversas' })).toBeNull();
-    expect(within(lista).queryAllByRole('button')).toEqual([]);
     expect(screen.getByText(FRASE)).toBeTruthy();
   });
 

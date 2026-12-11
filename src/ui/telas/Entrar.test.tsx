@@ -1,7 +1,8 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
+import { definirLargura } from '../../testes/largura';
 import { montar } from '../../testes/montar';
 import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA } from '../../testes/servidorFalso';
 
@@ -31,14 +32,62 @@ async function preencherEEntrar() {
 const inicio = () => screen.findByRole('heading', { level: 1, name: 'Qual é o seu próximo alvo hoje?' });
 
 describe('Entrar', () => {
+  beforeEach(() => definirLargura(1280));
+
   it('mostra os textos aprovados e o axe passa', async () => {
     servidorFalso({ 'GET /v1/conta': semSessao });
     const { container } = montar('/entrar');
     expect(await screen.findByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' })).toBeTruthy();
-    expect(screen.getByText('Entre para conversar com a Artemis.')).toBeTruthy();
+    expect(screen.getByText('Você escolhe o alvo. A Artemis te ajuda a acertar.')).toBeTruthy();
+    expect(screen.queryByText(/Que bom te ver de novo/)).toBeNull();
+    expect(screen.getByText(/Primeira vez por aqui\?/)).toBeTruthy();
+    expect(screen.queryByText(/Ainda não tem conta/)).toBeNull();
     expect(screen.getByRole('link', { name: 'Criar conta' }).getAttribute('href')).toBe('/criar-conta');
+    expect(screen.queryByText(/grátis/)).toBeNull();
+    expect(container.querySelector('hr')).toBeNull();
+    const formulario = container.querySelector('form');
+    expect(formulario?.nextElementSibling?.textContent).toBe('Primeira vez por aqui? Criar conta');
+    expect(screen.getByRole('link', { name: 'Aviso de Privacidade' }).getAttribute('href')).toBe('/privacidade');
+    expect(screen.getByRole('main').textContent).toContain('Ao entrar, você segue o Aviso de Privacidade.');
     expect(screen.queryByText(/Sua sessão terminou/)).toBeNull();
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
+  });
+
+  it('no computador, o formulário vem antes do painel de destaques, que tem um carrossel só', async () => {
+    servidorFalso({ 'GET /v1/conta': semSessao });
+    montar('/entrar');
+    await screen.findByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' });
+    const principal = screen.getByRole('main');
+    const painel = screen.getByRole('complementary');
+    expect(principal.compareDocumentPosition(painel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(principal.contains(screen.getByLabelText('E-mail'))).toBe(true);
+    expect(painel.contains(screen.getByRole('region', { name: 'O que você encontra na Artemis' }))).toBe(true);
+    expect(screen.getAllByRole('region', { name: 'O que você encontra na Artemis' })).toHaveLength(1);
+    expect(screen.getByRole('group', { name: '1 de 4: Saiba quanto o mercado paga' })).toBeTruthy();
+    const sobretitulo = within(painel).getByText('O que você encontra na Artemis');
+    expect(sobretitulo.tagName).toBe('P');
+    expect(sobretitulo.className).not.toContain('sr-only');
+  });
+
+  it('no computador (quadro 21), a marca fica no topo, o formulário no meio e o Aviso de Privacidade no pé da coluna', async () => {
+    servidorFalso({ 'GET /v1/conta': semSessao });
+    montar('/entrar');
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' });
+    const principal = screen.getByRole('main');
+    expect(principal.firstElementChild?.querySelector('img[alt="Artemis Hub"]')).not.toBeNull();
+    expect(principal.firstElementChild?.contains(titulo)).toBe(false);
+    const aviso = screen.getByRole('link', { name: 'Aviso de Privacidade' }).closest('p');
+    expect(aviso?.parentElement).toBe(principal);
+    expect(principal.lastElementChild).toBe(aviso);
+    expect(titulo.className).toContain('text-[2.75rem]');
+  });
+
+  it('o destaque do painel traz a seção sem caixa alta e o título grande do quadro 21', async () => {
+    servidorFalso({ 'GET /v1/conta': semSessao });
+    montar('/entrar');
+    const destaque = await screen.findByRole('group', { name: '1 de 4: Saiba quanto o mercado paga' });
+    expect(within(destaque).getByText('Salários & Mercado').className).not.toContain('uppercase');
+    expect(within(destaque).getByRole('heading', { level: 2 }).className).toContain('text-5xl');
   });
 
   it('login certo leva ao Início', async () => {
@@ -135,7 +184,7 @@ describe('Entrar', () => {
     loginQueFunciona();
     montar('/academia');
     await preencherEEntrar();
-    expect(await screen.findByRole('heading', { level: 1, name: 'Academia Artemis' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Aprenda para avançar' })).toBeTruthy();
   });
 
   it.each(['//outro.site', 'https://outro.site/oraculo'])('destino %s é ignorado', async (voltarPara) => {
@@ -214,7 +263,8 @@ describe('Entrar', () => {
   });
 
   describe('sem saber se há sessão depois do login', () => {
-    const NAO_CONFIRMADO = 'Não foi possível falar com a Artemis. Confira sua conexão e tente de novo. Não deu para confirmar se você entrou.';
+    const NAO_CONFIRMADO =
+      'Não foi possível falar com a Artemis. Confira sua conexão e tente de novo. Não deu para confirmar se você entrou.';
     const AINDA_NAO = 'Você ainda não entrou. Pode tentar de novo.';
     const verificar = () => screen.getByRole('button', { name: 'Verificar de novo' });
     const noLogin = () => screen.getByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' });
@@ -394,7 +444,7 @@ describe('Entrar', () => {
       expect(screen.getByRole('alert').textContent).toBe(NAO_CONFIRMADO);
       servidor.rotas['GET /v1/conta'] = conta();
       await usuaria.click(verificar());
-      expect(await screen.findByRole('heading', { level: 1, name: 'Academia Artemis' })).toBeTruthy();
+      expect(await screen.findByRole('heading', { level: 1, name: 'Aprenda para avançar' })).toBeTruthy();
     });
 
     it('nova tentativa sem resposta, mas conferida sem sessão, deixa só o erro de conexão', async () => {

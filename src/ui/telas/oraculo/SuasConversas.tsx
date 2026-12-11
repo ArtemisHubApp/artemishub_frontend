@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { useNavigate } from 'react-router';
 import { useConversas } from '../../../aplicacao/oraculo/useConversas';
 import { Aviso } from '../../componentes/Aviso';
 import { FalhaDeConexao } from '../../componentes/FalhaDeConexao';
@@ -12,6 +13,13 @@ export const caminhoDaConversa = (id?: string) => (id ? `${CAMINHO_DO_ORACULO}/$
 export function SuasConversas({ atual, aoEscolher }: { atual?: string; aoEscolher?: () => void }) {
   const lista = useConversas();
   const raiz = useRef<HTMLDivElement>(null);
+  const navegar = useNavigate();
+
+  async function apagar(id: string) {
+    await lista.apagar(id);
+    // A conversa aberta deixou de existir: volta para a nova.
+    if (id === atual) navegar(caminhoDaConversa(), { replace: true });
+  }
 
   function tentarDeNovo() {
     // O botão vai sumir: o foco passa antes para um link da lista ("Nova conversa", se não há outro).
@@ -29,6 +37,7 @@ export function SuasConversas({ atual, aoEscolher }: { atual?: string; aoEscolhe
         temMais={lista.proximo !== null}
         carregandoMais={lista.carregandoMais}
         aoCarregarMais={() => void lista.carregarMais()}
+        aoApagar={apagar}
       >
         {lista.carga === 'carregando' && <Aviso variante="informacao">Carregando conversas…</Aviso>}
         {lista.carga === 'falha' && <FalhaDeConexao mensagem={mensagemDeFalha(lista.falha)} aoTentar={tentarDeNovo} />}

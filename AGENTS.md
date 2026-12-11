@@ -26,6 +26,10 @@ O lint não pega import por caminho montado em tempo de execução nem tipos que
 - Cores, fontes, raios, sombras e espaços próprios só como tokens em `src/ui/estilo.css`.
 - Peça nova entra primeiro no catálogo (`/catalogo`, só em desenvolvimento); um teste falha se faltar algum componente ou token nele.
 - Detalhes em [docs/design-system.md](docs/design-system.md).
+- **Modo noturno:** todo token de cor tem valor no escuro (o `contraste.test.ts` cobra). Vermelho de ação só como fundo:
+  `text-acao` é reprovado pelo `estilo.test.ts` (use `acao-texto`, `titulo`, `titulo-marca` ou `erro`). Título em serifa
+  não usa `text-marca`. `public/tema.js` repete `src/dominio/tema.ts`: mudou um, mude o outro (o `temaJs.test.ts` confere).
+  A CI de acessibilidade roda cada tela nos dois temas.
 
 ## Comandos
 
@@ -63,6 +67,8 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   em outra conta (pode sobrar uma conversa vazia).
 - O estado do Oráculo vive em `src/aplicacao/oraculo`: `OraculoProvider` (acima das rotas: a porta e os rascunhos, só na
   memória) e `ConversasDaConta` (por conta: conversas abertas e a lista; a espera continua se ela for a outra tela).
+- Apagar conversa (`conversasAbertas.apagar` e `apagarTodas`): confere a conta, só esquece o estado local depois de o backend
+  confirmar e recusa enquanto a conversa espera resposta (`ConversaRespondendo`). A lista tira a apagada na hora.
 - Pergunta que saiu sem desfecho fica anotada junto do rascunho: se a sessão vencer, o histórico lido depois diz se foi
   gravada, e o texto não volta ao campo. Com ela no ar, o aviso de conta trocada diz que pode ter sido gravada.
 - Falha ao perguntar: relê a conversa antes de oferecer novo envio; sem conseguir reler, o envio fica bloqueado até
@@ -71,7 +77,23 @@ Os tipos da API vêm de `contratos/openapi.json`, copiado do backend: `npm run t
   (`dominio/markdown` e `dominio/trechos`). Todo link passa por `urlSegura` (`dominio/links`), e o com nome também por
   `julgarLink` (`dominio/nomeDoLink`). Regra nova nesses leitores precisa de
   teste com entrada longa e hostil, para não travar a tela.
+- Oportunidades (Vagas e Academia): o contrato ainda é uma proposta (artemishub_backend#4). `OportunidadeSaida` em
+  `src/adaptadores/api/cliente.ts` está escrito à mão até o backend publicar a rota no `contratos/openapi.json`; quando
+  publicar, rode `npm run tipos` e troque pelo tipo gerado. A tela só usa `servidorFalso` e fixtures fictícias.
 - Largura das telas logadas: uma regra só, na `Estrutura`. Tela não define largura máxima própria.
+- Entrar escolhe a moldura pela largura em JS (`useTelaLarga`): `EstruturaComPainel` no computador e, no
+  celular, a moldura própria das boas-vindas e a do formulário (barra com a seta "Voltar" e o aviso preso no pé), por isso a rota fica fora do layout `TelasPublicas` (senão haveria dois `main`). Teste que abre `/entrar` precisa de
+  `definirLargura` (`src/testes/largura.ts`) ou de `abrirFormularioDeEntrar()` (`src/testes/entrada.ts`): na largura padrão
+  (375) a tela abre nas boas-vindas, sem formulário. A troca de moldura remonta o formulário: `useFocoNaTrocaDeMoldura`
+  devolve o foco ao mesmo controle (o "Mostrar senha" volta a ocultar, de propósito). Criar conta faz o mesmo: no computador,
+  a `EstruturaComPainel` com o painel de destaques; no celular, a `EstruturaComBarra` (a mesma de Entrar), com a seta
+  `LinkDeIcone` para `/entrar`; nos dois, sem `Cartao`. A rota dela também fica fora de `TelasPublicas`. O botão "Criar conta"
+  nunca fica desabilitado: o aceite é conferido no `useCadastro` como mais um campo (`aceito`, depois da senha), e a
+  recusa leva o foco à caixa pelo `name`.
+- A vista do celular (boas-vindas ou formulário) é só memória da tela, nunca storage, URL ou histórico, e trava no formulário
+  quando há notícia, erro, envio, dúvida da sessão ou campo preenchido, para o erro que some no começo do novo envio (ou a
+  tela que estreita no meio da digitação) não devolver às boas-vindas. Depois de "Voltar", a notícia não a puxa de novo,
+  mas erro novo ou dúvida da sessão puxam: são a resposta ao envio dela.
 - Troca de nome sem resposta também é conferida em `GET /v1/conta` antes de afirmar; a resposta só vale para a mesma conta.
   Se a resposta vier de outra conta (cookie trocado em outra aba), a sessão é relida, a tela mostra a conta de agora e avisa.
 - A tela mostra o que o cookie diz: sem resposta no login (ou se desfazer o login falhar), confere `GET /v1/conta`.

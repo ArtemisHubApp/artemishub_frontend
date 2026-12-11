@@ -8,7 +8,7 @@ import { SobretituloDoBloco } from './SobretituloDoBloco';
 
 const plural = (n: number, singular: string, mais: string) => `${n} ${n === 1 ? singular : mais}`;
 
-const LINK = 'inline-flex min-h-11 w-fit items-center font-bold text-acao underline underline-offset-4';
+const LINK = 'inline-flex min-h-11 w-fit items-center font-bold text-acao-texto underline underline-offset-4';
 
 function Cartao({ publicacao }: { publicacao: Publicacao }) {
   const { autora } = publicacao;
@@ -47,10 +47,10 @@ export function BlocoDaRede({ alvo }: { alvo: Alvo }) {
     <section
       aria-labelledby="titulo-bloco-rede"
       aria-busy={estado.carga === 'carregando' || undefined}
-      className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao sm:p-6"
+      className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:p-6"
     >
       <SobretituloDoBloco texto="Rede Artemis" />
-      <h2 id="titulo-bloco-rede" className="font-titulo text-3xl leading-tight text-marca">
+      <h2 id="titulo-bloco-rede" className="font-titulo text-3xl leading-tight text-titulo-marca">
         {convite ? TITULO_DO_CONVITE : rede.titulo}
       </h2>
       {estado.carga === 'carregando' && (

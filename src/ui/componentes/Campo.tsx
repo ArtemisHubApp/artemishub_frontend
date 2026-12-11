@@ -30,13 +30,13 @@ export function Campo({ rotulo, ocultarRotulo, dica, erro, acessorio, ...resto }
             'min-h-12 w-full rounded-campo border bg-superficie px-4 text-base text-texto disabled:bg-fundo-alternativo ' +
             // O Edge desenha um olho próprio na senha; o nosso é o único.
             (acessorio ? 'pr-12 [&::-ms-reveal]:hidden ' : '') +
-            (erro ? 'border-2 border-acao' : 'border-borda-campo')
+            (erro ? 'border-2 border-erro' : 'border-borda-campo')
           }
         />
         {acessorio && <div className="absolute inset-y-0 right-0.5 flex items-center">{acessorio}</div>}
       </div>
       {descricao && (
-        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-base font-bold text-acao' : 'text-base text-texto-suave'}>
+        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-base font-bold text-erro' : 'text-base text-texto-suave'}>
           {descricao}
         </p>
       )}

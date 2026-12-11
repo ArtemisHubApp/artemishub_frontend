@@ -6,16 +6,20 @@ import { criarAtualizacaoPwa } from './adaptadores/atualizacaoPwa';
 import { criarConversasHttp } from './adaptadores/conversasHttp';
 import { criarCurriculoHttp } from './adaptadores/curriculoHttp';
 import { criarMercadoHttp } from './adaptadores/mercadoHttp';
+import { criarOportunidadesHttp } from './adaptadores/oportunidadesHttp';
 import { criarPerfilHttp } from './adaptadores/perfilHttp';
 import { criarPlanoHttp } from './adaptadores/planoHttp';
 import { criarRedeHttp } from './adaptadores/redeHttp';
 import { criarSessaoHttp } from './adaptadores/sessaoHttp';
+import { criarTemaNoNavegador } from './adaptadores/temaNoNavegador';
 import { MercadoProvider } from './aplicacao/mercado/MercadoProvider';
+import { OportunidadesProvider } from './aplicacao/oportunidades/OportunidadesProvider';
 import { OraculoProvider } from './aplicacao/oraculo/OraculoProvider';
 import { PerfilProvider } from './aplicacao/perfil/PerfilProvider';
 import { PlanoProvider } from './aplicacao/plano/PlanoProvider';
 import { RedeProvider } from './aplicacao/rede/RedeProvider';
 import { SessaoProvider } from './aplicacao/sessao/Sessao';
+import { TemaProvider } from './aplicacao/tema/TemaProvider';
 import { App } from './ui/App';
 import { NovaVersao } from './ui/navegacao/NovaVersao';
 import './ui/estilo.css';
@@ -32,21 +36,25 @@ const atualizacao = criarAtualizacaoPwa(import.meta.env.PROD ? navigator.service
 
 createRoot(raiz).render(
   <StrictMode>
-    <NovaVersao porta={atualizacao} />
-    <BrowserRouter>
-      <SessaoProvider porta={criarSessaoHttp(api)}>
-        <OraculoProvider porta={criarConversasHttp(api)} curriculo={criarCurriculoHttp(api)}>
-          <PerfilProvider porta={criarPerfilHttp(api)}>
-            <MercadoProvider porta={criarMercadoHttp(api)}>
-              <RedeProvider porta={criarRedeHttp(api)}>
-                <PlanoProvider porta={criarPlanoHttp(api)}>
-                  <App />
-                </PlanoProvider>
-              </RedeProvider>
-            </MercadoProvider>
-          </PerfilProvider>
-        </OraculoProvider>
-      </SessaoProvider>
-    </BrowserRouter>
+    <TemaProvider porta={criarTemaNoNavegador()}>
+      <NovaVersao porta={atualizacao} />
+      <BrowserRouter>
+        <SessaoProvider porta={criarSessaoHttp(api)}>
+          <OraculoProvider porta={criarConversasHttp(api)} curriculo={criarCurriculoHttp(api)}>
+            <PerfilProvider porta={criarPerfilHttp(api)}>
+              <MercadoProvider porta={criarMercadoHttp(api)}>
+                <RedeProvider porta={criarRedeHttp(api)}>
+                  <PlanoProvider porta={criarPlanoHttp(api)}>
+                    <OportunidadesProvider porta={criarOportunidadesHttp(api)}>
+                      <App />
+                    </OportunidadesProvider>
+                  </PlanoProvider>
+                </RedeProvider>
+              </MercadoProvider>
+            </PerfilProvider>
+          </OraculoProvider>
+        </SessaoProvider>
+      </BrowserRouter>
+    </TemaProvider>
   </StrictMode>,
 );

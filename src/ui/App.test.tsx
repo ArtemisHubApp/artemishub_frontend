@@ -1,6 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { abrirFormularioDeEntrar } from '../testes/entrada';
 import { definirLargura } from '../testes/largura';
 import { montar } from '../testes/montar';
 import { adiado, conta, nuncaResponde, responder, semSessao, servidorFalso, USUARIA } from '../testes/servidorFalso';
@@ -74,6 +75,7 @@ describe('sessão e rotas', () => {
   it('API fora atrás do proxy: o login diz o mesmo que a recarga', async () => {
     servidorFalso({ 'GET /v1/conta': semSessao, 'POST /v1/auth/login': responder(502) });
     montar('/entrar');
+    await abrirFormularioDeEntrar();
     await userEvent.click(await screen.findByRole('button', { name: 'Entrar' }));
     expect((await screen.findByRole('alert')).textContent).toBe(FORA_DO_AR);
   });
@@ -105,12 +107,18 @@ describe('sessão e rotas', () => {
     expect(screen.queryByText(/Sua sessão terminou/)).toBeNull();
 
     // A próxima conta cai no Início, não na tela em que a anterior estava.
-    const outra = { ...USUARIA, id: '22222222-2222-4222-8222-222222222222', nome: 'Marina', email: 'marina@example.com' };
+    const outra = {
+      ...USUARIA,
+      id: '22222222-2222-4222-8222-222222222222',
+      nome: 'Marina',
+      email: 'marina@example.com',
+    };
     servidor.rotas['POST /v1/auth/login'] = () => {
       servidor.rotas['GET /v1/conta'] = conta(outra);
       return { status: 200, corpo: {} };
     };
     const usuaria = userEvent.setup();
+    await abrirFormularioDeEntrar();
     expect(screen.getByLabelText('E-mail')).toHaveProperty('value', '');
     await usuaria.type(screen.getByLabelText('E-mail'), outra.email);
     await usuaria.type(screen.getByLabelText('Senha'), 'senha-segura');
@@ -128,6 +136,7 @@ describe('sessão e rotas', () => {
       'POST /v1/auth/sair': responder(204),
     });
     const { sessao } = montar('/entrar');
+    await abrirFormularioDeEntrar();
     await screen.findByLabelText('E-mail');
     servidor.rotas['GET /v1/conta'] = () => atrasada.promessa;
     const usuaria = userEvent.setup();
@@ -162,19 +171,11 @@ describe('sessão e rotas', () => {
       return { status: 200, corpo: {} };
     };
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-    expect(await acharH1('Academia Artemis')).toBeTruthy();
+    expect(await acharH1('Aprenda para avançar')).toBeTruthy();
   });
 });
 
 describe('telas logadas', () => {
-  it.each([['/academia', 'Academia Artemis']])('aba em breve %s leva ao aviso e ao botão do Oráculo', async (caminho, nome) => {
-    await abrirLogada(caminho);
-    expect(h1(nome)).toBeTruthy();
-    expect(screen.getByText('Esta área ainda está em construção.')).toBeTruthy();
-    await userEvent.click(screen.getByRole('link', { name: 'Conversar no Oráculo de Carreira' }));
-    expect(h1('Oráculo de Carreira')).toBeTruthy();
-  });
-
   it('no computador, o cabeçalho mostra a aba atual', async () => {
     definirLargura(1440);
     await abrirLogada('/academia');
@@ -184,15 +185,15 @@ describe('telas logadas', () => {
   it('o título da página acompanha a aba', async () => {
     await abrirLogada('/oraculo');
     expect(document.title).toBe('Oráculo de Carreira · Artemis');
-    await userEvent.click(screen.getByRole('link', { name: 'Academia, em breve' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Academia' }));
     expect(document.title).toBe('Academia Artemis');
   });
 
   it('ao trocar de aba o foco vai para o título da tela; ao abrir, fica onde estava', async () => {
     await abrirLogada('/oraculo');
     expect(document.activeElement).toBe(document.body);
-    await userEvent.click(screen.getByRole('link', { name: 'Academia, em breve' }));
-    expect(document.activeElement).toBe(h1('Academia Artemis'));
+    await userEvent.click(screen.getByRole('link', { name: 'Academia' }));
+    expect(document.activeElement).toBe(h1('Aprenda para avançar'));
   });
 
   it('nenhuma tela fica sob /api, que o proxy manda para o backend', () => {

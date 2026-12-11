@@ -28,12 +28,12 @@ export function AreaDeTexto({ rotulo, dica, erro, contador, className, ...resto 
         aria-describedby={descritoPor || undefined}
         className={
           'w-full rounded-campo border bg-superficie px-4 py-3 text-base leading-relaxed text-texto disabled:bg-fundo-alternativo ' +
-          (erro ? 'border-2 border-acao' : 'border-borda-campo') +
+          (erro ? 'border-2 border-erro' : 'border-borda-campo') +
           (className ? ` ${className}` : '')
         }
       />
       {descricao && (
-        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-base font-bold text-acao' : 'text-base text-texto-suave'}>
+        <p id={idDaDescricao} role={erro ? 'alert' : undefined} className={erro ? 'text-base font-bold text-erro' : 'text-base text-texto-suave'}>
           {descricao}
         </p>
       )}

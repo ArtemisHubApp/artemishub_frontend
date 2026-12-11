@@ -3,6 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { Mensagem } from './Mensagem';
 
 describe('Mensagem', () => {
+  it.each(['usuaria', 'artemis'] as const)('o balão de %s leva a borda das peças (só aparece no escuro)', (autora) => {
+    render(<Mensagem autora={autora} texto="oi" />);
+    expect(screen.getByText('oi').closest('.rounded-campo')?.className).toContain('ring-1 ring-inset ring-borda-peca');
+  });
+
   it('o texto da usuária aparece como foi digitado, com as quebras de linha', () => {
     const digitado = '<b>um</b>\n**dois** [x](https://example.com)\n- três';
     const { container } = render(<Mensagem autora="usuaria" texto={digitado} />);

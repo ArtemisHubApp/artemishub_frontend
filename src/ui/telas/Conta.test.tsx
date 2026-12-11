@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { abrirFormularioDeEntrar } from '../../testes/entrada';
 import { violacoesDeAcessibilidade } from '../../testes/axe';
 import { definirLargura } from '../../testes/largura';
 import { montar } from '../../testes/montar';
@@ -50,10 +51,11 @@ describe('Minha conta', () => {
     const principal = screen.getByRole('main');
     expect(within(principal).queryByRole('textbox')).toBeNull();
     expect(termos()).toEqual([['Nome', 'Ana Clara'], ['E-mail', USUARIA.email]]);
-    // O perfil (onboarding) tem "Apagar respostas"; apagar conversas e conta ainda fica para depois.
+    // O perfil (onboarding) tem "Apagar respostas"; apagar a conta ainda fica para depois; as conversas têm o cartão delas.
     const apagarRespostas = await within(principal).findByRole('button', { name: 'Apagar respostas' });
-    expect(within(principal).getAllByRole('button')).toEqual([lapis(), apagarRespostas, botaoSair()]);
-    expect(principal.textContent).not.toMatch(/apagar (conversas|conta|todas)|em breve|como usamos/i);
+    const apagarConversas = within(principal).getByRole('button', { name: 'Apagar todas as conversas' });
+    expect(within(principal).getAllByRole('button')).toEqual([lapis(), apagarRespostas, apagarConversas, botaoSair()]);
+    expect(principal.textContent).not.toMatch(/apagar conta|em breve|como usamos/i);
     expect(await violacoesDeAcessibilidade(container)).toEqual([]);
   });
 
@@ -61,6 +63,20 @@ describe('Minha conta', () => {
     servidorFalso({ 'GET /v1/conta': semSessao });
     montar('/conta');
     expect(await screen.findByRole('heading', { level: 1, name: 'Mire mais alto na sua carreira' })).toBeTruthy();
+  });
+
+  it('Aparência vem depois de Sessão e muda o tema sem pedido à API', async () => {
+    const { servidor } = await abrirConta();
+    const titulos = screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent);
+    expect(titulos.slice(-2)).toEqual(['Sessão', 'Aparência']);
+    const pedidos = servidor.pedidos.length;
+    await userEvent.click(screen.getByRole('radio', { name: 'Escuro' }));
+    expect(document.documentElement.dataset.tema).toBe('escuro');
+    // Leituras da tela ainda podem chegar (a CI é mais lenta); o que não pode é gravar algo.
+    const depois = servidor.pedidos.slice(pedidos).map((pedido) => pedido.rota);
+    expect(depois.filter((rota) => !rota.startsWith('GET '))).toEqual([]);
+    // O atalho do topo e o grupo dizem o mesmo.
+    expect(screen.getByRole('button', { name: 'Ativar modo claro' })).toBeTruthy();
   });
 
   it('sair faz um pedido só, vai para Entrar e a próxima entrada não volta a /conta', async () => {
@@ -87,6 +103,7 @@ describe('Minha conta', () => {
       servidor.rotas['GET /v1/conta'] = conta();
       return { status: 200, corpo: {} };
     };
+    await abrirFormularioDeEntrar();
     await usuaria.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Qual é o seu próximo alvo hoje?' })).toBeTruthy();
   });
@@ -457,6 +474,7 @@ describe('Minha conta: trocar o nome', () => {
       servidor.rotas['GET /v1/conta'] = conta(OUTRA);
       return { status: 200, corpo: {} };
     };
+    await abrirFormularioDeEntrar();
     await usuaria.click(await screen.findByRole('button', { name: 'Entrar' }));
     expect(await screen.findByText(/, Marina$/)).toBeTruthy();
     expect(document.body.textContent).not.toContain('Bia');

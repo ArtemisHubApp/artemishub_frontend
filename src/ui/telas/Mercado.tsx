@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { usePortaMercado } from '../../aplicacao/mercado/MercadoProvider';
 import { useFaixaDeMercado } from '../../aplicacao/mercado/useFaixaDeMercado';
 import { usePerfilDaConta } from '../../aplicacao/perfil/PerfilDaConta';
 import {
+  cargoDaUrl,
   comArtigo,
   comPreposicao,
   formatarReais,
@@ -10,11 +12,13 @@ import {
   mascararReais,
   type FaixaDeMercado,
   type Ocupacao,
+  UF_PADRAO,
 } from '../../dominio/mercado';
 import { UFS } from '../../dominio/perfil';
 import { FalhaDeConexao } from '../componentes/FalhaDeConexao';
 import { Seletor } from '../componentes/Seletor';
 import { TituloDeSecao } from '../componentes/TituloDeSecao';
+import { AbasDoMercado } from '../mercado/AbasDoMercado';
 import { BarraDeNegociacao } from '../mercado/BarraDeNegociacao';
 import { CampoDeCargo } from '../mercado/CampoDeCargo';
 import { GraficoDaFaixa } from '../mercado/GraficoDaFaixa';
@@ -22,7 +26,6 @@ import { MulheresEHomens } from '../mercado/MulheresEHomens';
 import { SeuSalario } from '../mercado/SeuSalario';
 
 const ESTADOS = UFS.filter((uf) => uf.codigo !== 'EX');
-const UF_PADRAO = 'SP';
 
 /** Com o cargo do perfil, a primeira ocupação da CBO parecida já vem escolhida; ela troca se quiser. */
 function useOcupacaoDoPerfil(cargo: string | null, aoAchar: (ocupacao: Ocupacao) => void) {
@@ -46,11 +49,14 @@ function useOcupacaoDoPerfil(cargo: string | null, aoAchar: (ocupacao: Ocupacao)
 export function Mercado() {
   const { estado: perfil } = usePerfilDaConta();
   const dados = perfil.carga === 'pronta' ? perfil.perfil : null;
-  const [ocupacao, setOcupacao] = useState<Ocupacao | null>(null);
-  const [ufEscolhida, setUf] = useState<string | null>(null);
+  // Vindo do card de uma vaga, o cargo e o estado dela valem mais que os do perfil.
+  const [parametros] = useSearchParams();
+  const [daVaga] = useState(() => cargoDaUrl(parametros));
+  const [ocupacao, setOcupacao] = useState<Ocupacao | null>(daVaga?.ocupacao ?? null);
+  const [ufEscolhida, setUf] = useState<string | null>(daVaga?.uf ?? null);
   const uf = ufEscolhida ?? (dados?.uf && dados.uf !== 'EX' ? dados.uf : UF_PADRAO);
   const [salarioDigitado, setSalarioDigitado] = useState('');
-  useOcupacaoDoPerfil(dados?.cargo ?? null, (achada) => setOcupacao((atual) => atual ?? achada));
+  useOcupacaoDoPerfil(daVaga ? null : (dados?.cargo ?? null), (achada) => setOcupacao((atual) => atual ?? achada));
   const { estado, tentarDeNovo } = useFaixaDeMercado(ocupacao?.familia ?? null, uf);
 
   return (
@@ -62,19 +68,20 @@ export function Mercado() {
           descricao="Descubra quanto o mercado paga por cargo e estado e vá para qualquer negociação sabendo o seu valor."
         />
       </div>
+      <AbasDoMercado />
       <form
         aria-label="O que comparar"
         onSubmit={(evento) => evento.preventDefault()}
-        className="grid gap-4 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao sm:grid-cols-[2fr_1fr] sm:px-6"
+        className="grid gap-4 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:grid-cols-[2fr_1fr] sm:px-6"
       >
         <CampoDeCargo escolhida={ocupacao} aoEscolher={setOcupacao} />
         <Seletor rotulo="Estado" opcoes={ESTADOS} value={uf} onChange={(evento) => setUf(evento.target.value)} />
       </form>
       <section
         aria-labelledby="titulo-faixa"
-        className="flex min-w-0 flex-col gap-7 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao sm:p-9"
+        className="flex min-w-0 flex-col gap-7 rounded-cartao border border-borda bg-superficie p-5 shadow-cartao ring-1 ring-inset ring-borda-peca sm:p-9"
       >
-        <h2 id="titulo-faixa" className="font-titulo text-3xl text-marca">
+        <h2 id="titulo-faixa" className="font-titulo text-3xl text-titulo-marca">
           Faixa de mercado
         </h2>
         {estado.carga === 'sem-cargo' && <p className="text-texto-suave">Escolha um cargo para ver a faixa.</p>}
@@ -127,7 +134,7 @@ function Faixa({ faixa, ocupacao, salarioDigitado, aoDigitar }: PropsDaFaixa) {
       </p>
     );
   }
-  const nome = ocupacao?.nome ?? faixa.nomeDaFamilia ?? 'Este cargo';
+  const nome = ocupacao?.nome || faixa.nomeDaFamilia || 'Este cargo';
   const caiuParaOBrasil = faixa.ufUsada !== faixa.ufPedida;
   return (
     <>

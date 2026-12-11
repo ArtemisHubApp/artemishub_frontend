@@ -25,6 +25,21 @@ describe('ListaDeConversas', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it('com aoApagar, cada conversa ganha uma lixeira com nome acessível, e uma linha fina separa as conversas', () => {
+    render(
+      <MemoryRouter>
+        <ListaDeConversas conversas={conversas} caminho={caminho} aoCarregarMais={() => {}} aoApagar={async () => {}} />
+      </MemoryRouter>,
+    );
+    const lixeira = screen.getByRole('button', { name: 'Apagar conversa: Salário' });
+    expect(lixeira.textContent).toBe('');
+    expect(lixeira.querySelector('svg')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Apagar conversa: Conversa sem pergunta' })).toBeTruthy();
+    const itens = screen.getAllByRole('listitem');
+    expect(itens[0]?.className).toContain('border-b');
+    expect(itens[0]?.className).toContain('last:border-b-0');
+  });
+
   it('com mais páginas, oferece carregar', () => {
     const aoCarregarMais = vi.fn();
     render(

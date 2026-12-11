@@ -45,7 +45,7 @@ export function IndicadorDoCurriculo(props: PropsDoIndicador) {
           type="button"
           aria-label={atual.rotulo}
           onClick={props.aoDesligar}
-          className="min-h-11 shrink-0 rounded-pilula border border-borda-acao px-3 font-bold text-acao hover:bg-superficie-suave"
+          className="min-h-11 shrink-0 rounded-pilula border border-borda-acao px-3 font-bold text-acao-texto hover:bg-superficie-suave"
         >
           {atual.botao}
         </button>

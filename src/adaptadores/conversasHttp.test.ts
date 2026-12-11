@@ -45,6 +45,19 @@ describe('criarConversasHttp', () => {
     expect(desfecho.mock.calls[0]?.[0]).toMatchObject({ rede: true });
   });
 
+  it('apaga uma conversa e todas; apagar o que já não existe não é erro, mas outra falha é', async () => {
+    const servidor = servidorFalso({ [`DELETE ${caminhoDa()}`]: responder(204), 'DELETE /v1/conversas': responder(204) });
+    const porta = criarConversasHttp();
+    await porta.apagar(CONVERSA.id);
+    await porta.apagarTodas();
+    servidor.rotas[`DELETE ${caminhoDa()}`] = responder(404, { detail: 'x' });
+    await porta.apagar(CONVERSA.id);
+    servidor.rotas[`DELETE ${caminhoDa()}`] = responder(503);
+    await expect(porta.apagar(CONVERSA.id)).rejects.toMatchObject({ status: 503 });
+    expect(servidor.quantos(`DELETE ${caminhoDa()}`)).toBe(3);
+    expect(servidor.quantos('DELETE /v1/conversas')).toBe(1);
+  });
+
   it('401 numa rota de conversas encerra a sessão', async () => {
     servidorFalso({ [`GET ${caminhoDa()}`]: semSessao });
     const api = criarApi();
