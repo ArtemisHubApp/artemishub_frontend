@@ -5,7 +5,7 @@ import { Icone, type NomeDoIcone } from './Icone';
 const VARIANTES = {
   discreto: 'rounded-campo text-marca hover:bg-fundo',
   /** Redondo, com borda: as setas de um carrossel. */
-  contorno: 'rounded-pilula border border-borda-acao bg-superficie text-marca hover:bg-superficie-suave',
+  contorno: 'rounded-pilula border border-borda-botao bg-botao-contorno text-marca hover:bg-botao-contorno-hover',
   /** A ação principal ao lado de um campo: envia o formulário. */
   enviar: 'rounded-pilula bg-acao text-texto-sobre-acao enabled:hover:bg-marca-escura disabled:cursor-not-allowed disabled:opacity-60',
   /** Barra do topo de uma tela (a seta de voltar de Entrar no celular): 48 px, sem borda e sem fundo. */

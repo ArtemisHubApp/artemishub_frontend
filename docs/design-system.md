@@ -14,7 +14,7 @@ As cores padrão do Tailwind foram removidas, então só existem as do Artemis.
 | `fundo` | fundo da página (creme; no escuro, grafite quase preto, cor sólida, sem degradê) | `#f5f2e9` | `#121214` |
 | `fundo-alternativo` | campo desabilitado, faixas | `#ece6d6` | `#18181b` |
 | `superficie` | cartões, menu, campos | `#ffffff` | `#1e1e22` |
-| `superficie-suave` | cartão suave, hover do botão de contorno | `#f2e2e8` | `#2a2a30` |
+| `superficie-suave` | cartão suave | `#f2e2e8` | `#2a2a30` |
 | `destaque` | realce rosado: hover do botão suave, conversa aberta e balão da usuária | `#e9cfd9` | `#3b1530` |
 | `texto` | texto principal | `#2a1020` | `#f4f2f3` |
 | `texto-suave` | texto secundário | `#5a4650` | `#b4b0b6` |
@@ -30,6 +30,9 @@ As cores padrão do Tailwind foram removidas, então só existem as do Artemis.
 | `item-ativo` | fundo do item ativo dos menus | `#a60c0b` | `#53063a` |
 | `detalhe` | coral, só decoração, nunca texto | `#ff6b5e` | `#ff6b5e` |
 | `borda`, `borda-acao`, `borda-campo` | bordas (a do campo tem 3:1 sobre a superfície) | ameixa a 10%, vermelho a 35%, `#8a6a78` | `#ffffff1f`, vermelho a 35%, `#8c8892` |
+| `botao-contorno`, `botao-suave` | fundo dos botões de contorno e suaves (#84) | `#ffffff`, `#f5f2e9` | `#3d1f31` nos dois |
+| `botao-contorno-hover`, `botao-suave-hover` | hover desses botões | `#f2e2e8`, `#e9cfd9` | `#4f2a40` nos dois |
+| `borda-botao` | borda desses botões | vermelho a 35% | transparente |
 | `borda-peca` | borda de etiqueta, pílula, balão e cartão sobre fundo parecido; só aparece no escuro | `transparent` | `#8c8892` |
 | `foco` | contorno de foco (`:focus-visible`) | `#53063a` | `#f2c2d2` |
 | `tipo-curso`, `tipo-programa`, `tipo-projeto`, `tipo-evento` | só na Academia: fundo do cartão do carrossel e faixa do topo do cartão da grade, pelo mapa único `src/ui/academia/coresDoTipo.ts`; o nome do tipo continua escrito | `#f6dde6`, `#efdcef`, `#e6e4e8`, `#f2ebdf` | `#6b2a4f`, `#552558`, `#44444c`, `#5c4458` |
@@ -105,7 +108,7 @@ iframe aceitam `?tema=escuro`; `npm run a11y` abre cada tela no claro e no escur
 
 | Componente | Variantes e estados |
 |---|---|
-| `Botao` e `BotaoLink` | `primario`, `contorno`, `suave`; desabilitado e `carregando`. `BotaoLink` navega |
+| `Botao` e `BotaoLink` | `primario`, `contorno`, `suave`; desabilitado e `carregando`. `BotaoLink` navega. Contorno e suave usam os tokens `botao-*` e `borda-botao`: no escuro, ameixa e sem borda, porque o fundo antigo sumia na tela |
 | `Campo` | rótulo visível, `dica`, `erro` (ligado por `aria-describedby` e anunciado com `role="alert"`), desabilitado; fonte de 16 px |
 | `CaixaDeAceite` | aceite de um documento como frase corrida: a caixa (24 px) num `label` de 44 px de alvo, à esquerda; o texto (15 px) e o link discreto `naFrase` num só `<p>`, que quebra como texto, com o link fora do rótulo para abrir sem marcar a caixa. A 390 px fica numa linha. `name` para a tela focar a caixa recusada; `erro` mostra a mensagem embaixo, alinhada ao texto, em `acao` e negrito, com `role="alert"`, e põe `aria-invalid` e `aria-describedby` na caixa |
 | `LinkDeTexto` | link sublinhado em textos e formulários, alvo de 44 px; `destaque` (negrito, vermelho) e `discreto` (peso normal, cor do texto), usado no aceite |
