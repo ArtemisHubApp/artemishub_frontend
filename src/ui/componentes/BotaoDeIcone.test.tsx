@@ -43,4 +43,11 @@ describe('BotaoDeIcone: barra', () => {
     expect(botao.className).not.toMatch(/(^|\s)bg-/);
     expect(botao.textContent).toBe('');
   });
+
+  it('contorno usa o fundo e a borda dos botões, como o Botao (#84)', () => {
+    render(<BotaoDeIcone rotulo="Próximas" icone="seta" variante="contorno" />);
+    const classes = screen.getByRole('button', { name: 'Próximas' }).className;
+    expect(classes).toContain('bg-botao-contorno');
+    expect(classes).toContain('border-borda-botao');
+  });
 });

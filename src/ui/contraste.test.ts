@@ -39,6 +39,13 @@ const PARES_DE_TEXTO_E_FUNDO: readonly Par[] = [
   ['fundo', 'marca'],
   // Texto secundário e etiquetas do painel da marca (Entrar).
   ['texto-sobre-marca-suave', 'marca-escura'],
+  // Botões de contorno e suaves (#84): o texto sobre o fundo e o hover.
+  ['acao-texto', 'botao-contorno'],
+  ['acao-texto', 'botao-contorno-hover'],
+  ['marca', 'botao-contorno'],
+  ['marca', 'botao-contorno-hover'],
+  ['marca', 'botao-suave'],
+  ['marca', 'botao-suave-hover'],
 ];
 
 /** Só no claro: o vermelho e a marca como fundo de texto creme, como o código usa até a troca de classes. */
@@ -186,6 +193,23 @@ describe('paleta', () => {
 
   it('no claro o anel do botão "Ver no site" é transparente: o tema claro não muda', () => {
     expect(corDoToken('tipo-anel', 'claro')).toBe('transparent');
+  });
+
+  it.each([
+    ['botao-contorno', 'superficie'],
+    ['botao-contorno-hover', 'superficie-suave'],
+    ['botao-suave', 'fundo'],
+    ['botao-suave-hover', 'destaque'],
+    ['borda-botao', 'borda-acao'],
+  ] as const)('no claro %s é igual a %s, o valor de hoje', (botao, antigo) => {
+    expect(corDoToken(botao, 'claro')).toBe(corDoToken(antigo, 'claro'));
+  });
+
+  it('no escuro os botões de contorno e suaves são ameixa e sem borda, para não sumir no fundo (#84)', () => {
+    expect(corDoToken('botao-contorno', 'escuro')).toBe('#3d1f31');
+    expect(corDoToken('botao-suave', 'escuro')).toBe('#3d1f31');
+    expect(corDoToken('borda-botao', 'escuro')).toBe('transparent');
+    expect(contraste(corDoToken('botao-contorno-hover', 'escuro'), corDoToken('botao-contorno', 'escuro'))).toBeGreaterThan(1.1);
   });
 
   it('no claro a borda das peças é transparente: o tema claro não muda', () => {

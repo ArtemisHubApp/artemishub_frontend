@@ -9,8 +9,8 @@ const BASE =
 
 const VARIANTES: Record<VarianteDoBotao, string> = {
   primario: 'bg-acao text-texto-sobre-acao enabled:hover:bg-marca-escura',
-  contorno: 'border border-borda-acao bg-superficie text-acao-texto enabled:hover:bg-superficie-suave',
-  suave: 'border border-borda-acao bg-fundo text-marca enabled:hover:bg-destaque',
+  contorno: 'border border-borda-botao bg-botao-contorno text-acao-texto enabled:hover:bg-botao-contorno-hover',
+  suave: 'border border-borda-botao bg-botao-suave text-marca enabled:hover:bg-botao-suave-hover',
 };
 
 function classesDoBotao(variante: VarianteDoBotao): string {
