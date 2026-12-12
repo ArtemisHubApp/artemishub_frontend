@@ -23,4 +23,15 @@ describe('Botao', () => {
     render(<MemoryRouter><BotaoLink para="/oraculo">Ir</BotaoLink></MemoryRouter>);
     expect(screen.getByRole('link', { name: 'Ir' }).getAttribute('href')).toBe('/oraculo');
   });
+
+  it.each([
+    ['contorno', 'bg-botao-contorno', 'hover:bg-botao-contorno-hover'],
+    ['suave', 'bg-botao-suave', 'hover:bg-botao-suave-hover'],
+  ] as const)('%s usa o fundo e a borda próprios dos botões (#84)', (variante, fundo, hover) => {
+    render(<Botao variante={variante}>Nova conversa</Botao>);
+    const classes = screen.getByRole('button').className;
+    expect(classes).toContain(fundo);
+    expect(classes).toContain(hover);
+    expect(classes).toContain('border-borda-botao');
+  });
 });

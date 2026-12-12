@@ -57,6 +57,12 @@
 
   --color-borda: #53063a1a;
   --color-borda-acao: #a60c0b59;
+  /* Botões de contorno e suaves (#84): no claro, os valores de sempre; no escuro, ameixa e sem borda. */
+  --color-botao-contorno: #ffffff;
+  --color-botao-contorno-hover: #f2e2e8;
+  --color-botao-suave: #f5f2e9;
+  --color-botao-suave-hover: #e9cfd9;
+  --color-borda-botao: #a60c0b59;
   --color-borda-campo: #8a6a78;
   /* Borda de etiqueta, pílula, balão e cartão sobre fundo parecido: só aparece no escuro. */
   --color-borda-peca: transparent;
@@ -136,6 +142,11 @@
     --color-detalhe: #ff6b5e;
     --color-borda: #53063a1a;
     --color-borda-acao: #a60c0b59;
+    --color-botao-contorno: #ffffff;
+    --color-botao-contorno-hover: #f2e2e8;
+    --color-botao-suave: #f5f2e9;
+    --color-botao-suave-hover: #e9cfd9;
+    --color-borda-botao: #a60c0b59;
     --color-borda-campo: #8a6a78;
     --color-borda-peca: transparent;
     --color-foco: #53063a;
@@ -179,6 +190,12 @@
     --color-borda: #ffffff1f;
     --color-borda-campo: #8c8892;
     --color-borda-peca: #8c8892;
+    /* O fundo da tela e o do cartão são quase iguais ao preenchimento de antes: ameixa, sem borda (#84). */
+    --color-botao-contorno: #3d1f31;
+    --color-botao-contorno-hover: #4f2a40;
+    --color-botao-suave: #3d1f31;
+    --color-botao-suave-hover: #4f2a40;
+    --color-borda-botao: transparent;
     --color-foco: #f2c2d2;
     --color-tipo-curso: #6b2a4f;
     --color-tipo-programa: #552558;
